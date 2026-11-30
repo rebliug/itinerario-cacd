@@ -1,5 +1,6 @@
 /* Progresso online: guarda o progresso num gist secreto da conta do GitHub, igual em todos os aparelhos */
 (function(){
+const DIR=((document.currentScript&&document.currentScript.src)||'').replace(/[^/]*$/,''),SITE='https://rebliug.github.io/itinerario-cacd/';
 const API='https://api.github.com',DESC='Itinerário CACD — progresso',ARQ='progresso.json',
  TK='itinerario_gh_chave',GK='itinerario_gh_gist',
  CRIAR='https://github.com/settings/tokens/new?scopes=gist&description=Itinerario%20CACD';
@@ -95,7 +96,7 @@ async function conecta(chave){tok=chave.trim();parado=false;etag='';pronto=false
   return {erro:'Não consegui falar com o GitHub agora. Confira a internet e tente de novo.'}}}
 function cancela(){if(!decidindo)return;decidindo=false;tok=ls.get(TK);gid=ls.get(GK);pronto=true;st(tok&&gid?'☁️ Salvo online':'☁️ Salvar online')}
 
-function qrLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='sistema/qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+function qrLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=DIR+'qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 /* painel */
 let pn=null;
 function fecha(){cancela();if(pn){pn.remove();pn=null}}
@@ -113,7 +114,7 @@ function painel(msg){tira();pn=document.createElement('div');
  if(tok&&gid&&!parado){
   h('div','Conectado. Tudo o que você faz é salvo sozinho, sem precisar clicar. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
   const cel=bt('📲 Entrar no celular sem digitar','g',async()=>{cel.remove();
-   const lk=location.origin+location.pathname+'#entrar='+btoa(JSON.stringify({k:tok,p:ls.get('itinerario_priv')||undefined})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+   const lk=(location.protocol==='file:'?SITE:location.origin+location.pathname)+'#entrar='+btoa(JSON.stringify({k:tok,p:ls.get('itinerario_priv')||undefined})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
    h('div','Aponte a câmera do celular para o código. Ele abre o site já conectado e com os simulados liberados.');
    const qd=h('div','⏳','display:flex;justify-content:center;background:#fff;padding:12px;border-radius:12px;max-width:260px;margin:0 auto;width:100%');
    try{await qrLib();const q=qrcode(0,'M');q.addData(lk);q.make();qd.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});const sv=qd.querySelector('svg');if(sv){sv.style.width='100%';sv.style.height='auto'}}
@@ -131,6 +132,16 @@ function painel(msg){tira();pn=document.createElement('div');
   const r=await conecta(v);if(r.erro){painel(r.erro);return}if(r.ok){painel(r.ok);return}escolhe(r)});
  l.append(ir,bt('Fechar','',fecha));
 }
+function junta(a,b){const o=JSON.parse(JSON.stringify(b));
+ for(const k in a){if(k==='_t')continue;const x=a[k],y=o[k];
+  if(y==null){o[k]=x;continue}
+  if(Array.isArray(x)&&Array.isArray(y)){const vi=new Set(y.map(v=>JSON.stringify(v)));for(const v of x){const j=JSON.stringify(v);if(!vi.has(j)){vi.add(j);y.push(v)}}
+   if(k==='hist')y.sort((p,q)=>((p&&p[0])||0)-((q&&q[0])||0));else if(k==='dias')y.sort();continue}
+  if(x&&typeof x==='object'&&y&&typeof y==='object'){for(const kk in x){const xv=x[kk],yv=y[kk];
+    const tx=xv&&typeof xv==='object'?xv.t:0,ty=yv&&typeof yv==='object'?yv.t:0;
+    if(yv===undefined||!(tx&&ty)||tx>=ty)y[kk]=xv}continue}
+  if((a._t||0)>=(b._t||0))o[k]=x}
+ return o}
 function escolhe(c){painel();const bx=pn.firstChild;bx.innerHTML='';
  const h=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;bx.appendChild(el);return el};
  h('h3','☁️ Qual progresso manter?').style.margin='0';
@@ -140,7 +151,9 @@ function escolhe(c){painel();const bx=pn.firstChild;bx.innerHTML='';
  const fixa=()=>{decidindo=false;ls.set(TK,tok);ls.set(GK,gid)};
  b1.onclick=()=>{fixa();aplica(c.escolha.o,c.escolha.t);pronto=true;st('☁️ Atualizado de outro aparelho');painel('Pronto! Trouxe o progresso online para este aparelho.')};
  b2.onclick=async()=>{fixa();pronto=true;S._t=Date.now();pendente=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await envia();painel('Pronto! O progresso deste aparelho foi para o online.')};
- bx.append(b1,b2)}
+ const b0=document.createElement('button');b0.type='button';b0.className='b p';b0.textContent='Juntar os dois (recomendado)';
+ b0.onclick=async()=>{fixa();const m=junta(copia(),c.escolha.o);aplica(m,Date.now());pronto=true;pendente=true;await envia();painel('Pronto! Juntei as respostas deste aparelho com as do online.')};
+ b1.className='b';bx.append(b0,b1,b2)}
 
 /* mantém em dia */
 setInterval(()=>{if(document.visibilityState==='visible')sincroniza()},60000);
