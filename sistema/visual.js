@@ -36,6 +36,7 @@ const css=document.createElement('style');css.id='visualcss';css.textContent=`
  .grid:has(>.kpi){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .kpi{padding:14px}.kpi b{font-size:26px}.kpi small{font-size:12.5px}
  .bar{gap:6px}.bar button.b{padding:7px 11px;font-size:14px}
+ .bar select,.bar input{max-width:100%;min-width:0}
 }
 @media (prefers-reduced-motion:reduce){aside,#veu{transition:none}}`;
 document.head.appendChild(css);
