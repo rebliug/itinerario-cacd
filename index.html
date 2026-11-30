@@ -169,7 +169,7 @@ tr:hover>td{background:var(--hov)}
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/dados.js?v=202611301342"></script>
+<script src="sistema/dados.js?v=202611301716"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -539,10 +539,10 @@ function aulas(){const A=D.aulas||[];
   const vids=c.arqs.filter(a=>/\.mp4$/i.test(a.n)),feitas=vids.filter(a=>S.aulaOk[c.pasta+'/'+a.n]).length;
   app.innerHTML=`<div class="bar"><button class="b" onclick="AC=null;AQ='';render()">‹ Voltar</button><b>${esc(c.nome)}</b><span class="pill">${feitas}/${vids.length} vídeos assistidos</span></div>
   <div class="bar" style="margin-top:8px"><input id="aq" placeholder="Buscar aula..." value="${esc(AQ)}" oninput="AQ=this.value;aulas();document.getElementById('aq').focus()" style="width:280px"></div>
-  <div id="ply"></div><div class="card" style="margin-top:10px"><table>${L.map(([a])=>{const k=c.pasta+'/'+a.n,v=/\.mp4$/i.test(a.n);return`<tr><td>${aTipo(a.n)}</td><td>${v?`<a href="#" onclick="tocar(${AC},'${esc(a.n).replace(/'/g,"\\'")}');return false">${esc(a.n)}</a>`:`<a href="${aUrl(c.pasta,a.n)}" target="_blank">${esc(a.n)}</a>`}</td><td>${a.s} MB</td><td>${v?`<label><input type="checkbox" ${S.aulaOk[k]?'checked':''} onchange="S.aulaOk['${k.replace(/'/g,"\\'")}']=this.checked;save();aulas()"> visto</label>`:''}</td></tr>`}).join('')}</table></div>`;return}
+  <div id="ply"></div><div class="card" style="margin-top:10px"><table>${L.map(([a])=>{const k=c.pasta+'/'+a.n,v=/\.mp4$/i.test(a.n);return`<tr><td>${aTipo(a.n)}</td><td>${v?`<a href="#" onclick="tocar(${AC},'${esc(a.n).replace(/'/g,"\\'")}');return false">${esc(a.n)}</a>${(r=>r?` <span class="sub">⏱ ${__vtHm(r.t)}</span>`:'')(window.__vtGet&&__vtGet(k))}`:`<a href="${aUrl(c.pasta,a.n)}" target="_blank">${esc(a.n)}</a>`}</td><td>${a.s} MB</td><td>${v?`<label><input type="checkbox" ${S.aulaOk[k]?'checked':''} onchange="S.aulaOk['${k.replace(/'/g,"\\'")}']=this.checked;save();aulas()"> visto</label>`:''}</td></tr>`}).join('')}</table></div>`;return}
  app.innerHTML=`<h1>Minhas aulas</h1><p class="sub">Tudo que você baixou, organizado por curso. Os arquivos ficam nas pastas do seu computador.</p>
  <div class="grid">${A.map((c,i)=>{const v=c.arqs.filter(a=>/\.mp4$/i.test(a.n)),f=v.filter(a=>S.aulaOk[c.pasta+'/'+a.n]).length,p=c.arqs.length-v.length;return`<div class="card" style="cursor:pointer" onclick="AC=${i};AQ='';render()"><b>${esc(c.nome)}</b><div class="sub" style="margin:6px 0">${v.length} vídeos · ${p} outros arquivos</div><div class="sub" style="margin:0">${f}/${v.length} assistidos</div></div>`}).join('')}</div>`}
-function tocar(i,n){const c=D.aulas[i];document.getElementById('ply').innerHTML=`<div class="card" style="margin-top:10px"><b>${esc(n)}</b><video controls autoplay style="width:100%;margin-top:8px;max-height:70vh" src="${aUrl(c.pasta,n)}"></video></div>`;window.scrollTo(0,0)}
+function tocar(i,n){const c=D.aulas[i];document.getElementById('ply').innerHTML=`<div class="card" style="margin-top:10px"><b>${esc(n)}</b><video controls autoplay data-vk="${esc(c.pasta+'/'+n)}" style="width:100%;margin-top:8px;max-height:70vh" src="${aUrl(c.pasta,n)}"></video></div>`;window.scrollTo(0,0)}
 /* ---------- provas e backup ---------- */
 function provas(){app.innerHTML=`<h1>Provas em PDF</h1><p class="sub">Arquivos oficiais do Cebraspe salvos no seu computador.</p>
  ${Object.keys(D.provas).sort().reverse().map(a=>`<h2>CACD ${a}</h2><table><tr><th>Fase</th><th>Arquivo</th></tr>${D.provas[a].map(([f,t,h])=>`<tr><td>${f}</td><td><a href="${encodeURI(h)}" target="_blank">${t}</a></td></tr>`).join('')}</table>`).join('')}`}
@@ -554,22 +554,23 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202611301342"></script>
-<script src="sistema/enem_expl.js?v=202611301342"></script>
-<script src="sistema/enem_app.js?v=202611301342"></script>
-<script src="sistema/hub.js?v=202611301342"></script>
-<script src="sistema/cpa.js?v=202611301342"></script>
-<script src="sistema/cpa_gab.js?v=202611301342"></script>
-<script src="sistema/cpa_app.js?v=202611301342"></script>
-<script src="sistema/videos_cpa.js?v=202611301342"></script>
-<script src="sistema/ssol_app.js?v=202611301342"></script>
-<script src="sistema/aulas_pg.js?v=202611301342"></script>
-<script src="sistema/inst_app.js?v=202611301342"></script>
-<script src="sistema/acesso.js?v=202611301342"></script>
-<script src="sistema/privado.js?v=202611301342"></script>
-<script src="sistema/web.js?v=202611301342"></script>
-<script src="sistema/sync.js?v=202611301342"></script>
-<script src="sistema/visual.js?v=202611301342"></script>
+<script src="sistema/enem.js?v=202611301716"></script>
+<script src="sistema/enem_expl.js?v=202611301716"></script>
+<script src="sistema/enem_app.js?v=202611301716"></script>
+<script src="sistema/hub.js?v=202611301716"></script>
+<script src="sistema/cpa.js?v=202611301716"></script>
+<script src="sistema/cpa_gab.js?v=202611301716"></script>
+<script src="sistema/cpa_app.js?v=202611301716"></script>
+<script src="sistema/videos_cpa.js?v=202611301716"></script>
+<script src="sistema/ssol_app.js?v=202611301716"></script>
+<script src="sistema/aulas_pg.js?v=202611301716"></script>
+<script src="sistema/inst_app.js?v=202611301716"></script>
+<script src="sistema/acesso.js?v=202611301716"></script>
+<script src="sistema/privado.js?v=202611301716"></script>
+<script src="sistema/web.js?v=202611301716"></script>
+<script src="sistema/video_tempo.js?v=202611301716"></script>
+<script src="sistema/sync.js?v=202611301716"></script>
+<script src="sistema/visual.js?v=202611301716"></script>
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>
