@@ -1,0 +1,1 @@
+window.VCPA=["AGENDAMENTO EXAME CPA DIGITAL [6cZJVUjeigw].mp4","Informações sobre os exames [yS4NMXaqjNc].mp4","INSTRUÇÕES REDAÇÕES ENSINO FUNDAMENTAL [VhbC90btuiI].mp4","INSTRUÇÕES REDAÇÕES ENSINO MÉDIO [Xo3dzqFR6W0].mp4","SOLICITAÇÃO EXAME CPA [Ze1G3jLgrWU].mp4"];
