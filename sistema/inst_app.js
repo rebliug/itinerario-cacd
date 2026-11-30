@@ -16,7 +16,7 @@ function card(x){const r=S.inst[x.id];
  const tx=x.x!=null?`<details><summary>📖 Ler o texto</summary><div class="txt">${esc(P[x.x]||'')}</div></details>`:'';
  const meta=`<div class="meta"><span class="tag">${esc(x.m)}</span><span>Instituto Diplomacia · questão ${x.n}${x.d?' · discursiva':''}</span></div>`;
  if(x.d)return`<div class="q inst-q">${meta}${tx}<div class="txt">${esc(x.t)}</div></div>`;
- const fb=r?`<div class="fb ${r===x.g?'ok':'bad'}"><b>${r===x.g?'✔ Você acertou.':'✘ Você errou.'} Gabarito: ${LT[x.g]}.</b>${x.e?esc(x.e):''}</div>`:'';
+ const fb=r?`<div class="fb ${r===x.g?'ok':'bad'}"><b>${r===x.g?'✔ Você acertou.':'✘ Você errou.'} Gabarito: ${LT[x.g]}.</b>${x.e?(x.ec?'<div class="eq-lbl" style="margin:6px 0 2px">Explicação feita por Claude (não oficial)</div>':'')+esc(x.e):''}</div>`:'';
  return`<div class="q inst-q" id="i${x.id}">${meta}${tx}<div class="txt">${esc(x.t)}</div>
  <div class="ans"><button class="b ${r==='C'?'sel':''}" title="Clique de novo para desmarcar" onclick="instResp('${x.id}','C')">Certo</button><button class="b ${r==='E'?'sel':''}" title="Clique de novo para desmarcar" onclick="instResp('${x.id}','E')">Errado</button></div>${fb}</div>`}
 function pagina(){const L=fil(),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);
