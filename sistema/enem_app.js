@@ -72,7 +72,7 @@ if(!document.getElementById('eqcss')){const s=document.createElement('style');s.
 #ezoom img{display:block;margin:0 auto;max-width:96vw;height:auto;background:#fff;border-radius:8px;box-shadow:0 10px 40px #0008}
 #ezoom span{display:block;text-align:center;color:#cfe0d6;font-size:13px;margin-top:12px}
 .eq .sel{outline:none}
-@media (prefers-color-scheme:dark){.eq-letras button.sel,.eq-letras button.ok,.eq-letras button.bad,.eq-alt.sel .l,.eq-alt.ok .l,.eq-alt.bad .l,.eq-mapa button.on{color:#0f1512}}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .eq-letras button.sel,:root:not([data-tema=claro]) .eq-letras button.ok,:root:not([data-tema=claro]) .eq-letras button.bad,:root:not([data-tema=claro]) .eq-alt.sel .l,:root:not([data-tema=claro]) .eq-alt.ok .l,:root:not([data-tema=claro]) .eq-alt.bad .l,:root:not([data-tema=claro]) .eq-mapa button.on{color:#0f1512}}:root[data-tema=escuro] .eq-letras button.sel,:root[data-tema=escuro] .eq-letras button.ok,:root[data-tema=escuro] .eq-letras button.bad,:root[data-tema=escuro] .eq-alt.sel .l,:root[data-tema=escuro] .eq-alt.ok .l,:root[data-tema=escuro] .eq-alt.bad .l,:root[data-tema=escuro] .eq-mapa button.on{color:#0f1512}
 @media(max-width:1050px){.eq-body{flex-direction:column}.eq-side{position:static;width:100%;min-width:0}.eq-main{max-width:100%}}
 `;document.head.appendChild(s)}
 

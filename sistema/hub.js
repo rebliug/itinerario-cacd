@@ -47,7 +47,8 @@ const TH={
  cpa:{n:'CPA Bahia',side:'#5a1414',side2:'#7a1d1d',acc:'#b8322a',acc2:'#fbe8e6',gold:'#4f8fe0',h1:'#6e1515',h2:'#1f4f9a',dacc:'#ff8a7d',dacc2:'#3a1b19',selo:'CPA·BA',fs:17}};
 {const st=document.createElement('style');st.id='temacss';st.textContent=Object.entries(TH).map(([k,t])=>`
 html.th-${k}{--side:${t.side};--side2:${t.side2};--acc:${t.acc};--acc2:${t.acc2};--gold:${t.gold}}
-@media (prefers-color-scheme:dark){html.th-${k}{--acc:${t.dacc};--acc2:${t.dacc2}}}
+@media (prefers-color-scheme:dark){html:not([data-tema=claro]).th-${k}{--acc:${t.dacc};--acc2:${t.dacc2}}}
+html[data-tema=escuro].th-${k}{--acc:${t.dacc};--acc2:${t.dacc2}}
 html.th-${k} .hero{background:repeating-radial-gradient(circle at 104% -12%,rgba(255,255,255,.08) 0 1px,transparent 1.6px 11px),linear-gradient(125deg,${t.h1} 0%,${t.h2} 100%)!important}
 html.th-${k} #side .grp{color:${t.gold}}
 html.th-${k} .hero::after{content:"${t.selo}";font-size:${t.fs}px;color:${t.gold};border-color:${t.gold};box-shadow:inset 0 0 0 7px transparent,inset 0 0 0 8.5px ${t.gold}88}`).join('')+`

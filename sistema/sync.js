@@ -11,7 +11,7 @@ let DEV=ls.get('itinerario_dev');if(!DEV){DEV=Math.random().toString(36).slice(2
 const bd=document.createElement('button');bd.type='button';bd.id='ghSelo';
 bd.style.cssText='position:fixed;right:10px;bottom:10px;padding:7px 12px;border-radius:999px;border:0;font:13px/1.2 system-ui,sans-serif;background:rgba(20,38,31,.85);color:#fff;z-index:9998;cursor:pointer';
 bd.onclick=()=>painel();document.body.appendChild(bd);
-const st=t=>{bd.textContent=t};
+const st=t=>{bd.textContent=t;bd.title=t;bd.dataset.ic=String(t).split(' ')[0]};
 
 /* GitHub */
 async function api(p,o={}){const hd={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok};if(o.body)hd['Content-Type']='application/json';Object.assign(hd,o.headers||{});
