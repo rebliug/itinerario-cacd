@@ -1,0 +1,139 @@
+/* Progresso online: guarda o progresso num gist secreto da conta do GitHub, igual em todos os aparelhos */
+(function(){
+const API='https://api.github.com',DESC='Itinerário CACD — progresso',ARQ='progresso.json',
+ TK='itinerario_gh_chave',GK='itinerario_gh_gist',
+ CRIAR='https://github.com/settings/tokens/new?scopes=gist&description=Itinerario%20CACD';
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
+let tok=ls.get(TK),gid=ls.get(GK),etag='',pronto=!tok,aplicando=false,ocupado=false,denovo=false,pendente=false,tm=null,ultEnvio=0,ultSync=0,parado=false,decidindo=false;
+let DEV=ls.get('itinerario_dev');if(!DEV){DEV=Math.random().toString(36).slice(2);ls.set('itinerario_dev',DEV)}
+
+/* selo no canto */
+const bd=document.createElement('button');bd.type='button';bd.id='ghSelo';
+bd.style.cssText='position:fixed;right:10px;bottom:10px;padding:7px 12px;border-radius:999px;border:0;font:13px/1.2 system-ui,sans-serif;background:rgba(20,38,31,.85);color:#fff;z-index:9998;cursor:pointer';
+bd.onclick=()=>painel();document.body.appendChild(bd);
+const st=t=>{bd.textContent=t};
+
+/* GitHub */
+async function api(p,o={}){const hd={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok};if(o.body)hd['Content-Type']='application/json';Object.assign(hd,o.headers||{});
+ const r=await fetch(API+p,{method:o.method||'GET',headers:hd,body:o.body,cache:'no-store',keepalive:!!o.keepalive});
+ if(r.status===304)return r;if(!r.ok){const e=new Error('GitHub '+r.status);e.code=r.status;throw e}return r}
+
+/* compacta o progresso para gastar menos internet */
+const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const ub64=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+async function zip(txt){if(!window.CompressionStream)return null;const r=new Response(new Response(txt).body.pipeThrough(new CompressionStream('gzip')));return b64(new Uint8Array(await r.arrayBuffer()))}
+async function unzip(z){return await new Response(new Response(ub64(z)).body.pipeThrough(new DecompressionStream('gzip'))).text()}
+function copia(){const o=JSON.parse(JSON.stringify(S));if(o.ia)delete o.ia.chave;return o}
+async function pacote(){const txt=JSON.stringify(copia());let z=null;try{z=await zip(txt)}catch(e){}
+ return JSON.stringify(z?{v:1,t:S._t||0,dev:DEV,z}:{v:1,t:S._t||0,dev:DEV,s:txt})}
+async function abre(c){const p=JSON.parse(c);const txt=p.z?await unzip(p.z):p.s;return{t:p.t||0,dev:p.dev,o:JSON.parse(txt)}}
+const conta=o=>{let n=0;for(const k of ['resp','cpa','er'])if(o&&o[k]&&typeof o[k]==='object')n+=Object.keys(o[k]).length;return n};
+const rs=n=>n===1?'1 respondida':n.toLocaleString('pt-BR')+' respondidas';
+const quando=t=>t?new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}):'sem data';
+
+async function le(cond){const hd={};if(cond&&etag)hd['If-None-Match']=etag;
+ const r=await api('/gists/'+gid,{headers:hd});if(r.status===304)return 'igual';
+ etag=r.headers.get('ETag')||'';const g=await r.json();const f=g.files&&g.files[ARQ];if(!f)return null;
+ let c=f.content;if(f.truncated)c=await (await fetch(f.raw_url,{cache:'no-store'})).text();
+ return c?abre(c):null}
+async function acha(){for(let p=1;p<=3;p++){const a=await (await api('/gists?per_page=100&page='+p)).json();
+ const g=a.find(x=>x.description===DESC&&x.files&&x.files[ARQ]);if(g)return g.id;if(a.length<100)break}return ''}
+async function cria(){if(!S._t)S._t=Date.now();const r=await api('/gists',{method:'POST',body:JSON.stringify({description:DESC,public:false,files:{[ARQ]:{content:await pacote()}}})});
+ const g=await r.json();gid=g.id;ls.set(GK,gid);pendente=false;ultEnvio=ultSync=Date.now()}
+
+function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=true;
+ try{S=o;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];S._t=t||S._t;if(ch&&S.ia)S.ia.chave=ch;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}side();render();try{scrollTo(0,y)}catch(e){}}
+ finally{aplicando=false}}
+
+async function envia(keep){if(!tok||!gid||parado)return;if(ocupado){denovo=true;return}ocupado=true;st('⏳ Salvando…');const t0=S._t;
+ try{const c=await pacote();await api('/gists/'+gid,{method:'PATCH',body:JSON.stringify({files:{[ARQ]:{content:c}}}),keepalive:!!keep&&c.length<60000});
+  ultEnvio=ultSync=Date.now();if(S._t===t0)pendente=false;st(pendente?'✏️ Salvando em instantes':'☁️ Salvo online')}
+ catch(e){falhou(e)}
+ finally{ocupado=false;if(denovo||pendente){denovo=false;if(pendente)agenda()}}}
+function agenda(){clearTimeout(tm);tm=setTimeout(()=>envia(),Math.max(4000,15000-(Date.now()-ultEnvio)))}
+
+function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Chave do GitHub recusada: toque aqui')}
+ else if(e&&e.code===403&&!pronto){parado=true;st('⚠️ A chave não tem permissão de gist: toque aqui')}
+ else if(e&&e.code===404){gid='';ls.set(GK,'');st('⚠️ Progresso online não encontrado: toque aqui');parado=true}
+ else if(e&&(e.code===403||e.code===429)){ultEnvio=Date.now()+60000;st('⚠️ GitHub pediu uma pausa: tento de novo depois')}
+ else{ultEnvio=Date.now()+15000;st('⚠️ Sem internet: salvo só neste aparelho')}}
+
+/* compara este aparelho com o online */
+async function sincroniza(){if(!tok||!gid||parado||ocupado||!pronto)return;
+ try{const r=await le(true);ultSync=Date.now();
+  if(r==='igual'){if(pendente)envia();else st('☁️ Salvo online');return}
+  if(!r){envia();return}
+  if(r.t>(S._t||0)&&!pendente){aplica(r.o,r.t);st('☁️ Atualizado de outro aparelho')}
+  else if((S._t||0)>r.t)envia();else st('☁️ Salvo online')}
+ catch(e){falhou(e)}}
+window.__ghAgora=sincroniza;
+window.__ghSync=()=>{if(aplicando||!pronto)return;S._t=Date.now();if(tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
+
+async function inicia(){
+ if(!tok){st('☁️ Salvar online');return}
+ st('⏳ Conectando…');
+ try{if(!gid){gid=await acha();ls.set(GK,gid)}
+  if(!gid){await cria();pronto=true;st('☁️ Salvo online');return}
+  const r=await le(false);ultSync=Date.now();pronto=true;
+  if(!r){envia();return}
+  if(r.t>(S._t||0)){aplica(r.o,r.t);st('☁️ Atualizado de outro aparelho')}else if((S._t||0)>r.t)envia();else st('☁️ Salvo online')}
+ catch(e){pronto=true;falhou(e)}}
+
+/* primeira conexão neste aparelho */
+async function conecta(chave){tok=chave.trim();parado=false;etag='';pronto=false;
+ const guarda=()=>{ls.set(TK,tok);ls.set(GK,gid)};
+ try{gid=await acha();
+  if(!gid){await cria();guarda();pronto=true;st('☁️ Salvo online');return {ok:'Pronto! Seu progresso começou a ser salvo online.'}}
+  const r=await le(false);const nL=conta(S),nR=r?conta(r.o):0;
+  if(!r||nR===0){guarda();pronto=true;S._t=Date.now();pendente=true;await envia();return {ok:'Pronto! O progresso deste aparelho foi para o online.'}}
+  if(nL===0){guarda();aplica(r.o,r.t);pronto=true;st('☁️ Atualizado de outro aparelho');return {ok:'Pronto! Trouxe o progresso online para este aparelho.'}}
+  decidindo=true;return {escolha:r,nL,nR}}
+ catch(e){tok=ls.get(TK);gid=ls.get(GK);pronto=true;
+  if(e&&e.code===401)return {erro:'Essa chave não funcionou. Confira se copiou inteira.'};
+  if(e&&e.code===403)return {erro:'Essa chave não tem permissão de gist. Crie outra pelo botão abaixo.'};
+  return {erro:'Não consegui falar com o GitHub agora. Confira a internet e tente de novo.'}}}
+function cancela(){if(!decidindo)return;decidindo=false;tok=ls.get(TK);gid=ls.get(GK);pronto=true;st(tok&&gid?'☁️ Salvo online':'☁️ Salvar online')}
+
+/* painel */
+let pn=null;
+function fecha(){cancela();if(pn){pn.remove();pn=null}}
+function tira(){if(pn){pn.remove();pn=null}}
+function painel(msg){tira();pn=document.createElement('div');
+ pn.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:16px';
+ pn.onclick=e=>{if(e.target===pn)fecha()};
+ const bx=document.createElement('div');bx.className='card';bx.style.cssText='max-width:440px;width:100%;display:flex;flex-direction:column;gap:12px';
+ pn.appendChild(bx);document.body.appendChild(pn);
+ const h=(tag,txt,css)=>{const el=document.createElement(tag);if(txt!=null)el.textContent=txt;if(css)el.style.cssText=css;bx.appendChild(el);return el};
+ const bt=(txt,cls,fn)=>{const b=document.createElement('button');b.type='button';b.className='b'+(cls?' '+cls:'');b.textContent=txt;b.onclick=fn;return b};
+ const linha=()=>{const d=h('div',null,'display:flex;gap:8px;flex-wrap:wrap');return d};
+ h('h3','☁️ Progresso online','margin:0');
+ if(msg)h('div',msg,'padding:10px 12px;border-radius:10px;background:var(--acc2);color:var(--ink)');
+ if(tok&&gid&&!parado){
+  h('div','Conectado ao GitHub. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
+  const l=linha();l.append(bt('Sincronizar agora','p',async()=>{fecha();await sincroniza()}),bt('Desconectar este aparelho','',()=>{tok='';gid='';ls.set(TK,'');ls.set(GK,'');pronto=true;pendente=false;clearTimeout(tm);st('☁️ Salvar online');painel('Este aparelho saiu. O progresso continua salvo nele e no online.')}),bt('Fechar','',fecha));
+  return}
+ h('div','Seu progresso fica igual no PC e no celular. A chave só dá acesso aos gists da sua conta.');
+ const a=h('a','Criar chave no GitHub');a.href=CRIAR;a.target='_blank';a.rel='noopener';a.className='b';a.style.cssText='text-align:center;text-decoration:none;display:block';
+ const inp=h('input');inp.type='password';inp.placeholder='Cole a chave aqui (começa com ghp_)';inp.autocomplete='off';inp.style.width='100%';
+ const l=linha();const ir=bt('Conectar','p',async()=>{const v=inp.value.trim();if(!v){inp.focus();return}ir.disabled=true;ir.textContent='Conectando…';
+  const r=await conecta(v);if(r.erro){painel(r.erro);return}if(r.ok){painel(r.ok);return}escolhe(r)});
+ l.append(ir,bt('Fechar','',fecha));
+}
+function escolhe(c){painel();const bx=pn.firstChild;bx.innerHTML='';
+ const h=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;bx.appendChild(el);return el};
+ h('h3','☁️ Qual progresso manter?').style.margin='0';
+ h('div','Já existe progresso online e também neste aparelho. O que você escolher vai para os dois.');
+ const b1=document.createElement('button');b1.type='button';b1.className='b p';b1.textContent='Usar o online: '+rs(c.nR)+', alterado em '+quando(c.escolha.t);
+ const b2=document.createElement('button');b2.type='button';b2.className='b';b2.textContent='Usar o deste aparelho: '+rs(c.nL)+', alterado em '+quando(S._t);
+ const fixa=()=>{decidindo=false;ls.set(TK,tok);ls.set(GK,gid)};
+ b1.onclick=()=>{fixa();aplica(c.escolha.o,c.escolha.t);pronto=true;st('☁️ Atualizado de outro aparelho');painel('Pronto! Trouxe o progresso online para este aparelho.')};
+ b2.onclick=async()=>{fixa();pronto=true;S._t=Date.now();pendente=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}await envia();painel('Pronto! O progresso deste aparelho foi para o online.')};
+ bx.append(b1,b2)}
+
+/* mantém em dia */
+setInterval(()=>{if(document.visibilityState==='visible')sincroniza()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincroniza();else if(pendente){clearTimeout(tm);envia(true)}});
+window.addEventListener('online',()=>sincroniza());
+inicia();
+})();
