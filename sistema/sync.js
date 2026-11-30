@@ -95,6 +95,7 @@ async function conecta(chave){tok=chave.trim();parado=false;etag='';pronto=false
   return {erro:'Não consegui falar com o GitHub agora. Confira a internet e tente de novo.'}}}
 function cancela(){if(!decidindo)return;decidindo=false;tok=ls.get(TK);gid=ls.get(GK);pronto=true;st(tok&&gid?'☁️ Salvo online':'☁️ Salvar online')}
 
+function qrLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='sistema/qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 /* painel */
 let pn=null;
 function fecha(){cancela();if(pn){pn.remove();pn=null}}
@@ -110,10 +111,20 @@ function painel(msg){tira();pn=document.createElement('div');
  h('h3','☁️ Progresso online','margin:0');
  if(msg)h('div',msg,'padding:10px 12px;border-radius:10px;background:var(--acc2);color:var(--ink)');
  if(tok&&gid&&!parado){
-  h('div','Conectado ao GitHub. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
+  h('div','Conectado. Tudo o que você faz é salvo sozinho, sem precisar clicar. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
+  const cel=bt('📲 Entrar no celular sem digitar','g',async()=>{cel.remove();
+   const lk=location.origin+location.pathname+'#entrar='+btoa(JSON.stringify({k:tok,p:ls.get('itinerario_priv')||undefined})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+   h('div','Aponte a câmera do celular para o código. Ele abre o site já conectado e com os simulados liberados.');
+   const qd=h('div','⏳','display:flex;justify-content:center;background:#fff;padding:12px;border-radius:12px;max-width:260px;margin:0 auto;width:100%');
+   try{await qrLib();const q=qrcode(0,'M');q.addData(lk);q.make();qd.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});const sv=qd.querySelector('svg');if(sv){sv.style.width='100%';sv.style.height='auto'}}
+   catch(e){qd.textContent='Não consegui gerar o código. Use o botão Copiar link.'}
+   const l3=linha();const cp=bt('Copiar link','',async()=>{try{await navigator.clipboard.writeText(lk);cp.textContent='✅ Copiado'}catch(e){cp.textContent='Não deu para copiar'}});l3.append(cp);
+   h('div','⚠️ Esse código e esse link entram na sua conta. Não mande para ninguém.','font-size:13px;color:var(--mut)')});
+  bx.appendChild(cel);
   const l=linha();l.append(bt('Sincronizar agora','p',async()=>{fecha();await sincroniza()}),bt('Desconectar este aparelho','',()=>{tok='';gid='';ls.set(TK,'');ls.set(GK,'');pronto=true;pendente=false;clearTimeout(tm);st('☁️ Salvar online');painel('Este aparelho saiu. O progresso continua salvo nele e no online.')}),bt('Fechar','',fecha));
   return}
- h('div','Seu progresso fica igual no PC e no celular. A chave só dá acesso aos gists da sua conta.');
+ h('div','Você faz isso uma vez só. Depois tudo salva sozinho, e o celular entra por um código, sem digitar.');
+ h('div','A chave é necessária porque o site é público: ela garante que só você salva no seu progresso. Ela só dá acesso aos gists da sua conta.','font-size:13px;color:var(--mut)');
  const a=h('a','Criar chave no GitHub');a.href=CRIAR;a.target='_blank';a.rel='noopener';a.className='b';a.style.cssText='text-align:center;text-decoration:none;display:block';
  const inp=h('input');inp.type='password';inp.placeholder='Cole a chave aqui (começa com ghp_)';inp.autocomplete='off';inp.style.width='100%';
  const l=linha();const ir=bt('Conectar','p',async()=>{const v=inp.value.trim();if(!v){inp.focus();return}ir.disabled=true;ir.textContent='Conectando…';
