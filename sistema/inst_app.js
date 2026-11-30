@@ -4,7 +4,8 @@ let I=[],P=[];window.__instRecarrega=()=>{const o=window.INST||{};I=o.q||[];P=o.
 S.inst=S.inst||{};
 const F={m:'',st:'',pg:0,b:''},LT={C:'Certo',E:'Errado'};
 const R=x=>S.inst[x.id]!=null,OK=x=>R(x)&&x.g&&S.inst[x.id]===x.g,ER=x=>R(x)&&x.g&&S.inst[x.id]!==x.g;
-const est=(x,k)=>k==='nao'?!R(x):k==='fei'?R(x):k==='ok'?OK(x):ER(x);
+const NOTA=x=>!!(x.ec&&x.ev&&x.ev!==x.g);
+const est=(x,k)=>k==='nota'?NOTA(x):k==='nao'?!R(x):k==='fei'?R(x):k==='ok'?OK(x):ER(x);
 function fil(){const q=F.b.trim().toLowerCase();return I.filter(x=>(!F.m||x.m===F.m)&&(!q||x.t.toLowerCase().includes(q)||(x.x!=null&&(P[x.x]||'').toLowerCase().includes(q)))&&(!F.st||window.PIN.has(x.id)||est(x,F.st)))}
 window.instSet=(k,v)=>{window.PIN.clear();F[k]=v;F.pg=0;render()};
 window.instPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
@@ -16,14 +17,14 @@ function card(x){const r=S.inst[x.id];
  const tx=x.x!=null?`<details><summary>📖 Ler o texto</summary><div class="txt">${esc(P[x.x]||'')}</div></details>`:'';
  const meta=`<div class="meta"><span class="tag">${esc(x.m)}</span><span>Instituto Diplomacia · questão ${x.n}${x.d?' · discursiva':''}</span></div>`;
  if(x.d)return`<div class="q inst-q">${meta}${tx}<div class="txt">${esc(x.t)}</div></div>`;
- const fb=r?`<div class="fb ${r===x.g?'ok':'bad'}"><b>${r===x.g?'✔ Você acertou.':'✘ Você errou.'} Gabarito: ${LT[x.g]}.</b>${x.e?(x.ec?'<div class="eq-lbl" style="margin:6px 0 2px">Explicação feita por Claude (não oficial)</div>':'')+esc(x.e):''}</div>`:'';
+ const fb=r?`<div class="fb ${r===x.g?'ok':'bad'}"><b>${r===x.g?'✔ Você acertou.':'✘ Você errou.'} Gabarito: ${LT[x.g]}.</b>${x.e?(x.ec?(NOTA(x)?`<div class="eq-lbl" style="margin:6px 0 2px">📝 Nota do Claude (não oficial): eu marcaria ${LT[x.ev]}</div>`:'<div class="eq-lbl" style="margin:6px 0 2px">Explicação feita por Claude (não oficial)</div>'):'')+esc(x.e):''}</div>`:'';
  return`<div class="q inst-q" id="i${x.id}">${meta}${tx}<div class="txt">${esc(x.t)}</div>
  <div class="ans"><button class="b ${r==='C'?'sel':''}" title="Clique de novo para desmarcar" onclick="instResp('${x.id}','C')">Certo</button><button class="b ${r==='E'?'sel':''}" title="Clique de novo para desmarcar" onclick="instResp('${x.id}','E')">Errado</button></div>${fb}</div>`}
 function pagina(){const L=fil(),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);
- const B0=I.filter(x=>!F.m||x.m===F.m),cnt={'':B0.length,fei:B0.filter(R).length,ok:B0.filter(OK).length,err:B0.filter(ER).length,nao:B0.filter(x=>!R(x)).length};
+ const B0=I.filter(x=>!F.m||x.m===F.m),cnt={'':B0.length,fei:B0.filter(R).length,ok:B0.filter(OK).length,err:B0.filter(ER).length,nao:B0.filter(x=>!R(x)).length,nota:B0.filter(NOTA).length};
  const ce=B0.filter(x=>R(x)&&x.g),ac=ce.filter(OK).length,ms=[...new Set(I.map(x=>x.m))];
  const o=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`;
- const chips=[['','Todos'],['fei','✋ Marcados'],['ok','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos']].map(([k,t])=>`<button class="b${F.st===k?' on':''}" style="${F.st===k?'outline:2px solid var(--gold);font-weight:700':''}" onclick="instSet('st','${k}')">${t} (${cnt[k]})</button>`).join('');
+ const chips=[['','Todos'],['fei','✋ Marcados'],['ok','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['nota','📝 Com nota do Claude']].map(([k,t])=>`<button class="b${F.st===k?' on':''}" style="${F.st===k?'outline:2px solid var(--gold);font-weight:700':''}" onclick="instSet('st','${k}')">${t} (${cnt[k]})</button>`).join('');
  app.innerHTML=`<h1>Simulados do Instituto</h1><p class="sub">${L.length} itens · ${cnt.fei} respondidos${ce.length?` · ${ac} certos de ${ce.length}`:''}</p>
  <div class="card" style="margin-bottom:16px"><div class="bar" style="margin:0"><select onchange="instSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,m,F.m)).join('')}</select>
  <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="instSet('b',this.value)" style="flex:1;min-width:160px"></div>
