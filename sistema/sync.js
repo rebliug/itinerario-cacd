@@ -72,7 +72,7 @@ window.__ghAgora=sincroniza;
 window.__ghSync=()=>{if(aplicando||!pronto)return;S._t=Date.now();if(tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
 
 async function inicia(){
- if(!tok){st('☁️ Salvar online');return}
+ if(!tok){st('☁️ Ativar salvamento online');return}
  st('⏳ Conectando…');
  try{if(!gid){gid=await acha();ls.set(GK,gid)}
   if(!gid){await cria();pronto=true;st('☁️ Salvo online');return}
@@ -94,7 +94,7 @@ async function conecta(chave){tok=chave.trim();parado=false;etag='';pronto=false
   if(e&&e.code===401)return {erro:'Essa chave não funcionou. Confira se copiou inteira.'};
   if(e&&e.code===403)return {erro:'Essa chave não tem permissão de gist. Crie outra pelo botão abaixo.'};
   return {erro:'Não consegui falar com o GitHub agora. Confira a internet e tente de novo.'}}}
-function cancela(){if(!decidindo)return;decidindo=false;tok=ls.get(TK);gid=ls.get(GK);pronto=true;st(tok&&gid?'☁️ Salvo online':'☁️ Salvar online')}
+function cancela(){if(!decidindo)return;decidindo=false;tok=ls.get(TK);gid=ls.get(GK);pronto=true;st(tok&&gid?'☁️ Salvo online':'☁️ Ativar salvamento online')}
 
 function qrLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=DIR+'qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 /* painel */
@@ -122,7 +122,7 @@ function painel(msg){tira();pn=document.createElement('div');
    const l3=linha();const cp=bt('Copiar link','',async()=>{try{await navigator.clipboard.writeText(lk);cp.textContent='✅ Copiado'}catch(e){cp.textContent='Não deu para copiar'}});l3.append(cp);
    h('div','⚠️ Esse código e esse link entram na sua conta. Não mande para ninguém.','font-size:13px;color:var(--mut)')});
   bx.appendChild(cel);
-  const l=linha();l.append(bt('Sincronizar agora','p',async()=>{fecha();await sincroniza()}),bt('Desconectar este aparelho','',()=>{tok='';gid='';ls.set(TK,'');ls.set(GK,'');pronto=true;pendente=false;clearTimeout(tm);st('☁️ Salvar online');painel('Este aparelho saiu. O progresso continua salvo nele e no online.')}),bt('Fechar','',fecha));
+  const l=linha();l.append(bt('Sincronizar agora','p',async()=>{fecha();await sincroniza()}),bt('Desconectar este aparelho','',()=>{tok='';gid='';ls.set(TK,'');ls.set(GK,'');pronto=true;pendente=false;clearTimeout(tm);st('☁️ Ativar salvamento online');painel('Este aparelho saiu. O progresso continua salvo nele e no online.')}),bt('Fechar','',fecha));
   return}
  h('div','Você faz isso uma vez só. Depois tudo salva sozinho, e o celular entra por um código, sem digitar.');
  h('div','A chave é necessária porque o site é público: ela garante que só você salva no seu progresso. Ela só dá acesso aos gists da sua conta.','font-size:13px;color:var(--mut)');
