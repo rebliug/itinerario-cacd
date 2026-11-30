@@ -1,6 +1,6 @@
 /* Versão site: esconde o que fica só no PC e avisa quando falta uma imagem */
 (function(){
-const SO_PC=new Set(['aulas','provas','vcpa','ssol']);
+const SO_PC=new Set(['provas','vcpa']);
 const s1=window.side;
 window.side=function(){s1.apply(this,arguments);document.querySelectorAll('#side button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('(\w+)'/);if(m&&SO_PC.has(m[1]))b.remove()})};
 try{window.side()}catch(e){}
