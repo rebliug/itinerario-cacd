@@ -52,7 +52,7 @@ async function envia(keep){if(!tok||!gid||parado)return;if(ocupado){denovo=true;
   ultEnvio=ultSync=Date.now();if(S._t===t0)pendente=false;st(pendente?'✏️ Salvando em instantes':'☁️ Salvo online')}
  catch(e){falhou(e)}
  finally{ocupado=false;if(denovo||pendente){denovo=false;if(pendente)agenda()}}}
-function agenda(){clearTimeout(tm);tm=setTimeout(()=>envia(),Math.max(4000,15000-(Date.now()-ultEnvio)))}
+function agenda(){clearTimeout(tm);tm=setTimeout(()=>envia(),Math.max(2000,10000-(Date.now()-ultEnvio)))}
 
 function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Chave do GitHub recusada: toque aqui')}
  else if(e&&e.code===403&&!pronto){parado=true;st('⚠️ A chave não tem permissão de gist: toque aqui')}
@@ -112,7 +112,7 @@ function painel(msg){tira();pn=document.createElement('div');
  h('h3','☁️ Progresso online','margin:0');
  if(msg)h('div',msg,'padding:10px 12px;border-radius:10px;background:var(--acc2);color:var(--ink)');
  if(tok&&gid&&!parado){
-  h('div','Conectado. Tudo o que você faz é salvo sozinho, sem precisar clicar. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
+  h('div','✅ Conectado. A sincronização é automática: o que você faz aqui sobe em poucos segundos, e o que fizer em outro aparelho aparece aqui em até 20 segundos, ou na hora em que você volta para esta tela. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
   const cel=bt('📲 Entrar no celular sem digitar','g',async()=>{cel.remove();
    const lk=(location.protocol==='file:'?SITE:location.origin+location.pathname)+'#entrar='+btoa(JSON.stringify({k:tok,p:ls.get('itinerario_priv')||undefined})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
    h('div','Aponte a câmera do celular para o código. Ele abre o site já conectado e com os simulados liberados.');
@@ -122,7 +122,7 @@ function painel(msg){tira();pn=document.createElement('div');
    const l3=linha();const cp=bt('Copiar link','',async()=>{try{await navigator.clipboard.writeText(lk);cp.textContent='✅ Copiado'}catch(e){cp.textContent='Não deu para copiar'}});l3.append(cp);
    h('div','⚠️ Esse código e esse link entram na sua conta. Não mande para ninguém.','font-size:13px;color:var(--mut)')});
   bx.appendChild(cel);
-  const l=linha();l.append(bt('Sincronizar agora','p',async()=>{fecha();await sincroniza()}),bt('Desconectar este aparelho','',()=>{tok='';gid='';ls.set(TK,'');ls.set(GK,'');pronto=true;pendente=false;clearTimeout(tm);st('☁️ Ativar salvamento online');painel('Este aparelho saiu. O progresso continua salvo nele e no online.')}),bt('Fechar','',fecha));
+  const l=linha();l.append(bt('Desconectar este aparelho','',()=>{tok='';gid='';ls.set(TK,'');ls.set(GK,'');pronto=true;pendente=false;clearTimeout(tm);st('☁️ Ativar salvamento online');painel('Este aparelho saiu. O progresso continua salvo nele e no online.')}),bt('Fechar','',fecha));
   return}
  h('div','Você faz isso uma vez só. Depois tudo salva sozinho, e o celular entra por um código, sem digitar.');
  h('div','A chave é necessária porque o site é público: ela garante que só você salva no seu progresso. Ela só dá acesso aos gists da sua conta.','font-size:13px;color:var(--mut)');
@@ -156,7 +156,8 @@ function escolhe(c){painel();const bx=pn.firstChild;bx.innerHTML='';
  b1.className='b';bx.append(b0,b1,b2)}
 
 /* mantém em dia */
-setInterval(()=>{if(document.visibilityState==='visible')sincroniza()},60000);
+setInterval(()=>{if(document.visibilityState==='visible')sincroniza()},20000);
+window.addEventListener('focus',()=>sincroniza());
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincroniza();else if(pendente){clearTimeout(tm);envia(true)}});
 window.addEventListener('online',()=>sincroniza());
 inicia();
