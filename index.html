@@ -182,7 +182,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['salvas','⭐','Questões salvas'],['flash','🧠','Flashcards'],['discursivas','✍️','Redação e discursivas']]],
+const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Simulados do Instituto'],['salvas','⭐','Questões salvas'],['flash','🧠','Flashcards'],['discursivas','✍️','Redação e discursivas']]],
  ['Prática',[['simulado','⏱️','Simulados'],['erros','❌','Caderno de erros']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
  ['Planejamento',[['agenda','🗓️','Agenda'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
@@ -564,6 +564,7 @@ side();render();
 <script src="sistema/videos_cpa.js"></script>
 <script src="sistema/ssol_app.js"></script>
 <script src="sistema/aulas_pg.js"></script>
+<script src="sistema/inst_app.js"></script>
 <script src="sistema/acesso.js"></script>
 <script src="sistema/privado.js"></script>
 <script src="sistema/web.js"></script>
