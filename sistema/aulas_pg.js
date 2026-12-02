@@ -14,14 +14,14 @@ const pcss=document.createElement('style');pcss.textContent=`#ytPlayer{position:
 #ytPlayer .yt-ft a{color:var(--mut);font-size:13px}
 body.yt-on{overflow:hidden}
 @media(max-width:760px){#ytPlayer{padding:0;align-items:center}#ytPlayer .yt-box{border-radius:0}}`;document.head.appendChild(pcss);
-window.__ytFecha=()=>{const at=window.__ytAtual;if(at&&window.__vtTick)window.__vtTick(at.k,at.t,at.d,true);window.__ytAtual=null;const o=document.getElementById('ytPlayer');if(o)o.remove();document.body.classList.remove('yt-on')};
+window.__ytFecha=()=>{const at=window.__ytAtual;if(at&&at.tocou&&window.__vtTick)window.__vtTick(at.k,at.t,at.d,true);window.__ytAtual=null;const o=document.getElementById('ytPlayer');if(o)o.remove();document.body.classList.remove('yt-on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')__ytFecha()});
 window.__ytVer=i=>{const v=LV[i];if(!v)return;const id=vid(v.u);__ytFecha();const vk=v.k||('yt:'+id),vr=window.__vtGet&&window.__vtGet(vk);window.__ytAtual={k:vk,t:vr?vr.t:0,d:vr?vr.d:0};
  const o=document.createElement('div');o.id='ytPlayer';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',v.t);
  o.innerHTML=`<div class="yt-box"><div class="yt-hd"><b>${esc(v.t)}</b><button class="b" type="button" onclick="__ytFecha()">✕ Fechar</button></div>
- <div class="yt-v">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" onload="try{this.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
+ <div class="yt-v">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
  <div class="yt-ft">${v.k?`<label><input type="checkbox" ${vistaK(v.k)?'checked':''} onchange="__ytMarca('${cod(v.k)}',this.checked)"> marcar como vista</label>`:'<span></span>'}<a href="${esc(v.u)}" target="_blank" rel="noopener">O vídeo não abriu aqui? Abrir no YouTube</a></div></div>`;
- o.onclick=e=>{if(e.target===o)__ytFecha()};document.body.appendChild(o);document.body.classList.add('yt-on');o.querySelector('.yt-hd button').focus()};
+ o.onclick=e=>{if(e.target===o)__ytFecha()};document.body.appendChild(o);document.body.classList.add('yt-on');const fr=o.querySelector('iframe');if(fr&&window.__ytOuvir)__ytOuvir(fr);o.querySelector('.yt-hd button').focus()};
 const busca=(ph)=>`<div class="bar" style="margin-top:8px"><input id="aq" placeholder="${ph}" value="${esc(AQ)}" oninput="AQ=this.value;render();const e=document.getElementById('aq');e.focus();e.setSelectionRange(e.value.length,e.value.length)" style="width:280px;max-width:100%"></div>`;
 const vista=k=>`<td style="white-space:nowrap"><label><input type="checkbox" ${vistaK(k)?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked)"> vista</label></td>`;
 const SEP='\n',chaves=k=>String(k).split(SEP).filter(Boolean),vistaK=k=>chaves(k).some(x=>S.aulaOk[x]);

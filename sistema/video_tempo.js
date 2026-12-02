@@ -4,25 +4,52 @@ const ks=k=>String(k).split('\n').filter(Boolean);
 const hm=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):m+':'+p(x)};
 window.__vtHm=hm;
 window.__vtGet=k=>{try{const v=S.vt||{};let b=null;for(const x of ks(k)){const r=v[x];if(r&&(!b||(r.ts||0)>(b.ts||0)))b=r}return b&&b.t>=5?b:null}catch(e){return null}};
-window.__vtSet=(k,t,d)=>{try{if(!S.vt)S.vt={};t=Math.floor(t||0);d=Math.floor(d||0);
+/* lento: grava neste aparelho na hora e manda para a internet junto com o próximo envio (até 30 s) */
+const grava=lento=>{window.__ghLento=!!lento;try{save()}catch(e){}finally{window.__ghLento=false}};
+window.__vtSet=(k,t,d,lento)=>{try{if(!S.vt)S.vt={};t=Math.floor(t||0);d=Math.floor(d||0);
  const fim=d>60&&t>=d-15,r={t:fim?0:t,d,ts:Date.now()};if(fim)r.ok=1;
  for(const x of ks(k))S.vt[x]=r;if(fim&&S.aulaOk)for(const x of ks(k))S.aulaOk[x]=true;
- save()}catch(e){}};
-/* contagem a cada ~15 s, para não encher a internet */
+ grava(lento&&!fim)}catch(e){}};
+/* durante o vídeo, grava a cada 15 s; ao pausar, fechar ou sair da página, grava na hora */
 const ult={};
-window.__vtTick=(k,t,d,forca)=>{const a=ult[k]||0,agora=Date.now();if(!forca&&agora-a<15000)return;if(t<5&&!forca)return;ult[k]=agora;window.__vtSet(k,t,d)};
-/* vídeos locais do PC: qualquer <video> com data-vk (ou o nome do arquivo) */
+window.__vtTick=(k,t,d,forca)=>{if(!k)return;const agora=Date.now(),u=ult[k]||(ult[k]={l:0,t:-1});
+ if(!forca&&(agora-u.l<15000||t<5))return;
+ if(forca&&Math.abs(t-u.t)<1)return;
+ u.l=agora;u.t=t;window.__vtSet(k,t,d,!forca)};
+
+/* vídeos do computador (app do PC): qualquer <video> com data-vk (ou o nome do arquivo) */
 const chave=v=>v.dataset.vk||('v:'+decodeURIComponent((v.currentSrc||v.src||'').split('?')[0].split('/').pop()));
-document.addEventListener('loadedmetadata',e=>{const v=e.target;if(!v||v.tagName!=='VIDEO'||v.dataset.vtOk)return;v.dataset.vtOk='1';
- const r=window.__vtGet(chave(v));if(r&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(x){}}},true);
-document.addEventListener('timeupdate',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk)window.__vtTick(chave(v),v.currentTime,v.duration)},true);
-['pause','ended'].forEach(n=>document.addEventListener(n,e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk)window.__vtTick(chave(v),v.currentTime,v.duration,true)},true));
-/* vídeos do YouTube no site: o player manda o minuto atual por mensagem */
+const tocou=v=>v.played&&v.played.length>0;
+document.addEventListener('loadedmetadata',e=>{const v=e.target;if(!v||v.tagName!=='VIDEO'||v.dataset.vtOk)return;v.dataset.vtOk='1';v.dataset.vtAt=String(Date.now());
+ const r=window.__vtGet(chave(v));if(r&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(x){}}
+ if(window.__ghAgora)window.__ghAgora()},true);
+document.addEventListener('timeupdate',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk&&!v.paused)window.__vtTick(chave(v),v.currentTime,v.duration)},true);
+['pause','ended'].forEach(n=>document.addEventListener(n,e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk&&tocou(v))window.__vtTick(chave(v),v.currentTime,v.duration,true)},true));
+
+/* vídeos do YouTube no site: o player avisa o minuto atual por mensagem */
 window.__ytAtual=null;
-window.addEventListener('message',e=>{if(!/youtube(-nocookie)?\.com$/.test(String(e.origin).replace(/^https?:\/\//,'')))return;
- let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}
- const i=d&&d.info;if(!i||!window.__ytAtual||typeof i.currentTime!=='number')return;
- const a=window.__ytAtual;a.t=i.currentTime;if(i.duration)a.d=i.duration;
- if(i.playerState===1)window.__vtTick(a.k,a.t,a.d);else if(i.playerState===2||i.playerState===0)window.__vtTick(a.k,a.t,a.d,true)});
-window.addEventListener('pagehide',()=>{const a=window.__ytAtual;if(a)window.__vtTick(a.k,a.t,a.d,true)});
+window.__ytOuvir=fr=>{const a=window.__ytAtual;if(!a||!fr)return;a.ifr=fr;a.aberto=Date.now();a.ok=false;let n=0;
+ const chama=()=>{if(window.__ytAtual!==a||a.ok||n++>40)return;try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}setTimeout(chama,500)};
+ fr.addEventListener('load',()=>{n=0;chama()});chama();
+ if(window.__ghAgora)window.__ghAgora()};
+window.addEventListener('message',e=>{const a=window.__ytAtual;if(!a||!a.ifr||e.source!==a.ifr.contentWindow)return;
+ let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}if(!d||typeof d!=='object')return;a.ok=true;
+ let i=d.info;if(d.event==='onStateChange'&&typeof i==='number')i={playerState:i};if(!i||typeof i!=='object')return;
+ if(typeof i.duration==='number'&&i.duration>0)a.d=i.duration;
+ if(typeof i.currentTime==='number')a.t=i.currentTime;
+ if(typeof i.playerState==='number'&&i.playerState!==a.st){a.st=i.playerState;if(a.st===1)a.tocou=true;else if((a.st===2||a.st===0)&&a.tocou)window.__vtTick(a.k,a.t,a.d,true)}
+ if(a.st===1)window.__vtTick(a.k,a.t,a.d)});
+
+/* trocou de app, bloqueou a tela ou fechou a aba: grava o minuto antes de sair */
+const salvaTudo=()=>{const a=window.__ytAtual;if(a&&a.tocou)window.__vtTick(a.k,a.t,a.d,true);
+ document.querySelectorAll('video[data-vt-ok]').forEach(v=>{if(tocou(v))window.__vtTick(chave(v),v.currentTime,v.duration,true)})};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')salvaTudo()});
+window.addEventListener('pagehide',salvaTudo);
+
+/* chegou o minuto de outro aparelho logo depois de abrir o vídeo: pula para lá */
+window.addEventListener('progresso-sync',()=>{const ag=Date.now(),a=window.__ytAtual;
+ if(a&&a.ifr&&ag-(a.aberto||0)<30000){const r=window.__vtGet(a.k);if(r&&r.t>(a.t||0)+5){a.t=r.t;
+  try{a.ifr.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[r.t,true],id:1,channel:'widget'}),'*')}catch(e){}}}
+ document.querySelectorAll('video[data-vt-ok]').forEach(v=>{if(ag-(+v.dataset.vtAt||0)>30000)return;const r=window.__vtGet(chave(v));
+  if(r&&r.t>v.currentTime+5&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(e){}}})});
 })();
