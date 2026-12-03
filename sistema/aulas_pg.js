@@ -52,4 +52,11 @@ window.EXTRA.aulas=function(){LV=[];const AI=window.AULAS_INST||[],CN=window.YT_
  <div class="aulas-cursos">${AI.map((c,i)=>{const com=c.aulas.filter(a=>a.u),f=com.filter(a=>vistaK(kaula(a.u))).length,sem=c.aulas.length-com.length;
   return`<button type="button" class="card aulas-curso" onclick="AC=${i};AQ='';render()"><b>${esc(c.nome)}</b><span class="sub">${com.length} vídeos${sem?` · ${sem} só no site do curso`:''}</span>${prog(f,com.length)}</button>`}).join('')}
  <button type="button" class="card aulas-curso" onclick="AC='canal';AQ='';render()"><b>Canal do Instituto Diplomacia</b><span class="sub">${CN.length} vídeos públicos</span></button></div>`};
+/* Painel: a última aula começada e não terminada */
+function painelAula(){if(document.getElementById('painelAula'))return;const hero=document.querySelector('#app > .hero');if(!hero)return;
+ const AI=window.AULAS_INST||[];let x=null;
+ AI.forEach(c=>c.aulas.forEach(a=>{if(!a.u)return;const k=kaula(a.u),r=window.__vtGet&&window.__vtGet(k);if(r&&!vistaK(k)&&(!x||(r.ts||0)>(x.r.ts||0)))x={c,a,k,r}}));
+ if(!x)return;LV=[];const pc=x.r.d?Math.min(100,Math.round(x.r.t/x.r.d*100)):0;
+ hero.insertAdjacentHTML('afterend',`<div class="card aula-cont painel-aula" id="painelAula"><span class="painel-aula-l">Continuar assistindo</span><b>Aula ${x.a.n} · ${esc(x.a.t)}</b><span class="sub">${esc(x.c.nome)}</span><div class="meter"><i style="width:${pc}%"></i></div>${bot(x.a.u,`Aula ${x.a.n} · ${x.a.t}`,x.k)}</div>`)}
+const rp=window.render;window.render=function(){const o=rp.apply(this,arguments);try{if(page==='inicio'&&window.__privOk)painelAula()}catch(e){}return o};
 })();
