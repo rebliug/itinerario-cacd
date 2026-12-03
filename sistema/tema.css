@@ -231,3 +231,16 @@ h1.aulas-h{font-size:24px;margin:6px 0 8px}
  .aula-a{grid-column:2;justify-content:space-between}
  .aula-a .b{min-height:40px}
 }
+
+/* ---------- painel ---------- */
+.painel-aula{margin-top:14px;border-left:4px solid var(--ipe)}
+.painel-aula-l{font-size:13px;font-weight:650;color:var(--acc)}
+.painel-aula .sub{margin:0;font-size:13px}
+@media(max-width:760px){
+ .grid:has(>.tool){grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .tool{flex-direction:row;align-items:center;gap:10px;padding:12px;min-height:64px}
+ .tool .ic{flex:none;width:36px;height:36px;margin:0;font-size:18px;border-radius:10px}
+ .tool b{font-size:14px;line-height:1.25;margin:0}
+ .tool small{display:none}
+}
+@media(max-width:760px){:root .hero .bar>.b{flex:1 1 40%}}
