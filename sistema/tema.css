@@ -244,3 +244,5 @@ h1.aulas-h{font-size:24px;margin:6px 0 8px}
  .tool small{display:none}
 }
 @media(max-width:760px){:root .hero .bar>.b{flex:1 1 40%}}
+
+@media(max-width:760px){body.digitando #abas{display:none}body.digitando main{padding-bottom:24px}}

@@ -97,6 +97,20 @@ function desenhaAbas(){const nomes={};
   +`<button type="button" data-menu="1" class="${L.includes(page)?'':'on'}" aria-label="Abrir o menu completo"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG.menu}</svg>Menu</button>`}
 abas.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.menu){abreGaveta();return}fechaGaveta();go(b.dataset.p)};
 const s1=window.side;window.side=function(){const r=s1.apply(this,arguments);desenhaAbas();return r};
-const r1=window.render;window.render=function(){const r=r1.apply(this,arguments);desenhaAbas();return r};
+/* antes de redesenhar a página, fecha o teclado (no iPhone, trocar o campo em foco desloca a tela) */
+const campo=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!/^(checkbox|radio|button|submit|range|file)$/i.test(el.type||'');
+const r1=window.render;window.render=function(){const ae=document.activeElement,ap=document.getElementById('app');if(campo(ae)&&ap&&ap.contains(ae))ae.blur();const r=r1.apply(this,arguments);desenhaAbas();return r};
+/* teclado aberto: esconde as abas de baixo; teclado fechado: confere se o iPhone deixou a tela deslocada */
+document.addEventListener('focusin',e=>{if(campo(e.target))document.body.classList.add('digitando')});
+document.addEventListener('focusout',()=>setTimeout(()=>{if(!campo(document.activeElement)){document.body.classList.remove('digitando');realinha(true)}},150));
+const VV=window.visualViewport,topoEl=topo;
+function realinha(forca){if(!VV||!MQ.matches)return;
+ if(campo(document.activeElement)||Math.abs((VV.scale||1)-1)>.01){abas.style.transform='';if(topoEl)topoEl.style.transform='';return}
+ const off=Math.round(VV.offsetTop),fundo=Math.round(VV.offsetTop+VV.height-innerHeight);
+ if(forca&&(off>1||fundo>1))try{window.scrollTo(window.scrollX,window.scrollY)}catch(e){}
+ /* se mesmo assim ficou deslocada, puxa as barras para a parte visível */
+ const off2=Math.round(VV.offsetTop),fundo2=Math.round(VV.offsetTop+VV.height-innerHeight);
+ abas.style.transform=fundo2>1?`translateY(${fundo2}px)`:'';if(topoEl)topoEl.style.transform=off2>1?`translateY(${off2}px)`:''}
+if(VV){let tv=null;const v=()=>{clearTimeout(tv);tv=setTimeout(()=>realinha(true),120)};VV.addEventListener('resize',v);VV.addEventListener('scroll',v);addEventListener('scroll',()=>realinha(false),{passive:true})}
 titulo();encaixa();desenhaAbas();
 })();

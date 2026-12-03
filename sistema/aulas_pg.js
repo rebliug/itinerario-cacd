@@ -22,26 +22,28 @@ window.__ytVer=i=>{const v=LV[i];if(!v)return;const id=vid(v.u);__ytFecha();cons
  <div class="yt-v">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
  <div class="yt-ft">${v.k?`<label><input type="checkbox" ${vistaK(v.k)?'checked':''} onchange="__ytMarca('${cod(v.k)}',this.checked)"> marcar como vista</label>`:'<span></span>'}<a href="${esc(v.u)}" target="_blank" rel="noopener">O vídeo não abriu aqui? Abrir no YouTube</a></div></div>`;
  o.onclick=e=>{if(e.target===o)__ytFecha()};document.body.appendChild(o);document.body.classList.add('yt-on');const fr=o.querySelector('iframe');if(fr&&window.__ytOuvir)__ytOuvir(fr);o.querySelector('.yt-hd button').focus()};
-const busca=(ph)=>`<div class="bar" style="margin-top:8px"><input id="aq" placeholder="${ph}" value="${esc(AQ)}" oninput="AQ=this.value;render();const e=document.getElementById('aq');e.focus();e.setSelectionRange(e.value.length,e.value.length)" style="width:280px;max-width:100%"></div>`;
+const busca=(ph)=>`<div class="bar" style="margin-top:8px"><input id="aq" placeholder="${ph}" value="${esc(AQ)}" oninput="AQ=this.value;window.__aulasFiltra&&__aulasFiltra()" style="width:280px;max-width:100%"></div>`;
 const vista=k=>`<td style="white-space:nowrap"><label><input type="checkbox" ${vistaK(k)?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked)"> vista</label></td>`;
 const SEP='\n',chaves=k=>String(k).split(SEP).filter(Boolean),vistaK=k=>chaves(k).some(x=>S.aulaOk[x]);
 window.__ytMarca=(k,v)=>{for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaOk[x]=true;else delete S.aulaOk[x]}save();render()};
 let MAPA=null;const mapa=()=>{if(MAPA)return MAPA;MAPA={};const Y=window.YT||{};for(const f in Y){const id=vid(Y[f]);if(id)(MAPA[id]=MAPA[id]||[]).push(f)}return MAPA};
 const kaula=u=>{const id=vid(u);return['yt:'+id,...(mapa()[id]||[])].join(SEP)};
 window.EXTRA=window.EXTRA||{};
-window.EXTRA.aulas=function(){LV=[];const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],q=String(AQ||'').toLowerCase();
+window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],qq=()=>String(AQ||'').toLowerCase();
+ /* a busca só troca a lista (sem redesenhar a página), para o teclado do iPhone não bagunçar a tela */
+ const liga=f=>{window.__aulasFiltra=()=>{const el=document.getElementById('aulasLista');if(el)el.innerHTML=f()};return`<div class="aulas-lista" id="aulasLista">${f()}</div>`};
  const vt=k=>window.__vtGet?window.__vtGet(k):null,hm=window.__vtHm||(x=>x);
  const prog=(f,t)=>`<div class="aulas-prog"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${f}"><i style="width:${t?Math.round(f/t*100):0}%"></i></div><span>${f}/${t} vistas</span></div>`;
  const linha=(n,tt,u,k)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
   const v=vistaK(k),r=vt(k);
   return`<div class="aula${v?' vista':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${esc(tt)}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
   <span class="aula-a">${bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked)"> vista</label></span></div>`};
- if(AC==='canal'){const L=CN.filter(x=>x.t.toLowerCase().includes(q));
+ if(AC==='canal'){
   app.innerHTML=`<div class="bar"><button class="b" onclick="AC=null;AQ='';render()">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
-  <div class="aulas-lista">${L.map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>'}</div>`;return}
- if(AC!==null&&AI[AC]){const c=AI[AC],L=c.aulas.filter(a=>a.t.toLowerCase().includes(q)),com=c.aulas.filter(a=>a.u),f=com.filter(a=>vistaK(kaula(a.u))).length;
+  ${liga(()=>CN.filter(x=>x.t.toLowerCase().includes(qq())).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
+ if(AC!==null&&AI[AC]){const c=AI[AC],com=c.aulas.filter(a=>a.u),f=com.filter(a=>vistaK(kaula(a.u))).length;
   app.innerHTML=`<div class="bar"><button class="b" onclick="AC=null;AQ='';render()">‹ Voltar</button></div><h1 class="aulas-h">${esc(c.nome)}</h1>${prog(f,com.length)}${busca('Buscar aula...')}
-  <div class="aulas-lista">${L.map(a=>linha(a.n,a.t,a.u,a.u?kaula(a.u):'')).join('')||'<p class="empty">Nenhuma aula com esse nome.</p>'}</div>`;return}
+  ${liga(()=>c.aulas.filter(a=>a.t.toLowerCase().includes(qq())).map(a=>linha(a.n,a.t,a.u,a.u?kaula(a.u):'')).join('')||'<p class="empty">Nenhuma aula com esse nome.</p>')}`;return}
  const tot=AI.reduce((n,c)=>n+c.aulas.filter(a=>a.u).length,0);
  /* aulas começadas e não terminadas, da mais recente para a mais antiga */
  const cont=[],visto=new Set();AI.forEach(c=>c.aulas.forEach(a=>{if(!a.u)return;const id=vid(a.u);if(visto.has(id))return;const k=kaula(a.u),r=vt(k);if(r&&!vistaK(k)){visto.add(id);cont.push({c,a,k,r})}}));
