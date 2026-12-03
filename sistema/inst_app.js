@@ -19,18 +19,19 @@ function card(x){const r=S.inst[x.id];
  if(x.d)return`<div class="q inst-q">${meta}${tx}<div class="txt">${esc(x.t)}</div></div>`;
  const fb=r?`<div class="fb ${r===x.g?'ok':'bad'}"><b>${r===x.g?'✔ Você acertou.':'✘ Você errou.'} Gabarito: ${LT[x.g]}.</b>${x.rv?'<div class="eq-lbl" style="margin:6px 0 2px;color:#b45309">⚠️ Gabarito em revisão: o gabarito desta matéria veio embaralhado no arquivo. Até a conferência no site do Instituto, confie mais na explicação abaixo.</div>':''}${x.e?(x.ec?(NOTA(x)?`<div class="eq-lbl" style="margin:6px 0 2px">📝 Nota do Claude (não oficial): eu marcaria ${LT[x.ev]}</div>`:'<div class="eq-lbl" style="margin:6px 0 2px">Explicação feita por Claude (não oficial)</div>'):'')+esc(x.e):''}</div>`:'';
  return`<div class="q inst-q" id="i${x.id}">${meta}${tx}<div class="txt">${esc(x.t)}</div>
- <div class="ans"><button class="b ${r==='C'?'sel':''}" title="Clique de novo para desmarcar" onclick="instResp('${x.id}','C')">Certo</button><button class="b ${r==='E'?'sel':''}" title="Clique de novo para desmarcar" onclick="instResp('${x.id}','E')">Errado</button></div>${fb}</div>`}
+ <div class="ans"><button class="b ${r==='C'?'sel'+(x.g?(x.g==='C'?' acerto':' erro'):''):(r&&x.g==='C'?'gab':'')}" title="Clique de novo para desmarcar" onclick="instResp('${x.id}','C')">Certo</button><button class="b ${r==='E'?'sel'+(x.g?(x.g==='E'?' acerto':' erro'):''):(r&&x.g==='E'?'gab':'')}" title="Clique de novo para desmarcar" onclick="instResp('${x.id}','E')">Errado</button></div>${fb}</div>`}
 function pagina(){const L=fil(),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);
  const B0=I.filter(x=>!F.m||x.m===F.m),cnt={'':B0.length,fei:B0.filter(R).length,ok:B0.filter(OK).length,err:B0.filter(ER).length,nao:B0.filter(x=>!R(x)).length,nota:B0.filter(NOTA).length};
  const ce=B0.filter(x=>R(x)&&x.g),ac=ce.filter(OK).length,ms=[...new Set(I.map(x=>x.m))];
  const o=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`;
- const chips=[['','Todos'],['fei','✋ Marcados'],['ok','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['nota','📝 Com nota do Claude']].map(([k,t])=>`<button class="b${F.st===k?' on':''}" style="${F.st===k?'outline:2px solid var(--gold);font-weight:700':''}" onclick="instSet('st','${k}')">${t} (${cnt[k]})</button>`).join('');
+ const chips=[['','Todos'],['fei','✋ Marcados'],['ok','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['nota','📝 Com nota do Claude']].map(([k,t])=>`<button type="button" class="chip${F.st===k?' on':''}" ${F.st===k?'aria-pressed="true"':''} onclick="instSet('st','${k}')">${t} <span class="chip-n">${cnt[k]}</span></button>`).join('');
  app.innerHTML=`<h1>Simulados do Instituto</h1><p class="sub">${L.length} itens · ${cnt.fei} respondidos${ce.length?` · ${ac} certos de ${ce.length}`:''}</p>
- <div class="card" style="margin-bottom:16px"><div class="bar" style="margin:0"><select onchange="instSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,m,F.m)).join('')}</select>
- <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="instSet('b',this.value)" style="flex:1;min-width:160px"></div>
- <div class="bar" style="margin:12px 0 0;flex-wrap:wrap">${chips}</div></div>
+ <div class="filtros${window.__filtOn?' on':''}"><button class="b filtros-bt" type="button" aria-expanded="${window.__filtOn?'true':'false'}" onclick="const f=this.parentNode;f.classList.toggle('on');window.__filtOn=f.classList.contains('on');this.setAttribute('aria-expanded',window.__filtOn)">Filtros${(()=>{const n=[F.m,F.b].filter(Boolean).length;return n?` <span class="filtros-n">${n}</span>`:''})()}</button>
+ <div class="bar filtros-c"><select onchange="instSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,m,F.m)).join('')}</select>
+ <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="instSet('b',this.value)" style="flex:1;min-width:160px"></div></div>
+ <div class="chips rolo">${chips}</div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhum item com esses filtros.</p>'}
- <div class="bar" style="justify-content:center;margin-top:14px"><button class="b" ${F.pg?'':'disabled'} onclick="instPg(${F.pg-1})">← Anterior</button><span style="align-self:center">Página ${F.pg+1} de ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="instPg(${F.pg+1})">Próxima →</button></div>`}
+ <div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="instPg(${F.pg-1})">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="instPg(${F.pg+1})">Próxima ›</button></div>`}
 window.EXTRA=Object.assign(window.EXTRA||{},{inst:pagina});
 if(typeof DESC!=='undefined')DESC.inst='Itens Certo/Errado do banco de questões do Instituto Diplomacia, por matéria.';
 })();
