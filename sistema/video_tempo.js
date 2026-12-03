@@ -53,3 +53,21 @@ window.addEventListener('progresso-sync',()=>{const ag=Date.now(),a=window.__ytA
  document.querySelectorAll('video[data-vt-ok]').forEach(v=>{if(ag-(+v.dataset.vtAt||0)>30000)return;const r=window.__vtGet(chave(v));
   if(r&&r.t>v.currentTime+5&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(e){}}})});
 })();
+
+/* Aba "Minhas aulas": o menu sempre abre a lista de cursos, e o botão voltar do celular sai do curso para a lista */
+(function(){
+if(typeof window.go!=='function'||typeof window.render!=='function'||typeof AC==='undefined')return;
+let visto=history.state;
+for(const m of ['pushState','replaceState']){const o=history[m];history[m]=function(){const r=o.apply(this,arguments);visto=history.state;return r}}
+const g=window.go;
+window.go=function(p,f){if(p==='aulas'&&!f){AC=null;AQ=''}return g.apply(this,arguments)};
+const r=window.render;
+window.render=function(){
+ if(page==='aulas'){const s=history.state;
+  if(s!==visto){visto=s;if(s&&s.p==='aulas'){AC=s.ac==null?null:s.ac;AQ=''}}
+  else{const atual=s&&s.p==='aulas'&&s.ac!=null?s.ac:null;
+   if(AC!==atual)try{
+    if(AC==null)history.back();
+    else{const ns=Object.assign({},s||{},{p:'aulas',ac:AC});if(atual==null)history.pushState(ns,'');else history.replaceState(ns,'')}}catch(e){}}}
+ return r.apply(this,arguments)};
+})();
