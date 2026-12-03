@@ -178,3 +178,31 @@ tr:hover>td{background:var(--hov)}
  .hero{padding:22px 18px 46px}.hero h1{font-size:29px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* ---------- questões: filtros, situações e respostas ---------- */
+.filtros{margin-bottom:10px}.filtros-bt{display:none}
+.filtros-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--onacc);font-size:12px;font-weight:700}
+.chips.rolo{margin-bottom:16px}
+.chip{font-family:var(--ui);font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.chip-n{font-weight:500;color:var(--mut);font-size:12.5px}
+:root .chip.on .chip-n{color:inherit;opacity:.85}
+.meta .star{margin-left:auto}
+:root .ans .b.sel.acerto{background:var(--okb)!important;border-color:var(--ok)!important;color:var(--ok)!important;box-shadow:inset 0 0 0 1px var(--ok)}
+:root .ans .b.sel.erro{background:var(--badb)!important;border-color:var(--bad)!important;color:var(--bad)!important;box-shadow:inset 0 0 0 1px var(--bad)}
+.ans .b.gab{border:1.5px dashed var(--ok);color:var(--ok)}
+.ans .b.sel.acerto::before{content:"✓"}.ans .b.sel.erro::before{content:"✗"}.ans .b.gab::after{content:"gabarito";font-size:11.5px;font-weight:600;opacity:.85;margin-left:2px}
+.ans label{font-size:13.5px;color:var(--mut);display:inline-flex;gap:6px;align-items:center}
+@media(max-width:760px){
+ .filtros{display:flex;flex-direction:column;gap:8px}
+ .filtros-bt{display:inline-flex;align-self:flex-start;gap:8px}
+ .filtros:not(.on) .filtros-c{display:none}
+ .filtros-c{margin:0}
+ .chips.rolo{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 14px;padding:2px 14px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .chips.rolo::-webkit-scrollbar{display:none}
+ .chip{min-height:38px;padding:6px 14px;font-size:14px}
+ .card .bar>.b.p,.card .bar>.b.g{flex:1 1 100%}
+ #topo{min-height:68px}
+ :root .stick{top:68px;margin:0 -14px;padding:8px 14px;z-index:60}
+}
+
+.fb .eq-lbl,.eq-fb .eq-lbl{font-family:var(--ui);font-size:12.5px;font-weight:600}

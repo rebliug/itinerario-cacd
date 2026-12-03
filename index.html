@@ -69,7 +69,7 @@ textarea.rasc{width:100%;min-height:380px;font:15px/1.7 Georgia,serif}
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/dados.js?v=202612030856"></script>
+<script src="sistema/dados.js?v=202612030859"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -133,7 +133,7 @@ function qCard(q,modo){const r=S.resp[q.id];
  <button class="star ${S.fav[q.id]?'on':''}" title="Salvar" onclick="fav('${q.id}')">★</button></div>
  ${BL[q.b]?`<button class="b txtbtn" onclick="abreTexto('${q.id}')">📖 Ler o texto desta questão</button>`:''}
  <div class="txt">${esc(q.t)}</div>
- <div class="ans"><button class="b ${modo==='sim'?(SIM.r[q.id]==='C'?'sel':''):(r&&r.r==='C'?'sel':'')}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','C','${modo}')">Certo</button><button class="b ${modo==='sim'?(SIM.r[q.id]==='E'?'sel':''):(r&&r.r==='E'?'sel':'')}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','E','${modo}')">Errado</button>
+ <div class="ans"><button class="b ${modo==='sim'?(SIM.r[q.id]==='C'?'sel':''):(r&&r.r==='C'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='C'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','C','${modo}')">Certo</button><button class="b ${modo==='sim'?(SIM.r[q.id]==='E'?'sel':''):(r&&r.r==='E'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='E'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','E','${modo}')">Errado</button>
  ${modo==='sim'&&SIM.r[q.id]?`<button class="b" onclick="limpa('${q.id}')">Deixar em branco</button>`:''}
  <label><input type="checkbox" id="ch${q.id}" ${(modo==='sim'?SIM.ch[q.id]:r&&r.chute)?'checked':''}> foi chute</label></div>
  ${modo!=='sim'&&r?fb(q,r):''}</div>`}
@@ -152,12 +152,13 @@ function filtra(){const b=F.busca.toLowerCase();return Q.filter(q=>(!F.ano||q.an
 const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
 function questoes(){const L=filtra(),POR=15,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);const s=stats(L);
  app.innerHTML=`<h1>Banco de questões</h1><p class="sub">${L.length} itens com esses filtros · você acertou ${s.c} e errou ${s.e} deles</p>
- <div class="bar"><select onchange="PIN.clear();F.ano=this.value;F.pg=0;render()">${opt('','Todos os anos',F.ano)}${ANOS.map(a=>opt(a,a,F.ano)).join('')}</select>
+ <div class="filtros${window.__filtOn?' on':''}"><button class="b filtros-bt" type="button" aria-expanded="${window.__filtOn?'true':'false'}" onclick="const f=this.parentNode;f.classList.toggle('on');window.__filtOn=f.classList.contains('on');this.setAttribute('aria-expanded',window.__filtOn)">Filtros${(()=>{const n=[F.ano,F.mat,F.turno,F.busca].filter(Boolean).length;return n?` <span class="filtros-n">${n}</span>`:''})()}</button>
+ <div class="bar filtros-c"><select onchange="PIN.clear();F.ano=this.value;F.pg=0;render()">${opt('','Todos os anos',F.ano)}${ANOS.map(a=>opt(a,a,F.ano)).join('')}</select>
  <select onchange="PIN.clear();F.mat=this.value;F.pg=0;render()">${opt('','Todas as matérias',F.mat)}${MAT.map(m=>opt(m,m,F.mat)).join('')}</select>
  <select onchange="PIN.clear();F.turno=this.value;F.pg=0;render()">${opt('','Manhã e tarde',F.turno)}${opt('manhã','Manhã',F.turno)}${opt('tarde','Tarde',F.turno)}</select>
 
- <input placeholder="Buscar palavra (enunciado ou texto)" value="${esc(F.busca)}" onchange="F.busca=this.value;F.pg=0;render()" style="flex:1;min-width:200px"></div>
- <div class="bar" style="flex-wrap:wrap;margin-top:0">${(()=>{const sv=F.st;F.st='';const B=filtra();F.st=sv;const R=q=>S.resp[q.id],cn={'':B.length,fei:B.filter(R).length,cert:B.filter(q=>R(q)&&R(q).ok).length,err:B.filter(q=>R(q)&&R(q).ok===false).length,nao:B.filter(q=>!R(q)).length,fav:B.filter(q=>S.fav[q.id]).length,anul:B.filter(q=>q.g==='X').length};return [['','Todos'],['fei','✋ Marcados'],['cert','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['fav','⭐ Salvos'],['anul','Anulados']].map(([v,t])=>`<button class="b" style="${F.st===v?'outline:2px solid var(--gold);font-weight:700':''}" onclick="PIN.clear();F.st='${v}';F.pg=0;render()">${t} (${cn[v]})</button>`).join('')})()}</div>
+ <input placeholder="Buscar palavra (enunciado ou texto)" value="${esc(F.busca)}" onchange="F.busca=this.value;F.pg=0;render()" style="flex:1;min-width:200px"></div></div>
+ <div class="chips rolo">${(()=>{const sv=F.st;F.st='';const B=filtra();F.st=sv;const R=q=>S.resp[q.id],cn={'':B.length,fei:B.filter(R).length,cert:B.filter(q=>R(q)&&R(q).ok).length,err:B.filter(q=>R(q)&&R(q).ok===false).length,nao:B.filter(q=>!R(q)).length,fav:B.filter(q=>S.fav[q.id]).length,anul:B.filter(q=>q.g==='X').length};return [['','Todos'],['fei','✋ Marcados'],['cert','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['fav','⭐ Salvos'],['anul','Anulados']].map(([v,t])=>`<button type="button" class="chip${F.st===v?' on':''}" ${F.st===v?'aria-pressed="true"':''} onclick="PIN.clear();F.st='${v}';F.pg=0;render()">${t} <span class="chip-n">${cn[v]}</span></button>`).join('')})()}</div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(q=>qCard(q,'q')).join('')||'<div class="empty">Nenhum item com esses filtros.</div>'}${pager(pgs)}`}
 function pager(pgs){return `<div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="F.pg--;render();scrollTo(0,0)">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="F.pg++;render();scrollTo(0,0)">Próxima ›</button></div>`}
 function salvas(){const L=Q.filter(q=>S.fav[q.id]||S.nota[q.id]);
@@ -454,24 +455,24 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202612030856"></script>
-<script src="sistema/enem_expl.js?v=202612030856"></script>
-<script src="sistema/enem_app.js?v=202612030856"></script>
-<script src="sistema/hub.js?v=202612030856"></script>
-<script src="sistema/cpa.js?v=202612030856"></script>
-<script src="sistema/cpa_gab.js?v=202612030856"></script>
-<script src="sistema/cpa_app.js?v=202612030856"></script>
-<script src="sistema/videos_cpa.js?v=202612030856"></script>
-<script src="sistema/ssol_app.js?v=202612030856"></script>
-<script src="sistema/aulas_pg.js?v=202612030856"></script>
-<script src="sistema/inst_app.js?v=202612030856"></script>
-<script src="sistema/acesso.js?v=202612030856"></script>
-<script src="sistema/privado.js?v=202612030856"></script>
-<script src="sistema/web.js?v=202612030856"></script>
-<script src="sistema/video_tempo.js?v=202612030856"></script>
-<script src="sistema/sync.js?v=202612030856"></script>
-<script src="sistema/visual.js?v=202612030856"></script>
-<link rel="stylesheet" href="sistema/tema.css?v=202612030856">
+<script src="sistema/enem.js?v=202612030859"></script>
+<script src="sistema/enem_expl.js?v=202612030859"></script>
+<script src="sistema/enem_app.js?v=202612030859"></script>
+<script src="sistema/hub.js?v=202612030859"></script>
+<script src="sistema/cpa.js?v=202612030859"></script>
+<script src="sistema/cpa_gab.js?v=202612030859"></script>
+<script src="sistema/cpa_app.js?v=202612030859"></script>
+<script src="sistema/videos_cpa.js?v=202612030859"></script>
+<script src="sistema/ssol_app.js?v=202612030859"></script>
+<script src="sistema/aulas_pg.js?v=202612030859"></script>
+<script src="sistema/inst_app.js?v=202612030859"></script>
+<script src="sistema/acesso.js?v=202612030859"></script>
+<script src="sistema/privado.js?v=202612030859"></script>
+<script src="sistema/web.js?v=202612030859"></script>
+<script src="sistema/video_tempo.js?v=202612030859"></script>
+<script src="sistema/sync.js?v=202612030859"></script>
+<script src="sistema/visual.js?v=202612030859"></script>
+<link rel="stylesheet" href="sistema/tema.css?v=202612030859">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>
