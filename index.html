@@ -63,113 +63,13 @@ a{color:var(--acc)}.empty{color:var(--mut);text-align:center;padding:26px}
 textarea.rasc{width:100%;min-height:380px;font:15px/1.7 Georgia,serif}
 .legend{display:flex;gap:14px;font-size:12.5px;color:var(--mut)}.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 
-/* ===== Visual 3.0 — verde Itamaraty + dourado de selo ===== */
-:root{--bg:#eef2ef;--side:#0e2f26;--side2:#174036;--sidet:#c6d8cf;--card:#fff;--ink:#14221d;--mut:#5c6b64;--line:#dbe3de;
---acc:#12704f;--accd:#0c5a3f;--acc2:#e1f0e8;--gold:#c8962c;--gold2:#f6ecd4;--goldt:#6b4d0b;
---ok:#16803c;--okb:#e1f3e6;--bad:#b83a2e;--badb:#fae8e5;--warn:#a1660f;--warnb:#fbf0d8;
---th:#f5f7f5;--hov:#f3f8f5;--ring:0 0 0 3px rgba(18,112,79,.22);--sh:0 1px 2px rgba(14,47,38,.05),0 6px 18px rgba(14,47,38,.05);--r:16px;
---serif:"Sitka Heading","Sitka Banner","Sitka Text",Georgia,"Times New Roman",serif;
---num:Bahnschrift,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0b1411;--side:#08140f;--side2:#12241c;--sidet:#b9ccc2;--card:#121d19;--ink:#e3ebe6;--mut:#91a299;--line:#233630;
---acc:#4cbf8c;--accd:#3fa778;--acc2:#16302a;--gold:#d8ab4a;--gold2:#2e2614;--goldt:#e2bd6a;
---ok:#5ccf88;--okb:#142e1f;--bad:#f08a80;--badb:#381c19;--warn:#e9b04e;--warnb:#33270f;
---th:#101a16;--hov:#172520;--ring:0 0 0 3px rgba(76,191,140,.28);--sh:none}}:root[data-tema=escuro]{--bg:#0b1411;--side:#08140f;--side2:#12241c;--sidet:#b9ccc2;--card:#121d19;--ink:#e3ebe6;--mut:#91a299;--line:#233630;
---acc:#4cbf8c;--accd:#3fa778;--acc2:#16302a;--gold:#d8ab4a;--gold2:#2e2614;--goldt:#e2bd6a;
---ok:#5ccf88;--okb:#142e1f;--bad:#f08a80;--badb:#381c19;--warn:#e9b04e;--warnb:#33270f;
---th:#101a16;--hov:#172520;--ring:0 0 0 3px rgba(76,191,140,.28);--sh:none}
-html{scroll-behavior:smooth}
-body{font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);-webkit-font-smoothing:antialiased}
-*{scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-::selection{background:rgba(200,150,44,.3)}
-main{margin:0 auto;padding:32px 40px 80px;width:100%}
-h1{font-family:var(--serif);font-size:30px;font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0 0 8px}
-h2{font-family:var(--serif);font-size:20px;font-weight:600;margin:34px 0 12px}
-.sub{font-size:14.5px;line-height:1.55;color:var(--mut)}p.sub{max-width:85ch}
-/* menu lateral, como capa de passaporte */
-aside{width:240px;padding:18px 12px 24px;background:linear-gradient(180deg,#103529 0%,#0b241c 100%);border-right:1px solid rgba(200,150,44,.22);scrollbar-color:#2b4538 transparent}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro]) aside{background:linear-gradient(180deg,#0b1d16,#07120e)}}:root[data-tema=escuro] aside{background:linear-gradient(180deg,#0b1d16,#07120e)}
-.logo{display:flex;align-items:center;gap:10px;font-family:var(--serif);font-weight:600;font-size:21px;color:#fff;padding:6px 8px 18px}
-.logo::before{content:"★";flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1.5px solid var(--gold);color:var(--gold);font-size:13px;box-shadow:inset 0 0 0 3px #103529,inset 0 0 0 4px rgba(200,150,44,.5)}
-.logo i{font-style:normal;color:var(--gold);font-family:var(--num);font-weight:600;font-size:17px;letter-spacing:.06em}
-.grp{text-transform:none;letter-spacing:0;font-size:12px;font-weight:600;color:#7d988b;margin:16px 10px 4px}
-aside button{padding:7px 10px;margin:1px 0;border-radius:9px;font-size:14.5px;color:var(--sidet);transition:background-color .15s,color .15s}
-aside button:hover{background:rgba(255,255,255,.06);color:#fff}
-aside button.on{background:rgba(200,150,44,.14);color:#fff;box-shadow:inset 3px 0 0 var(--gold);font-weight:600}
-aside .badge{background:var(--gold);color:#1a1405}
-/* cartões */
-.grid{gap:16px}.g2{gap:16px}
-.card{border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
-.kpi small:first-child{font-size:13px;font-weight:600;color:var(--mut)}
-.kpi b{font-family:var(--num);font-weight:600;font-size:34px;letter-spacing:-.01em;font-variant-numeric:tabular-nums;margin:6px 0 2px}
-.timer{font-family:var(--num);font-weight:600}
-.tool{display:flex;flex-direction:column;gap:3px;transition:border-color .15s,box-shadow .15s}
-.tool:hover{border-color:var(--acc);box-shadow:0 8px 22px rgba(14,47,38,.09);transform:none}
-.tool .ic{width:42px;height:42px;border-radius:12px;background:var(--acc2);display:grid;place-items:center;font-size:21px;margin-bottom:10px}
-.tool b{font-size:15.5px}
-/* painel: cartão de boas-vindas com carimbo */
-.hero{position:relative;overflow:hidden;border:0;padding:28px 30px;color:#fff;background:repeating-radial-gradient(circle at 104% -12%,rgba(216,171,74,.10) 0 1px,transparent 1.6px 11px),linear-gradient(125deg,#0f3a2d 0%,#165c44 100%)}
-.hero>*{position:relative;max-width:calc(100% - 170px)}
-.hero h1{color:#fff;font-size:34px}.hero p{color:#cfe3d8}
-.hero::after{content:"CACD";position:absolute;right:38px;top:50%;width:112px;height:112px;margin-top:-56px;border-radius:50%;border:2px solid rgba(216,171,74,.65);display:grid;place-items:center;font:600 20px/1 var(--num);letter-spacing:.14em;color:rgba(216,171,74,.9);transform:rotate(-14deg);box-shadow:inset 0 0 0 7px transparent,inset 0 0 0 8.5px rgba(216,171,74,.45)}
-@media(max-width:1000px){.hero::after{display:none}.hero>*{max-width:none}}
-/* botões e campos */
-select,input,textarea,button.b,label.b{font:inherit;border:1px solid var(--line);background-color:var(--card);color:var(--ink);border-radius:10px;transition:border-color .15s,box-shadow .15s,background-color .15s,color .15s}
-button.b,label.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:7px 16px;font-weight:600;font-size:14.5px;line-height:1.2;cursor:pointer}
-button.b:hover,label.b:hover{border-color:var(--acc);color:var(--acc);background-color:var(--acc2)}
-button.b:active{transform:translateY(1px)}
-button.p{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 1px 2px rgba(14,47,38,.25)}
-button.p:hover{background:var(--accd);border-color:var(--accd);color:#fff;filter:none}
-button.g{background:var(--gold);border-color:var(--gold);color:#1d1606;box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 1px 2px rgba(60,40,0,.25)}
-button.g:hover{background:#b3841d;border-color:#b3841d;color:#1d1606}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro]) button.p,:root:not([data-tema=claro]) button.p:hover{color:#06140e}:root:not([data-tema=claro]) button.g:hover{background:#c99a36;border-color:#c99a36}}:root[data-tema=escuro] button.p,:root[data-tema=escuro] button.p:hover{color:#06140e}:root[data-tema=escuro] button.g:hover{background:#c99a36;border-color:#c99a36}
-button.b:disabled{opacity:.45;cursor:not-allowed;background:var(--card);border-color:var(--line);color:var(--ink);transform:none}
-.b.sel{background:var(--acc2)!important;border-color:var(--acc)!important;color:var(--acc)!important;box-shadow:inset 0 0 0 1px var(--acc);outline:none}
-button.txtbtn{background:var(--gold2);color:var(--goldt);border:1px solid rgba(200,150,44,.45);border-radius:999px;padding:4px 14px;min-height:0;font-size:13.5px;margin:8px 0 4px}
-button.txtbtn:hover{background:var(--gold2);color:var(--goldt);border-color:var(--gold)}
-select,input:not([type=checkbox]):not([type=radio]){min-height:38px;padding:7px 12px}
-select{appearance:none;-webkit-appearance:none;padding-right:34px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%238a978f' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;cursor:pointer}
-select:hover,input:hover,textarea:hover{border-color:#b8c6be}
-select:focus,input:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:var(--ring)}
-button:focus-visible,a:focus-visible,label.b:focus-within{outline:2px solid var(--acc);outline-offset:2px}
-input[type=checkbox],input[type=radio]{width:17px;height:17px;padding:0;margin:0 6px 0 0;vertical-align:-3px;accent-color:var(--acc);cursor:pointer;box-shadow:none}
-label{cursor:pointer}
-/* itens e questões */
-.q{border-radius:var(--r);padding:20px 24px;margin-bottom:14px;box-shadow:var(--sh)}
-.q .txt{font-size:16px;line-height:1.7;max-width:80ch}
-.meta{gap:8px 10px;margin-bottom:8px;font-size:13px}
-.tag{border-radius:999px;padding:2px 11px;font-weight:600;font-size:12.5px}
-.pill{background:var(--gold2);color:var(--goldt);border-radius:999px;padding:2px 9px;font-size:12px}
-.ans{gap:10px}.ans button.b{min-width:104px}
-.fb{border-radius:12px;padding:13px 16px;line-height:1.6;border-left:4px solid var(--line)}
-.fb.ok{border-left-color:var(--ok)}.fb.bad{border-left-color:var(--bad)}.fb.nul{border-left-color:var(--warn)}
-.fb b{font-size:14.5px;margin-bottom:5px}
-.note{border-radius:10px}
-.star{font-size:19px}
-/* tabelas */
-table{border-collapse:separate;border-spacing:0;border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:var(--sh)}
-th{background:var(--th);color:var(--mut);font-weight:600;font-size:13px;padding:11px 14px}
-td{padding:11px 14px;font-variant-numeric:tabular-nums}
-tr:last-child>td{border-bottom:0}
-tr:hover>td{background:var(--hov)}
-/* outros */
-.chip{border-radius:999px;padding:4px 12px;transition:border-color .15s,background-color .15s}.chip:hover{border-color:var(--acc)}
-.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .chip.on{color:#06140e}}:root[data-tema=escuro] .chip.on{color:#06140e}
-.meter{height:8px;border-radius:999px}.meter i{border-radius:999px}
-.pager{gap:10px;margin:20px 0}.pager span{color:var(--mut);font-size:14px;min-width:120px;text-align:center}
-.empty{border:1.5px dashed var(--line);border-radius:var(--r);padding:30px;font-size:14.5px}
-.stick{background:rgba(238,242,239,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .stick{background:rgba(11,20,17,.92)}}:root[data-tema=escuro] .stick{background:rgba(11,20,17,.92)}
-.days7{grid-template-columns:repeat(7,minmax(0,1fr))}.days7 .card{padding:14px 12px}
-@media(max-width:1150px){.days7{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}}
-@media(max-width:760px){body{flex-direction:column}aside{position:static;width:100%;height:auto;display:flex;gap:4px;overflow-x:auto;padding:10px}.grp,.logo{display:none}aside button{width:auto;white-space:nowrap}main{padding:20px 16px 60px}.hero>*{max-width:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
 </head>
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/dados.js?v=202612030846"></script>
+<script src="sistema/dados.js?v=202612030856"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -222,7 +122,7 @@ function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=
  <div class="card"><b>Foco de hoje</b><p style="margin:6px 0 10px"><span class="tag">${foco}</span> ${porq}.</p><b>Agenda de hoje</b>
  ${ag.length?ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${esc(b.h)} · ${esc(b.m)} · ${b.n} itens</span></div>`).join(''):'<p class="sub" style="margin:6px 0">Nada planejado para hoje. <a href="#" onclick="go(\'agenda\');return false">Montar agenda</a></p>'}</div></div>
  <h2>Ferramentas</h2><div class="grid">${MENU.flatMap(g=>g[1]).filter(x=>x[0]!=='inicio').map(([k,ic,t])=>`<div class="card tool" onclick="go('${k}')"><span class="ic">${ic}</span><b>${t}</b><small>${DESC[k]}</small></div>`).join('')}</div>`}
-const DESC={enem:'Questões oficiais do Enem e do Encceja, com gabarito.',teste:'Faça uma prova do Enem, do Encceja ou do CACD e veja sua nota.',aulas:'Videoaulas e PDFs que você baixou, com marcação do que já assistiu.',questoes:'Itens oficiais com filtros por ano, matéria, turno e situação.',salvas:'Favoritos e anotações que você fez nos itens.',flash:'Revisão com repetição espaçada: Errei, Bom, Fácil.',discursivas:'Escreva a resposta e gere um texto pronto para colar numa IA, com as regras da banca.',ia:'Escolha a IA: local no seu PC, Claude pela API, ou nenhuma.',simulado:'Prova oficial completa ou bateria sob medida, com cronômetro.',erros:'Erros de convicção, chutes errados e o que já recuperou.',agenda:'Blocos de estudo por dia da semana com metas.',trilha:'Seu avanço em cada matéria, prova por prova.',desempenho:'Gráficos de acerto e nota líquida por matéria e ano.',mapa:'Quanto cada matéria pesa em cada prova e onde você vai pior.',provas:'Cadernos, gabaritos, padrões de resposta e editais oficiais.',backup:'Salvar ou restaurar seu progresso num arquivo.'};
+const DESC={inst:'Simulados do Instituto Diplomacia, com gabarito e explicação de cada item.',enem:'Questões oficiais do Enem e do Encceja, com gabarito.',teste:'Faça uma prova do Enem, do Encceja ou do CACD e veja sua nota.',aulas:'Videoaulas e PDFs que você baixou, com marcação do que já assistiu.',questoes:'Itens oficiais com filtros por ano, matéria, turno e situação.',salvas:'Favoritos e anotações que você fez nos itens.',flash:'Revisão com repetição espaçada: Errei, Bom, Fácil.',discursivas:'Escreva a resposta e gere um texto pronto para colar numa IA, com as regras da banca.',ia:'Escolha a IA: local no seu PC, Claude pela API, ou nenhuma.',simulado:'Prova oficial completa ou bateria sob medida, com cronômetro.',erros:'Erros de convicção, chutes errados e o que já recuperou.',agenda:'Blocos de estudo por dia da semana com metas.',trilha:'Seu avanço em cada matéria, prova por prova.',desempenho:'Gráficos de acerto e nota líquida por matéria e ano.',mapa:'Quanto cada matéria pesa em cada prova e onde você vai pior.',provas:'Cadernos, gabaritos, padrões de resposta e editais oficiais.',backup:'Salvar ou restaurar seu progresso num arquivo.'};
 
 function abreTexto(id){const q=byId[id];const L=document.getElementById('lt');L.querySelector('.tt').textContent=q.materia+' · CACD '+q.ano+' ('+q.turno+') · '+q.ref;L.querySelector('.bd').textContent=(BL[q.b]||'').replace(/([^.!?:;”"\)])\n(?=[a-zà-úç(“"—–\-])/g,'$1 ');L.querySelector('.it').textContent='Item: '+q.t;L.classList.add('on');L.querySelector('.bd').scrollTop=0}
 function fechaTexto(){document.getElementById('lt').classList.remove('on')}
@@ -257,7 +157,7 @@ function questoes(){const L=filtra(),POR=15,pgs=Math.max(1,Math.ceil(L.length/PO
  <select onchange="PIN.clear();F.turno=this.value;F.pg=0;render()">${opt('','Manhã e tarde',F.turno)}${opt('manhã','Manhã',F.turno)}${opt('tarde','Tarde',F.turno)}</select>
 
  <input placeholder="Buscar palavra (enunciado ou texto)" value="${esc(F.busca)}" onchange="F.busca=this.value;F.pg=0;render()" style="flex:1;min-width:200px"></div>
- <div class="bar" style="flex-wrap:wrap;margin-top:0">${(()=>{const sv=F.st;F.st='';const B=filtra();F.st=sv;const R=q=>S.resp[q.id],cn={'':B.length,fei:B.filter(R).length,cert:B.filter(q=>R(q)&&R(q).ok).length,err:B.filter(q=>R(q)&&R(q).ok===false).length,nao:B.filter(q=>!R(q)).length,fav:B.filter(q=>S.fav[q.id]).length,anul:B.filter(q=>q.g==='X').length};return [['','Todos'],['fei','✋ Marcados'],['cert','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['fav','⭐ Salvos'],['anul','Anulados']].map(([v,t])=>`<button class="b" style="${F.st===v?'outline:2px solid var(--gold);font-weight:700':''}" onclick="PIN.clear();F.st='${v}';F.pg=0;render()">${t} (${cn[v]})</button>`).join('')})()}
+ <div class="bar" style="flex-wrap:wrap;margin-top:0">${(()=>{const sv=F.st;F.st='';const B=filtra();F.st=sv;const R=q=>S.resp[q.id],cn={'':B.length,fei:B.filter(R).length,cert:B.filter(q=>R(q)&&R(q).ok).length,err:B.filter(q=>R(q)&&R(q).ok===false).length,nao:B.filter(q=>!R(q)).length,fav:B.filter(q=>S.fav[q.id]).length,anul:B.filter(q=>q.g==='X').length};return [['','Todos'],['fei','✋ Marcados'],['cert','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['fav','⭐ Salvos'],['anul','Anulados']].map(([v,t])=>`<button class="b" style="${F.st===v?'outline:2px solid var(--gold);font-weight:700':''}" onclick="PIN.clear();F.st='${v}';F.pg=0;render()">${t} (${cn[v]})</button>`).join('')})()}</div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(q=>qCard(q,'q')).join('')||'<div class="empty">Nenhum item com esses filtros.</div>'}${pager(pgs)}`}
 function pager(pgs){return `<div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="F.pg--;render();scrollTo(0,0)">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="F.pg++;render();scrollTo(0,0)">Próxima ›</button></div>`}
 function salvas(){const L=Q.filter(q=>S.fav[q.id]||S.nota[q.id]);
@@ -554,23 +454,24 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202612030846"></script>
-<script src="sistema/enem_expl.js?v=202612030846"></script>
-<script src="sistema/enem_app.js?v=202612030846"></script>
-<script src="sistema/hub.js?v=202612030846"></script>
-<script src="sistema/cpa.js?v=202612030846"></script>
-<script src="sistema/cpa_gab.js?v=202612030846"></script>
-<script src="sistema/cpa_app.js?v=202612030846"></script>
-<script src="sistema/videos_cpa.js?v=202612030846"></script>
-<script src="sistema/ssol_app.js?v=202612030846"></script>
-<script src="sistema/aulas_pg.js?v=202612030846"></script>
-<script src="sistema/inst_app.js?v=202612030846"></script>
-<script src="sistema/acesso.js?v=202612030846"></script>
-<script src="sistema/privado.js?v=202612030846"></script>
-<script src="sistema/web.js?v=202612030846"></script>
-<script src="sistema/video_tempo.js?v=202612030846"></script>
-<script src="sistema/sync.js?v=202612030846"></script>
-<script src="sistema/visual.js?v=202612030846"></script>
+<script src="sistema/enem.js?v=202612030856"></script>
+<script src="sistema/enem_expl.js?v=202612030856"></script>
+<script src="sistema/enem_app.js?v=202612030856"></script>
+<script src="sistema/hub.js?v=202612030856"></script>
+<script src="sistema/cpa.js?v=202612030856"></script>
+<script src="sistema/cpa_gab.js?v=202612030856"></script>
+<script src="sistema/cpa_app.js?v=202612030856"></script>
+<script src="sistema/videos_cpa.js?v=202612030856"></script>
+<script src="sistema/ssol_app.js?v=202612030856"></script>
+<script src="sistema/aulas_pg.js?v=202612030856"></script>
+<script src="sistema/inst_app.js?v=202612030856"></script>
+<script src="sistema/acesso.js?v=202612030856"></script>
+<script src="sistema/privado.js?v=202612030856"></script>
+<script src="sistema/web.js?v=202612030856"></script>
+<script src="sistema/video_tempo.js?v=202612030856"></script>
+<script src="sistema/sync.js?v=202612030856"></script>
+<script src="sistema/visual.js?v=202612030856"></script>
+<link rel="stylesheet" href="sistema/tema.css?v=202612030856">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>
