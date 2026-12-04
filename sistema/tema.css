@@ -263,3 +263,14 @@ tr.foco-mat{box-shadow:none!important}tr.foco-mat>td{background:var(--focob)}tr.
 .aula-x:hover{color:var(--bad,#b3261e);border-color:currentColor}.aula-x.rest{color:var(--acc)}
 .aula.oculta{opacity:.55}.aula.oculta .aula-t{text-decoration:line-through}
 .aulas-oc{margin:12px 0 0}
+
+/* ---------- nada passa da largura da tela ---------- */
+/* tabelas largas rolam de lado dentro do cartão (o embrulho .tbl-rolo é posto pelo visual.js) */
+.tbl-rolo{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+.tbl-rolo,.tbl-rolo table{overflow-wrap:normal}
+.g2>*,.grid>*{min-width:0}
+#app select{max-width:100%}
+/* links e palavras enormes dentro das questões quebram a linha em vez de alargar a página */
+#app .q{overflow-wrap:anywhere}
+/* rede de segurança no celular: nada dentro da página faz a tela deslizar de lado */
+@media(max-width:760px){#app{overflow-x:clip}}

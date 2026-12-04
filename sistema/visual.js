@@ -114,3 +114,9 @@ function realinha(forca){if(!VV||!MQ.matches)return;
 if(VV){let tv=null;const v=()=>{clearTimeout(tv);tv=setTimeout(()=>realinha(true),120)};VV.addEventListener('resize',v);VV.addEventListener('scroll',v);addEventListener('scroll',()=>realinha(false),{passive:true})}
 titulo();encaixa();desenhaAbas();
 })();
+
+/* tabelas largas: embrulha cada uma numa caixa que rola de lado, para a página não ficar mais larga que a tela */
+(function(){const ap=document.getElementById('app');if(!ap||!window.MutationObserver)return;
+ const embrulha=()=>{for(const t of ap.querySelectorAll('table')){const p=t.parentElement;if(!p||p.classList.contains('tbl-rolo'))continue;
+  const w=document.createElement('div');w.className='tbl-rolo';p.insertBefore(w,t);w.appendChild(t)}};
+ new MutationObserver(embrulha).observe(ap,{childList:true,subtree:true});embrulha()})();
