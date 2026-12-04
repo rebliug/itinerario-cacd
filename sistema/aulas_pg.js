@@ -61,4 +61,5 @@ function painelAula(){if(document.getElementById('painelAula'))return;const hero
  if(!x)return;LV=[];const pc=x.r.d?Math.min(100,Math.round(x.r.t/x.r.d*100)):0;
  hero.insertAdjacentHTML('afterend',`<div class="card aula-cont painel-aula" id="painelAula"><span class="painel-aula-l">Continuar assistindo</span><b>Aula ${x.a.n} · ${esc(x.a.t)}</b><span class="sub">${esc(x.c.nome)}</span><div class="meter"><i style="width:${pc}%"></i></div>${bot(x.a.u,`Aula ${x.a.n} · ${x.a.t}`,x.k)}</div>`)}
 const rp=window.render;window.render=function(){const o=rp.apply(this,arguments);try{if(page==='inicio'&&window.__privOk)painelAula()}catch(e){}return o};
+window.__aulaVista=u=>{try{return vistaK(kaula(u))}catch(e){return false}};
 })();
