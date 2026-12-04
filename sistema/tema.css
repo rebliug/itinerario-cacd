@@ -246,3 +246,14 @@ h1.aulas-h{font-size:24px;margin:6px 0 8px}
 @media(max-width:760px){:root .hero .bar>.b{flex:1 1 40%}}
 
 @media(max-width:760px){body.digitando #abas{display:none}body.digitando main{padding-bottom:24px}}
+
+/* ---------- matéria mais fraca: borda laranja de "estude esta" ---------- */
+:root{--foco:#df6d14;--focob:#fdeedc;--focot:#863c05}
+:root[data-tema=escuro]{--foco:#f29a4b;--focob:#3a2412;--focot:#f8bd85}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--foco:#f29a4b;--focob:#3a2412;--focot:#f8bd85}}
+.foco-mat{border-color:var(--foco)!important;box-shadow:0 0 0 1px var(--foco),0 0 0 5px color-mix(in srgb,var(--foco) 16%,transparent)!important}
+tr.foco-mat{box-shadow:none!important}tr.foco-mat>td{background:var(--focob)}tr.foco-mat>td:first-child{box-shadow:inset 4px 0 0 var(--foco);font-weight:700}
+.foco-aviso{display:block;margin-top:6px;padding:7px 11px;border-radius:10px;background:var(--focob);color:var(--focot);font-size:13px;font-weight:600;line-height:1.45}
+.foco-faixa{margin:4px 0 10px}
+.tag.foco-tag{box-shadow:0 0 0 2px var(--foco);background:var(--focob);color:var(--focot)}
+:root .chip.foco-mat{border-width:2px}
