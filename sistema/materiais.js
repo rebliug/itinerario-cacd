@@ -1,12 +1,12 @@
 /* Materiais em PDF dos cursos: cada PDF fica criptografado no site e só abre depois da senha */
 (function(){
-const X=window.EXTRA=window.EXTRA||{};
+const X=window.EXTRA=window.EXTRA||{};const ARQ='https://rebliug.github.io/itinerario-cacd-arquivos/';
 const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 let idx=null,key=null,carr=null,filtro='';
 const senha=()=>{try{return localStorage.getItem('itinerario_priv')||''}catch(e){return ''}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 async function carrega(){
- const r=await fetch('materiais/idx.dat',{cache:'no-cache'});if(!r.ok)throw new Error('idx');
+ const r=await fetch(ARQ+'materiais/idx.dat',{cache:'no-cache'});if(!r.ok)throw new Error('idx');
  const b=new Uint8Array(await r.arrayBuffer());if(String.fromCharCode(...b.slice(0,4))!=='ICM1')throw new Error('formato');
  const salt=b.slice(4,20),iv=b.slice(20,32),ct=b.slice(32);
  const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(senha())),'PBKDF2',false,['deriveKey']);
@@ -15,7 +15,7 @@ async function carrega(){
  idx=JSON.parse(await new Response(new Response(pt).body.pipeThrough(new DecompressionStream('gzip'))).text())}
 window.__matAbre=async(i,el)=>{const it=idx[i];const w=window.open('','_blank');
  const m=document.getElementById('matM');if(m)m.textContent='⏳ Abrindo "'+it[1]+'"…';
- try{const r=await fetch('materiais/'+it[2]);if(!r.ok)throw new Error('arq');const b=new Uint8Array(await r.arrayBuffer());
+ try{const r=await fetch(ARQ+'materiais/'+it[2]);if(!r.ok)throw new Error('arq');const b=new Uint8Array(await r.arrayBuffer());
   const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},key,b.slice(12));
   const u=URL.createObjectURL(new Blob([pt],{type:'application/pdf'}));
   if(w)w.location=u;else location.href=u;if(m)m.textContent=''}
