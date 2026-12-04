@@ -69,8 +69,8 @@ textarea.rasc{width:100%;min-height:380px;font:15px/1.7 Georgia,serif}
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/erros.js?v=202612040841"></script>
-<script src="sistema/dados.js?v=202612040841"></script>
+<script src="sistema/erros.js?v=202612040853"></script>
+<script src="sistema/dados.js?v=202612040853"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -84,7 +84,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
 const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Simulados do Instituto'],['salvas','⭐','Questões salvas'],['flash','🧠','Flashcards'],['discursivas','✍️','Redação e discursivas']]],
- ['Prática',[['simulado','⏱️','Simulados'],['erros','❌','Caderno de erros']]],
+ ['Prática',[['simulado','⏱️','Simulados'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
  ['Planejamento',[['agenda','🗓️','Agenda'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Acervo',[['aulas','🎬','Minhas aulas'],['provas','📄','Provas e editais'],['backup','💾','Backup do progresso']]]];
@@ -459,25 +459,26 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202612040841"></script>
-<script src="sistema/enem_expl.js?v=202612040841"></script>
-<script src="sistema/enem_app.js?v=202612040841"></script>
-<script src="sistema/hub.js?v=202612040841"></script>
-<script src="sistema/cpa.js?v=202612040841"></script>
-<script src="sistema/cpa_gab.js?v=202612040841"></script>
-<script src="sistema/cpa_app.js?v=202612040841"></script>
-<script src="sistema/videos_cpa.js?v=202612040841"></script>
-<script src="sistema/ssol_app.js?v=202612040841"></script>
-<script src="sistema/aulas_pg.js?v=202612040841"></script>
-<script src="sistema/inst_app.js?v=202612040841"></script>
-<script src="sistema/foco.js?v=202612040841"></script>
-<script src="sistema/acesso.js?v=202612040841"></script>
-<script src="sistema/privado.js?v=202612040841"></script>
-<script src="sistema/web.js?v=202612040841"></script>
-<script src="sistema/video_tempo.js?v=202612040841"></script>
-<script src="sistema/sync.js?v=202612040841"></script>
-<script src="sistema/visual.js?v=202612040841"></script>
-<link rel="stylesheet" href="sistema/tema.css?v=202612040841">
+<script src="sistema/enem.js?v=202612040853"></script>
+<script src="sistema/enem_expl.js?v=202612040853"></script>
+<script src="sistema/enem_app.js?v=202612040853"></script>
+<script src="sistema/hub.js?v=202612040853"></script>
+<script src="sistema/cpa.js?v=202612040853"></script>
+<script src="sistema/cpa_gab.js?v=202612040853"></script>
+<script src="sistema/cpa_app.js?v=202612040853"></script>
+<script src="sistema/videos_cpa.js?v=202612040853"></script>
+<script src="sistema/ssol_app.js?v=202612040853"></script>
+<script src="sistema/aulas_pg.js?v=202612040853"></script>
+<script src="sistema/inst_app.js?v=202612040853"></script>
+<script src="sistema/foco.js?v=202612040853"></script>
+<script src="sistema/deslizar.js?v=202612040853"></script>
+<script src="sistema/acesso.js?v=202612040853"></script>
+<script src="sistema/privado.js?v=202612040853"></script>
+<script src="sistema/web.js?v=202612040853"></script>
+<script src="sistema/video_tempo.js?v=202612040853"></script>
+<script src="sistema/sync.js?v=202612040853"></script>
+<script src="sistema/visual.js?v=202612040853"></script>
+<link rel="stylesheet" href="sistema/tema.css?v=202612040853">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>
