@@ -346,4 +346,7 @@ h1.sala-t{font-size:22px;margin:14px 0 6px;line-height:1.3}
 .sala-it .t{font-weight:600;line-height:1.38;min-width:0}.sala-it.vista .t{color:var(--mut);font-weight:500}.sala-it.atual .t{color:var(--ink);font-weight:650}
 .sala-it .t small{display:block;font-weight:500;color:var(--acc);font-size:12.5px;margin-top:3px}
 .sala-it.fora{background:var(--th);cursor:default;opacity:.8}.sala-it.fora .t small{color:var(--mut)}
-@media(max-width:980px){.sala{grid-template-columns:minmax(0,1fr)}.sala-lat{position:static;max-height:none}.sala-lista{max-height:60vh}h1.sala-t{font-size:19px}}
+/* a lista lateral pode ser recolhida no computador; o vídeo ocupa o espaço */
+.sala-tg{font-size:18px;line-height:1;min-width:44px}
+.sala.fechada{grid-template-columns:minmax(0,1fr)}.sala.fechada .sala-lat{display:none}
+@media(max-width:980px){.sala-tg{display:none}.sala.fechada .sala-lat{display:flex}.sala{grid-template-columns:minmax(0,1fr)}.sala-lat{position:static;max-height:none}.sala-lista{max-height:60vh}h1.sala-t{font-size:19px}}
