@@ -3,7 +3,10 @@
 const ks=k=>String(k).split('\n').filter(Boolean);
 const hm=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):m+':'+p(x)};
 window.__vtHm=hm;
-window.__vtGet=k=>{try{const v=S.vt||{};let b=null;for(const x of ks(k)){const r=v[x];if(r&&(!b||(r.ts||0)>(b.ts||0)))b=r}return b&&b.t>=5?b:null}catch(e){return null}};
+/* aula já vista: não guarda nem retoma o minuto */
+const visto=k=>{try{return ks(k).some(x=>(S.aulaOk&&S.aulaOk[x])||(S.vt&&S.vt[x]&&S.vt[x].ok))}catch(e){return false}};
+window.__vtVisto=visto;
+window.__vtGet=k=>{try{if(visto(k))return null;const v=S.vt||{};let b=null;for(const x of ks(k)){const r=v[x];if(r&&(!b||(r.ts||0)>(b.ts||0)))b=r}return b&&b.t>=5?b:null}catch(e){return null}};
 /* lento: grava neste aparelho na hora e manda para a internet junto com o próximo envio (até 30 s) */
 const grava=lento=>{window.__ghLento=!!lento;try{save()}catch(e){}finally{window.__ghLento=false}};
 window.__vtSet=(k,t,d,lento)=>{try{if(!S.vt)S.vt={};t=Math.floor(t||0);d=Math.floor(d||0);
@@ -12,7 +15,7 @@ window.__vtSet=(k,t,d,lento)=>{try{if(!S.vt)S.vt={};t=Math.floor(t||0);d=Math.fl
  grava(lento&&!fim)}catch(e){}};
 /* durante o vídeo, grava a cada 15 s; ao pausar, fechar ou sair da página, grava na hora */
 const ult={};
-window.__vtTick=(k,t,d,forca)=>{if(!k)return;const agora=Date.now(),u=ult[k]||(ult[k]={l:0,t:-1});
+window.__vtTick=(k,t,d,forca)=>{if(!k)return;if(visto(k))return;const agora=Date.now(),u=ult[k]||(ult[k]={l:0,t:-1});
  if(!forca&&(agora-u.l<15000||t<5))return;
  if(forca&&Math.abs(t-u.t)<1)return;
  u.l=agora;u.t=t;window.__vtSet(k,t,d,!forca)};
