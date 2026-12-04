@@ -20,6 +20,7 @@ window.__matAbre=async(i,el)=>{const it=idx[i];const w=window.open('','_blank');
   const u=URL.createObjectURL(new Blob([pt],{type:'application/pdf'}));
   if(w)w.location=u;else location.href=u;if(m)m.textContent=''}
  catch(e){if(w)w.close();if(m)m.textContent='⚠️ Não consegui abrir esse PDF agora. Confira a internet.'}};
+window.__matIdx=()=>idx?Promise.resolve(idx):(carr=carr||carrega()).then(()=>{carr=null;return idx},e=>{carr=null;throw e});
 window.__matFiltro=v=>{filtro=v;lista();const i=document.getElementById('matQ');if(i){i.focus();i.setSelectionRange(v.length,v.length)}};
 function lista(){const q=filtro.trim().toLowerCase();const g={};
  idx.forEach((it,i)=>{if(q&&!(it[0]+' '+it[1]).toLowerCase().includes(q))return;(g[it[0]]=g[it[0]]||[]).push(i)});

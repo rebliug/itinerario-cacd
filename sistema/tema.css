@@ -325,3 +325,25 @@ button.b.dz-chute{font-size:15px!important}button.b.dz-chute.on{background:var(-
 @media(prefers-reduced-motion:reduce){.dz-carta.volta,.dz-carta.sai{transition:none}}
 /* com mouse, arrastar o cartão não seleciona o texto */
 @media(hover:hover) and (pointer:fine){.dz-carta{-webkit-user-select:none;user-select:none}}
+
+/* ---------- sala de aula ---------- */
+.sala{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start;margin-top:8px}
+.sala-v{position:relative;aspect-ratio:16/9;background:#000;border-radius:var(--r);overflow:hidden}
+.sala-v iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+h1.sala-t{font-size:22px;margin:14px 0 6px;line-height:1.3}
+.sala-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;padding:6px 0 14px;border-bottom:1px solid var(--line)}
+.sala-bar>span{display:flex;gap:8px}.sala-bar a{color:var(--mut);font-size:13px}
+.sala-mat{margin-top:16px}.sala-mat h2{margin:0 0 8px;font-size:17px}
+.sala-ul{list-style:none;margin:0 0 10px;padding:0}.sala-ul li{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.4}.sala-ul li:last-child{border-bottom:0}
+.sala-mat summary{cursor:pointer;font-weight:600;padding:6px 0}
+.sala-lat{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding-top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden}
+.sala-lat h2{margin:0 14px 6px;font-size:16px}.sala-lat .aulas-prog{margin:0 14px 8px}
+.sala-lista{overflow:auto;border-top:1px solid var(--line);position:relative}
+:root .sala-it{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;width:100%;text-align:left;padding:11px 14px;border:0;border-bottom:1px solid var(--line);border-left:4px solid transparent;border-radius:0;background:transparent;color:var(--ink);box-shadow:none;font:inherit;min-height:48px;cursor:pointer;align-items:start}
+:root button.sala-it:hover{background:var(--hov);color:var(--ink);border-color:var(--line);border-left-color:var(--line)}
+:root .sala-it.atual,:root button.sala-it.atual:hover{background:var(--hov);border-left-color:var(--acc)}
+.sala-it .n{font-weight:700;color:var(--mut);text-align:right;font-size:14px}.sala-it.vista .n{color:var(--ok)}
+.sala-it .t{font-weight:600;line-height:1.38;min-width:0}.sala-it.vista .t{color:var(--mut);font-weight:500}.sala-it.atual .t{color:var(--ink);font-weight:650}
+.sala-it .t small{display:block;font-weight:500;color:var(--acc);font-size:12.5px;margin-top:3px}
+.sala-it.fora{background:var(--th);cursor:default;opacity:.8}.sala-it.fora .t small{color:var(--mut)}
+@media(max-width:980px){.sala{grid-template-columns:minmax(0,1fr)}.sala-lat{position:static;max-height:none}.sala-lista{max-height:60vh}h1.sala-t{font-size:19px}}
