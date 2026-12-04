@@ -69,8 +69,8 @@ textarea.rasc{width:100%;min-height:380px;font:15px/1.7 Georgia,serif}
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/erros.js?v=202612041232"></script>
-<script src="sistema/dados.js?v=202612041232"></script>
+<script src="sistema/erros.js?v=202612041244"></script>
+<script src="sistema/dados.js?v=202612041244"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -450,7 +450,7 @@ function aulas(){const A=D.aulas||[];
 function tocar(i,n){const c=D.aulas[i];document.getElementById('ply').innerHTML=`<div class="card" style="margin-top:10px"><b>${esc(n)}</b><video controls autoplay data-vk="${esc(c.pasta+'/'+n)}" style="width:100%;margin-top:8px;max-height:70vh" src="${aUrl(c.pasta,n)}"></video></div>`;window.scrollTo(0,0)}
 /* ---------- provas e backup ---------- */
 function provas(){app.innerHTML=`<h1>Provas em PDF</h1><p class="sub">Arquivos oficiais do Cebraspe salvos no seu computador.</p>
- ${Object.keys(D.provas).sort().reverse().map(a=>`<h2>CACD ${a}</h2><table><tr><th>Fase</th><th>Arquivo</th></tr>${D.provas[a].map(([f,t,h])=>`<tr><td>${f}</td><td><a href="${encodeURI(h)}" target="_blank">${t}</a></td></tr>`).join('')}</table>`).join('')}`}
+ ${Object.keys(D.provas).sort().reverse().map(a=>`<h2>CACD ${a}</h2><table><tr><th>Fase</th><th>Arquivo</th></tr>${D.provas[a].map(([f,t,h])=>`<tr><td>${f}</td><td><a href="https://rebliug.github.io/itinerario-cacd-arquivos/${encodeURI(h)}" target="_blank">${t}</a></td></tr>`).join('')}</table>`).join('')}`}
 function backup(){app.innerHTML=`<h1>Backup do progresso</h1><p class="sub">Seu progresso fica guardado neste navegador. Para levar a outro aparelho, salve um backup aqui e restaure lá.</p>
  <div class="card"><div class="bar"><button class="b p" onclick="baixar()">Salvar backup</button><label class="b" style="cursor:pointer">Restaurar backup<input type="file" accept=".json" style="display:none" onchange="restaura(this.files[0])"></label></div>
  <p class="sub" style="margin:0">O backup guarda tudo, de todas as provas, mesmo as que não estão selecionadas: CACD ${Object.keys(S.resp).length} respondidas · Enem e Encceja ${Object.keys(S.er||{}).length} · CPA Bahia ${Object.keys(S.cpa||{}).length} · Simulado Solidário ${Object.keys(S.ssol||{}).length} · ${S.sims.length} simulados · ${Object.keys(S.fc).length} flashcards revisados.</p></div>`}
@@ -459,28 +459,28 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202612041232"></script>
-<script src="sistema/enem_expl.js?v=202612041232"></script>
-<script src="sistema/enem_app.js?v=202612041232"></script>
-<script src="sistema/hub.js?v=202612041232"></script>
-<script src="sistema/cpa.js?v=202612041232"></script>
-<script src="sistema/cpa_gab.js?v=202612041232"></script>
-<script src="sistema/cpa_app.js?v=202612041232"></script>
-<script src="sistema/videos_cpa.js?v=202612041232"></script>
-<script src="sistema/ssol_app.js?v=202612041232"></script>
-<script src="sistema/aulas_pg.js?v=202612041232"></script>
-<script src="sistema/inst_app.js?v=202612041232"></script>
-<script src="sistema/foco.js?v=202612041232"></script>
-<script src="sistema/deslizar.js?v=202612041232"></script>
-<script src="sistema/aovivo.js?v=202612041232"></script>
-<script src="sistema/materiais.js?v=202612041232"></script>
-<script src="sistema/acesso.js?v=202612041232"></script>
-<script src="sistema/privado.js?v=202612041232"></script>
-<script src="sistema/web.js?v=202612041232"></script>
-<script src="sistema/video_tempo.js?v=202612041232"></script>
-<script src="sistema/sync.js?v=202612041232"></script>
-<script src="sistema/visual.js?v=202612041232"></script>
-<link rel="stylesheet" href="sistema/tema.css?v=202612041232">
+<script src="sistema/enem.js?v=202612041244"></script>
+<script src="sistema/enem_expl.js?v=202612041244"></script>
+<script src="sistema/enem_app.js?v=202612041244"></script>
+<script src="sistema/hub.js?v=202612041244"></script>
+<script src="sistema/cpa.js?v=202612041244"></script>
+<script src="sistema/cpa_gab.js?v=202612041244"></script>
+<script src="sistema/cpa_app.js?v=202612041244"></script>
+<script src="sistema/videos_cpa.js?v=202612041244"></script>
+<script src="sistema/ssol_app.js?v=202612041244"></script>
+<script src="sistema/aulas_pg.js?v=202612041244"></script>
+<script src="sistema/inst_app.js?v=202612041244"></script>
+<script src="sistema/foco.js?v=202612041244"></script>
+<script src="sistema/deslizar.js?v=202612041244"></script>
+<script src="sistema/aovivo.js?v=202612041244"></script>
+<script src="sistema/materiais.js?v=202612041244"></script>
+<script src="sistema/acesso.js?v=202612041244"></script>
+<script src="sistema/privado.js?v=202612041244"></script>
+<script src="sistema/web.js?v=202612041244"></script>
+<script src="sistema/video_tempo.js?v=202612041244"></script>
+<script src="sistema/sync.js?v=202612041244"></script>
+<script src="sistema/visual.js?v=202612041244"></script>
+<link rel="stylesheet" href="sistema/tema.css?v=202612041244">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>
