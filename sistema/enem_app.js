@@ -5,7 +5,7 @@ const eById=Object.fromEntries(EQ.map(q=>[q.id,q]));
 S.er=S.er||{};S.etests=S.etests||[];S.eview=S.eview||{};S.esim=S.esim||null;
 const AREAS=['Linguagens','Ciências Humanas','Ciências da Natureza','Matemática'];
 const LET=['A','B','C','D','E'];
-const IMG=q=>'sistema/enem/img/'+q.img;
+const IMG=q=>'https://rebliug.github.io/itinerario-cacd-arquivos/enem/img/'+q.img;
 const EF={pv:'',area:'',st:'',pg:0,lang:'en'};
 let ETICK=null,EMAPA=false;
 const view=q=>S.eview[q.id]||((q.fig||!q.altok)?'img':'txt');
