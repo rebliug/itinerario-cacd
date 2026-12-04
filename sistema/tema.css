@@ -257,3 +257,9 @@ tr.foco-mat{box-shadow:none!important}tr.foco-mat>td{background:var(--focob)}tr.
 .foco-faixa{margin:4px 0 10px}
 .tag.foco-tag{box-shadow:0 0 0 2px var(--foco);background:var(--focob);color:var(--focot)}
 :root .chip.foco-mat{border-width:2px}
+
+/* aula: ✕ para não ver mais */
+.aula-x{min-width:36px;min-height:36px;display:inline-grid;place-items:center;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;font:inherit;font-size:16px;line-height:1;cursor:pointer}
+.aula-x:hover{color:var(--bad,#b3261e);border-color:currentColor}.aula-x.rest{color:var(--acc)}
+.aula.oculta{opacity:.55}.aula.oculta .aula-t{text-decoration:line-through}
+.aulas-oc{margin:12px 0 0}
