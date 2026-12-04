@@ -4,7 +4,7 @@ const CQ=(window.CPA&&window.CPA.q)||[];const G=()=>window.CPA_G||{};
 S.cpa=S.cpa||{};
 const NIV={em:'Ensino Médio',ef:'Ensino Fundamental'},AREAS=['Linguagens','Matemática','Ciências da Natureza','Ciências Humanas'];
 const CF={niv:'em',area:'',st:'',pg:0};
-const IMG=f=>'sistema/cpa/img/'+f;
+const IMG=f=>'https://rebliug.github.io/itinerario-cacd-arquivos/cpa/img/'+f;
 const LET=['A','B','C','D','E'];
 const cById=Object.fromEntries(CQ.map(q=>[q.id,q]));
 function cFiltra(){return CQ.filter(q=>(!CF.niv||q.nivel===CF.niv)&&(!CF.area||q.area===CF.area)&&(!CF.st||window.PIN.has(q.id)||(CF.st==='nao'?!S.cpa[q.id]:CF.st==='err'?(S.cpa[q.id]&&G()[q.id]&&S.cpa[q.id]!==G()[q.id].g):CF.st==='ok'?(S.cpa[q.id]&&G()[q.id]&&S.cpa[q.id]===G()[q.id].g):!!S.cpa[q.id])))}
