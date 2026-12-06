@@ -87,26 +87,36 @@ function pagina(){if(!R)return inicio();if(R.fase==='q'&&R.i>=R.L.length)R.fase=
  if(R.fase==='fim')return fim();if(R.fase==='fb')return retorno();return cartao()}
 
 /* ---------- gesto de arrastar ---------- */
-function liga(el,fb){if(!el)return;let id=null,x0=0,y0=0,dx=0,arr=false;
+function liga(el,fb){if(!el)return;let ativo=false,x0=0,y0=0,dx=0,arr=false,dec=false;
  const sC=el.querySelector('.dz-c'),sE=el.querySelector('.dz-e');
  const selos=a=>{if(sC)sC.style.opacity=dx>0?a:0;if(sE)sE.style.opacity=dx<0?a:0};
  const volta=()=>{el.classList.remove('arrasta');el.classList.add('volta');el.style.transform='';selos(0);setTimeout(()=>el.classList.remove('volta'),260)};
- el.addEventListener('pointerdown',e=>{if(anda||(e.pointerType==='mouse'&&e.button!==0))return;
-  if(e.target.closest('button,summary,a,select,input,textarea,output'))return;
-  if(id!==null&&arr){arr=false;volta()} /* o gesto anterior ficou sem fim (o sistema roubou o toque): começa de novo */
-  id=e.pointerId;x0=e.clientX;y0=e.clientY;dx=0;arr=false});
- el.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const mx=e.clientX-x0,my=e.clientY-y0;
-  if(!arr){if(Math.abs(mx)>12&&Math.abs(mx)>Math.abs(my)*1.3){arr=true;try{el.setPointerCapture(id)}catch(x){}el.classList.add('arrasta');try{getSelection().removeAllRanges()}catch(x){}}
-   else if(Math.abs(my)>14)id=null;return}
-  dx=mx;el.style.transform=`translateX(${dx}px) rotate(${dx/26}deg)`;if(!fb)selos(Math.min(1,Math.abs(dx)/110))});
- el.addEventListener('pointerup',e=>{if(e.pointerId!==id)return;id=null;
-  if(!arr){if(e.target.closest('.dz-ler'))__dzBarra(!barra);return}
-  arr=false;const lim=Math.min(120,el.offsetWidth*.3);
+ const ini=(x,y,t)=>{if(anda||t.closest('button,summary,a,select,input,textarea,output'))return false;if(ativo&&arr)volta();ativo=true;x0=x;y0=y;dx=0;arr=false;dec=false;return true};
+ /* devolve true quando o gesto é horizontal (aí a página não deve rolar) */
+ const move=(x,y)=>{if(!ativo)return false;const mx=x-x0,my=y-y0;
+  if(!dec){if(Math.abs(mx)<8&&Math.abs(my)<8)return false;dec=true;
+   if(Math.abs(mx)>Math.abs(my)){arr=true;el.classList.add('arrasta');try{getSelection().removeAllRanges()}catch(e){}}else{ativo=false;return false}}
+  if(!arr)return false;dx=mx;el.style.transform=`translateX(${dx}px) rotate(${dx/26}deg)`;if(!fb)selos(Math.min(1,Math.abs(dx)/110));return true};
+ const fim=t=>{if(!ativo)return;ativo=false;
+  if(!arr){if(!dec&&t&&t.closest&&t.closest('.dz-ler'))__dzBarra(!barra);return}
+  arr=false;const lim=Math.min(100,el.offsetWidth*.25);
   if(Math.abs(dx)<lim)return volta();
   const d=dx>0?1:-1;anda=true;el.classList.remove('arrasta');el.classList.add('sai');el.style.transform=`translateX(${d*innerWidth*1.1}px) rotate(${d*20}deg)`;
-  setTimeout(()=>{anda=false;fb?__dzProx():grava1(d>0?'C':'E')},calmo()?0:200)});
- el.addEventListener('pointercancel',e=>{if(e.pointerId!==id)return;id=null;if(arr){arr=false;volta()}});
- el.addEventListener('lostpointercapture',e=>{if(e.pointerId!==id||!arr)return;id=null;arr=false;volta()})}
+  setTimeout(()=>{anda=false;fb?__dzProx():grava1(d>0?'C':'E')},calmo()?0:200)};
+ const cancela=()=>{if(!ativo)return;ativo=false;if(arr){arr=false;volta()}};
+ el.style.touchAction='pan-y';
+ if('ontouchstart' in window){ /* iPhone/Android: eventos de toque, que o Safari entrega sem cancelar */
+  el.addEventListener('touchstart',e=>{if(e.touches.length>1){cancela();return}const t=e.touches[0];ini(t.clientX,t.clientY,e.target)},{passive:true});
+  el.addEventListener('touchmove',e=>{const t=e.touches[0];if(move(t.clientX,t.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+  el.addEventListener('touchend',e=>fim(e.target));
+  el.addEventListener('touchcancel',cancela);
+ }else{
+  let pid=null;
+  el.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(ini(e.clientX,e.clientY,e.target))pid=e.pointerId});
+  el.addEventListener('pointermove',e=>{if(e.pointerId!==pid)return;if(move(e.clientX,e.clientY)){try{el.setPointerCapture(pid)}catch(x){}}});
+  el.addEventListener('pointerup',e=>{if(e.pointerId!==pid)return;pid=null;fim(e.target)});
+  el.addEventListener('pointercancel',e=>{if(e.pointerId!==pid)return;pid=null;cancela()});
+ }}
 
 /* ---------- ações ---------- */
 function grava1(r){if(!R||R.fase!=='q')return;const x=R.L[R.i],ok=r===x.g;let u;
