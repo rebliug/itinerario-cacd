@@ -83,15 +83,15 @@ const r0=window.render;window.render=function(){const r=r0.apply(this,arguments)
 const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
  questoes:'<path d="M9.5 6.5H20M9.5 12H20M9.5 17.5H20"/><path d="m3.5 6.6 1.4 1.4 2.4-2.8M3.5 12.1l1.4 1.4 2.4-2.8M3.5 17.6l1.4 1.4 2.4-2.8"/>',
  inst:'<path d="M3 20.5h18"/><path d="M5 20.5V10.5a3.5 3.5 0 0 1 7 0v10M12 20.5V10.5a3.5 3.5 0 0 1 7 0v10"/>',
- aulas:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.3 9.4v5.2l4.5-2.6z"/>',
+ deslizar:'<rect x="6.5" y="4" width="11" height="15" rx="2.5"/><path d="M3 9l-1 2 1 2M21 9l1 2-1 2"/>',aulas:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.3 9.4v5.2l4.5-2.6z"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',outro:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/>'};
-const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',aulas:'Aulas',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Erros'};
-const PREF=['inicio','questoes','inst','aulas'];
+const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Erros'};
+const PREF=['inicio','questoes','deslizar','inst','aulas'];
 const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');document.body.appendChild(abas);
 let abasK='';
 function desenhaAbas(){const nomes={};
  document.querySelectorAll('#side button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('(\w+)'/);if(!m)return;const c=b.cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());nomes[m[1]]=c.textContent.trim()});
- const tem=Object.keys(nomes);let L=PREF.filter(k=>k in nomes);for(const k of tem){if(L.length>=4)break;if(!L.includes(k))L.push(k)}
+ const tem=Object.keys(nomes);let L=PREF.filter(k=>k in nomes);for(const k of tem){if(L.length>=5)break;if(!L.includes(k))L.push(k)}
  const chave=L.join(',')+'|'+page;if(chave===abasK)return;abasK=chave;
  abas.innerHTML=L.map(id=>`<button type="button" data-p="${id}" class="${id===page?'on':''}" ${id===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${SVG[id]||SVG.outro}</svg>${CURTO[id]||nomes[id]}</button>`).join('')
   +`<button type="button" data-menu="1" class="${L.includes(page)?'':'on'}" aria-label="Abrir o menu completo"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG.menu}</svg>Menu</button>`}
