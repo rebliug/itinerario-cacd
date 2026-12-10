@@ -69,15 +69,28 @@ function fechaGaveta(){document.body.classList.remove('menu-on');const m=documen
 topo.querySelector('#menuBtn').onclick=()=>document.body.classList.contains('menu-on')?fechaGaveta():abreGaveta();
 veu.onclick=fechaGaveta;
 document.getElementById('side').addEventListener('click',e=>{if(e.target.closest('button')&&MQ.matches)fechaGaveta()});
-function encaixa(){const f=document.getElementById('fonteBtn'),g=document.getElementById('ghSelo');
- if(MQ.matches){if(f)topo.appendChild(f);if(g)topo.appendChild(g);topo.appendChild(tb)}
- else{acoes.appendChild(tb);if(f)acoes.appendChild(f);if(g&&g.parentNode===topo)document.body.appendChild(g);fechaGaveta()}}
+/* guarda os elementos: quando o menu lateral é redesenhado eles saem do documento e o getElementById não os acha mais */
+let EF=null,EG=null,EC=null,EFT=null;
+function encaixa(){const f=EF=EF||document.getElementById('fonteBtn'),g=EG=EG||document.getElementById('ghSelo'),sd=document.getElementById('side');
+ if(MQ.matches){if(f)topo.appendChild(f);if(g)topo.appendChild(g);topo.appendChild(tb);return}
+ /* computador: Provas e tema no alto do menu lateral; salvamento online no rodapé dele (nada flutua por cima da página) */
+ if(!EC){EC=document.createElement('div');EC.id='sideCtl'}if(!EFT){EFT=document.createElement('div');EFT.id='sideFoot'}const c=EC,ft=EFT;
+ if(f&&f.parentNode!==c)c.appendChild(f);if(tb.parentNode!==c)c.appendChild(tb);if(g&&g.parentNode!==ft)ft.appendChild(g);
+ if(sd){const lg=sd.querySelector('.logo');if(c.parentNode!==sd||c.previousElementSibling!==lg){lg?lg.after(c):sd.prepend(c)}if(ft.parentNode!==sd||sd.lastElementChild!==ft)sd.appendChild(ft)}
+ fechaGaveta()}
+/* a caixa "Quais provas mostrar" abre ao lado do botão quando ele está no menu lateral */
+(function(){const f=document.getElementById('fonteBtn'),bx=document.getElementById('fonteBox');if(!f||!bx)return;
+ f.addEventListener('click',()=>{if(MQ.matches){bx.style.left=bx.style.top=bx.style.right='';return}
+  const r=f.getBoundingClientRect(),sd=document.getElementById('side'),x=sd?sd.getBoundingClientRect().right:r.right;bx.style.right='auto';bx.style.left=Math.round(x+10)+'px';bx.style.top=Math.round(Math.max(8,Math.min(r.top,innerHeight-bx.offsetHeight-8)))+'px'})})();
 MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
+const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',documentos:'Documentos'};
+const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 function titulo(){const on=document.querySelector('#side button.on');let t='Itinerário CACD';
  if(on){const c=on.cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());t=c.textContent.trim()||t}
- document.getElementById('topoT').textContent=t;
- const h=document.querySelector('main > h1:first-child');if(h)h.classList.toggle('dup',h.textContent.trim()===t)}
-const s0=window.side;window.side=function(){const r=s0.apply(this,arguments);titulo();return r};
+ document.getElementById('topoT').textContent=(typeof page!=='undefined'&&TOPO_CURTO[page])||t;
+ /* no celular o título já está na barra de cima: some o h1 que repete o mesmo nome */
+ const h=document.querySelector('main h1');if(h){const a=nrm(h.textContent),b=nrm(t);h.classList.toggle('dup',!!a&&!!b&&(a===b||a.startsWith(b+' ')||b.startsWith(a+' ')))}}
+const s0=window.side;window.side=function(){const r=s0.apply(this,arguments);titulo();if(!MQ.matches)encaixa();return r};
 const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);titulo();return r};
 /* abas de baixo (celular): as páginas mais usadas e o menu completo */
 const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
@@ -117,6 +130,12 @@ titulo();encaixa();desenhaAbas();
 
 /* tabelas largas: embrulha cada uma numa caixa que rola de lado, para a página não ficar mais larga que a tela */
 (function(){const ap=document.getElementById('app');if(!ap||!window.MutationObserver)return;
- const embrulha=()=>{for(const t of ap.querySelectorAll('table')){const p=t.parentElement;if(!p||p.classList.contains('tbl-rolo'))continue;
-  const w=document.createElement('div');w.className='tbl-rolo';p.insertBefore(w,t);w.appendChild(t)}};
+ const embrulha=()=>{for(const t of ap.querySelectorAll('table')){const p=t.parentElement;if(p&&!p.classList.contains('tbl-rolo')){
+  const w=document.createElement('div');w.className='tbl-rolo';p.insertBefore(w,t);w.appendChild(t)}cartoes(t)}};
+ /* no celular, tabelas com cabeçalho viram cartões: 1ª coluna é o título, as outras aparecem como "rótulo valor" */
+ function cartoes(t){if(t.dataset.cart)return;const cab=t.rows[0];const ths=cab?[...cab.cells]:[];
+  if(!cab||ths.length<3||ths.some(c=>c.tagName!=='TH')||t.classList.contains('heat')||t.classList.contains('red-tab')||t.closest('.sem-cartao')){t.dataset.cart='0';return}
+  t.dataset.cart='1';t.classList.add('cartoes');cab.classList.add('cab');const lab=ths.map(c=>c.textContent.trim());
+  for(let r=1;r<t.rows.length;r++)[...t.rows[r].cells].forEach((td,i)=>{td.dataset.l=lab[i]||'';
+   td.classList.add(i===0?'tit':td.querySelector('button,a.b,label.b')?'acao':td.textContent.trim()?'dado':'vazio')})}
  new MutationObserver(embrulha).observe(ap,{childList:true,subtree:true});embrulha()})();
