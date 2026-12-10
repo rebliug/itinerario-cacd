@@ -51,7 +51,7 @@ function abreMenu(btn){if(menu){fechaMenu();return}
  menu.style.top=(r.bottom+8)+'px';menu.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
  menu.onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;escolhe(b.dataset.t);fechaMenu()};
  const f=menu.querySelector('.on');f&&f.focus()}
-function escolhe(t){if(t==='sistema'){R.removeAttribute('data-tema');ls.set(TK,'')}else{R.setAttribute('data-tema',t);ls.set(TK,t)}
+function escolhe(t){if(t==='sistema'){R.removeAttribute('data-tema');ls.set(TK,'')}else{R.setAttribute('data-tema',t);ls.set(TK,t)};try{corBarra()}catch(e){}
  document.querySelectorAll('.temaBtn').forEach(b=>{b.textContent=icone();b.title='Tema: '+OP.find(o=>o[0]===atual())[2]})}
 function botao(){const b=document.createElement('button');b.type='button';b.className='temaBtn';b.textContent=icone();
  b.title='Tema: '+OP.find(o=>o[0]===atual())[2];b.setAttribute('aria-label','Escolher tema: sistema, claro ou escuro');b.onclick=e=>{e.stopPropagation();abreMenu(b)};return b}
@@ -85,7 +85,10 @@ function encaixa(){const f=EF=EF||document.getElementById('fonteBtn'),g=EG=EG||d
 MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
 const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',documentos:'Documentos'};
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
-function titulo(){const on=document.querySelector('#side button.on');let t='Itinerário CACD';
+/* a cor da barra do iPhone (acima do site) acompanha a barra de cima, em qualquer tema ou prova */
+const metaCor=document.querySelector('meta[name=theme-color]');let corAnt='';
+function corBarra(){if(!metaCor)return;const c=getComputedStyle(R).getPropertyValue('--side').trim();if(c&&c!==corAnt){corAnt=c;metaCor.setAttribute('content',c)}}
+function titulo(){corBarra();const on=document.querySelector('#side button.on');let t='Itinerário CACD';
  if(on){const c=on.cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());t=c.textContent.trim()||t}
  document.getElementById('topoT').textContent=(typeof page!=='undefined'&&TOPO_CURTO[page])||t;
  /* no celular o título já está na barra de cima: some o h1 que repete o mesmo nome */
@@ -125,7 +128,7 @@ function realinha(forca){if(!VV||!MQ.matches)return;
  const off2=Math.round(VV.offsetTop),fundo2=Math.round(VV.offsetTop+VV.height-innerHeight);
  abas.style.transform=fundo2>1?`translateY(${fundo2}px)`:'';if(topoEl)topoEl.style.transform=off2>1?`translateY(${off2}px)`:''}
 if(VV){let tv=null;const v=()=>{clearTimeout(tv);tv=setTimeout(()=>realinha(true),120)};VV.addEventListener('resize',v);VV.addEventListener('scroll',v);addEventListener('scroll',()=>realinha(false),{passive:true})}
-titulo();encaixa();desenhaAbas();
+titulo();encaixa();desenhaAbas();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',corBarra)}catch(e){}addEventListener('load',corBarra);
 })();
 
 /* tabelas largas: embrulha cada uma numa caixa que rola de lado, para a página não ficar mais larga que a tela */
