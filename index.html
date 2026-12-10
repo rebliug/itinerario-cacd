@@ -86,7 +86,7 @@ const app=document.getElementById('app');
 const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Simulados do Instituto'],['salvas','⭐','Questões salvas'],['flash','🧠','Flashcards'],['discursivas','✍️','Redação e discursivas']]],
  ['Prática',[['simulado','⏱️','Simulados'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
- ['Planejamento',[['agenda','🗓️','Agenda'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
+ ['Planejamento',[['agenda','🗓️','Agenda'],['lista','📝','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Acervo',[['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['provas','📄','Provas e editais'],['documentos','📜','Documentos'],['materiais','📚','Materiais em PDF'],['backup','💾','Backup do progresso']]]];
 let page='inicio',F={ano:'',mat:'',turno:'',st:'',busca:'',pg:0};
 function side(){const nE=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false).length,nF=fcDue().length;
@@ -473,6 +473,7 @@ side();render();
 <script src="sistema/foco.js?v=202612052322"></script>
 <script src="sistema/deslizar.js?v=202612052322"></script>
 <script src="sistema/aovivo.js?v=202612052322"></script>
+<script src="sistema/lista_estudos.js?v=202612101110"></script>
 <script src="sistema/materiais.js?v=202612052322"></script>
 <script src="sistema/acesso.js?v=202612052322"></script>
 <script src="sistema/privado.js?v=202612052322"></script>
