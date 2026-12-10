@@ -156,13 +156,15 @@ window.enemTeste=function(){clearInterval(ETICK);if(S.esim)return eRun();
 window.eMapa=()=>{EMAPA=!EMAPA;const m=document.getElementById('emapa');if(m)m.classList.toggle('on',EMAPA)};
 window.eVai=id=>{const el=document.getElementById('eq'+id),st=document.querySelector('.eq-stick');if(!el)return;scrollTo({top:el.getBoundingClientRect().top+scrollY-(st?st.offsetHeight:0)-12,behavior:'smooth'})};
 function eRun(){clearInterval(ETICK);const T=S.esim;
- app.innerHTML=`<div class="stick eq-stick"><div class="bar" style="margin:0"><span class="timer" id="etm"></span><div class="meter" style="width:150px"><i id="emet"></i></div><span id="ecnt" class="sub" style="margin:0"></span><span style="flex:1"></span><button class="b" onclick="eMapa()">🗺️ Questões</button><button class="b" onclick="if(confirm('Descartar este teste?')){S.esim=null;save();clearInterval(ETICK);enemTeste()}">Descartar</button><button class="b p" onclick="if(confirm('Entregar o teste agora?'))eEnd()">Entregar</button></div>
+ app.innerHTML=`<div class="stick eq-stick"><div class="bar" style="margin:0"><span class="timer" id="etm"></span><div class="meter" style="width:150px"><i id="emet"></i></div><span id="ecnt" class="sub" style="margin:0"></span><span style="flex:1"></span><button class="b" onclick="eMapa()">🗺️ Questões</button><button class="b" onclick="if(confirm('Descartar este teste?'))eDescarta()">Descartar</button><button class="b p" onclick="if(confirm('Entregar o teste agora?'))eEnd()">Entregar</button></div>
  <div id="emapa" class="eq-mapa ${EMAPA?'on':''}">${T.ids.map((id,i)=>`<button data-id="${id}" class="${T.r[id]?'on':''}" title="${eById[id].area}" onclick="eVai('${id}')">${eById[id].prova==='Encceja'?i+1:eById[id].n}</button>`).join('')}</div></div>
  <h1 style="margin-top:10px">${esc(T.tipo)}</h1><p class="sub">${T.ids.length} questões · o gabarito e as explicações aparecem depois de entregar.</p>${T.ids.map(id=>eCard(eById[id],'teste')).join('')}
  <div class="bar" style="justify-content:center;margin-top:20px"><button class="b p" onclick="if(confirm('Entregar o teste agora?'))eEnd()">Entregar teste</button></div>`;
  const t=()=>{if(!document.getElementById('etm'))return clearInterval(ETICK);const s=Math.round((Date.now()-T.ini)/1000),r=T.lim?T.lim-s:s;if(T.lim&&r<=0){alert('Tempo esgotado!');return eEnd()}
   const h=Math.floor(r/3600),m=Math.floor(r%3600/60),se=r%60;etm.textContent=(T.lim?'⏳ ':'⏱️ ')+[h,m,se].map(x=>String(x).padStart(2,'0')).join(':')};t();eCont();ETICK=setInterval(t,1000)}
-window.eEnd=function(){clearInterval(ETICK);const T=S.esim;let c=0,e=0,b=0,anul=0;const pa={};
+/* o botão Descartar chama esta função: o ETICK só existe aqui dentro */
+window.eDescarta=function(){clearInterval(ETICK);S.esim=null;save();enemTeste()};
+window.eEnd=function(){clearInterval(ETICK);const T=S.esim;if(!T)return enemTeste();let c=0,e=0,b=0,anul=0;const pa={};
  for(const id of T.ids){const q=eById[id];pa[q.area]=pa[q.area]||{c:0,e:0,b:0,n:0};if(q.g==='X'){anul++;continue}pa[q.area].n++;const r=T.r[id];
   if(!r){b++;pa[q.area].b++}else if(r===q.g){c++;pa[q.area].c++;}else{e++;pa[q.area].e++}
   if(r){S.er[id]={r,ok:r===q.g,t:Date.now(),n:(S.er[id]?.n||0)+1}}}
@@ -174,5 +176,5 @@ window.eEnd=function(){clearInterval(ETICK);const T=S.esim;let c=0,e=0,b=0,anul=
  ${T.tipo.startsWith('Encceja')?'<p class="sub" style="margin-top:14px">No Encceja oficial, para passar é preciso 100 pontos em cada área e 5,0 na redação. A nota daqui é só a proporção de acertos, para treino.</p>':''}<h2>Por área</h2><table><tr><th>Área</th><th>Acertos</th><th>Erros</th><th>Branco</th><th>Nota (0–10)</th></tr>${Object.entries(pa).map(([a,v])=>`<tr><td>${a}</td><td>${v.c}</td><td>${v.e}</td><td>${v.b}</td><td><b>${fmt(v.n?v.c/v.n*10:0)}</b></td></tr>`).join('')}</table>
  <h2>Correção</h2>${ids.map(id=>eCard(eById[id],'rev')).join('')}<div class="bar" style="justify-content:center;margin-top:20px"><button class="b p" onclick="enemTeste()">Novo teste</button></div>`};
 window.enemEscolher=function(pv){EF.pv=pv||'';EF.area='';EF.st='';EF.pg=0};
-window.EXTRA={enem:window.enemBanco,teste:window.enemTeste};
+window.EXTRA=Object.assign(window.EXTRA||{},{enem:window.enemBanco,teste:window.enemTeste});
 })();

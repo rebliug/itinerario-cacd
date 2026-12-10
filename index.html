@@ -69,8 +69,8 @@ textarea.rasc{width:100%;min-height:380px;font:15px/1.7 Georgia,serif}
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/erros.js?v=202612052322"></script>
-<script src="sistema/dados.js?v=202612052322"></script>
+<script src="sistema/erros.js?v=202612101200"></script>
+<script src="sistema/dados.js?v=202612101200"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -86,7 +86,7 @@ const app=document.getElementById('app');
 const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Simulados do Instituto'],['salvas','⭐','Questões salvas'],['flash','🧠','Flashcards'],['discursivas','✍️','Redação e discursivas']]],
  ['Prática',[['simulado','⏱️','Simulados'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
- ['Planejamento',[['agenda','🗓️','Agenda'],['lista','📝','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
+ ['Planejamento',[['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Acervo',[['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['provas','📄','Provas e editais'],['documentos','📜','Documentos'],['materiais','📚','Materiais em PDF'],['backup','💾','Backup do progresso']]]];
 let page='inicio',F={ano:'',mat:'',turno:'',st:'',busca:'',pg:0};
 function side(){const nE=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false).length,nF=fcDue().length;
@@ -104,11 +104,10 @@ function stats(list){let c=0,e=0;for(const q of list){const r=S.resp[q.id];if(!r
 function seguidos(){let n=0,d=new Date();if(!S.dias.includes(dstr(d)))d.setDate(d.getDate()-1);while(S.dias.includes(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
 function porDia(dias){const m={};for(const[t,v]of S.hist){const k=dstr(t);(m[k]=m[k]||{c:0,e:0,n:0});m[k].n++;if(v===1)m[k].c++;if(v===0)m[k].e++}
  const out=[];const d=new Date();d.setDate(d.getDate()-dias+1);for(let i=0;i<dias;i++){const k=dstr(d);out.push([k,m[k]||{c:0,e:0,n:0}]);d.setDate(d.getDate()+1)}return out}
-function chartDias(){const L=porDia(30),W=640,H=170,P=28,mx=Math.max(5,...L.map(x=>x[1].n));const bw=(W-P*2)/L.length;
- let bars='',line='',pts=[];L.forEach(([k,v],i)=>{const x=P+i*bw;const hc=(v.c/mx)*(H-P*2),he=(v.e/mx)*(H-P*2);
-  bars+=`<rect x="${x+2}" y="${H-P-hc}" width="${bw-4}" height="${hc}" rx="2" fill="var(--acc)"><title>${k.split('-').reverse().join('/')}: ${v.c} certos, ${v.e} errados</title></rect><rect x="${x+2}" y="${H-P-hc-he}" width="${bw-4}" height="${he}" rx="2" fill="var(--bad)" opacity=".75"><title>${k.split('-').reverse().join('/')}: ${v.c} certos, ${v.e} errados</title></rect>`;
-  if(i%5===0)bars+=`<text x="${x+bw/2}" y="${H-8}" font-size="10" text-anchor="middle" fill="var(--mut)">${k.slice(8)}/${k.slice(5,7)}</text>`});
- return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Itens resolvidos por dia"><line x1="${P}" x2="${W-P}" y1="${H-P}" y2="${H-P}" stroke="var(--line)"/>${bars}<text x="${P}" y="14" font-size="11" fill="var(--mut)">máx. ${mx} itens/dia</text></svg>
+function chartDias(){const L=porDia(30),mx=Math.max(5,...L.map(x=>x[1].n)),dt=k=>k.slice(8)+'/'+k.slice(5,7),tot=L.reduce((a,x)=>a+x[1].n,0);
+ const cols=L.map(([k,v],i)=>{const tt=`${dt(k)}: ${v.c} certos, ${v.e} errados`;return `<div class="cd-col${i===L.length-1?' hoje':''}" title="${tt}"><i class="c" style="height:${(v.c/mx*100).toFixed(1)}%"></i><i class="e" style="height:${(v.e/mx*100).toFixed(1)}%"></i></div>`}).join('');
+ const xs=L.map(([k],i)=>i%5===0?`<span style="grid-column:${i+1}/span 5">${dt(k)}</span>`:'').join('');
+ return `<div class="cd" role="img" aria-label="Itens resolvidos por dia nos últimos 30 dias: ${tot} no total"><div class="cd-top">máx. ${mx} itens por dia · ${tot} nos 30 dias</div><div class="cd-bars">${cols}</div><div class="cd-x">${xs}</div></div>
  <div class="legend"><span><i style="background:var(--acc)"></i>certos</span><span><i style="background:var(--bad)"></i>errados</span></div>`}
 
 /* ---------- painel ---------- */
@@ -120,7 +119,7 @@ function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
   <div class="card kpi"><small>Taxa de acerto</small><b>${st.tot?pct(st.taxa):'–'}</b><small>${st.c} certos · ${st.e} errados</small></div>
   <div class="card kpi"><small>Nota líquida (+1 / −0,25)</small><b>${fmt(st.nota)}</b><small>regra rigorosa (+1/−1): ${fmt(st.c-st.e)}</small></div>
-  <div class="card kpi"><small>Dias seguidos</small><b>🔥 ${seguidos()}</b><small>${S.dias.length} dias de estudo no total</small></div>
+  <div class="card kpi"><small>Dias seguidos</small><b>🔥 ${seguidos()}</b><small>${S.dias.length} ${S.dias.length===1?'dia':'dias'} de estudo no total</small></div>
  </div>
  <div class="g2" style="margin-top:14px"><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div>
  <div class="card"><b>Foco de hoje</b><p style="margin:6px 0 10px"><span class="tag">${foco}</span> ${porq}.</p><b>Agenda de hoje</b>
@@ -341,7 +340,7 @@ function linhas(t){return t?t.split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l
 function discursivas(){if(DI!=null)return discEdit();
  const mats=[...new Set(DQ.map(d=>d.materia))];
  app.innerHTML=`<h1>Redação e discursivas</h1><p class="sub">Escolha uma questão oficial, escreva sua resposta e gere um texto pronto para colar numa IA. O texto já vem com as regras de correção do Anexo IV do edital.</p>
- <h2>Questões oficiais</h2><table><tr><th>Ano</th><th>Matéria</th><th>Questão</th><th>Valor</th><th>Sua resposta</th></tr>${DQ.map((d,i)=>{const r=S.disc['o'+i],c=S.cor.filter(x=>x.k==='o'+i).pop();return `<tr><td>${d.ano}</td><td>${d.materia}</td><td>${esc(d.titulo)}</td><td>${TIPOS[d.tipo].max} pts</td><td><button class="b ${r?'':'p'}" onclick="DI='o${i}';render()">${r?'Continuar':'Responder'}</button>${c?` <span class="pill">nota ${fmt(c.total)}</span>`:''}</td></tr>`}).join('')||'<tr><td colspan=5 class="empty">Ainda sem questões extraídas.</td></tr>'}</table>
+ <h2>Questões oficiais</h2><table><tr><th>Matéria</th><th>Questão</th><th>Ano</th><th>Valor</th><th>Sua resposta</th></tr>${DQ.map((d,i)=>{const r=S.disc['o'+i],c=S.cor.filter(x=>x.k==='o'+i).pop();return `<tr><td>${d.materia}</td><td>${esc(d.titulo)}</td><td>${d.ano}</td><td>${TIPOS[d.tipo].max} pts</td><td><button class="b ${r?'':'p'}" onclick="DI='o${i}';render()">${r?'Continuar':'Responder'}</button>${c?` <span class="pill">nota ${fmt(c.total)}</span>`:''}</td></tr>`}).join('')||'<tr><td colspan=5 class="empty">Ainda sem questões extraídas.</td></tr>'}</table>
  ${S.cor.length?`<h2>Correções anteriores</h2><table><tr><th>Data</th><th>Questão</th><th>Nota</th><th>IA</th></tr>${S.cor.slice().reverse().slice(0,20).map(c=>`<tr><td>${new Date(c.d).toLocaleDateString('pt-BR')}</td><td>${esc(c.titulo)}</td><td><b>${fmt(c.total)}</b> / ${c.max}</td><td>${esc(c.ia)}</td></tr>`).join('')}</table>`:''}`}
 async function gera(b){const m=nm.value,tp=nt.value,T=TIPOS[tp];b.disabled=true;b.textContent='Criando... (pode demorar)';
  const ex=DQ.filter(d=>d.materia===m).map(d=>`[${d.ano}] ${d.enunciado}`).join('\n\n---\n\n').slice(0,S.ia.prov==='ollama'?6000:60000);
@@ -414,7 +413,7 @@ function trilha(){app.innerHTML=`<h1>Trilha</h1><p class="sub">Cada matéria div
   return `<span class="chip ${done?'on':''}" onclick="go('questoes',{mat:'${m}',ano:'${a}'})">${done?'✔ ':''}CACD ${a} · ${rr}/${E.length}</span>`}).join('')}</div></div>`}).join('')}`}
 
 /* ---------- desempenho ---------- */
-function barH(rows){const W=560,rh=26,H=rows.length*rh+10;return `<svg viewBox="0 0 ${W} ${H}" width="100%">${rows.map((r,i)=>{const y=i*rh+5,w=(W-230)*r.v;return `<text x="0" y="${y+15}" font-size="12.5" fill="var(--ink)">${r.l}</text><rect x="170" y="${y+3}" width="${W-230}" height="15" rx="4" fill="var(--line)"/><rect x="170" y="${y+3}" width="${Math.max(0,w)}" height="15" rx="4" fill="${r.v>=.7?'var(--acc)':r.v>=.5?'var(--gold)':'var(--bad)'}"/><text x="${W-52}" y="${y+15}" font-size="12.5" fill="var(--mut)">${r.t}</text>`}).join('')}</svg>`}
+function barH(rows){return `<div class="bh">${rows.map(r=>{const v=Math.max(0,Math.min(1,r.v||0));return `<div class="bh-l">${r.l}</div><div class="bh-m"><i class="${r.v>=.7?'a':r.v>=.5?'g':'r'}" style="width:${(v*100).toFixed(1)}%"></i></div><div class="bh-v">${r.t}</div>`}).join('')}</div>`}
 function desempenho(){const rows=MAT.map(m=>{const L=Q.filter(q=>q.materia===m),s=stats(L);return{m,n:L.length,...s}});
  app.innerHTML=`<h1>Desempenho</h1><p class="sub">Nota líquida pela regra do edital: +1 por certo, −0,25 por errado.</p>
  <div class="g2"><div class="card"><b>Acerto por matéria</b>${barH(rows.map(r=>({l:r.m,v:r.taxa,t:r.tot?pct(r.taxa):'–'})))}</div><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div></div>
@@ -459,31 +458,31 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202612052322"></script>
-<script src="sistema/enem_expl.js?v=202612052322"></script>
-<script src="sistema/enem_app.js?v=202612052322"></script>
-<script src="sistema/hub.js?v=202612052322"></script>
-<script src="sistema/cpa.js?v=202612052322"></script>
-<script src="sistema/cpa_gab.js?v=202612052322"></script>
-<script src="sistema/cpa_app.js?v=202612052322"></script>
-<script src="sistema/videos_cpa.js?v=202612052322"></script>
-<script src="sistema/ssol_app.js?v=202612052322"></script>
-<script src="sistema/aulas_pg.js?v=202612052322"></script>
-<script src="sistema/inst_app.js?v=202612052322"></script>
-<script src="sistema/foco.js?v=202612052322"></script>
-<script src="sistema/deslizar.js?v=202612052322"></script>
-<script src="sistema/aovivo.js?v=202612052322"></script>
-<script src="sistema/lista_estudos.js?v=202612101110"></script>
-<script src="sistema/materiais.js?v=202612052322"></script>
-<script src="sistema/acesso.js?v=202612052322"></script>
-<script src="sistema/privado.js?v=202612052322"></script>
-<script src="sistema/web.js?v=202612052322"></script>
-<script src="sistema/video_tempo.js?v=202612052322"></script>
-<script src="sistema/sync.js?v=202612052322"></script>
-<script src="sistema/documentos.js?v=202612052322"></script>
-<script src="sistema/redacoes.js?v=202612052322"></script>
-<script src="sistema/visual.js?v=202612052322"></script>
-<link rel="stylesheet" href="sistema/tema.css?v=202612052322">
+<script src="sistema/enem.js?v=202612101200"></script>
+<script src="sistema/enem_expl.js?v=202612101200"></script>
+<script src="sistema/enem_app.js?v=202612101200"></script>
+<script src="sistema/hub.js?v=202612101200"></script>
+<script src="sistema/cpa.js?v=202612101200"></script>
+<script src="sistema/cpa_gab.js?v=202612101200"></script>
+<script src="sistema/cpa_app.js?v=202612101200"></script>
+<script src="sistema/videos_cpa.js?v=202612101200"></script>
+<script src="sistema/ssol_app.js?v=202612101200"></script>
+<script src="sistema/aulas_pg.js?v=202612101200"></script>
+<script src="sistema/inst_app.js?v=202612101200"></script>
+<script src="sistema/foco.js?v=202612101200"></script>
+<script src="sistema/deslizar.js?v=202612101200"></script>
+<script src="sistema/aovivo.js?v=202612101200"></script>
+<script src="sistema/lista_estudos.js?v=202612101200"></script>
+<script src="sistema/materiais.js?v=202612101200"></script>
+<script src="sistema/acesso.js?v=202612101200"></script>
+<script src="sistema/privado.js?v=202612101200"></script>
+<script src="sistema/web.js?v=202612101200"></script>
+<script src="sistema/video_tempo.js?v=202612101200"></script>
+<script src="sistema/sync.js?v=202612101200"></script>
+<script src="sistema/documentos.js?v=202612101200"></script>
+<script src="sistema/redacoes.js?v=202612101200"></script>
+<script src="sistema/visual.js?v=202612101200"></script>
+<link rel="stylesheet" href="sistema/tema.css?v=202612101200">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>
