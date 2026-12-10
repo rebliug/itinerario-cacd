@@ -69,8 +69,8 @@ textarea.rasc{width:100%;min-height:380px;font:15px/1.7 Georgia,serif}
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/erros.js?v=202612101200"></script>
-<script src="sistema/dados.js?v=202612101200"></script>
+<script src="sistema/erros.js?v=202612101300"></script>
+<script src="sistema/dados.js?v=202612101300"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -113,7 +113,7 @@ function chartDias(){const L=porDia(30),mx=Math.max(5,...L.map(x=>x[1].n)),dt=k=
 /* ---------- painel ---------- */
 function focoDoDia(){const pm=MAT.map(m=>[m,stats(Q.filter(q=>q.materia===m))]);const c=pm.filter(([,s])=>s.tot>=8).sort((a,b)=>a[1].taxa-b[1].taxa);return c.length?[c[0][0],'é a matéria com menor acerto']:[pm.sort((a,b)=>a[1].tot-b[1].tot)[0][0],'é a matéria menos praticada']}
 function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=focoDoDia(),dow=new Date().getDay(),ag=(S.agenda[dow]||[]);
- app.innerHTML=`<div class="card hero"><h1>Olá, Guilber!</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})} · ${Q.length} itens oficiais do Cebraspe (${ANOS.join(', ')}) prontos para treinar.</p>
+ app.innerHTML=`<div class="card hero"><h1>Olá, Guilber!</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})} · ${Q.length} itens oficiais do Cebraspe<span class="so-pc"> (${ANOS.join(', ')})</span> prontos para treinar.</p>
  <div class="bar" style="margin:0"><button class="b g" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar ${foco}</button><button class="b" onclick="go('simulado')">Fazer simulado</button>${fcDue().length?`<button class="b" onclick="go('flash')">Revisar ${fcDue().length} flashcards</button>`:''}</div></div>
  <div class="grid" style="margin-top:14px">
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
@@ -402,7 +402,7 @@ const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function agenda(){const dow=new Date().getDay();
  app.innerHTML=`<h1>Agenda de estudo</h1><p class="sub">Monte sua semana em blocos. Cada bloco aparece no painel no dia certo.</p>
  <div class="card"><div class="bar"><select id="ad">${DIAS.map((d,i)=>`<option value="${i}" ${i==dow?'selected':''}>${d}</option>`).join('')}</select><input id="ah" type="time" value="08:00"><select id="am">${MAT.map(m=>`<option>${m}</option>`).join('')}<option>Revisão de flashcards</option><option>Discursiva</option><option>Simulado</option></select>
- <input id="an" type="number" min="0" value="20" style="width:90px" title="meta de itens"><button class="b p" onclick="(S.agenda[ad.value]=S.agenda[ad.value]||[]).push({h:ah.value,m:am.value,n:+an.value,ok:false});S.agenda[ad.value].sort((a,b)=>a.h.localeCompare(b.h));save();render()">Adicionar bloco</button></div></div>
+ <label class="ag-n" title="meta de itens">Meta<input id="an" type="number" min="0" value="20" inputmode="numeric" aria-label="Meta de itens">itens</label><button class="b p" onclick="(S.agenda[ad.value]=S.agenda[ad.value]||[]).push({h:ah.value,m:am.value,n:+an.value,ok:false});S.agenda[ad.value].sort((a,b)=>a.h.localeCompare(b.h));save();render()">Adicionar bloco</button></div></div>
  <div class="grid days7" style="margin-top:14px">${DIAS.map((d,i)=>`<div class="card day" style="${i==dow?'border-color:var(--gold)':''}"><b>${d}</b>${(S.agenda[i]||[]).map((b,j)=>`<div class="blk ${b.ok?'done':''}"><span onclick="S.agenda[${i}][${j}].ok=!S.agenda[${i}][${j}].ok;save();render()" style="cursor:pointer" title="marcar como feito">${esc(b.h)} ${esc(b.m)}${b.n?' · '+b.n:''}</span><button onclick="S.agenda[${i}].splice(${j},1);save();render()" title="remover">✕</button></div>`).join('')||'<p class="sub" style="font-size:13px">Livre</p>'}</div>`).join('')}</div>
  <p class="sub" style="margin-top:10px">Clique num bloco para marcar como feito. <a href="#" onclick="for(const k in S.agenda)S.agenda[k].forEach(b=>b.ok=false);save();render();return false">Desmarcar tudo (nova semana)</a></p>`}
 
@@ -458,31 +458,31 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202612101200"></script>
-<script src="sistema/enem_expl.js?v=202612101200"></script>
-<script src="sistema/enem_app.js?v=202612101200"></script>
-<script src="sistema/hub.js?v=202612101200"></script>
-<script src="sistema/cpa.js?v=202612101200"></script>
-<script src="sistema/cpa_gab.js?v=202612101200"></script>
-<script src="sistema/cpa_app.js?v=202612101200"></script>
-<script src="sistema/videos_cpa.js?v=202612101200"></script>
-<script src="sistema/ssol_app.js?v=202612101200"></script>
-<script src="sistema/aulas_pg.js?v=202612101200"></script>
-<script src="sistema/inst_app.js?v=202612101200"></script>
-<script src="sistema/foco.js?v=202612101200"></script>
-<script src="sistema/deslizar.js?v=202612101200"></script>
-<script src="sistema/aovivo.js?v=202612101200"></script>
-<script src="sistema/lista_estudos.js?v=202612101200"></script>
-<script src="sistema/materiais.js?v=202612101200"></script>
-<script src="sistema/acesso.js?v=202612101200"></script>
-<script src="sistema/privado.js?v=202612101200"></script>
-<script src="sistema/web.js?v=202612101200"></script>
-<script src="sistema/video_tempo.js?v=202612101200"></script>
-<script src="sistema/sync.js?v=202612101200"></script>
-<script src="sistema/documentos.js?v=202612101200"></script>
-<script src="sistema/redacoes.js?v=202612101200"></script>
-<script src="sistema/visual.js?v=202612101200"></script>
-<link rel="stylesheet" href="sistema/tema.css?v=202612101200">
+<script src="sistema/enem.js?v=202612101300"></script>
+<script src="sistema/enem_expl.js?v=202612101300"></script>
+<script src="sistema/enem_app.js?v=202612101300"></script>
+<script src="sistema/hub.js?v=202612101300"></script>
+<script src="sistema/cpa.js?v=202612101300"></script>
+<script src="sistema/cpa_gab.js?v=202612101300"></script>
+<script src="sistema/cpa_app.js?v=202612101300"></script>
+<script src="sistema/videos_cpa.js?v=202612101300"></script>
+<script src="sistema/ssol_app.js?v=202612101300"></script>
+<script src="sistema/aulas_pg.js?v=202612101300"></script>
+<script src="sistema/inst_app.js?v=202612101300"></script>
+<script src="sistema/foco.js?v=202612101300"></script>
+<script src="sistema/deslizar.js?v=202612101300"></script>
+<script src="sistema/aovivo.js?v=202612101300"></script>
+<script src="sistema/lista_estudos.js?v=202612101300"></script>
+<script src="sistema/materiais.js?v=202612101300"></script>
+<script src="sistema/acesso.js?v=202612101300"></script>
+<script src="sistema/privado.js?v=202612101300"></script>
+<script src="sistema/web.js?v=202612101300"></script>
+<script src="sistema/video_tempo.js?v=202612101300"></script>
+<script src="sistema/sync.js?v=202612101300"></script>
+<script src="sistema/documentos.js?v=202612101300"></script>
+<script src="sistema/redacoes.js?v=202612101300"></script>
+<script src="sistema/visual.js?v=202612101300"></script>
+<link rel="stylesheet" href="sistema/tema.css?v=202612101300">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>
