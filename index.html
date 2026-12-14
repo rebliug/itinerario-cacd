@@ -69,8 +69,8 @@ textarea.rasc{width:100%;min-height:380px;font:15px/1.7 Georgia,serif}
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/erros.js?v=202612141000"></script>
-<script src="sistema/dados.js?v=202612141000"></script>
+<script src="sistema/erros.js?v=202612141400"></script>
+<script src="sistema/dados.js?v=202612141400"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -83,7 +83,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Simulados do Instituto'],['salvas','⭐','Questões salvas'],['flash','🧠','Flashcards'],['discursivas','✍️','Redação e discursivas']]],
+const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['salvas','⭐','Questões salvas'],['flash','🧠','Flashcards'],['discursivas','✍️','Redação e discursivas']]],
  ['Prática',[['simulado','⏱️','Simulados'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
  ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
@@ -129,7 +129,7 @@ function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=
 function atalhos(){const fora=window.__soPC||new Set();
  return MENU.map(([g,it])=>{const L=it.filter(([k])=>k!=='inicio'&&!fora.has(k));if(!L.length)return'';
   return `<section class="atalhos"><h3>${esc(g)}</h3><div class="at-grid">${L.map(([k,ic,t])=>`<button type="button" class="at" onclick="go('${k}')"><span class="ic" aria-hidden="true">${ic}</span><span class="nm">${t}</span><span class="ds">${esc(DESC[k]||'')}</span></button>`).join('')}</div></section>`}).join('')}
-const DESC={documentos:'Carta da ONU e outros textos oficiais, para ler no celular.',inst:'Simulados do Instituto Diplomacia, com gabarito e explicação de cada item.',enem:'Questões oficiais do Enem e do Encceja, com gabarito.',teste:'Faça uma prova do Enem, do Encceja ou do CACD e veja sua nota.',aulas:'Videoaulas e PDFs que você baixou, com marcação do que já assistiu.',questoes:'Itens oficiais com filtros por ano, matéria, turno e situação.',salvas:'Favoritos e anotações que você fez nos itens.',flash:'Revisão com repetição espaçada: Errei, Bom, Fácil.',discursivas:'Escreva a resposta e gere um texto pronto para colar numa IA, com as regras da banca.',ia:'Escolha a IA: local no seu PC, Claude pela API, ou nenhuma.',simulado:'Prova oficial completa ou bateria sob medida, com cronômetro.',erros:'Erros de convicção, chutes errados e o que já recuperou.',agenda:'Blocos de estudo por dia da semana com metas.',trilha:'Seu avanço em cada matéria, prova por prova.',desempenho:'Gráficos de acerto e nota líquida por matéria e ano.',mapa:'Quanto cada matéria pesa em cada prova e onde você vai pior.',materiais:'PDFs dos cursos que você baixou, protegidos por senha.',provas:'Cadernos, gabaritos, padrões de resposta e editais oficiais.',backup:'Salvar ou restaurar seu progresso num arquivo.'};
+const DESC={documentos:'Carta da ONU e outros textos oficiais, para ler no celular.',inst:'Questões do Instituto Diplomacia, com gabarito e explicação de cada item.',enem:'Questões oficiais do Enem e do Encceja, com gabarito.',teste:'Faça uma prova do Enem, do Encceja ou do CACD e veja sua nota.',aulas:'Videoaulas e PDFs que você baixou, com marcação do que já assistiu.',questoes:'Itens oficiais com filtros por ano, matéria, turno e situação.',salvas:'Favoritos e anotações que você fez nos itens.',flash:'Revisão com repetição espaçada: Errei, Bom, Fácil.',discursivas:'Escreva a resposta e gere um texto pronto para colar numa IA, com as regras da banca.',ia:'Escolha a IA: local no seu PC, Claude pela API, ou nenhuma.',simulado:'Prova oficial completa ou bateria sob medida, com cronômetro.',erros:'Erros de convicção, chutes errados e o que já recuperou.',agenda:'Blocos de estudo por dia da semana com metas.',trilha:'Seu avanço em cada matéria, prova por prova.',desempenho:'Gráficos de acerto e nota líquida por matéria e ano.',mapa:'Quanto cada matéria pesa em cada prova e onde você vai pior.',materiais:'PDFs dos cursos que você baixou, protegidos por senha.',provas:'Cadernos, gabaritos, padrões de resposta e editais oficiais.',backup:'Salvar ou restaurar seu progresso num arquivo.'};
 
 function abreTexto(id){const q=byId[id];const L=document.getElementById('lt');L.querySelector('.tt').textContent=q.materia+' · CACD '+q.ano+' ('+q.turno+') · '+q.ref;L.querySelector('.bd').textContent=(BL[q.b]||'').replace(/([^.!?:;”"\)])\n(?=[a-zà-úç(“"—–\-])/g,'$1 ');L.querySelector('.it').textContent='Item: '+q.t;L.classList.add('on');L.querySelector('.bd').scrollTop=0}
 function fechaTexto(){document.getElementById('lt').classList.remove('on')}
@@ -173,19 +173,33 @@ function salvas(){const L=Q.filter(q=>S.fav[q.id]||S.nota[q.id]);
 
 /* ---------- simulados ---------- */
 let SIM=S.simAtual||null,TICK=null;const saveSim=()=>{S.simAtual=SIM;save()};
-function simulado(){if(SIM&&!SIM.fim)return simRun();const pick=new Set();
- app.innerHTML=`<h1>Simulados</h1><p class="sub">Sem gabarito durante a prova. No fim sai a nota pela regra do edital (+1 certo, −0,25 errado, 0 em branco).</p>
- <div class="g2"><div class="card"><b>Prova oficial completa</b><p class="sub" style="margin:4px 0 12px">Refaça um turno inteiro do CACD, na ordem original.</p>
-  <div class="bar"><select id="oa">${ANOS.map(a=>`<option>${a}</option>`).join('')}</select><select id="ot"><option>manhã</option><option>tarde</option></select>
-  <label><input type="checkbox" id="otm" checked> com tempo (5 h por turno)</label><button class="b p" onclick="simOficial()">Começar prova</button></div></div>
- <div class="card"><b>Refazer meus erros</b><p class="sub" style="margin:4px 0 12px">Simulado só com itens que você errou e ainda não acertou de novo.</p><button class="b g" onclick="simErros()">Gerar simulado dos erros</button></div></div>
- <div class="card" style="margin-top:14px"><b>Gerador de simulado</b><p class="sub" style="margin:4px 0 10px">Monte uma bateria sob medida.</p>
- <div class="chips" id="chm">${MAT.map(m=>`<span class="chip" onclick="this.classList.toggle('on')">${m}</span>`).join('')}</div>
- <div class="bar" style="margin-top:10px"><select id="sa"><option value="">Todos os anos</option>${ANOS.map(a=>`<option>${a}</option>`).join('')}</select>
- <select id="sq">${[10,20,30,50,73,100].map(n=>`<option value="${n}">${n} itens</option>`).join('')}</select>
- <select id="sn"><option value="nao">Priorizar não respondidos</option><option value="err">Priorizar errados</option><option value="">Aleatório</option></select>
- <label><input type="checkbox" id="stm" checked> cronômetro no ritmo da prova</label><button class="b p" onclick="simStart()">Gerar simulado</button></div></div>
- <h2>Histórico de simulados</h2>${S.sims.length?`<table><tr><th>Data</th><th>Tipo</th><th>Itens</th><th>Certos</th><th>Errados</th><th>Branco</th><th>Nota (edital)</th><th>Nota (+1/−1)</th><th>Tempo</th></tr>${S.sims.slice().reverse().map(s=>`<tr><td>${new Date(s.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(s.tipo||'Gerador')}</td><td>${s.n}</td><td>${s.c}</td><td>${s.e}</td><td>${s.b}</td><td><b>${fmt(s.nota)}</b></td><td>${fmt(s.c-s.e)}</td><td>${s.dur?Math.round(s.dur/60)+' min':'–'}</td></tr>`).join('')}</table>`:'<div class="empty">Nenhum simulado feito ainda.</div>'}`}
+function simulado(){if(SIM&&!SIM.fim)return simRun();
+ /* página só de simulados: o último resultado em cima, as três formas de começar e o histórico em lista curta */
+ const H=S.sims.slice().sort((a,b)=>(b.d||0)-(a.d||0)),nE=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false).length;
+ const pc=s=>s.n?Math.round(s.nota/s.n*100):0,ul=H[0],u5=H.slice(0,5),med=u5.length?Math.round(u5.reduce((a,s)=>a+pc(s),0)/u5.length):0;
+ const tm=seg=>{const m=Math.round((seg||0)/60);return m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+'min'},tot=S.sims.reduce((a,s)=>a+(s.dur||0),0);
+ const dt=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' ·');
+ const vis=new Set(MENU.flatMap(g=>g[1]).map(x=>x[0])),outros=[['ssol','🤝','Simulado Solidário','CPA Bahia'],['teste','🎯','Teste de nota','Enem e Encceja']].filter(x=>vis.has(x[0]));
+ app.innerHTML=`<h1>Simulados</h1><p class="sub">Sem gabarito durante a prova. No fim sai a nota pela regra do edital: +1 certo, −0,25 errado, 0 em branco.</p>
+ ${ul?`<div class="card sim-res"><div><small>Último</small><b>${fmt(ul.nota)}</b><small>${pc(ul)}% da nota máxima</small></div><div><small>Média dos últimos ${u5.length}</small><b>${med}%</b><small>da nota máxima</small></div><div><small>Feitos</small><b>${H.length}</b><small>${tot?tm(tot)+' de prova':'simulados'}</small></div></div>`:''}
+ <div class="sim-op">
+  <div class="card"><b>📄 Prova oficial completa</b><p class="sub">Um turno inteiro do CACD, na ordem original.</p>
+   <div class="bar"><select id="oa" aria-label="Ano da prova">${ANOS.map(a=>`<option>${a}</option>`).join('')}</select><select id="ot" aria-label="Turno"><option>manhã</option><option>tarde</option></select></div>
+   <label class="sim-chk"><input type="checkbox" id="otm" checked> Com tempo (5 h por turno)</label>
+   <button type="button" class="b p sim-go" onclick="simOficial()">Começar prova</button></div>
+  <div class="card"><b>🧩 Montar simulado</b><p class="sub">Marque as matérias (nenhuma marcada vale todas) e escolha quantos itens.</p>
+   <div class="chips" id="chm">${MAT.map(m=>`<button type="button" class="chip" aria-pressed="false" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${m}</button>`).join('')}</div>
+   <div class="bar"><select id="sq" aria-label="Quantidade de itens">${[10,20,30,50,73,100].map(n=>`<option value="${n}">${n} itens</option>`).join('')}</select></div>
+   <details class="sim-mais"><summary>Mais opções</summary>
+    <div class="bar"><select id="sa" aria-label="Ano"><option value="">Todos os anos</option>${ANOS.map(a=>`<option>${a}</option>`).join('')}</select>
+    <select id="sn" aria-label="Ordem dos itens"><option value="nao">Priorizar não respondidos</option><option value="err">Priorizar errados</option><option value="">Aleatório</option></select></div>
+    <label class="sim-chk"><input type="checkbox" id="stm" checked> Cronômetro no ritmo da prova</label></details>
+   <button type="button" class="b p sim-go" onclick="simStart()">Gerar simulado</button></div>
+  <div class="card"><b>❌ Refazer meus erros</b><p class="sub">${nE?`${nE} ${nE===1?'item que você errou e ainda não acertou':'itens que você errou e ainda não acertou'} de novo (até 60 por simulado).`:'Você ainda não tem itens errados para refazer.'}</p>
+   <button type="button" class="b g sim-go" ${nE?'':'disabled'} onclick="simErros()">Gerar simulado dos erros</button></div>
+ </div>
+ ${outros.length?`<h2>Outros simulados</h2><div class="sim-outros">${outros.map(([k,ic,t,d])=>`<button type="button" class="card sim-outro" onclick="go('${k}')"><span aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`:''}
+ <h2>Histórico</h2>${H.length?`<div class="card sim-hist">${H.map(s=>`<div class="sim-h"><div class="sim-h-t"><b>${esc(s.tipo||'Gerador')}</b><small>${dt(s.d)} · ${s.n} itens${s.dur?' · '+tm(s.dur):''}</small><small>${s.c} certos · ${s.e} errados · ${s.b} em branco · +1/−1: ${fmt(s.c-s.e)}</small></div><div class="sim-h-n"><b>${fmt(s.nota)}</b><small>${pc(s)}%</small></div></div>`).join('')}</div>`:'<div class="empty">Nenhum simulado feito ainda.</div>'}`}
 const SEG_ITEM=5*3600/120;
 function novoSim(L,tipo,tempo){SIM={ids:L.map(q=>q.id),r:{},ch:{},ini:Date.now(),lim:tempo?Math.round(L.length*SEG_ITEM):0,fim:false,tipo};saveSim();simRun()}
 function simOficial(){const L=Q.filter(q=>q.ano==oa.value&&q.turno===ot.value);novoSim(L,`CACD ${oa.value} · ${ot.value}`,otm.checked)}
@@ -462,32 +476,32 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202612141000"></script>
-<script src="sistema/enem_expl.js?v=202612141000"></script>
-<script src="sistema/enem_app.js?v=202612141000"></script>
-<script src="sistema/hub.js?v=202612141000"></script>
-<script src="sistema/cpa.js?v=202612141000"></script>
-<script src="sistema/cpa_gab.js?v=202612141000"></script>
-<script src="sistema/cpa_app.js?v=202612141000"></script>
-<script src="sistema/videos_cpa.js?v=202612141000"></script>
-<script src="sistema/ssol_app.js?v=202612141000"></script>
-<script src="sistema/aulas_pg.js?v=202612141000"></script>
-<script src="sistema/inst_app.js?v=202612141000"></script>
-<script src="sistema/foco.js?v=202612141000"></script>
-<script src="sistema/deslizar.js?v=202612141000"></script>
-<script src="sistema/aovivo.js?v=202612141000"></script>
-<script src="sistema/lista_estudos.js?v=202612141000"></script>
-<script src="sistema/materiais.js?v=202612141000"></script>
-<script src="sistema/acesso.js?v=202612141000"></script>
-<script src="sistema/privado.js?v=202612141000"></script>
-<script src="sistema/web.js?v=202612141000"></script>
-<script src="sistema/video_tempo.js?v=202612141000"></script>
-<script src="sistema/sync.js?v=202612141000"></script>
-<script src="sistema/documentos.js?v=202612141000"></script>
-<script src="sistema/redacoes.js?v=202612141000"></script>
-<script src="sistema/horas.js?v=202612141000"></script>
-<script src="sistema/visual.js?v=202612141000"></script>
-<link rel="stylesheet" href="sistema/tema.css?v=202612141000">
+<script src="sistema/enem.js?v=202612141400"></script>
+<script src="sistema/enem_expl.js?v=202612141400"></script>
+<script src="sistema/enem_app.js?v=202612141400"></script>
+<script src="sistema/hub.js?v=202612141400"></script>
+<script src="sistema/cpa.js?v=202612141400"></script>
+<script src="sistema/cpa_gab.js?v=202612141400"></script>
+<script src="sistema/cpa_app.js?v=202612141400"></script>
+<script src="sistema/videos_cpa.js?v=202612141400"></script>
+<script src="sistema/ssol_app.js?v=202612141400"></script>
+<script src="sistema/aulas_pg.js?v=202612141400"></script>
+<script src="sistema/inst_app.js?v=202612141400"></script>
+<script src="sistema/foco.js?v=202612141400"></script>
+<script src="sistema/deslizar.js?v=202612141400"></script>
+<script src="sistema/aovivo.js?v=202612141400"></script>
+<script src="sistema/lista_estudos.js?v=202612141400"></script>
+<script src="sistema/materiais.js?v=202612141400"></script>
+<script src="sistema/acesso.js?v=202612141400"></script>
+<script src="sistema/privado.js?v=202612141400"></script>
+<script src="sistema/web.js?v=202612141400"></script>
+<script src="sistema/video_tempo.js?v=202612141400"></script>
+<script src="sistema/sync.js?v=202612141400"></script>
+<script src="sistema/documentos.js?v=202612141400"></script>
+<script src="sistema/redacoes.js?v=202612141400"></script>
+<script src="sistema/horas.js?v=202612141400"></script>
+<script src="sistema/visual.js?v=202612141400"></script>
+<link rel="stylesheet" href="sistema/tema.css?v=202612141400">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>

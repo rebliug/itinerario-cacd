@@ -1,4 +1,4 @@
-/* Simulados do Instituto Diplomacia: itens Certo/Errado por matéria (dados protegidos por senha) */
+/* Questões do Instituto Diplomacia: itens Certo/Errado por matéria (dados protegidos por senha) */
 (function(){
 let I=[],P=[];window.__instRecarrega=()=>{const o=window.INST||{};I=o.q||[];P=o.p||[]};window.__instRecarrega();
 S.inst=S.inst||{};
@@ -25,7 +25,7 @@ function pagina(){const L=fil(),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F
  const ce=B0.filter(x=>R(x)&&x.g),ac=ce.filter(OK).length,ms=[...new Set(I.map(x=>x.m))];
  const o=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`;
  const chips=[['','Todos'],['fei','✋ Marcados'],['ok','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['nota','📝 Com nota do Claude']].map(([k,t])=>`<button type="button" class="chip${F.st===k?' on':''}" ${F.st===k?'aria-pressed="true"':''} onclick="instSet('st','${k}')">${t} <span class="chip-n">${cnt[k]}</span></button>`).join('');
- app.innerHTML=`<h1>Simulados do Instituto</h1><p class="sub">${L.length} itens · ${cnt.fei} respondidos${ce.length?` · ${ac} certos de ${ce.length}`:''}</p>
+ app.innerHTML=`<h1>Questões do Instituto</h1><p class="sub">${L.length} itens · ${cnt.fei} respondidos${ce.length?` · ${ac} certos de ${ce.length}`:''}</p>
  <div class="filtros${window.__filtOn?' on':''}"><button class="b filtros-bt" type="button" aria-expanded="${window.__filtOn?'true':'false'}" onclick="const f=this.parentNode;f.classList.toggle('on');window.__filtOn=f.classList.contains('on');this.setAttribute('aria-expanded',window.__filtOn)">Filtros${(()=>{const n=[F.m,F.b].filter(Boolean).length;return n?` <span class="filtros-n">${n}</span>`:''})()}</button>
  <div class="bar filtros-c"><select onchange="instSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,m,F.m)).join('')}</select>
  <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="instSet('b',this.value)" style="flex:1;min-width:160px"></div></div>
