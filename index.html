@@ -69,8 +69,8 @@ textarea.rasc{width:100%;min-height:380px;font:15px/1.7 Georgia,serif}
 <body>
 <aside id="side"></aside>
 <main id="app"></main>
-<script src="sistema/erros.js?v=202612101300"></script>
-<script src="sistema/dados.js?v=202612101300"></script>
+<script src="sistema/erros.js?v=202612141000"></script>
+<script src="sistema/dados.js?v=202612141000"></script>
 <script>
 const D=window.DADOS,Q=D.q,BL=D.blocos,byId=Object.fromEntries(Q.map(q=>[q.id,q]));
 const MAT=[...new Set(Q.map(q=>q.materia))].sort(),ANOS=[...new Set(Q.map(q=>q.ano))].sort((a,b)=>b-a);
@@ -124,7 +124,11 @@ function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=
  <div class="g2" style="margin-top:14px"><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div>
  <div class="card"><b>Foco de hoje</b><p style="margin:6px 0 10px"><span class="tag">${foco}</span> ${porq}.</p><b>Agenda de hoje</b>
  ${ag.length?ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${esc(b.h)} · ${esc(b.m)} · ${b.n} itens</span></div>`).join(''):'<p class="sub" style="margin:6px 0">Nada planejado para hoje. <a href="#" onclick="go(\'agenda\');return false">Montar agenda</a></p>'}</div></div>
- <h2>Ferramentas</h2><div class="grid">${MENU.flatMap(g=>g[1]).filter(x=>x[0]!=='inicio').map(([k,ic,t])=>`<div class="card tool" onclick="go('${k}')"><span class="ic">${ic}</span><b>${t}</b><small>${DESC[k]}</small></div>`).join('')}</div>`}
+ <h2>Ferramentas</h2><div class="at-wrap">${atalhos()}</div>`}
+/* ferramentas do painel: no computador, cartões com descrição nos mesmos grupos do menu; no celular, uma grade só de ícones (como a tela inicial do celular) */
+function atalhos(){const fora=window.__soPC||new Set();
+ return MENU.map(([g,it])=>{const L=it.filter(([k])=>k!=='inicio'&&!fora.has(k));if(!L.length)return'';
+  return `<section class="atalhos"><h3>${esc(g)}</h3><div class="at-grid">${L.map(([k,ic,t])=>`<button type="button" class="at" onclick="go('${k}')"><span class="ic" aria-hidden="true">${ic}</span><span class="nm">${t}</span><span class="ds">${esc(DESC[k]||'')}</span></button>`).join('')}</div></section>`}).join('')}
 const DESC={documentos:'Carta da ONU e outros textos oficiais, para ler no celular.',inst:'Simulados do Instituto Diplomacia, com gabarito e explicação de cada item.',enem:'Questões oficiais do Enem e do Encceja, com gabarito.',teste:'Faça uma prova do Enem, do Encceja ou do CACD e veja sua nota.',aulas:'Videoaulas e PDFs que você baixou, com marcação do que já assistiu.',questoes:'Itens oficiais com filtros por ano, matéria, turno e situação.',salvas:'Favoritos e anotações que você fez nos itens.',flash:'Revisão com repetição espaçada: Errei, Bom, Fácil.',discursivas:'Escreva a resposta e gere um texto pronto para colar numa IA, com as regras da banca.',ia:'Escolha a IA: local no seu PC, Claude pela API, ou nenhuma.',simulado:'Prova oficial completa ou bateria sob medida, com cronômetro.',erros:'Erros de convicção, chutes errados e o que já recuperou.',agenda:'Blocos de estudo por dia da semana com metas.',trilha:'Seu avanço em cada matéria, prova por prova.',desempenho:'Gráficos de acerto e nota líquida por matéria e ano.',mapa:'Quanto cada matéria pesa em cada prova e onde você vai pior.',materiais:'PDFs dos cursos que você baixou, protegidos por senha.',provas:'Cadernos, gabaritos, padrões de resposta e editais oficiais.',backup:'Salvar ou restaurar seu progresso num arquivo.'};
 
 function abreTexto(id){const q=byId[id];const L=document.getElementById('lt');L.querySelector('.tt').textContent=q.materia+' · CACD '+q.ano+' ('+q.turno+') · '+q.ref;L.querySelector('.bd').textContent=(BL[q.b]||'').replace(/([^.!?:;”"\)])\n(?=[a-zà-úç(“"—–\-])/g,'$1 ');L.querySelector('.it').textContent='Item: '+q.t;L.classList.add('on');L.querySelector('.bd').scrollTop=0}
@@ -458,31 +462,31 @@ function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{con
 
 side();render();
 </script>
-<script src="sistema/enem.js?v=202612101300"></script>
-<script src="sistema/enem_expl.js?v=202612101300"></script>
-<script src="sistema/enem_app.js?v=202612101300"></script>
-<script src="sistema/hub.js?v=202612101300"></script>
-<script src="sistema/cpa.js?v=202612101300"></script>
-<script src="sistema/cpa_gab.js?v=202612101300"></script>
-<script src="sistema/cpa_app.js?v=202612101300"></script>
-<script src="sistema/videos_cpa.js?v=202612101300"></script>
-<script src="sistema/ssol_app.js?v=202612101300"></script>
-<script src="sistema/aulas_pg.js?v=202612101300"></script>
-<script src="sistema/inst_app.js?v=202612101300"></script>
-<script src="sistema/foco.js?v=202612101300"></script>
-<script src="sistema/deslizar.js?v=202612101300"></script>
-<script src="sistema/aovivo.js?v=202612101300"></script>
-<script src="sistema/lista_estudos.js?v=202612101300"></script>
-<script src="sistema/materiais.js?v=202612101300"></script>
-<script src="sistema/acesso.js?v=202612101300"></script>
-<script src="sistema/privado.js?v=202612101300"></script>
-<script src="sistema/web.js?v=202612101300"></script>
-<script src="sistema/video_tempo.js?v=202612101300"></script>
-<script src="sistema/sync.js?v=202612101300"></script>
-<script src="sistema/documentos.js?v=202612101300"></script>
-<script src="sistema/redacoes.js?v=202612101300"></script>
-<script src="sistema/visual.js?v=202612101300"></script>
-<link rel="stylesheet" href="sistema/tema.css?v=202612101300">
+<script src="sistema/enem.js?v=202612141000"></script>
+<script src="sistema/enem_expl.js?v=202612141000"></script>
+<script src="sistema/enem_app.js?v=202612141000"></script>
+<script src="sistema/hub.js?v=202612141000"></script>
+<script src="sistema/cpa.js?v=202612141000"></script>
+<script src="sistema/cpa_gab.js?v=202612141000"></script>
+<script src="sistema/cpa_app.js?v=202612141000"></script>
+<script src="sistema/videos_cpa.js?v=202612141000"></script>
+<script src="sistema/ssol_app.js?v=202612141000"></script>
+<script src="sistema/aulas_pg.js?v=202612141000"></script>
+<script src="sistema/inst_app.js?v=202612141000"></script>
+<script src="sistema/foco.js?v=202612141000"></script>
+<script src="sistema/deslizar.js?v=202612141000"></script>
+<script src="sistema/aovivo.js?v=202612141000"></script>
+<script src="sistema/lista_estudos.js?v=202612141000"></script>
+<script src="sistema/materiais.js?v=202612141000"></script>
+<script src="sistema/acesso.js?v=202612141000"></script>
+<script src="sistema/privado.js?v=202612141000"></script>
+<script src="sistema/web.js?v=202612141000"></script>
+<script src="sistema/video_tempo.js?v=202612141000"></script>
+<script src="sistema/sync.js?v=202612141000"></script>
+<script src="sistema/documentos.js?v=202612141000"></script>
+<script src="sistema/redacoes.js?v=202612141000"></script>
+<script src="sistema/visual.js?v=202612141000"></script>
+<link rel="stylesheet" href="sistema/tema.css?v=202612141000">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>

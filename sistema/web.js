@@ -1,6 +1,6 @@
 /* Versão site: esconde o que fica só no PC e avisa quando falta uma imagem */
 (function(){
-const SO_PC=new Set(['provas','vcpa']);
+const SO_PC=new Set(['provas','vcpa']);window.__soPC=SO_PC;
 const s1=window.side;
 /* tira essas páginas também do MENU, para não aparecerem nas Ferramentas do painel */
 const tira=()=>{if(window.MENU)for(const g of MENU)g[1]=g[1].filter(x=>!SO_PC.has(x[0]))};

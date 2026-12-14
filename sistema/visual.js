@@ -103,19 +103,29 @@ const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><pa
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',outro:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/>'};
 const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Erros'};
 const PREF=['inicio','questoes','deslizar','inst','aulas'];
-const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');document.body.appendChild(abas);
+const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');
+/* faixa que esmaece o texto da página atrás e embaixo da cápsula, para não aparecer letra cortada junto da barra */
+const abasFundo=document.createElement('div');abasFundo.id='abasFundo';abasFundo.setAttribute('aria-hidden','true');document.body.appendChild(abasFundo);document.body.appendChild(abas);
 let abasK='';
 function desenhaAbas(){const nomes={};
  document.querySelectorAll('#side button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('(\w+)'/);if(!m)return;const c=b.cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());nomes[m[1]]=c.textContent.trim()});
  const tem=Object.keys(nomes);let L=PREF.filter(k=>k in nomes);for(const k of tem){if(L.length>=5)break;if(!L.includes(k))L.push(k)}
  const chave=L.join(',')+'|'+page;if(chave===abasK)return;abasK=chave;
- abas.innerHTML=L.map(id=>`<button type="button" data-p="${id}" class="${id===page?'on':''}" ${id===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${SVG[id]||SVG.outro}</svg>${CURTO[id]||nomes[id]}</button>`).join('')
-  +`<button type="button" data-menu="1" class="${L.includes(page)?'':'on'}" aria-label="Abrir o menu completo"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG.menu}</svg>Menu</button>`}
+ abas.innerHTML=L.map(id=>`<button type="button" data-p="${id}" class="${id===page?'on':''}" ${id===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${SVG[id]||SVG.outro}</svg><span class="rot">${CURTO[id]||nomes[id]}</span></button>`).join('')
+  +`<button type="button" data-menu="1" class="${L.includes(page)?'':'on'}" aria-label="Abrir o menu completo"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG.menu}</svg><span class="rot">Menu</span></button>`}
 abas.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.menu){abreGaveta();return}fechaGaveta();go(b.dataset.p)};
+/* rolando para baixo, as abas descem e saem da frente do texto; rolando para cima, no começo ou no fim da página, voltam */
+let yAnt=Math.max(0,window.scrollY||0),acum=0;const mostraAbas=()=>{acum=0;document.body.classList.remove('abas-off')};window.__mostraAbas=mostraAbas;
+addEventListener('scroll',()=>{if(!MQ.matches)return;const y=Math.max(0,window.scrollY||0),d=y-yAnt;yAnt=y;
+ const fim=y+innerHeight>=document.documentElement.scrollHeight-48;
+ if(y<80||fim||document.body.classList.contains('menu-on')){mostraAbas();return}
+ if(d===0)return;if((d>0)!==(acum>0))acum=0;acum+=d;
+ if(acum>28)document.body.classList.add('abas-off');else if(acum<-20)mostraAbas()},{passive:true});
 const s1=window.side;window.side=function(){const r=s1.apply(this,arguments);desenhaAbas();return r};
 /* antes de redesenhar a página, fecha o teclado (no iPhone, trocar o campo em foco desloca a tela) */
 const campo=el=>!!el&&/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)&&!/^(checkbox|radio|button|submit|range|file)$/i.test(el.type||'');
 const r1=window.render;window.render=function(){const ae=document.activeElement,ap=document.getElementById('app');if(campo(ae)&&ap&&ap.contains(ae))ae.blur();const r=r1.apply(this,arguments);desenhaAbas();return r};
+const g1=window.go;window.go=function(){mostraAbas();return g1.apply(this,arguments)};
 /* teclado aberto: esconde as abas de baixo; teclado fechado: confere se o iPhone deixou a tela deslocada */
 document.addEventListener('focusin',e=>{if(campo(e.target))document.body.classList.add('digitando')});
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!campo(document.activeElement)){document.body.classList.remove('digitando');realinha(true)}},150));
