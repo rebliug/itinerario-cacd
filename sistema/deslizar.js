@@ -33,7 +33,7 @@ function inicio(){
  app.innerHTML=`<div class="dz dz-ini"><h1>Modo deslizar</h1>
  <p class="sub">Uma questão por vez. Arraste o cartão: <b>para a direita é Certo</b>, <b>para a esquerda é Errado</b>.</p>
  <div class="card dz-cfg">
-  <label>Banco<select onchange="__dzCfg('banco',this.value)">${op('cacd','Provas do CACD',CF.banco)}${inst()?op('inst','Simulados do Instituto',CF.banco):''}</select></label>
+  <label>Banco<select onchange="__dzCfg('banco',this.value)">${op('cacd','Provas do CACD',CF.banco)}${inst()?op('inst','Questões do Instituto',CF.banco):''}</select></label>
   ${inst()?'':'<p class="sub dz-obs">Para usar os simulados do Instituto, abra a aba Instituto uma vez.</p>'}
   <label>Matéria<select onchange="__dzCfg('mat',this.value)">${op('','Todas',CF.mat)}${mats.map(m=>op(m,m,CF.mat)).join('')}</select></label>
   ${sug&&CF.mat!==sug?`<button type="button" class="b dz-sug" onclick="__dzCfg('mat',this.dataset.m)" data-m="${esc(sug)}">Sugestão: ${esc(sug)}, sua matéria mais fraca</button>`:''}
