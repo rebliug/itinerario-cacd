@@ -10,7 +10,7 @@ function fil(){const q=F.b.trim().toLowerCase();return I.filter(x=>(!F.m||x.m===
 window.instSet=(k,v)=>{window.PIN.clear();F[k]=v;F.pg=0;render()};
 window.instPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
 window.instResp=(id,r)=>{window.PIN.add(id);const x=I.find(i=>i.id===id);
- if(S.inst[id]===r)delete S.inst[id];else{S.inst[id]=r;if(x&&x.g)S.hist.push([Date.now(),r===x.g?1:0]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}
+ if(S.inst[id]===r)delete S.inst[id];else{S.inst[id]=r;if(x&&x.g){const mc=window.__matCod?__matCod(x.m):'';S.hist.push(mc?[Date.now(),r===x.g?1:0,mc]:[Date.now(),r===x.g?1:0])}if(!S.dias.includes(hoje()))S.dias.push(hoje())}
  save();const y=scrollY;render();scrollTo(0,y)};
 const css=document.createElement('style');css.textContent='.inst-q .txt{white-space:pre-wrap}.inst-q details{margin:4px 0 10px}.inst-q summary{cursor:pointer;font-weight:600;color:var(--acc);padding:6px 0}.inst-q details .txt{max-height:60vh;overflow:auto;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:6px}';document.head.appendChild(css);
 function card(x){const r=S.inst[x.id];
