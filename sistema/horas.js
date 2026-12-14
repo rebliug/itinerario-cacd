@@ -1,199 +1,302 @@
-/* Horas de estudo: quanto você estudou por dia — aulas, simulados, questões, leitura e redação —
-   com cronômetro, lançamento à mão, meta por dia e gráfico. Vai junto com o progresso online. */
+/* Horas de estudo: quanto você estudou por dia, em horas LÍQUIDAS (estudo de verdade) e BRUTAS (todo o tempo na tela,
+   com pausas), separadas em ativas e passivas e por matéria. Nenhum dado é jogado fora: cada dia fica anotado no diário,
+   e o que você apaga só deixa de contar. Vai junto com o progresso online. */
 (function(){
+/* tipos de estudo: passivos (aula e leitura) embaixo, ativos em cima */
 const CAT=[
- {k:'aula',n:'Aulas',ic:'🎬'},
- {k:'sim',n:'Simulados',ic:'⏱️'},
- {k:'quest',n:'Questões',ic:'📚'},
- {k:'leit',n:'Leitura',ic:'📖'},
- {k:'red',n:'Redação',ic:'✍️'}];
+ {k:'aula',n:'Aulas',ic:'🎬',at:0},
+ {k:'leit',n:'Leitura',ic:'📖',at:0},
+ {k:'quest',n:'Questões',ic:'📚',at:1},
+ {k:'sim',n:'Simulados',ic:'⏱️',at:1},
+ {k:'red',n:'Redação',ic:'✍️',at:1},
+ {k:'rev',n:'Revisão',ic:'🧠',at:1}];
 const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
+/* matérias do CACD com um código curto e fixo (é o que fica gravado em cada resposta) */
+const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito']];
+const MN=Object.fromEntries(MATS);
+const codDe=nome=>{if(!nome)return'';const n=window.__materiaChave?window.__materiaChave(nome):String(nome);const e=MATS.find(x=>x[1]===n);return e?e[0]:''};
+window.__matCod=codDe;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H=()=>{if(!S.horas||typeof S.horas!=='object'||Array.isArray(S.horas))S.horas={};return S.horas};
+const DI=()=>{if(!S.diario||typeof S.diario!=='object'||Array.isArray(S.diario))S.diario={};return S.diario};
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const DEV=(()=>{let d=ls.get('itinerario_dev');if(!d){d=Math.random().toString(36).slice(2);ls.set('itinerario_dev',d)}return d})();
+const hs=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return h.toString(36)};
 
 /* ---------- formatos ---------- */
 const hm=s=>{s=Math.max(0,Math.round(s||0));let h=Math.floor(s/3600),m=Math.round(s%3600/60);if(m===60){h++;m=0}return h?(m?`${h}h ${m}min`:`${h}h`):`${m}min`};
 const hk=s=>{s=Math.max(0,Math.round(s||0));let h=Math.floor(s/3600),m=Math.round(s%3600/60);if(m===60){h++;m=0}return h?(m?`${h}h${String(m).padStart(2,'0')}`:`${h}h`):(m?`${m}min`:'–')};
 const rel=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return(h?h+':'+p(m):m)+':'+p(x)};
 const fh=h=>{const i=Math.floor(h),m=Math.round((h-i)*60);return m?`${i}h${String(m).padStart(2,'0')}`:`${i}h`};
+const pc=(a,b)=>b>0?Math.round(a/b*100)+'%':'–';
 const dataDe=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd,12)};
 const ontem=()=>{const x=new Date();x.setDate(x.getDate()-1);return dstr(x)};
 const rotDia=d=>d===hoje()?'Hoje':d===ontem()?'Ontem':dataDe(d).toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'}).replace('.','');
+const rotDiaAno=d=>{const x=dataDe(d);return x.getFullYear()===new Date().getFullYear()?rotDia(d):x.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'})};
 const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 const ultDias=n=>{const L=[],b=new Date();b.setHours(12,0,0,0);for(let i=n-1;i>=0;i--){const x=new Date(b);x.setDate(b.getDate()-i);L.push(dstr(x))}return L};
+const diasDesde=d0=>{const L=[],b=dataDe(hoje()),x=dataDe(d0);while(x<=b){L.push(dstr(x));x.setDate(x.getDate()+1)}return L};
 
-/* ---------- meta e cronômetro ---------- */
+/* ---------- meta e cronômetro (com pausa: líquido = sem as pausas, bruto = do começo ao fim) ---------- */
 const meta=()=>{const m=H()._meta,h=m&&+m.h;return h>0?h:4};
 const crono=()=>{const c=H()._crono;return c&&c.on&&c.i&&CK[c.c]?c:null};
-let catSel=CK[ls.get('itinerario_hr_cat')]?ls.get('itinerario_hr_cat'):'leit';
+const rodando=()=>{const c=crono();return!!(c&&!c.pz)};
+const tempos=c=>{const ag=Date.now(),b=ag-c.i,p=(c.p||0)+(c.pz?ag-c.pz:0);return{liq:Math.max(0,b-p)/1000,bru:b/1000}};
+let catSel=CK[ls.get('itinerario_hr_cat')]?ls.get('itinerario_hr_cat'):'leit',matSel=MN[ls.get('itinerario_hr_mat')]?ls.get('itinerario_hr_mat'):'';
 /* um período pode passar da meia-noite: cada dia fica com a sua parte */
-function lancaPeriodo(cat,ini,fim,o){let a=ini;while(a<fim){const z=new Date(a);z.setHours(24,0,0,0);const b=Math.min(fim,z.getTime());
- if(b-a>=1000)H()[(o==='crono'?'cr_':'m_')+a+'_'+DEV]={d:dstr(a),c:cat,s:Math.round((b-a)/1000),o,i:a,f:b,t:Date.now()};a=b}}
+function lancaPeriodo(cat,m,ini,fim,fr){let a=ini;while(a<fim){const z=new Date(a);z.setHours(24,0,0,0);const b=Math.min(fim,z.getTime());
+ if(b-a>=1000){const br=(b-a)/1000,r={d:dstr(a),c:cat,s:Math.round(br*fr),b:Math.round(br),o:'crono',i:a,f:b,t:Date.now()};if(m)r.m=m;H()['cr_'+a+'_'+DEV]=r}a=b}}
 window.__hrSel=k=>{if(!CK[k])return;catSel=k;ls.set('itinerario_hr_cat',k);document.querySelectorAll('.hr-cats .chip').forEach(b=>{const on=b.dataset.k===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
-window.__hrCrono=()=>{if(crono())return;grava();H()._crono={on:1,c:catSel,i:Date.now(),t:Date.now()};save();render()};
-window.__hrPara=descarta=>{const c=crono();if(!c)return;const fim=Date.now(),s=(fim-c.i)/1000;
- if(!descarta&&s>8*3600&&!confirm(`O cronômetro ficou ligado ${hm(s)}. Lançar esse tempo todo? (Se não, toque em Descartar e lance o tempo certo à mão.)`))return;
- H()._crono={on:0,t:fim};if(!descarta&&s>=30)lancaPeriodo(c.c,c.i,fim,'crono');
- aviso=descarta?'Cronômetro descartado.':s>=30?`Lançado: ${CK[c.c].n}, ${hm(s)}.`:'Menos de 30 segundos: não lancei.';save();render()};
+window.__hrMatSel=v=>{matSel=MN[v]?v:'';ls.set('itinerario_hr_mat',matSel)};
+window.__hrCrono=()=>{if(crono())return;grava();H()._crono={on:1,c:catSel,m:matSel,i:Date.now(),p:0,pz:0,t:Date.now()};save();render()};
+window.__hrPausa=()=>{const c=crono();if(!c)return;const ag=Date.now(),n=Object.assign({},c);if(n.pz){n.p=(n.p||0)+(ag-n.pz);n.pz=0}else n.pz=ag;n.t=ag;H()._crono=n;save();render()};
+window.__hrPara=descarta=>{const c=crono();if(!c)return;const fim=Date.now(),T=tempos(c);
+ if(!descarta&&T.bru>8*3600&&!confirm(`O cronômetro ficou ligado ${hm(T.bru)}. Lançar esse tempo todo? (Se não, toque em Descartar e lance o tempo certo à mão.)`))return;
+ H()._crono={on:0,t:fim};if(!descarta&&T.liq>=30)lancaPeriodo(c.c,c.m||'',c.i,fim,T.bru>0?T.liq/T.bru:1);
+ aviso=descarta?'Cronômetro descartado.':T.liq>=30?`Lançado: ${CK[c.c].n}, ${hm(T.liq)} líquidas (${hm(T.bru)} brutas).`:'Menos de 30 segundos: não lancei.';save();render()};
 window.__hrMeta=d=>{const v=Math.max(.5,Math.min(14,Math.round((meta()+d)*2)/2));H()._meta={h:v,t:Date.now()};save();render()};
 
-/* ---------- aulas: conta sozinho o tempo em que um vídeo está tocando no site ---------- */
-let ultMsg=0;
+/* ---------- contagem automática ----------
+   aula: líquido = tempo com o vídeo tocando, no máximo a duração da aula no dia; bruto = todo o tempo com a aula aberta (pausas até 5 min)
+   páginas de questões, flashcards, redação e documentos: bruto = tempo na tela (parado até 5 min);
+   flashcards, redação e documentos também dão o líquido (só enquanto você mexe: parado até 90 s) */
+let ultAt=Date.now(),ultMsg=0,ultPlay=0;
+['pointerdown','touchstart','keydown','wheel','scroll','input'].forEach(n=>addEventListener(n,()=>{ultAt=Date.now()},{passive:true,capture:true}));
 addEventListener('message',e=>{const a=window.__ytAtual;if(a&&a.ifr&&e.source===a.ifr.contentWindow)ultMsg=Date.now()});
-const tocando=()=>{const a=window.__ytAtual;if(a&&a.ifr&&a.ifr.isConnected&&a.st===1&&Date.now()-ultMsg<15000)return true;
- for(const v of document.querySelectorAll('video'))if(!v.paused&&!v.ended&&v.readyState>2)return true;return false};
-let ult=Date.now(),tocava=false,pend=0,ultGrava=Date.now();
-function grava(){if(pend<1)return;const h=H(),k='au_'+hoje()+'_'+DEV;let r=h[k];if(!r||r.x)r=h[k]={d:hoje(),c:'aula',s:0,o:'auto'};
- r.s=Math.round((r.s||0)+pend);r.t=Date.now();pend=0;ultGrava=Date.now();window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}
-setInterval(()=>{const ag=Date.now(),dt=Math.min(ag-ult,60000);ult=ag;const t=tocando();
- /* com o cronômetro ligado o tempo já está sendo contado nele */
- if(t&&tocava&&!crono())pend+=dt/1000;tocava=t;
- if(pend>0&&(!t||ag-ultGrava>30000))grava()},5000);
+const PAG={questoes:'quest',deslizar:'quest',inst:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit'};
+const LIQ_TELA={leit:1,red:1,rev:1};
+function videoAgora(){const a=window.__ytAtual;
+ if(a&&a.ifr&&a.ifr.isConnected)return{k:String(a.k||'yt'),toc:a.st===1&&Date.now()-ultMsg<15000,dur:+a.d||0};
+ const vs=[...document.querySelectorAll('video')].filter(v=>v.currentSrc||v.src);if(!vs.length)return null;
+ const v=vs.find(x=>!x.paused&&!x.ended)||vs[0],src=v.currentSrc||v.src;
+ return{k:'v:'+(v.dataset.vk||src),toc:!v.paused&&!v.ended&&v.readyState>2,dur:isFinite(v.duration)?v.duration:0,src}}
+function infoVideo(v){let m='',n='';const inf=window.__aulaInfo&&window.__aulaInfo(v.k);
+ if(inf){m=codDe(inf.curso);n=`${inf.curso} · aula ${inf.n}${inf.t?' · '+inf.t:''}`}
+ else{const pl=document.getElementById('ytPlayer');n=pl&&pl.getAttribute('aria-label')||'';if(v.src){let a=v.src;try{a=decodeURIComponent(a)}catch(e){}n=n||a.split('/').pop();m=codDe(a)}}
+ if(!m&&n)m=codDe(n);return{m,n:String(n).slice(0,90)}}
+const PV={},PT={};let ult=Date.now(),ultGrava=Date.now();
+function grava(){const h=H(),dia=hoje(),ag=Date.now();let mud=false;
+ for(const k in PV){const p=PV[k];if(p.liq<1&&p.bru<1)continue;const key='av_'+dia+'_'+hs(k)+'_'+DEV;let r=h[key];
+  if(!r||r.x)r=h[key]={d:dia,c:'aula',o:'auto',s:0,b:0,l:0};
+  if(p.info){if(p.info.m)r.m=p.info.m;if(p.info.n)r.n=p.info.n}if(p.dur>0)r.dur=Math.round(p.dur);
+  r.b=Math.round((+r.b||0)+p.bru);r.l=Math.round((+r.l||0)+p.liq);r.s=r.dur?Math.min(r.l,r.dur):r.l;r.t=ag;p.liq=0;p.bru=0;mud=true}
+ for(const c in PT){const p=PT[c];if(p.liq<1&&p.bru<1)continue;const key='tl_'+dia+'_'+c+'_'+DEV;let r=h[key];
+  if(!r||r.x)r=h[key]={d:dia,c,o:'tela',s:0,b:0};r.b=Math.round((+r.b||0)+p.bru);r.s=Math.round((+r.s||0)+p.liq);r.t=ag;p.liq=0;p.bru=0;mud=true}
+ ultGrava=ag;if(mud){window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}}
+setInterval(()=>{const ag=Date.now(),dt=Math.min(ag-ult,60000)/1000;ult=ag;
+ /* com o cronômetro correndo o tempo já está sendo contado nele */
+ if(!rodando()){const vis=document.visibilityState==='visible',inat=(ag-ultAt)/1000,v=videoAgora();
+  if(v){if(v.toc)ultPlay=ag;const aberto=vis&&(ag-ultPlay<300000||inat<300);
+   if(v.toc||aberto){const p=PV[v.k]||(PV[v.k]={liq:0,bru:0,dur:0});if(v.dur>0)p.dur=v.dur;if(!p.info)p.info=infoVideo(v);if(v.toc)p.liq+=dt;p.bru+=dt}}
+  else if(vis&&PAG[page]&&inat<300){const c=PAG[page],p=PT[c]||(PT[c]={liq:0,bru:0});p.bru+=dt;if(LIQ_TELA[c]&&inat<90)p.liq+=dt}}
+ if(ag-ultGrava>30000)grava()},5000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')grava()});
 addEventListener('pagehide',grava);
 
-/* ---------- total de cada dia ---------- */
-function calcula(dias){const h=H(),set=new Set(dias),out={};for(const d of dias)out[d]={aula:0,sim:0,quest:0,leit:0,red:0,tot:0};
- const iv=[];
- for(const k in h){const r=h[k];if(k[0]==='_'||!r||typeof r!=='object'||r.x)continue;
-  if(r.o==='crono'&&r.i&&r.f)iv.push([r.i,r.f]);
-  if(set.has(r.d)&&CK[r.c])out[r.d][r.c]+=r.s||0}
- const c=crono();if(c)iv.push([c.i,Date.now()]);
- const dentro=t=>iv.some(([a,b])=>t>=a&&t<=b);
- /* simulados e testes de nota feitos no site: a duração de cada um, no dia em que foi entregue */
+/* ---------- conta de cada dia ---------- */
+const memoSim=new Map();
+/* quanto de cada matéria tinha o simulado: os novos guardam isso; nos antigos vem da prova oficial ou das matérias escolhidas */
+function matSim(s){const key=s.d+'|'+(s.tipo||'');if(memoSim.has(key))return memoSim.get(key);const o={};
+ if(s.mat&&typeof s.mat==='object'){for(const n in s.mat){const c=codDe(n);if(c)o[c]=(o[c]||0)+(+s.mat[n]||0)}}
+ else{const t=String(s.tipo||''),mo=t.match(/CACD (\d{4}) · (manhã|tarde)/);
+  if(mo&&typeof Q!=='undefined'){for(const q of Q)if(String(q.ano)===mo[1]&&q.turno===mo[2]){const c=codDe(q.materia);if(c)o[c]=(o[c]||0)+1}}
+  else for(const part of t.split(/,\s*/)){const c=codDe(part);if(c)o[c]=1}}
+ memoSim.set(key,o);return o}
+function indice(){const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
+ for(const h of S.hist||[]){if(!h||!h[0])continue;const d=dstr(h[0]);(I.hist[d]=I.hist[d]||[]).push(h);pr(d)}
+ const h=H();for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||!r.d||!CK[r.c])continue;(I.rec[r.d]=I.rec[r.d]||[]).push(r);pr(r.d);if(!r.x&&r.o==='crono'&&r.i&&r.f)I.cr.push([r.i,r.f])}
+ for(const s of[].concat(S.sims||[],S.etests||[])){if(s&&s.d){const d=dstr(s.d);(I.sims[d]=I.sims[d]||[]).push(s);pr(d)}}
+ for(const k in S.er||{}){const r=S.er[k];if(r&&r.t){const d=dstr(r.t);(I.er[d]=I.er[d]||[]).push(r.t);pr(d)}}
+ /* respostas antigas do CACD, gravadas antes de guardar a matéria: acha a matéria pelo mesmo instante da resposta */
+ if(typeof Q!=='undefined')for(const q of Q){const r=S.resp&&S.resp[q.id];if(r&&r.t)I.respT[r.t]=q.materia}
+ const c=crono();if(c&&!c.pz)I.cr.push([c.i,Date.now()]);
+ for(const d in DI())pr(d);
+ return I}
+function calcDia(d,I){const L={},B={},M={};for(const c of CAT){L[c.k]=0;B[c.k]=0}
+ const addM=(m,s)=>{if(s>0){const k=MN[m]?m:'';M[k]=(M[k]||0)+s}};
+ const dentro=t=>I.cr.some(([a,b])=>t>=a&&t<=b);
+ for(const r of I.rec[d]||[]){if(r.x)continue;const s=+r.s||0,b=r.b!=null?+r.b:s;L[r.c]+=s;B[r.c]+=b;addM(r.m,s)}
+ /* simulados e testes de nota: a duração, dividida entre as matérias pelo número de itens */
  const fins=[];
- for(const s of [].concat(S.sims||[],S.etests||[])){if(!s||!s.d)continue;fins.push(s.d);const d=dstr(s.d);
-  if(set.has(d)&&s.dur>0&&!dentro(s.d))out[d].sim+=Math.min(s.dur,6*3600)}
- /* questões: o tempo entre uma resposta e a seguinte (pausa de mais de 6 min conta como 2 min); as respostas
-    lançadas de uma vez na entrega de um simulado ficam de fora, porque o simulado já conta */
- const pd={};const add=t=>{if(!t)return;const d=dstr(t);if(!set.has(d)||dentro(t)||fins.some(f=>t<=f&&t>=f-15000))return;(pd[d]=pd[d]||[]).push(t)};
- for(const x of S.hist||[])if(x)add(x[0]);
- for(const k in S.er||{}){const r=S.er[k];if(r&&r.t)add(r.t)}
- for(const d in pd){const L=pd[d].sort((a,b)=>a-b);let s=0,p=0;for(const t of L){s+=p&&t-p<=6*60000?(t-p)/1000:120;p=t}out[d].quest+=s}
- for(const d of dias){const o=out[d];o.tot=o.aula+o.sim+o.quest+o.leit+o.red}
- return out}
-window.__hrDiaTotal=d=>calcula([d])[d];
+ for(const s of I.sims[d]||[]){fins.push(s.d);if(!(s.dur>0)||dentro(s.d))continue;const du=Math.min(s.dur,6*3600);L.sim+=du;B.sim+=du;
+  const o=matSim(s),tt=Object.values(o).reduce((a,b)=>a+b,0);if(tt)for(const m in o)addM(m,du*o[m]/tt);else addM('',du)}
+ /* questões: o tempo entre uma resposta e a seguinte (pausa de mais de 6 min conta 2 min), na matéria da questão respondida;
+    as respostas lançadas de uma vez na entrega de um simulado ficam de fora, porque o simulado já conta */
+ const ev=[];
+ for(const x of I.hist[d]||[]){const t=x[0];if(dentro(t)||fins.some(f=>t<=f&&t>=f-15000))continue;ev.push([t,MN[x[2]]?x[2]:codDe(I.respT[t])])}
+ for(const t of I.er[d]||[])if(!dentro(t)&&!fins.some(f=>t<=f&&t>=f-15000))ev.push([t,'']);
+ ev.sort((a,b)=>a[0]-b[0]);let p=0;for(const[t,m]of ev){const s=p&&t-p<=6*60000?(t-p)/1000:120;L.quest+=s;addM(m,s);p=t}
+ return resumo(L,B,M)}
+function resumo(L,B,M){let tot=0,totB=0,at=0,pa=0;for(const c of CAT){B[c.k]=Math.max(B[c.k],L[c.k]);tot+=L[c.k];totB+=B[c.k];if(c.at)at+=L[c.k];else pa+=L[c.k]}return{L,B,M,tot,totB,at,pa}}
+/* diário: cada dia fica anotado (líquido, bruto e matérias) e não muda mais, a não ser que chegue coisa nova daquele dia */
+const comp=o=>{const r={};for(const k in o){const v=Math.round(o[k]);if(v>0)r[k]=v}return r};
+function fp(d,I){const r=I.rec[d]||[];let mx=0;for(const x of r)if((x.t||0)>mx)mx=x.t;return[(I.hist[d]||[]).length,(I.er[d]||[]).length,(I.sims[d]||[]).length,r.length,mx].join('.')}
+function dia(d,I){const D=DI(),f=fp(d,I),sn=D[d];
+ if(sn&&sn.f===f&&d!==hoje()){const L={},B={};for(const c of CAT){L[c.k]=+(sn.l&&sn.l[c.k])||0;B[c.k]=+(sn.b&&sn.b[c.k])||0}return resumo(L,B,Object.assign({},sn.m||{}))}
+ const o=calcDia(d,I);if(o.tot>=1||o.totB>=1||sn)D[d]={f,t:Date.now(),l:comp(o.L),b:comp(o.B),m:comp(o.M)};return o}
+let memoHR=null,memoHRt=0;
+window.__hrMateria=n=>{try{if(memoHR&&memoHR.n===n&&Date.now()-memoHRt<3000)return memoHR.o;const I=indice(),o={};
+ for(const d of ultDias(n)){const x=dia(d,I);for(const c in x.M)if(MN[c])o[MN[c]]=(o[MN[c]]||0)+x.M[c]}
+ memoHR={n,o};memoHRt=Date.now();return o}catch(e){return null}};
+window.__hrDia=d=>{grava();const I=indice();return dia(d||hoje(),I)};
 
 /* ---------- pedaços da página ---------- */
 const cor=k=>`var(--h-${k})`;
-/* barra da meta: cada matéria com sua cor; o que falta fica em cinza */
 function barraMeta(o,m){const esc_=Math.max(m,o.tot)||1,falta=Math.max(0,m-o.tot);
- const seg=CAT.filter(c=>o[c.k]>=30).map(c=>`<i style="flex-grow:${o[c.k]/esc_};background:${cor(c.k)}"></i>`).join('')+(falta>0?`<i class="falta" style="flex-grow:${falta/esc_}"></i>`:'');
- return`<div class="hr-meta-bar" role="img" aria-label="${hm(o.tot)} de ${fh(meta())} de meta">${seg}</div>`}
-function legenda(o){return`<ul class="hr-leg">${CAT.map(c=>`<li class="${o[c.k]>=30?'':'zero'}"><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(o[c.k])}</b></li>`).join('')}</ul>`}
-function detalhe(d,o){const it=CAT.filter(c=>o[c.k]>=30);
- return`<b>${rotDia(d)}</b> · ${o.tot>=30?hm(o.tot):'nada registrado'}${it.length?`<span class="hr-det-l">${it.map(c=>`<span><i style="background:${cor(c.k)}"></i>${c.n} ${hm(o[c.k])}</span>`).join('')}</span>`:''}`}
+ const seg=CAT.filter(c=>o.L[c.k]>=30).map(c=>`<i style="flex-grow:${o.L[c.k]/esc_};background:${cor(c.k)}"></i>`).join('')+(falta>0?`<i class="falta" style="flex-grow:${falta/esc_}"></i>`:'');
+ return`<div class="hr-meta-bar" role="img" aria-label="${hm(o.tot)} líquidas de ${fh(meta())} de meta">${seg}</div>`}
+function legenda(o){const grupo=(at,t)=>`<li class="hr-lg-h">${t}</li>`+CAT.filter(c=>c.at===at).map(c=>{const l=o.L[c.k],b=o.B[c.k];
+  return`<li class="${l>=30?'':'zero'}"><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(l)}</b><em>${b-l>=60?'bruto '+hk(b):''}</em></li>`}).join('');
+ return`<ul class="hr-leg">${grupo(0,'Passivas')}${grupo(1,'Ativas')}</ul>`}
+function mini(o){return`<div class="hr-mini"><div><small>Bruto</small><b>${hk(o.totB)}</b><small>${o.totB>=60?'aproveitou '+pc(o.tot,o.totB):'tempo na tela'}</small></div>
+ <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':'questões, simulados…'}</small></div>
+ <div><small>Passivas</small><b>${hk(o.pa)}</b><small>${o.tot>=60?pc(o.pa,o.tot)+' do líquido':'aulas e leitura'}</small></div></div>`}
+function detalhe(d,o){const it=CAT.filter(c=>o.L[c.k]>=30);
+ return`<b>${rotDia(d)}</b> · ${o.tot>=30?`${hm(o.tot)} líquidas · ${hm(o.totB)} brutas · ${pc(o.at,o.tot)} ativas`:'nada registrado'}${it.length?`<span class="hr-det-l">${it.map(c=>`<span><i style="background:${cor(c.k)}"></i>${c.n} ${hk(o.L[c.k])}${o.B[c.k]-o.L[c.k]>=60?` <em>(bruto ${hk(o.B[c.k])})</em>`:''}</span>`).join('')}</span>`:''}`}
 let GD={};
-window.__hrDia=d=>{const o=GD[d];if(!o)return;const el=document.getElementById('hrDet');if(el)el.innerHTML=detalhe(d,o);
+window.__hrVer=d=>{const o=GD[d];if(!o)return;const el=document.getElementById('hrDet');if(el)el.innerHTML=detalhe(d,o);
  document.querySelectorAll('.hr-col').forEach(b=>b.classList.toggle('hr-on',b.dataset.d===d));
  document.querySelectorAll('.hr-x span').forEach(s=>s.classList.toggle('hr-on',s.dataset.d===d))};
 function grafico(dias,T){GD={};for(const d of dias)GD[d]=T[d];
  const m=meta()*3600,mx=Math.max(m,...dias.map(d=>T[d].tot)),passo=mx<=5*3600?3600:mx<=10*3600?2*3600:4*3600,topo=Math.ceil(mx*1.1/passo)*passo,y=v=>(v/topo*100).toFixed(2)+'%';
  const ticks=[];for(let v=0;v<=topo;v+=passo)ticks.push(v);
- const cols=dias.map(d=>{const o=T[d],it=CAT.filter(c=>o[c.k]>=30);
-  const lab=`${rotDia(d)}: ${o.tot>=30?hm(o.tot):'nada registrado'}${it.length?'. '+it.map(c=>`${c.n} ${hm(o[c.k])}`).join(', '):''}`;
-  return`<button type="button" class="hr-col${d===hoje()?' hr-on':''}" data-d="${d}" aria-label="${E(lab)}" onclick="__hrDia('${d}')" onmouseenter="__hrDia('${d}')" onfocus="__hrDia('${d}')"><span class="hr-pilha" style="height:${y(o.tot)}">${it.map(c=>`<i style="flex-grow:${o[c.k]};background:${cor(c.k)}"></i>`).join('')}</span></button>`}).join('');
+ const cols=dias.map(d=>{const o=T[d],it=CAT.filter(c=>o.L[c.k]>=30);
+  const lab=`${rotDia(d)}: ${o.tot>=30?hm(o.tot)+' líquidas, '+hm(o.totB)+' brutas':'nada registrado'}${it.length?'. '+it.map(c=>`${c.n} ${hm(o.L[c.k])}`).join(', '):''}`;
+  return`<button type="button" class="hr-col${d===hoje()?' hr-on':''}" data-d="${d}" aria-label="${E(lab)}" onclick="__hrVer('${d}')" onmouseenter="__hrVer('${d}')" onfocus="__hrVer('${d}')"><span class="hr-pilha" style="height:${y(o.tot)}">${it.map(c=>`<i style="flex-grow:${o.L[c.k]};background:${cor(c.k)}"></i>`).join('')}</span></button>`}).join('');
  const xs=dias.map(d=>`<span data-d="${d}" class="${d===hoje()?'hr-on':''}">${+d.slice(8)}</span>`).join('');
- return`<div class="hr-graf" role="group" aria-label="Horas de estudo por dia nos últimos ${dias.length} dias, com a meta de ${fh(meta())}">
+ return`<div class="hr-graf" role="group" aria-label="Horas líquidas por dia nos últimos ${dias.length} dias, com a meta de ${fh(meta())}">
   <div class="hr-y" aria-hidden="true">${ticks.map(v=>`<span style="bottom:${y(v)}">${v?Math.round(v/3600)+'h':'0'}</span>`).join('')}</div>
   <div class="hr-plot">${ticks.slice(1).map(v=>`<i class="hr-gl" style="bottom:${y(v)}"></i>`).join('')}
    <div class="hr-cols" style="grid-template-columns:repeat(${dias.length},minmax(0,1fr))">${cols}</div>
    <div class="hr-metal" style="bottom:${y(m)}" aria-hidden="true"></div></div>
   <div class="hr-mlab" aria-hidden="true"><span style="bottom:${y(m)}">Meta<br>${fh(meta())}</span></div>
   <div class="hr-x" aria-hidden="true" style="grid-template-columns:repeat(${dias.length},minmax(0,1fr))">${xs}</div></div>`}
-
-let aviso='',todosRegs=false;
+/* por matéria: barras das horas líquidas; a marca mostra quanto seria se o tempo seguisse o peso da matéria na prova */
+let perMat='30',nDiario=30,todosRegs=false,aviso='';
+window.__hrPer=v=>{perMat=v;render();const el=document.getElementById('hrMat');if(el)el.scrollIntoView({block:'nearest'})};
+window.__hrMais=()=>{nDiario+=60;render()};
 window.__hrTodos=()=>{todosRegs=true;render()};
-function pagina(){grava();const dias=ultDias(30),T=calcula(dias),hj=hoje(),o=T[hj],m=meta()*3600,c=crono();
- const d7=dias.slice(-7),a7=dias.slice(-14,-7),soma=L=>L.reduce((s,d)=>s+T[d].tot,0),s7=soma(d7),sA=soma(a7),dif=s7-sA;
+function porMateria(I){const dias=perMat==='tudo'?(I.ini?diasDesde(I.ini):[hoje()]):ultDias(+perMat),o={};let sem=0;
+ for(const d of dias){const x=dia(d,I);for(const c in x.M){if(MN[c])o[c]=(o[c]||0)+x.M[c];else sem+=x.M[c]}}
+ const nQ={};let tq=0;if(typeof Q!=='undefined')for(const q of Q){const c=codDe(q.materia);if(c){nQ[c]=(nQ[c]||0)+1;tq++}}
+ const tot=MATS.reduce((s,[c])=>s+(o[c]||0),0),ref=c=>tq&&tot?tot*(nQ[c]||0)/tq:0;
+ const L=MATS.map(([c,n])=>({c,n,v:o[c]||0,r:ref(c)})).sort((a,b)=>b.v-a.v||b.r-a.r),mx=Math.max(1,...L.map(x=>Math.max(x.v,x.r)),sem);
+ const f=window.__fraca&&window.__fraca();
+ return`<div class="card hr-mat" id="hrMat"><div class="hr-topo"><b>Por matéria</b>
+  <div class="chips hr-per" role="group" aria-label="Período">${[['7','7 dias'],['30','30 dias'],['tudo','Tudo']].map(([v,t])=>`<button type="button" class="chip${perMat===v?' on':''}" aria-pressed="${perMat===v}" onclick="__hrPer('${v}')">${t}</button>`).join('')}</div></div>
+  <p class="sub hr-mat-s">Horas líquidas de cada matéria. A marca <i class="hr-tk-ex" aria-hidden="true"></i> mostra quanto daria se o seu tempo seguisse o peso dela na prova.</p>
+  ${tot+sem>=60?`<div class="hr-mrs">${L.map(x=>`<div class="hr-mr${f&&f.mat===x.n?' foco':''}"><span class="hr-mn">${E(x.n)}</span><span class="hr-mb" role="img" aria-label="${E(x.n)}: ${hm(x.v)}; pelo peso na prova seria ${hm(x.r)}"><i style="width:${(x.v/mx*100).toFixed(1)}%"></i>${x.r?`<u style="left:${(x.r/mx*100).toFixed(1)}%"></u>`:''}</span><b>${hk(x.v)}</b></div>`).join('')}
+   ${sem>=60?`<div class="hr-mr sem"><span class="hr-mn">Sem matéria</span><span class="hr-mb"><i style="width:${(sem/mx*100).toFixed(1)}%"></i></span><b>${hk(sem)}</b></div>`:''}</div>`
+   :'<p class="sub" style="margin:0">Ainda não há horas com matéria nesse período. Aulas dos cursos, questões e simulados entram sozinhos; no cronômetro e no lançamento, escolha a matéria.</p>'}
+  ${f?`<p class="hr-ind">🎯 <b>Indicação de hoje: ${E(f.mat)}.</b> ${E(f.motivo.charAt(0).toUpperCase()+f.motivo.slice(1))}.</p>`:''}</div>`}
+const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${n}</option>`).join('')}`;
+
+function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of dias)T[d]=dia(d,I);
+ const hj=hoje(),o=T[hj],m=meta()*3600,c=crono();
+ const d7=dias.slice(-7),a7=dias.slice(-14,-7),soma=(L,f)=>L.reduce((s,d)=>s+T[d][f],0),s7=soma(d7,'tot'),sA=soma(a7,'tot'),dif=s7-sA,at7=soma(d7,'at');
  const naMeta=d7.filter(d=>T[d].tot>=m).length,melhor=dias.reduce((b,d)=>T[d].tot>T[b].tot?d:b,dias[dias.length-1]);
- const d14=dias.slice(-14),t14={};for(const k of CAT)t14[k.k]=d14.reduce((s,d)=>s+T[d][k.k],0);
- const regs=Object.entries(H()).filter(([k,r])=>k[0]!=='_'&&r&&typeof r==='object'&&!r.x&&CK[r.c]&&r.d>=dias[16]).sort((a,b)=>((b[1].i||b[1].t||0)-(a[1].i||a[1].t||0)));
- const orig=r=>r.o==='auto'?'contado no player do site':r.o==='crono'?`cronômetro, ${hora(r.i)}–${hora(r.f)}`:'lançado à mão';
- const linhas=dias.slice().reverse().filter(d=>T[d].tot>=30);
- const av=aviso;aviso='';
- app.innerHTML=`<h1>Horas de estudo</h1><p class="sub">Aulas no player do site, simulados e questões entram sozinhos. O que você estudar fora do site (livro, caderno, PDF, redação no papel, simulado em outro site), marque no cronômetro ou lance à mão.</p>
+ const d14=dias.slice(-14),t14={};for(const k of CAT)t14[k.k]=d14.reduce((s,d)=>s+T[d].L[k.k],0);
+ const regs=Object.entries(H()).filter(([k,r])=>k[0]!=='_'&&r&&typeof r==='object'&&!r.x&&r.o!=='tela'&&CK[r.c]&&r.d>=dias[16]&&(+r.s>=30||+r.b>=30)).sort((a,b)=>((b[1].i||b[1].t||0)-(a[1].i||a[1].t||0)));
+ const orig=r=>r.o==='auto'?(r.n?E(r.n):'vídeo no site'):r.o==='crono'?`cronômetro, ${hora(r.i)}–${hora(r.f)}`:'lançado à mão';
+ const tdias=(I.ini?diasDesde(I.ini):[hj]).reverse(),vis=tdias.slice(0,nDiario);
+ const av=aviso;aviso='';const T0=c?tempos(c):null;
+ app.innerHTML=`<h1>Horas de estudo</h1><p class="sub">Horas <b>líquidas</b> são o estudo de verdade; as <b>brutas</b> são todo o tempo na tela, com pausas. Uma aula conta no máximo a duração dela como líquido. Aulas, questões e simulados do site entram sozinhos; o que for fora do site, marque no cronômetro ou lance à mão.</p>
  <div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>
    <span class="hr-meta">Meta por dia <button type="button" class="b hr-mm" onclick="__hrMeta(-.5)" aria-label="Diminuir a meta">−</button><b>${fh(meta())}</b><button type="button" class="b hr-mm" onclick="__hrMeta(.5)" aria-label="Aumentar a meta">+</button></span></div>
-  <div class="hr-big">${hm(o.tot)}</div>${barraMeta(o,m)}
-  <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)} para a meta de ${fh(meta())}.`}</p>${legenda(o)}</div>
- <div class="card hr-crono${c?' on':''}" id="hrCrono">${c?`<span class="hr-lab">⏱️ Cronômetro ligado · ${E(CK[c.c].n)}</span>
-   <div class="hr-big hr-crono-t">${rel((Date.now()-c.i)/1000)}</div><p class="sub">Começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}. Ele continua contando mesmo se você fechar o site.</p>
-   <div class="bar" style="margin:0"><button type="button" class="b p" onclick="__hrPara()">■ Parar e lançar</button><button type="button" class="b" onclick="if(confirm('Descartar o tempo deste cronômetro?'))__hrPara(1)">Descartar</button></div>`
-  :`<span class="hr-lab">⏱️ Cronômetro</span><p class="sub">Escolha o que vai estudar e toque em Começar. Ele continua contando mesmo se você fechar o site.</p>
+  <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
+  <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)} líquidas para a meta de ${fh(meta())}.`}</p>${mini(o)}${legenda(o)}</div>
+ <div class="card hr-crono${c?' on':''}" id="hrCrono">${c?`<span class="hr-lab">⏱️ Cronômetro ${c.pz?'pausado':'ligado'} · ${E(CK[c.c].n)}${c.m&&MN[c.m]?' · '+E(MN[c.m]):''}</span>
+   <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Líquido. Bruto, com as pausas: <b class="hr-crono-b">${rel(T0.bru)}</b>. Começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}; ele continua contando mesmo se você fechar o site.</p>
+   <div class="bar" style="margin:0"><button type="button" class="b" onclick="__hrPausa()">${c.pz?'▶ Continuar':'⏸ Pausar'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar e lançar</button><button type="button" class="b" onclick="if(confirm('Descartar o tempo deste cronômetro?'))__hrPara(1)">Descartar</button></div>`
+  :`<span class="hr-lab">⏱️ Cronômetro</span><p class="sub">Escolha o que vai estudar e toque em Começar. Use Pausar nas pausas: o líquido não conta as pausas, o bruto conta.</p>
    <div class="chips hr-cats">${CAT.map(k=>`<button type="button" class="chip${k.k===catSel?' on':''}" data-k="${k.k}" aria-pressed="${k.k===catSel}" onclick="__hrSel('${k.k}')">${k.ic} ${k.n}</button>`).join('')}</div>
+   <label class="hr-cr-m">Matéria<select onchange="__hrMatSel(this.value)">${optMat(matSel)}</select></label>
    <button type="button" class="b p hr-go" onclick="__hrCrono()">▶ Começar</button>`}
   ${av?`<p class="hr-aviso" role="status">${E(av)}</p>`:''}</div>
  <div class="grid hr-kpis">
-  <div class="card kpi"><small>Últimos 7 dias</small><b>${hk(s7)}</b><small>${sA>=60?`${dif>=0?'↑':'↓'} ${hk(Math.abs(dif))} ${dif>=0?'a mais':'a menos'} que na semana antes`:'nada na semana antes'}</small></div>
-  <div class="card kpi"><small>Média por dia</small><b>${hk(s7/7)}</b><small>nos últimos 7 dias</small></div>
-  <div class="card kpi"><small>Dias na meta</small><b>${naMeta} de 7</b><small>meta de ${fh(meta())} por dia</small></div>
-  <div class="card kpi"><small>Melhor dia</small><b>${hk(T[melhor].tot)}</b><small>${T[melhor].tot>=30?rotDia(melhor)+', nos últimos 30 dias':'nos últimos 30 dias'}</small></div></div>
- <div class="card hr-gcard"><b>Últimos 14 dias</b><p class="sub" style="margin:2px 0 12px">De ${rotDia(d14[0]).replace(/^\w+, /,'')} a hoje. Toque num dia para ver quanto foi de cada coisa.</p>
+  <div class="card kpi"><small>Últimos 7 dias</small><b>${hk(s7)}</b><small>${sA>=60?`${dif>=0?'↑':'↓'} ${hk(Math.abs(dif))} ${dif>=0?'a mais':'a menos'} que na semana antes`:'líquidas'}</small></div>
+  <div class="card kpi"><small>Média por dia</small><b>${hk(s7/7)}</b><small>líquidas, últimos 7 dias</small></div>
+  <div class="card kpi"><small>Dias na meta</small><b>${naMeta} de 7</b><small>meta de ${fh(meta())} líquidas</small></div>
+  <div class="card kpi"><small>Estudo ativo</small><b>${pc(at7,s7)}</b><small>do líquido dos últimos 7 dias</small></div></div>
+ <div class="card hr-gcard"><b>Últimos 14 dias</b><p class="sub" style="margin:2px 0 12px">Horas líquidas, de ${rotDia(d14[0]).replace(/^\w+, /,'')} a hoje. Toque num dia para ver o bruto e cada tipo de estudo.</p>
   ${grafico(d14,T)}<div class="hr-det" id="hrDet" aria-live="polite">${detalhe(hj,o)}</div>
-  <ul class="hr-leg hr-leg14">${CAT.map(k=>`<li class="${t14[k.k]>=30?'':'zero'}"><i style="background:${cor(k.k)}"></i><span>${k.n}</span><b>${hm(t14[k.k])}</b></li>`).join('')}</ul>
-  <p class="sub" style="margin:6px 0 0;font-size:13px">Totais dos 14 dias. Questões: tempo estimado entre uma resposta e a seguinte.</p></div>
- <div class="card hr-lanca" id="hrLanca"><b>Lançar tempo à mão</b><p class="sub" style="margin:2px 0 10px">Para o que você estudou sem o cronômetro, inclusive em dias anteriores.</p>
+  <ul class="hr-leg hr-leg14">${CAT.map(k=>`<li class="${t14[k.k]>=30?'':'zero'}"><i style="background:${cor(k.k)}"></i><span>${k.n}</span><b>${hm(t14[k.k])}</b><em>${k.at?'ativa':'passiva'}</em></li>`).join('')}</ul>
+  <p class="sub" style="margin:6px 0 0;font-size:13px">Totais líquidos dos 14 dias. Questões: tempo entre uma resposta e a seguinte. Melhor dia dos últimos 30: ${T[melhor].tot>=30?`${hm(T[melhor].tot)} (${rotDia(melhor).toLowerCase()})`:'nenhum ainda'}.</p></div>
+ ${porMateria(I)}
+ <div class="card hr-lanca" id="hrLanca"><b>Lançar tempo à mão</b><p class="sub" style="margin:2px 0 10px">Para o que você estudou sem o cronômetro, inclusive em dias anteriores. Conta como líquido.</p>
   <div class="hr-form">
-   <label class="hr-f-o">O que<select id="hrC">${CAT.map(k=>`<option value="${k.k}"${k.k===catSel?' selected':''}>${k.n}</option>`).join('')}</select></label>
-   <label class="hr-f-d">Dia<input type="date" id="hrD" value="${hj}" max="${hj}"></label>
-   <label>Horas<input type="number" id="hrH" min="0" max="16" step="1" inputmode="numeric" value="0"></label>
-   <label>Minutos<input type="number" id="hrM" min="0" max="59" step="5" inputmode="numeric" value="30"></label>
+   <label>O que<select id="hrC">${CAT.map(k=>`<option value="${k.k}"${k.k===catSel?' selected':''}>${k.n}</option>`).join('')}</select></label>
+   <label>Matéria<select id="hrMt">${optMat(matSel)}</select></label>
+   <label>Dia<input type="date" id="hrD" value="${hj}" max="${hj}"></label>
+   <span class="hr-f-t"><label>Horas<input type="number" id="hrH" min="0" max="16" step="1" inputmode="numeric" value="0"></label><label>Minutos<input type="number" id="hrM" min="0" max="59" step="5" inputmode="numeric" value="30"></label></span>
    <label class="hr-f-n">Anotação (opcional)<input id="hrN" maxlength="120" placeholder="Ex.: simulado no site do Instituto"></label></div>
   <div class="chips hr-rap" aria-label="Tempos prontos">${[[0,15],[0,30],[1,0],[2,0],[4,0]].map(([h,mm])=>`<button type="button" class="chip" onclick="__hrRap(${h},${mm})">${h?h+'h':''}${mm?mm+'min':''}</button>`).join('')}</div>
   <button type="button" class="b p" onclick="__hrLanca()">Lançar</button></div>
- <h2>Registros</h2><div class="card hr-regs">${regs.length?(todosRegs?regs:regs.slice(0,8)).map(([k,r])=>`<div class="hr-r"><i class="hr-sw" style="background:${cor(r.c)}"></i><div class="hr-r-t"><b>${E(CK[r.c].n)} · ${hm(r.s)}</b><small>${rotDia(r.d)} · ${orig(r)}${r.n?' · '+E(r.n):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este registro" onclick="__hrDel('${E(k)}')">🗑</button></div>`).join('')+(!todosRegs&&regs.length>8?`<button type="button" class="b hr-mais" onclick="__hrTodos()">Mostrar todos os ${regs.length} registros</button>`:''):'<p class="sub" style="margin:0">Nenhum registro nos últimos 14 dias. Os vídeos assistidos aqui, o cronômetro e o que você lançar aparecem nesta lista.</p>'}
-  <p class="sub hr-regs-n">Questões e simulados feitos no site entram sozinhos no total e não aparecem aqui.</p></div>
- <details class="card hr-tab"><summary><b>Tabela por dia</b> <span class="sub">últimos 30 dias</span></summary>
-  ${linhas.length?`<div class="sem-cartao"><table><tr><th>Dia</th>${CAT.map(k=>`<th>${k.n}</th>`).join('')}<th>Total</th></tr>${linhas.map(d=>`<tr><td>${rotDia(d)}</td>${CAT.map(k=>`<td>${hk(T[d][k.k])}</td>`).join('')}<td><b>${hk(T[d].tot)}</b></td></tr>`).join('')}</table></div>`:'<p class="sub">Nada registrado nos últimos 30 dias.</p>'}</details>`;
-}
+ <h2>Registros</h2><div class="card hr-regs">${regs.length?(todosRegs?regs:regs.slice(0,8)).map(([k,r])=>{const b=r.b!=null?+r.b:+r.s;
+   return`<div class="hr-r"><i class="hr-sw" style="background:${cor(r.c)}"></i><div class="hr-r-t"><b>${E(CK[r.c].n)} · ${hm(r.s)}${b-(+r.s||0)>=60?` <em>(bruto ${hm(b)})</em>`:''}</b><small>${rotDia(r.d)} · ${orig(r)}${r.m&&MN[r.m]&&!(r.o==='auto'&&r.n&&r.n.includes(MN[r.m]))?' · '+E(MN[r.m]):''}${r.n&&r.o!=='auto'?' · '+E(r.n):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este registro" onclick="__hrDel('${E(k)}')">🗑</button></div>`}).join('')
+   +(!todosRegs&&regs.length>8?`<button type="button" class="b hr-mais" onclick="__hrTodos()">Mostrar todos os ${regs.length} registros</button>`:'')
+   :'<p class="sub" style="margin:0">Nenhum registro nos últimos 14 dias. As aulas vistas aqui, o cronômetro e o que você lançar aparecem nesta lista.</p>'}
+  <p class="sub hr-regs-n">Questões e simulados feitos no site entram sozinhos no total. Nada é jogado fora: o que você apaga só deixa de contar.</p></div>
+ <h2>Diário</h2><div class="card hr-tab"><p class="sub" style="margin:0 0 10px">Todos os dias, desde o primeiro registro. Cada dia fica anotado e guardado no seu progresso.</p>
+  <div class="sem-cartao"><table><tr><th>Dia</th><th>Líquido</th><th>Bruto</th><th>Ativas</th><th>Passivas</th></tr>${vis.map(d=>{const x=T[d]||dia(d,I);
+   return`<tr class="${x.tot>=60?'':'hr-dz'}"><td>${rotDiaAno(d)}</td><td><b>${hk(x.tot)}</b></td><td>${hk(x.totB)}</td><td>${hk(x.at)}</td><td>${hk(x.pa)}</td></tr>`}).join('')}</table></div>
+  ${tdias.length>vis.length?`<button type="button" class="b hr-mais" onclick="__hrMais()">Mostrar mais dias (${tdias.length-vis.length} antes)</button>`:''}</div>`}
 window.__hrRap=(h,m)=>{const a=document.getElementById('hrH'),b=document.getElementById('hrM');if(a)a.value=h;if(b)b.value=m};
-window.__hrLanca=()=>{const v=id=>(document.getElementById(id)||{}).value||'';const c=v('hrC'),d=v('hrD')||hoje(),s=Math.round(((+v('hrH')||0)*60+(+v('hrM')||0))*60),n=v('hrN').trim();
+window.__hrLanca=()=>{const v=id=>(document.getElementById(id)||{}).value||'';const c=v('hrC'),mt=v('hrMt'),d=v('hrD')||hoje(),s=Math.round(((+v('hrH')||0)*60+(+v('hrM')||0))*60),n=v('hrN').trim();
  if(!CK[c])return;if(s<60){alert('Coloque quanto tempo você estudou.');return}if(s>16*3600){alert('No máximo 16 horas por lançamento.');return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>hoje()){alert('Escolha um dia até hoje.');return}
- const k='m_'+Date.now()+'_'+DEV;H()[k]={d,c,s,o:'man',t:Date.now()};if(n)H()[k].n=n.slice(0,120);
- aviso='';save();render();const el=document.getElementById('hrLanca');if(el){el.insertAdjacentHTML('afterbegin',`<p class="hr-aviso" role="status">✓ Lançado: ${E(CK[c].n)}, ${hm(s)} (${rotDia(d).toLowerCase()}).</p>`);el.scrollIntoView({block:'nearest'})}};
-window.__hrDel=k=>{const r=H()[k];if(!r)return;if(!confirm(`Apagar ${CK[r.c]?CK[r.c].n:'registro'}, ${hm(r.s)} (${rotDia(r.d).toLowerCase()})?`))return;H()[k]=Object.assign({},r,{x:1,t:Date.now()});save();render()};
+ const k='m_'+Date.now()+'_'+DEV,r={d,c,s,b:s,o:'man',t:Date.now()};if(MN[mt])r.m=mt;if(n)r.n=n.slice(0,120);H()[k]=r;
+ aviso='';save();render();const el=document.getElementById('hrLanca');if(el){el.insertAdjacentHTML('afterbegin',`<p class="hr-aviso" role="status">✓ Lançado: ${E(CK[c].n)}${MN[mt]?' de '+E(MN[mt]):''}, ${hm(s)} (${rotDia(d).toLowerCase()}).</p>`);el.scrollIntoView({block:'nearest'})}};
+window.__hrDel=k=>{const r=H()[k];if(!r)return;if(!confirm(`Apagar ${CK[r.c]?CK[r.c].n:'registro'}, ${hm(r.s)} (${rotDia(r.d).toLowerCase()})? Ele deixa de contar, mas fica guardado.`))return;H()[k]=Object.assign({},r,{x:1,t:Date.now()});save();render()};
 
 /* ---------- painel: horas de hoje, com o cronômetro ---------- */
 function painelHoras(){if(document.getElementById('painelHoras'))return;const hero=document.querySelector('#app > .hero');if(!hero)return;
- const hj=hoje(),o=calcula([hj])[hj],m=meta()*3600,c=crono(),it=CAT.filter(k=>o[k.k]>=30);
+ grava();const I=indice(),hj=hoje(),o=dia(hj,I),m=meta()*3600,c=crono();
  const ap=document.getElementById('painelAula')||hero;
  ap.insertAdjacentHTML('afterend',`<div class="card hr-painel" id="painelHoras">
   <div class="hr-topo"><span class="hr-lab">⏳ Horas de estudo hoje</span><button type="button" class="b" onclick="go('horas')">Ver tudo</button></div>
-  <div class="hr-p-n"><b>${hm(o.tot)}</b><span class="sub">de ${fh(meta())}</span></div>${barraMeta(o,m)}
-  <p class="sub hr-p-it">${it.length?it.map(k=>`${k.n} ${hm(o[k.k])}`).join(' · '):'Nada registrado ainda hoje.'}</p>
-  ${c?`<div class="hr-p-cr"><span>⏱️ ${E(CK[c.c].n)} · <b class="hr-crono-t">${rel((Date.now()-c.i)/1000)}</b></span><button type="button" class="b p" onclick="__hrPara()">■ Parar</button></div>`
+  <div class="hr-p-n"><b>${hm(o.tot)}</b><span class="sub">líquidas de ${fh(meta())}</span></div>${barraMeta(o,m)}
+  <p class="sub hr-p-it">${o.totB>=60?`Bruto ${hk(o.totB)} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}`:'Nada registrado ainda hoje.'}</p>
+  ${c?`<div class="hr-p-cr"><span>⏱️ ${E(CK[c.c].n)} · <b class="hr-crono-t">${rel(tempos(c).liq)}</b>${c.pz?' (pausado)':''}</span><span class="hr-p-bt"><button type="button" class="b" onclick="__hrPausa()" aria-label="${c.pz?'Continuar':'Pausar'}">${c.pz?'▶':'⏸'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar</button></span></div>`
    :`<button type="button" class="b hr-p-go" onclick="go('horas');setTimeout(()=>{const e=document.getElementById('hrCrono');e&&e.scrollIntoView({block:'center'})},60)">▶ Cronômetro</button>`}</div>`)}
 const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);try{if(page==='inicio')painelHoras()}catch(e){console.error(e)}return o};
 /* o relógio do cronômetro anda sozinho na tela */
-setInterval(()=>{const c=crono();if(!c)return;const t=rel((Date.now()-c.i)/1000);document.querySelectorAll('.hr-crono-t').forEach(e=>{if(e.textContent!==t)e.textContent=t})},1000);
+setInterval(()=>{const c=crono();if(!c)return;const T=tempos(c),a=rel(T.liq),b=rel(T.bru);
+ document.querySelectorAll('.hr-crono-t').forEach(e=>{if(e.textContent!==a)e.textContent=a});document.querySelectorAll('.hr-crono-b').forEach(e=>{if(e.textContent!==b)e.textContent=b})},1000);
 
 /* ---------- visual ---------- */
 const st=document.createElement('style');st.textContent=`
-:root{--h-aula:#257de0;--h-sim:#f47230;--h-quest:#00b894;--h-leit:#f2a600;--h-red:#ee7fac}
-:root[data-tema=escuro]{--h-aula:#338ced;--h-sim:#e76624;--h-quest:#00a888;--h-leit:#d28e05;--h-red:#e24d8b}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--h-aula:#338ced;--h-sim:#e76624;--h-quest:#00a888;--h-leit:#d28e05;--h-red:#e24d8b}}
+:root{--h-aula:#257de0;--h-leit:#f47230;--h-quest:#00b894;--h-sim:#f2a600;--h-red:#ee7fac;--h-rev:#008a17}
+:root[data-tema=escuro]{--h-aula:#338ced;--h-leit:#e76624;--h-quest:#00a888;--h-sim:#d28e05;--h-red:#e24d8b;--h-rev:#0aac23}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--h-aula:#338ced;--h-leit:#e76624;--h-quest:#00a888;--h-sim:#d28e05;--h-red:#e24d8b;--h-rev:#0aac23}}
 .hr-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hr-lab{font-weight:650;font-size:14.5px;color:var(--mut)}
 .hr-meta{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mut)}.hr-meta b{color:var(--ink);font-size:15px;min-width:38px;text-align:center}
 :root .hr-meta .hr-mm{min-height:34px;min-width:34px;padding:0;border-radius:50%;font-size:18px;line-height:1}
-.hr-big{font-weight:700;font-size:50px;line-height:1.05;letter-spacing:-.02em;margin:8px 0 12px;font-variant-numeric:normal}
+.hr-big{font-weight:700;font-size:50px;line-height:1.05;letter-spacing:-.02em;margin:8px 0 12px}
+.hr-big span{font-size:16px;font-weight:600;letter-spacing:0;color:var(--mut)}
 .hr-meta-bar{display:flex;gap:2px;height:10px;border-radius:999px;overflow:hidden;background:var(--card)}
 .hr-meta-bar i{display:block;flex-basis:0;min-width:3px}.hr-meta-bar i.falta{background:var(--line);min-width:0}
 .hr-falta{margin:8px 0 12px}
-.hr-leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 16px}
-.hr-leg li{display:flex;align-items:center;gap:8px;font-size:14px;min-width:0}.hr-leg li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:12px;border-radius:12px;background:var(--hov)}
+.hr-mini>div{display:flex;flex-direction:column;gap:1px;min-width:0}.hr-mini small{font-size:12.5px;color:var(--mut);line-height:1.3}.hr-mini small:first-child{font-weight:650}
+.hr-mini b{font-size:22px;line-height:1.15}
+.hr-leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px}
+.hr-leg li{display:grid;grid-template-columns:10px minmax(0,1fr) 5.2em 6.4em;align-items:center;column-gap:8px;font-size:14px;min-width:0}
+.hr-leg li b{text-align:right}.hr-leg li em{text-align:right}
+.hr-leg li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hr-leg li i,.hr-det-l i{flex:none;width:10px;height:10px;border-radius:3px;display:inline-block}
-.hr-leg li b{font-weight:650;white-space:nowrap}.hr-leg li.zero{color:var(--mut)}.hr-leg li.zero b{font-weight:500}
-.hr-crono{margin-top:14px}.hr-crono .hr-big{margin:4px 0 6px}.hr-crono.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
-.hr-cats{margin:4px 0 12px}.hr-go{min-width:140px}
+.hr-leg li b{font-weight:650;white-space:nowrap}.hr-leg li em{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap;min-width:0}
+.hr-leg li.zero{color:var(--mut)}.hr-leg li.zero b{font-weight:500}
+.hr-leg .hr-lg-h{display:block;grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--mut);margin-top:4px}
+.hr-hoje .hr-leg{grid-template-columns:1fr}
+.hr-crono{margin-top:14px}.hr-crono .hr-big{margin:4px 0 2px}.hr-crono.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.hr-crono-s{margin:0 0 12px}.hr-crono-b{font-variant-numeric:tabular-nums}
+.hr-cats{margin:4px 0 10px}.hr-go{min-width:140px}
+.hr-cr-m{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut);max-width:320px;margin:0 0 12px}.hr-cr-m select{color:var(--ink);font-weight:400}
 .hr-aviso{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:var(--okb);color:var(--ok);font-weight:600;font-size:14px}
 .hr-lanca .hr-aviso{margin:0 0 10px}
 .hr-kpis{margin:14px 0}
-.hr-kpis .kpi b{font-variant-numeric:normal}
 .hr-gcard{margin-bottom:14px}
 .hr-graf{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:190px auto;column-gap:8px}
 .hr-y{position:relative;min-width:22px;font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
@@ -211,36 +314,55 @@ const st=document.createElement('style');st.textContent=`
 .hr-x{grid-column:2;display:grid;margin-top:6px;font-size:11px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}
 .hr-x span{white-space:nowrap;overflow:visible}.hr-x span.hr-on{color:var(--ink);font-weight:700}
 .hr-det{margin:12px 0 10px;padding:10px 12px;border-radius:12px;background:var(--hov);font-size:14.5px;line-height:1.5;min-height:46px}
+.hr-det em,.hr-r-t em{font-style:normal;color:var(--mut);font-weight:400}
 .hr-det-l{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px;color:var(--mut);font-size:13.5px}.hr-det-l span{display:inline-flex;align-items:center;gap:6px}
+.hr-mat{margin-bottom:14px}.hr-per{margin:0}.hr-mat-s{margin:4px 0 12px;font-size:13.5px}
+.hr-tk-ex{display:inline-block;width:2px;height:12px;background:var(--ink);vertical-align:-1px;margin:0 2px}
+.hr-mrs{display:flex;flex-direction:column;gap:8px}
+.hr-mr{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 3.6em;align-items:center;column-gap:10px;font-size:14px}
+.hr-mn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hr-mb{position:relative;height:14px;border-radius:0 4px 4px 0;background:none}
+.hr-mb i{position:absolute;left:0;top:0;bottom:0;background:var(--acc);border-radius:0 4px 4px 0;min-width:0}
+.hr-mb u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink);border-radius:1px}
+.hr-mr b{text-align:right;font-weight:650;white-space:nowrap}
+.hr-mr.foco .hr-mn{font-weight:700}.hr-mr.foco .hr-mn::before{content:"🎯 "}
+.hr-mr.sem{color:var(--mut)}.hr-mr.sem .hr-mb i{background:var(--line)}
+.hr-ind{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--acc2);font-size:14px;line-height:1.45}
 .hr-lanca{margin-top:14px}
 .hr-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .hr-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut);min-width:0}
 .hr-form select,.hr-form input{width:100%;min-width:0;color:var(--ink);font-weight:400}
+.hr-f-t{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}
 .hr-f-n{grid-column:1/-1}
 .hr-rap{margin:0 0 12px}
 .hr-regs{padding-top:6px;padding-bottom:10px}
 .hr-r{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
 .hr-sw{flex:none;width:10px;height:30px;border-radius:4px}
-.hr-r-t{flex:1;min-width:0}.hr-r-t b{display:block;font-size:15px}.hr-r-t small{display:block;color:var(--mut);font-size:13px;line-height:1.35}
+.hr-r-t{flex:1;min-width:0}.hr-r-t b{display:block;font-size:15px}.hr-r-t small{display:block;color:var(--mut);font-size:13px;line-height:1.35;overflow-wrap:anywhere}
 :root .hr-del{flex:none;min-height:38px;min-width:38px;padding:0;border-radius:10px}
 .hr-regs-n{margin:10px 0 0;font-size:13px}.hr-mais{margin-top:10px;width:100%}
-.hr-tab{margin-top:14px}.hr-tab summary{cursor:pointer;padding:4px 0;list-style-position:inside}.hr-tab table{margin-top:10px;width:100%}
-.hr-tab td,.hr-tab th{white-space:nowrap;font-variant-numeric:tabular-nums}
+.hr-tab .sem-cartao{overflow-x:auto;-webkit-overflow-scrolling:touch}.hr-tab table{width:100%}.hr-tab td,.hr-tab th{white-space:nowrap;font-variant-numeric:tabular-nums}.hr-tab tr.hr-dz td{color:var(--mut)}
 .hr-painel{margin-top:14px}
 .hr-p-n{display:flex;align-items:baseline;gap:8px;margin:6px 0 10px}.hr-p-n b{font-size:34px;line-height:1.05;letter-spacing:-.02em}
 .hr-p-it{margin:8px 0 10px;font-size:13.5px}
 .hr-p-cr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px 8px 12px;border-radius:12px;background:var(--acc2);font-size:14.5px}
-.hr-p-cr b{font-variant-numeric:tabular-nums}
+.hr-p-cr b{font-variant-numeric:tabular-nums}.hr-p-bt{display:flex;gap:6px}
 .hr-p-go{width:100%}
 @media(max-width:760px){
- .hr-big{font-size:48px}
+ .hr-big{font-size:46px}.hr-big span{font-size:15px}
  .hr-graf{grid-template-rows:170px auto}
  .hr-form{grid-template-columns:repeat(2,minmax(0,1fr))}
- .hr-f-o,.hr-f-d{grid-column:span 1}
- .hr-leg{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px}
- .hr-leg li{font-size:13.5px}
+ .hr-f-t{grid-column:1/-1}
+ .hr-leg{grid-template-columns:1fr}
+ .hr-leg li{font-size:14px}
+ .hr-mini{gap:6px;padding:10px}.hr-mini b{font-size:19px}.hr-mini small{font-size:11.5px}
+ .hr-mr{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "b b";row-gap:5px;column-gap:8px;font-size:14px}
+ .hr-mr .hr-mn{grid-area:n}.hr-mr b{grid-area:v}.hr-mr .hr-mb{grid-area:b;height:12px}
+ .hr-mrs{gap:12px}
+ .hr-tab th,.hr-tab td{padding:9px 7px;font-size:13.5px}
+ .hr-leg li{grid-template-columns:10px minmax(0,1fr) 4.9em 6.2em}
 }`;document.head.appendChild(st);
 
 window.EXTRA=Object.assign(window.EXTRA||{},{horas:pagina});
-if(typeof DESC!=='undefined')DESC.horas='Quantas horas você estudou por dia: aulas, simulados, questões, leitura e redação, com meta e cronômetro.';
+if(typeof DESC!=='undefined')DESC.horas='Horas líquidas e brutas por dia, estudo ativo e passivo, por matéria, com cronômetro, meta e diário.';
 })();

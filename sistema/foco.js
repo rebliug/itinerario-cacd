@@ -1,5 +1,6 @@
 /* Matéria mais fraca: junta tudo o que você já fez no site, pesando a dificuldade de cada prova
-   (CACD > Instituto > Enem > Encceja e CPA), e destaca a matéria com borda laranja onde ela aparece */
+   (CACD > Instituto > Enem > Encceja e CPA) e as horas de estudo de cada matéria,
+   e destaca a matéria com borda laranja onde ela aparece */
 (function(){
 const sem=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const HB='História do Brasil',HM='História Mundial',GE='Geografia',PI='Política Internacional',EC='Economia',DI='Direito',LP='Língua Portuguesa',LI='Língua Inglesa';
@@ -28,6 +29,7 @@ function humanas(txt){const t=sem(txt),g=conta(t,RX.ge),h=conta(t,RX.hi),b=conta
 const PROVA={cacd:{p:.65,w:1,n:'no CACD'},inst:{p:.65,w:.9,n:'no Instituto'},enem:{p:.8,w:.6,n:'no Enem'},encceja:{p:.88,w:.45,n:'no Encceja'},cpa:{p:.87,w:.45,n:'no CPA'},cpaef:{p:.92,w:.35,n:'no CPA'},ssol:{p:.87,w:.4,n:'no Simulado Solidário'}};
 const lista=v=>Array.isArray(v)?v:(v&&Array.isArray(v.q)?v.q:[]);
 const pc=x=>Math.round(x*100)+'%';
+const hmF=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+'h'+(m?String(m).padStart(2,'0'):''):m+'min'};
 window.__fraca=function(){
  if(typeof Q==='undefined'||typeof MAT==='undefined'||typeof S==='undefined')return null;
  const M={};for(const m of MAT)M[m]={num:0,w:0,ult:0,fontes:{}};
@@ -59,11 +61,15 @@ window.__fraca=function(){
  /* peso de cada matéria na prova do CACD (pela quantidade de itens no banco oficial) */
  const nQ={};for(const q of Q)nQ[q.materia]=(nQ[q.materia]||0)+1;const totQ=Q.length||1,maxS=Math.max(...MAT.map(m=>(nQ[m]||0)/totQ));
  const Wt=MAT.reduce((s,m)=>s+M[m].w,0),agora=Date.now();let best=null;
+ /* horas líquidas de cada matéria nos últimos 14 dias (aulas, questões, simulados, cronômetro e o que você lançou);
+    só pesa quando já há pelo menos 30 min com matéria anotada */
+ const HR=window.__hrMateria?window.__hrMateria(14):null,Ht=HR?MAT.reduce((s,m)=>s+(HR[m]||0),0):0;
  for(const m of MAT){const x=M[m],share=(nQ[m]||0)/totQ,D=x.num/(x.w+5);
   const U=Wt>0?Math.max(0,1-(x.w/Wt)/Math.max(share,1e-6)):1,v=V[m],Vc=v&&v.t?v.f/v.t:1,dias=x.ult?(agora-x.ult)/864e5:99,R=Math.min(1,dias/21);
-  const parte={des:1.5*Math.max(0,-D),pou:.1*U,aul:.06*(1-Vc),tem:.04*R},imp=.85+.3*share/maxS;
-  const nota=imp*(parte.des+parte.pou+parte.aul+parte.tem);
-  if(!best||nota>best.nota)best={mat:m,nota,parte,D,share,U,v,dias,fontes:x.fontes,peso:x.w,Wt}}
+  const Hm=HR&&HR[m]||0,Hs=Ht>=1800?Hm/Ht:null,UH=Hs==null?0:Math.max(0,1-Hs/Math.max(share,1e-6));
+  const parte={des:1.5*Math.max(0,-D),pou:.1*U,aul:.06*(1-Vc),tem:.04*R,hor:.12*UH},imp=.85+.3*share/maxS;
+  const nota=imp*(parte.des+parte.pou+parte.aul+parte.tem+parte.hor);
+  if(!best||nota>best.nota)best={mat:m,nota,parte,D,share,U,v,dias,fontes:x.fontes,peso:x.w,Wt,Hm,Hs,Ht}}
  if(!best)return null;
  /* explicação em palavras simples, com os dois motivos que mais pesaram */
  const b=best,fr=[];
@@ -73,7 +79,8 @@ window.__fraca=function(){
  const motivos=[['des',b.parte.des,des.length?`você ${des.join(' e ').replace(/^acerta/,'acerta só')}`:''],
   ['pou',b.parte.pou,b.Wt>0?`ela vale ${pc(b.share)} da prova do CACD, mas recebeu só ${pc(b.peso/b.Wt)} do seu treino`:'você ainda não respondeu questões dela'],
   ['aul',b.parte.aul,b.v&&b.v.t?`você viu ${b.v.f} de ${b.v.t} aulas dela`:''],
-  ['tem',b.parte.tem,b.dias<99?`faz ${Math.round(b.dias)} dias que você não pratica`:'']].filter(x=>x[2]&&x[1]>0).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[2]);
+  ['tem',b.parte.tem,b.dias<99?`faz ${Math.round(b.dias)} dias que você não pratica`:''],
+  ['hor',b.parte.hor,b.Hs!=null?`nos últimos 14 dias ela teve ${hmF(b.Hm)} de estudo (${pc(b.Hs)} do seu tempo), mas vale ${pc(b.share)} da prova`:'']].filter(x=>x[2]&&x[1]>0).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[2]);
  b.motivo=motivos.join('; ')||'é a que mais precisa de atenção agora';
  b.porque=`é onde você mais precisa estudar: ${b.motivo}`;
  return b};
