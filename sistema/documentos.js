@@ -38,7 +38,7 @@ const FS='itinerario_docfs',lsg=k=>{try{return localStorage.getItem(k)}catch(e){
 function ajusta(){const r=document.documentElement,tp=document.getElementById('topo'),ab=document.getElementById('abas');
  const vis=e=>e&&getComputedStyle(e).display!=='none';
  r.style.setProperty('--doc-t',(vis(tp)?tp.getBoundingClientRect().height:0)+'px');
- r.style.setProperty('--doc-b',(vis(ab)?ab.getBoundingClientRect().height:0)+'px');
+ r.style.setProperty('--doc-b',(vis(ab)?Math.max(0,Math.round(innerHeight-ab.getBoundingClientRect().top)):0)+'px');
  const f=lsg(FS);if(f)r.style.setProperty('--doc-fs',f+'px')}
 function rola(){const bt=document.querySelector('.doc-topo'),pr=document.querySelector('.doc-prog');if(!bt)return;const y=window.pageYOffset||document.documentElement.scrollTop,h=document.documentElement.scrollHeight-window.innerHeight;bt.classList.toggle('on',y>600);if(pr)pr.style.width=(h>0?Math.min(100,y/h*100):0)+'%'}
 addEventListener('scroll',rola,{passive:true});addEventListener('resize',()=>{if(document.querySelector('.doc-ler'))ajusta()});addEventListener('orientationchange',()=>setTimeout(ajusta,300));
