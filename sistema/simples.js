@@ -56,12 +56,33 @@ body.simples #app .at-wrap .at .ds{display:none}
  body.menu-fechado #menuAbre{display:grid;place-items:center;position:fixed;z-index:90;left:16px;top:16px;width:40px;height:40px;padding:0;border:0;border-radius:11px;background:var(--side);color:#fff;font:400 19px/1 var(--ui);box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
  body.menu-fechado main#app{padding-left:76px}
 }
+/* ---------- player (sala de aula) ---------- */
+body.na-sala #app > .bar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+body.na-sala #app > .bar > button:first-child{min-width:0;max-width:calc(100% - 110px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.na-sala #app > .bar .sala-tg{flex:none;white-space:nowrap}
+body.na-sala h1.sala-t{font-size:21px;line-height:1.3;margin:14px 0 10px}
+body.na-sala .sala-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:0 0 12px}
+body.na-sala .sala-bar > span{order:1;display:flex;gap:8px}
+body.na-sala .sala-bar label.aula-v{order:2;margin-left:auto;display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:650;font-size:14px;cursor:pointer}
+body.na-sala .sala-bar label.aula-v:has(input:checked){background:var(--okb);border-color:var(--ok);color:var(--ok)}
+body.na-sala .sala-bar label.aula-v input{width:18px;height:18px;margin:0;accent-color:var(--ok)}
+body.na-sala .sala-bar > a{order:3;flex-basis:100%;font-size:12.5px;color:var(--mut)}
+@media(min-width:761px){body.na-sala main#app{max-width:1460px}}
+@media(max-width:760px){
+ body.na-sala h1.sala-t{font-size:18px;margin:12px 0 8px}
+ body.na-sala .sala-bar > span{flex:1 1 100%}
+ body.na-sala .sala-bar > span .b{flex:1}
+ body.na-sala .sala-bar label.aula-v{order:0;margin-left:0}
+ body.na-sala .sala-v{margin:0 -14px;border-radius:0}
+}
 .troca-painel{display:block;width:max-content;margin:20px auto 6px;font-size:13px;color:var(--mut)}`;
 document.head.appendChild(css);
 
 /* botão ☰ do menu lateral (computador): um dentro do menu para esconder, outro fixo para mostrar de volta */
-const trocaMenu=()=>{menuAberto=!menuAberto;gravar('menu_aberto',menuAberto);pintaMenu();const f=document.getElementById(menuAberto?'menuTg':'menuAbre');if(f)f.focus()};
-const pintaMenu=()=>{document.body.classList.toggle('menu-fechado',!menuAberto);
+const naSala=()=>document.body.classList.contains('na-sala');
+const fechado=()=>naSala()?!document.body.classList.contains('sala-menu'):!menuAberto;
+const trocaMenu=()=>{if(naSala())document.body.classList.toggle('sala-menu');else{menuAberto=!menuAberto;gravar('menu_aberto',menuAberto)}pintaMenu();const f=document.getElementById(fechado()?'menuAbre':'menuTg');if(f)f.focus()};
+const pintaMenu=()=>{document.body.classList.toggle('menu-fechado',fechado());
  let ab=document.getElementById('menuAbre');
  if(!ab){ab=document.createElement('button');ab.id='menuAbre';ab.type='button';ab.textContent='☰';ab.title='Mostrar o menu';ab.setAttribute('aria-label','Mostrar o menu');ab.onclick=trocaMenu;document.body.appendChild(ab)}
  const logo=document.querySelector('aside#side .logo');
@@ -71,7 +92,11 @@ const side=document.getElementById('side');if(side)new MutationObserver(pintaMen
 window.__ferTg=()=>{ferAberto=!ferAberto;gravar('fer_aberto',ferAberto);const w=document.querySelector('#app > .at-wrap'),t=document.querySelector('.fer-tg');
  if(w)w.classList.toggle('fechado',!ferAberto);if(t){t.setAttribute('aria-expanded',ferAberto?'true':'false');const e=t.querySelector('.est');if(e)e.textContent=ferAberto?'esconder':'mostrar'}};
 
-const arruma=()=>{pintaMenu();document.body.classList.toggle('simples',liga);const app=document.getElementById('app');if(!app)return;
+const curto=n=>n.replace(/^\s*\d{4}-\d{4}\s*·\s*/,'').replace(/^INICIANTES\s*-\s*/i,'').replace(/^CACD Pílulas\s*·\s*/i,'');
+const sala=()=>{const na=!!document.querySelector('#app .sala');document.body.classList.toggle('na-sala',na);if(!na){document.body.classList.remove('sala-menu');return}
+ const bb=document.querySelector('#app > .bar > button:first-child');if(bb&&!bb.dataset.curto){bb.dataset.curto='1';const t=bb.textContent.replace(/^‹\s*/,'');bb.title=t;bb.textContent='‹ '+curto(t)}
+ const tg=document.getElementById('salaTg');if(tg&&!tg.dataset.txt){tg.dataset.txt='1';tg.textContent='☰ Aulas'}};
+const arruma=()=>{sala();pintaMenu();document.body.classList.toggle('simples',liga);const app=document.getElementById('app');if(!app)return;
  const hero=app.querySelector(':scope > .hero'),wrap=app.querySelector(':scope > .at-wrap');if(!hero||!wrap)return; /* só no painel */
  if(!app.querySelector('.troca-painel'))app.insertAdjacentHTML('beforeend',`<a href="#" class="troca-painel" onclick="__painelSimples(${!liga});return false">${liga?'Ver painel completo':'Ver painel simples'}</a>`);
  if(!liga)return;

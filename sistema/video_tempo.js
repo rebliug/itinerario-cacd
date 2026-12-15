@@ -97,25 +97,53 @@ window.__vtAqui=()=>{const a=window.__ytAtual;if(!a)return;const inp=document.ge
  window.__vtSet(a.k,t,a.d||0,false,{manual:1});a.t=t;a.t0=t;a.estT=0;if(inp)inp.value='';alertaVT('📌 Guardado: parei em '+hm(t));pinta()};
 const alertaVT=m=>{const el=document.getElementById('vtMsg');if(el){el.textContent=m;setTimeout(()=>{if(el.textContent===m)el.textContent=''},4000)}};
 const dia=ts=>{try{return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+/* trechos assistidos viram faixas na barra (cada trecho = 30 s) */
+const faixas=(r,d)=>{if(!d||!r||!r.c)return'';const n=Math.ceil(d/B),out=[];let ini=-1;
+ for(let i=0;i<=n;i++){const on=i<n&&bits.get(r.c,i);if(on&&ini<0)ini=i;if(!on&&ini>=0){out.push([ini,i]);ini=-1}}
+ return out.slice(0,80).map(([x,y])=>`<i style="left:${(x/n*100).toFixed(2)}%;width:${((y-x)/n*100).toFixed(2)}%"></i>`).join('')};
 const pinta=()=>{const a=window.__ytAtual;const lugar=document.querySelector('.sala-bar')||document.querySelector('#ytPlayer .yt-ft');
  let p=document.getElementById('vtInfo');
  if(!a||!lugar){if(p)p.remove();return}
  if(!p){p=document.createElement('div');p.id='vtInfo';p.className='vt-info';lugar.insertAdjacentElement('afterend',p)}
- const r=rec(a.k)||{},d=a.d||r.d||0,pc=pct(Object.assign({},r,{d}));
- const estado=a.ok&&!a.sem?'🟢 player conectado: o minuto está sendo guardado a cada 5 s':(a.sem?'🟡 o player não está avisando o minuto: guardando estimativa pelo tempo de tela. Use 📌 para marcar certinho':'⏳ conectando ao player…');
- const ses=(r.l||[]).slice(-6).reverse().map(s=>`<li>${dia(s.i)} · de ${hm(s.de)} até ${hm(s.ate)} <small>(${s.dev})</small></li>`).join('');
- const html=`<div class="vt-l1"><b>Agora:</b> ${hm(a.t||0)}${d?' de '+hm(d):''} · <b>parou em:</b> ${hm(r.t||0)} · <b>mais longe:</b> ${hm(r.m||0)} · <b>assistido:</b> ${pc}%${r.man?' · <b>📌 marcado:</b> '+dia(r.man):''}${r.e?' · <b>estimativa:</b> '+hm(r.e):''}</div>
- <div class="vt-l2">${estado}</div>
- <div class="vt-l3"><button class="b" type="button" onclick="__vtIr(${r.t||0})">⏪ Onde parei</button><button class="b" type="button" onclick="__vtIr(${r.m||0})">⏩ Mais longe</button>
- <input id="vtMan" placeholder="ex.: 1:05:30" inputmode="numeric" size="8" aria-label="Minuto em que parei"><button class="b p" type="button" onclick="__vtAqui()">📌 Parei aqui</button><span id="vtMsg" role="status"></span></div>
- ${ses?`<details class="vt-ses"><summary>Sessões (${(r.l||[]).length})</summary><ul>${ses}</ul></details>`:''}`;
- const foco=document.activeElement&&document.activeElement.id==='vtMan';
- if(!foco&&p.dataset.h!==html){const ab=p.querySelector('details')&&p.querySelector('details').open;p.innerHTML=html;p.dataset.h=html;if(ab){const dd=p.querySelector('details');if(dd)dd.open=true}}};
+ const r=rec(a.k)||{},d=a.d||r.d||0,pc=pct(Object.assign({},r,{d})),longe=d?Math.min(100,(r.m||0)/d*100):0;
+ const ses=(r.l||[]).slice(-6).reverse().map(s=>`<li>${dia(s.i)}: de ${hm(s.de)} até ${hm(s.ate)} <small>(${s.dev})</small></li>`).join('');
+ const conexao=a.ok&&!a.sem?'🟢 Player conectado: o minuto é guardado a cada 5 segundos.':(a.sem?'🟡 O player não está avisando o minuto.':'⏳ Conectando ao player…');
+ const det=p.querySelector('details'),aberto=det?det.open:false;
+ const html=`<div class="vt-bar" title="Faixas verdes: trechos que você assistiu. Risco amarelo: ponto mais longe.">${faixas(r,d)}${r.m?`<b style="left:${longe.toFixed(2)}%"></b>`:''}</div><details class="vt-det"${aberto?' open':''}><summary>
+  <span class="vt-txt">${r.t>=5||r.m>=5?`Parou em <b>${hm(r.t||0)}</b>`:'Ainda não começou'}${d?` <span class="vt-de">de ${hm(d)}</span>`:''}<span class="vt-pc"> · <b>${pc}%</b> assistido</span></span>
+  <span class="vt-mais">Detalhes</span></summary>
+  <div class="vt-corpo">
+   <div class="vt-l3"><button class="b" type="button" onclick="__vtIr(${r.t||0})">⏪ Voltar para onde parei (${hm(r.t||0)})</button><button class="b" type="button" onclick="__vtIr(${r.m||0})">⏩ Ir para o ponto mais longe (${hm(r.m||0)})</button></div>
+   <div class="vt-l3"><label for="vtMan">Parei em</label><input id="vtMan" placeholder="1:05:30" inputmode="numeric" size="8"><button class="b p" type="button" onclick="__vtAqui()">📌 Guardar</button><span id="vtMsg" role="status"></span></div>
+   <p class="vt-nota">Deixe em branco e toque em Guardar para salvar o minuto atual do vídeo.</p>
+   <p class="vt-nota">${conexao}${r.man?` · Última marcação manual: ${dia(r.man)}`:''}${r.e?` · Estimativa pelo tempo de tela: ${hm(r.e)}`:''}</p>
+   ${ses?`<div><b class="vt-sub">Últimas vezes que você assistiu</b><ul>${ses}</ul></div>`:''}
+  </div></details>
+  ${a.sem?`<div class="vt-aviso">🟡 O player não está avisando o minuto. Estou guardando uma estimativa pelo tempo de tela. Para ter certeza, abra Detalhes e marque "Parei em".</div>`:''}`;
+ const foco=document.activeElement&&p.contains(document.activeElement);
+ const chave=html.replace(/<details class="vt-det"( open)?>/,'');
+ if(!foco&&p.dataset.h!==chave){p.innerHTML=html;p.dataset.h=chave}};
 setInterval(pinta,2000);
-const css=document.createElement('style');css.textContent=`.vt-info{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#8884);border-radius:10px;font-size:13px;line-height:1.5}
-.vt-info .vt-l2{color:var(--mut,#888);margin:2px 0 6px}.vt-info .vt-l3{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.vt-info input{width:7.5em;padding:6px;border-radius:8px;border:1px solid var(--line,#8884);background:transparent;color:inherit}
-.vt-info ul{margin:4px 0 0 18px;padding:0}#vtMsg{font-weight:600}`;document.head.appendChild(css);
+const css=document.createElement('style');css.textContent=`.vt-info{margin:12px 0 4px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.45}
+.vt-info summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:28px}
+.vt-info summary::-webkit-details-marker{display:none}
+.vt-info .vt-txt{min-width:0}.vt-info .vt-de{color:var(--mut)}
+.vt-info .vt-mais{margin-left:auto;flex:none;font-size:13px;font-weight:650;color:var(--acc)}
+.vt-info .vt-mais::after{content:"";display:inline-block;width:6px;height:6px;margin-left:7px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px)}
+.vt-info details[open] .vt-mais::after{transform:rotate(-135deg) translateY(-1px)}
+.vt-bar{position:relative;height:8px;border-radius:99px;background:var(--line);margin:4px 0 10px}
+.vt-bar i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--ok,#1f7a45);border-radius:99px}
+.vt-bar b{position:absolute;top:-4px;width:3px;height:16px;margin-left:-1px;background:var(--gold,#c9973a);border-radius:2px}
+.vt-corpo{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.vt-l3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.vt-l3 label{font-weight:600}
+.vt-info input{width:7.5em;padding:8px 10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:inherit;font:inherit}
+.vt-nota{margin:0;font-size:13px;color:var(--mut)}
+.vt-sub{font-size:13px}
+.vt-info ul{margin:4px 0 0 18px;padding:0;font-size:13px}
+.vt-aviso{margin-top:10px;padding:8px 10px;border-radius:9px;background:var(--warnb,#fff3d6);color:var(--warn,#9a6400);font-size:13px}
+#vtMsg{font-weight:600;font-size:13px}
+@media(max-width:760px){.vt-l3 .b{flex:1 1 auto}}`;document.head.appendChild(css);
 })();
 
 /* Aba "Minhas aulas": o menu sempre abre a lista de cursos, e o botão voltar do celular sai do curso para a lista */
