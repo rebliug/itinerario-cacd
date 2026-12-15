@@ -4,7 +4,11 @@ let liga=true;try{liga=localStorage.getItem('painel_simples')!=='0'}catch(e){}
 window.__painelSimples=v=>{try{localStorage.setItem('painel_simples',v?'1':'0')}catch(e){}liga=v;try{render()}catch(e){location.reload()}};
 const css=document.createElement('style');css.textContent=`
 body.simples #app > .hero > p{display:none}
-body.simples #app > .hero .bar{margin-top:8px}
+body.simples #app > .hero .bar{margin-top:8px;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}
+body.simples #app > .hero .bar::-webkit-scrollbar{display:none}
+body.simples #app > .hero .bar > *{flex:0 0 auto;white-space:nowrap;padding:8px 12px;font-size:13px}
+body.simples #app > .hero{padding-bottom:12px}
+body.simples #app > .hero h1{font-size:22px;margin-bottom:0}
 body.simples details.mais{margin:12px 0}
 body.simples details.mais > summary{cursor:pointer;padding:12px 14px;border:1px solid var(--line,#8884);border-radius:12px;font-weight:600;list-style:none}
 body.simples details.mais > summary::-webkit-details-marker{display:none}
