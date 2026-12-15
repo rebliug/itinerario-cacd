@@ -1,26 +1,55 @@
-/* Lembra até que minuto você assistiu cada videoaula; vai junto com o progresso (sincroniza site e app do PC) */
+/* Lembra até que minuto você assistiu cada videoaula. Várias formas de conferir:
+   1) onde parou (último minuto), 2) ponto mais longe, 3) trechos realmente vistos (% da aula),
+   4) histórico de sessões (dia, de-até), 5) marcação manual "parei aqui", 6) estimativa pelo relógio
+   quando o player não informa o minuto. Vai junto com o progresso (sincroniza site e app do PC). */
 (function(){
 const ks=k=>String(k).split('\n').filter(Boolean);
 const hm=s=>{s=Math.max(0,Math.floor(s||0));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60,p=n=>String(n).padStart(2,'0');return h?h+':'+p(m)+':'+p(x):m+':'+p(x)};
 window.__vtHm=hm;
-/* aula já vista: não guarda nem retoma o minuto */
+const B=30; /* tamanho de cada trecho, em segundos */
+const bits={nov:n=>'0'.repeat(Math.ceil(n/4)),
+ get:(c,i)=>{const h=parseInt(c[i>>2]||'0',16);return (h>>(i&3))&1},
+ set:(c,i)=>{let a=c.split('');while(a.length<=(i>>2))a.push('0');a[i>>2]=(parseInt(a[i>>2],16)|(1<<(i&3))).toString(16);return a.join('')},
+ or:(x,y)=>{x=x||'';y=y||'';let o='';for(let i=0;i<Math.max(x.length,y.length);i++)o+=(parseInt(x[i]||'0',16)|parseInt(y[i]||'0',16)).toString(16);return o},
+ conta:c=>{let n=0;for(const ch of c||'')n+=[0,1,1,2,1,2,2,3,1,2,2,3,2,3,3,4][parseInt(ch,16)];return n}};
+window.__vtBits=bits;
 const visto=k=>{try{return ks(k).some(x=>(S.aulaOk&&S.aulaOk[x])||(S.vt&&S.vt[x]&&S.vt[x].ok))}catch(e){return false}};
 window.__vtVisto=visto;
-window.__vtGet=k=>{try{if(visto(k))return null;const v=S.vt||{};let b=null;for(const x of ks(k)){const r=v[x];if(r&&(!b||(r.ts||0)>(b.ts||0)))b=r}return b&&b.t>=5?b:null}catch(e){return null}};
-/* lento: grava neste aparelho na hora e manda para a internet junto com o próximo envio (até 30 s) */
+/* registro completo (mesmo de aula já vista) */
+const rec=k=>{try{const v=S.vt||{};let b=null;for(const x of ks(k)){const r=v[x];if(r&&(!b||(r.ts||0)>(b.ts||0)))b=r}return b}catch(e){return null}};
+window.__vtRec=rec;
+const pct=r=>{if(!r||!r.d)return 0;const n=Math.ceil(r.d/B);return Math.min(100,Math.round(bits.conta(r.c)/n*100))};
+window.__vtPct=pct;
+window.__vtGet=k=>{try{if(visto(k))return null;const b=rec(k);return b&&b.t>=5?b:null}catch(e){return null}};
 const grava=lento=>{window.__ghLento=!!lento;try{save()}catch(e){}finally{window.__ghLento=false}};
-window.__vtSet=(k,t,d,lento)=>{try{if(!S.vt)S.vt={};t=Math.floor(t||0);d=Math.floor(d||0);
- const fim=d>60&&t>=d-15,r={t:fim?0:t,d,ts:Date.now()};if(fim)r.ok=1;
+/* sessão aberta de cada vídeo neste aparelho */
+const ses={};
+window.__vtSet=(k,t,d,lento,o)=>{try{o=o||{};if(!S.vt)S.vt={};t=Math.floor(t||0);d=Math.floor(d||0)||((rec(k)||{}).d||0);
+ const p=rec(k)||{},c0=p.c||'';let c=c0;
+ if(o.de!=null&&d){for(let i=Math.floor(o.de/B);i<=Math.floor(t/B);i++)c=bits.set(c,i)}
+ const fimReal=d>60&&t>=d-15,cob=d?bits.conta(c)/Math.ceil(d/B):0,fim=fimReal||cob>=0.9;
+ const r={t:fimReal?0:t,d,ts:Date.now(),m:Math.max(p.m||0,t),c,l:(p.l||[]).slice(-19)};
+ if(o.manual)r.man=Date.now();else if(p.man)r.man=p.man;
+ if(o.est)r.e=t;else if(p.e&&!o.manual)r.e=p.e;
+ const s=ses[k];if(s){const ult=r.l[r.l.length-1];const it={i:s.i,de:s.de,ate:t,dev:(navigator.userAgent.match(/Android|iPhone|iPad|Windows|Mac/)||['?'])[0]};
+  if(ult&&ult.i===s.i)r.l[r.l.length-1]=it;else r.l.push(it)}
+ if(fim)r.ok=1;
  for(const x of ks(k))S.vt[x]=r;if(fim&&S.aulaOk)for(const x of ks(k))S.aulaOk[x]=true;
  grava(lento&&!fim)}catch(e){}};
-/* durante o vídeo, grava a cada 15 s; ao pausar, fechar ou sair da página, grava na hora */
+/* durante o vídeo: grava a cada 5 s; ao pausar, fechar ou sair: na hora */
 const ult={};
-window.__vtTick=(k,t,d,forca)=>{if(!k)return;if(visto(k))return;const agora=Date.now(),u=ult[k]||(ult[k]={l:0,t:-1});
- if(!forca&&(agora-u.l<15000||t<5))return;
- if(forca&&Math.abs(t-u.t)<1)return;
- u.l=agora;u.t=t;window.__vtSet(k,t,d,!forca)};
+window.__vtTick=(k,t,d,forca)=>{if(!k)return;const agora=Date.now(),u=ult[k]||(ult[k]={l:0,t:-1,w:0,de:null});
+ if(!ses[k])ses[k]={i:agora,de:Math.floor(t||0)};
+ /* trecho contínuo desde o último aviso: conta como assistido */
+ let de=null;if(u.t>=0&&t>u.t&&t-u.t<=((agora-u.w)/1000)*2.2+3)de=u.de!=null?u.de:u.t;
+ if(de==null)u.de=t;else u.de=de;
+ u.w=agora;
+ if(!forca&&(agora-u.l<5000||t<5)){u.t=t;return}
+ if(forca&&Math.abs(t-u.t)<1&&agora-u.l<5000)return;
+ u.l=agora;u.t=t;window.__vtSet(k,t,d,!forca,{de:u.de});u.de=t};
+window.__vtFimSes=k=>{delete ses[k];delete ult[k]};
 
-/* vídeos do computador (app do PC): qualquer <video> com data-vk (ou o nome do arquivo) */
+/* vídeos do computador (app do PC) */
 const chave=v=>v.dataset.vk||('v:'+decodeURIComponent((v.currentSrc||v.src||'').split('?')[0].split('/').pop()));
 const tocou=v=>v.played&&v.played.length>0;
 document.addEventListener('loadedmetadata',e=>{const v=e.target;if(!v||v.tagName!=='VIDEO'||v.dataset.vtOk)return;v.dataset.vtOk='1';v.dataset.vtAt=String(Date.now());
@@ -29,32 +58,64 @@ document.addEventListener('loadedmetadata',e=>{const v=e.target;if(!v||v.tagName
 document.addEventListener('timeupdate',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk&&!v.paused)window.__vtTick(chave(v),v.currentTime,v.duration)},true);
 ['pause','ended'].forEach(n=>document.addEventListener(n,e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk&&tocou(v))window.__vtTick(chave(v),v.currentTime,v.duration,true)},true));
 
-/* vídeos do YouTube no site: o player avisa o minuto atual por mensagem */
+/* vídeos do YouTube: o player avisa o minuto por mensagem; reforça o pedido a cada 5 s */
 window.__ytAtual=null;
-window.__ytOuvir=fr=>{const a=window.__ytAtual;if(!a||!fr)return;a.ifr=fr;a.aberto=Date.now();a.ok=false;let n=0;
- const chama=()=>{if(window.__ytAtual!==a||a.ok||n++>40)return;try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}setTimeout(chama,500)};
- fr.addEventListener('load',()=>{n=0;chama()});chama();
+const yt=(fr,func,args)=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[],id:1,channel:'widget'}),'*')}catch(e){}};
+window.__ytOuvir=fr=>{const a=window.__ytAtual;if(!a||!fr)return;a.ifr=fr;a.aberto=Date.now();window.__vtFimSes(a.k);a.ok=false;a.msg=0;a.t0=a.t||0;
+ const chama=()=>{if(window.__ytAtual!==a)return;try{fr.contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch(e){}
+  setTimeout(chama,a.ok?5000:700)};
+ fr.addEventListener('load',chama);chama();
  if(window.__ghAgora)window.__ghAgora()};
 window.addEventListener('message',e=>{const a=window.__ytAtual;if(!a||!a.ifr||e.source!==a.ifr.contentWindow)return;
- let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}if(!d||typeof d!=='object')return;a.ok=true;
+ let d=e.data;try{if(typeof d==='string')d=JSON.parse(d)}catch(x){return}if(!d||typeof d!=='object')return;a.ok=true;a.msg=Date.now();
  let i=d.info;if(d.event==='onStateChange'&&typeof i==='number')i={playerState:i};if(!i||typeof i!=='object')return;
  if(typeof i.duration==='number'&&i.duration>0)a.d=i.duration;
  if(typeof i.currentTime==='number')a.t=i.currentTime;
- if(typeof i.playerState==='number'&&i.playerState!==a.st){a.st=i.playerState;if(a.st===1)a.tocou=true;else if((a.st===2||a.st===0)&&a.tocou)window.__vtTick(a.k,a.t,a.d,true)}
+ if(typeof i.playerState==='number'&&i.playerState!==a.st){a.st=i.playerState;if(a.st===1){a.tocou=true;a.tocWall=Date.now()}else if((a.st===2||a.st===0)&&a.tocou)window.__vtTick(a.k,a.t,a.d,true)}
  if(a.st===1)window.__vtTick(a.k,a.t,a.d)});
+/* estimativa pelo relógio: se o player não informar nada por 15 s, conta o tempo de tela aberta */
+setInterval(()=>{const a=window.__ytAtual;if(!a||!a.ifr)return;const ag=Date.now();
+ if(document.visibilityState!=='visible'){a.vis=null;return}
+ if(!a.ok||ag-(a.msg||0)>15000){a.sem=true;if(a.vis==null)a.vis=ag;a.estT=(a.estT||0)+5;
+  const t=(a.t0||0)+a.estT;if(a.estT%30===0)window.__vtSet(a.k,t,a.d||0,true,{est:1})}else a.sem=false},5000);
 
-/* trocou de app, bloqueou a tela ou fechou a aba: grava o minuto antes de sair */
 const salvaTudo=()=>{const a=window.__ytAtual;if(a&&a.tocou)window.__vtTick(a.k,a.t,a.d,true);
  document.querySelectorAll('video[data-vt-ok]').forEach(v=>{if(tocou(v))window.__vtTick(chave(v),v.currentTime,v.duration,true)})};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')salvaTudo()});
-window.addEventListener('pagehide',salvaTudo);
+window.addEventListener('pagehide',salvaTudo);window.addEventListener('blur',salvaTudo);document.addEventListener('freeze',salvaTudo);
 
-/* chegou o minuto de outro aparelho logo depois de abrir o vídeo: pula para lá */
 window.addEventListener('progresso-sync',()=>{const ag=Date.now(),a=window.__ytAtual;
- if(a&&a.ifr&&ag-(a.aberto||0)<30000){const r=window.__vtGet(a.k);if(r&&r.t>(a.t||0)+5){a.t=r.t;
-  try{a.ifr.contentWindow.postMessage(JSON.stringify({event:'command',func:'seekTo',args:[r.t,true],id:1,channel:'widget'}),'*')}catch(e){}}}
+ if(a&&a.ifr&&ag-(a.aberto||0)<30000){const r=window.__vtGet(a.k);if(r&&r.t>(a.t||0)+5){a.t=r.t;yt(a.ifr,'seekTo',[r.t,true])}}
  document.querySelectorAll('video[data-vt-ok]').forEach(v=>{if(ag-(+v.dataset.vtAt||0)>30000)return;const r=window.__vtGet(chave(v));
   if(r&&r.t>v.currentTime+5&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(e){}}})});
+
+/* painel "Onde eu parei" embaixo do vídeo aberto */
+const lerHM=s=>{const p=String(s).trim().split(':').map(Number);if(p.some(isNaN)||!p.length)return null;return p.reduce((a,b)=>a*60+b,0)};
+window.__vtIr=t=>{const a=window.__ytAtual;if(!a||!a.ifr)return;a.t=t;yt(a.ifr,'seekTo',[t,true]);yt(a.ifr,'playVideo')};
+window.__vtAqui=()=>{const a=window.__ytAtual;if(!a)return;const inp=document.getElementById('vtMan');let t=inp&&inp.value?lerHM(inp.value):a.t;
+ if(t==null){alertaVT('Escreva assim: 1:05:30');return}
+ window.__vtSet(a.k,t,a.d||0,false,{manual:1});a.t=t;a.t0=t;a.estT=0;if(inp)inp.value='';alertaVT('📌 Guardado: parei em '+hm(t));pinta()};
+const alertaVT=m=>{const el=document.getElementById('vtMsg');if(el){el.textContent=m;setTimeout(()=>{if(el.textContent===m)el.textContent=''},4000)}};
+const dia=ts=>{try{return new Date(ts).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}catch(e){return ''}};
+const pinta=()=>{const a=window.__ytAtual;const lugar=document.querySelector('.sala-bar')||document.querySelector('#ytPlayer .yt-ft');
+ let p=document.getElementById('vtInfo');
+ if(!a||!lugar){if(p)p.remove();return}
+ if(!p){p=document.createElement('div');p.id='vtInfo';p.className='vt-info';lugar.insertAdjacentElement('afterend',p)}
+ const r=rec(a.k)||{},d=a.d||r.d||0,pc=pct(Object.assign({},r,{d}));
+ const estado=a.ok&&!a.sem?'🟢 player conectado: o minuto está sendo guardado a cada 5 s':(a.sem?'🟡 o player não está avisando o minuto: guardando estimativa pelo tempo de tela. Use 📌 para marcar certinho':'⏳ conectando ao player…');
+ const ses=(r.l||[]).slice(-6).reverse().map(s=>`<li>${dia(s.i)} · de ${hm(s.de)} até ${hm(s.ate)} <small>(${s.dev})</small></li>`).join('');
+ const html=`<div class="vt-l1"><b>Agora:</b> ${hm(a.t||0)}${d?' de '+hm(d):''} · <b>parou em:</b> ${hm(r.t||0)} · <b>mais longe:</b> ${hm(r.m||0)} · <b>assistido:</b> ${pc}%${r.man?' · <b>📌 marcado:</b> '+dia(r.man):''}${r.e?' · <b>estimativa:</b> '+hm(r.e):''}</div>
+ <div class="vt-l2">${estado}</div>
+ <div class="vt-l3"><button class="b" type="button" onclick="__vtIr(${r.t||0})">⏪ Onde parei</button><button class="b" type="button" onclick="__vtIr(${r.m||0})">⏩ Mais longe</button>
+ <input id="vtMan" placeholder="ex.: 1:05:30" inputmode="numeric" size="8" aria-label="Minuto em que parei"><button class="b p" type="button" onclick="__vtAqui()">📌 Parei aqui</button><span id="vtMsg" role="status"></span></div>
+ ${ses?`<details class="vt-ses"><summary>Sessões (${(r.l||[]).length})</summary><ul>${ses}</ul></details>`:''}`;
+ const foco=document.activeElement&&document.activeElement.id==='vtMan';
+ if(!foco&&p.dataset.h!==html){const ab=p.querySelector('details')&&p.querySelector('details').open;p.innerHTML=html;p.dataset.h=html;if(ab){const dd=p.querySelector('details');if(dd)dd.open=true}}};
+setInterval(pinta,2000);
+const css=document.createElement('style');css.textContent=`.vt-info{margin:8px 0;padding:10px 12px;border:1px solid var(--line,#8884);border-radius:10px;font-size:13px;line-height:1.5}
+.vt-info .vt-l2{color:var(--mut,#888);margin:2px 0 6px}.vt-info .vt-l3{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.vt-info input{width:7.5em;padding:6px;border-radius:8px;border:1px solid var(--line,#8884);background:transparent;color:inherit}
+.vt-info ul{margin:4px 0 0 18px;padding:0}#vtMsg{font-weight:600}`;document.head.appendChild(css);
 })();
 
 /* Aba "Minhas aulas": o menu sempre abre a lista de cursos, e o botão voltar do celular sai do curso para a lista */
