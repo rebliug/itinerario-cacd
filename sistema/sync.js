@@ -54,7 +54,11 @@ function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=
  try{window.dispatchEvent(new Event('progresso-sync'))}catch(e){}}
 
 /* minuto dos vídeos: em cada vídeo vale o registro mais recente, venha do aparelho que vier */
-function juntaVT(a,b){const o={};for(const s of [b||{},a||{}])for(const k in s){const v=s[k];if(!v||typeof v!=='object')continue;const c=o[k];if(!c||(v.ts||0)>(c.ts||0))o[k]=v}return o}
+function juntaVT(a,b){const o={},Bt=window.__vtBits;for(const s of [b||{},a||{}])for(const k in s){const v=s[k];if(!v||typeof v!=='object')continue;const c=o[k];
+ if(!c){o[k]=v;continue}const n=(v.ts||0)>(c.ts||0)?Object.assign({},v):Object.assign({},c),x=n===v?c:v;
+ n.m=Math.max(v.m||0,c.m||0);if(Bt)n.c=Bt.or(v.c,c.c);if(v.ok||c.ok)n.ok=1;
+ const l={};for(const it of [...(c.l||[]),...(v.l||[])])if(it&&it.i)l[it.i+'|'+it.dev]=it;n.l=Object.values(l).sort((p,q)=>p.i-q.i).slice(-20);
+ o[k]=n}return o}
 const temVTnovo=(a,b)=>Object.keys(a||{}).some(k=>{const x=a[k],y=(b||{})[k];return x&&typeof x==='object'&&(!y||(x.ts||0)>(y.ts||0))});
 /* chegou uma versão feita em outro aparelho; devolve true se este aparelho ficou com algo para subir */
 function recebe(r){const rt=vs(r.t);if(vistos.has(rt))return false;vistos.add(rt);
