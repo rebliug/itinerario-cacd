@@ -1,39 +1,91 @@
-/* Painel simples: mostra só o essencial; números e gráfico ficam guardados em "Meus números" */
+/* Layout mais simples:
+   - painel: só o essencial; números e gráfico guardados em "Meus números"
+   - Ferramentas: lista fácil de ler (ícone + nome), que se esconde com ☰
+   - computador: o menu lateral se esconde com ☰ e o site lembra a escolha */
 (function(){
-let liga=true;try{liga=localStorage.getItem('painel_simples')!=='0'}catch(e){}
-window.__painelSimples=v=>{try{localStorage.setItem('painel_simples',v?'1':'0')}catch(e){}liga=v;try{render()}catch(e){location.reload()}};
+const ler=(k,p)=>{try{const v=localStorage.getItem(k);return v==null?p:v==='1'}catch(e){return p}};
+const gravar=(k,v)=>{try{localStorage.setItem(k,v?'1':'0')}catch(e){}};
+let liga=ler('painel_simples',true),ferAberto=ler('fer_aberto',true),menuAberto=ler('menu_aberto',true);
+window.__painelSimples=v=>{gravar('painel_simples',v);liga=v;try{render()}catch(e){location.reload()}};
+
 const css=document.createElement('style');css.textContent=`
+/* ---------- painel simples ---------- */
 body.simples #app > .hero > p{display:none}
-body.simples #app > .hero .bar{margin-top:8px;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:6px;scrollbar-width:none}
+body.simples #app > .hero .bar{display:flex;flex-wrap:wrap;gap:8px}
 body.simples #app > .hero .bar::-webkit-scrollbar{display:none}
-body.simples #app > .hero .bar > *{flex:0 0 auto;white-space:nowrap;padding:8px 12px;font-size:13px}
-body.simples #app > .hero{padding-bottom:12px}
-body.simples #app > .hero h1{font-size:22px;margin-bottom:0}
-body.simples details.mais{margin:12px 0}
-body.simples details.mais > summary{cursor:pointer;padding:12px 14px;border:1px solid var(--line,#8884);border-radius:12px;font-weight:600;list-style:none}
+body.simples #app > .hero .bar > *{flex:0 0 auto}
+body.simples details.mais{margin:14px 0 0}
+body.simples details.mais > summary{display:flex;align-items:center;gap:10px;cursor:pointer;padding:13px 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--r,14px);font-weight:650;list-style:none}
 body.simples details.mais > summary::-webkit-details-marker{display:none}
-body.simples details.mais[open] > summary{margin-bottom:10px}
-body.simples .at-wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-body.simples .at-wrap .atalhos{display:contents}
-body.simples .at-wrap .atalhos h3,body.simples .at-wrap .at .ds{display:none}
-body.simples .at-wrap .at-grid{display:contents}
-body.simples .at-wrap .at{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;padding:12px 6px;min-height:84px}
-body.simples .at-wrap .at .ic{font-size:22px}
-body.simples .at-wrap .at .nm{font-size:12.5px;line-height:1.25}
-body.simples #app > h2{margin-top:16px}
-@media(min-width:760px){body.simples .at-wrap{grid-template-columns:repeat(6,1fr)}}
-.troca-painel{display:block;text-align:center;margin:18px 0 6px;font-size:13px;color:var(--mut,#888)}`;
+body.simples details.mais > summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+body.simples details.mais[open] > summary::after{transform:rotate(-135deg) translateY(-2px)}
+body.simples details.mais[open] > summary{margin-bottom:12px}
+
+/* ---------- Ferramentas: cabeçalho com ☰ e lista legível ---------- */
+.fer-tg{display:flex;align-items:center;gap:12px;width:100%;margin:26px 0 10px;padding:0;border:0;background:none;color:var(--ink);font:700 19px/1.2 var(--ui);cursor:pointer;text-align:left}
+.fer-tg .tres{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:18px;line-height:1}
+.fer-tg .est{margin-left:auto;font:600 13px/1 var(--ui);color:var(--mut)}
+.fer-tg:focus-visible{outline:3px solid var(--gold,#c9973a);outline-offset:3px;border-radius:10px}
+body.simples .at-wrap.fechado{display:none}
+body.simples #app .at-wrap{display:block;background:var(--card);border:1px solid var(--line);border-radius:var(--r,14px);padding:14px 14px 6px;grid-template-columns:none}
+body.simples #app .at-wrap .atalhos{display:block;margin:0 0 12px}
+body.simples #app .at-wrap .atalhos h3{display:block;font:650 13px/1.2 var(--ui);color:var(--mut);margin:4px 6px 6px}
+body.simples #app .at-wrap .at-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px 10px}
+body.simples #app .at-wrap .at{display:flex;flex-direction:row;align-items:center;gap:12px;text-align:left;width:100%;min-height:48px;padding:7px 8px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--ink);cursor:pointer}
+body.simples #app .at-wrap .at:hover{background:var(--acc2)}
+body.simples #app .at-wrap .at:focus-visible{outline:3px solid var(--gold,#c9973a);outline-offset:1px}
+body.simples #app .at-wrap .at .ic{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--acc2);font-size:19px;margin:0}
+body.simples #app .at-wrap .at .nm{font:600 15px/1.3 var(--ui);color:var(--ink);display:block;-webkit-line-clamp:unset;overflow:visible}
+body.simples #app .at-wrap .at .ds{display:none}
+@media(max-width:760px){
+ body.simples #app .at-wrap{padding:10px 8px 2px}
+ body.simples #app .at-wrap .at-grid{grid-template-columns:1fr 1fr;gap:2px 6px}
+ body.simples #app .at-wrap .at{gap:9px;padding:7px 6px}
+ body.simples #app .at-wrap .at .ic{width:34px;height:34px;font-size:18px}
+ body.simples #app .at-wrap .at .nm{font-size:14px}
+}
+
+/* ---------- computador: ☰ esconde o menu lateral ---------- */
+#menuTg,#menuAbre{display:none}
+@media(min-width:761px){
+ aside .logo{font-size:17px;font-stretch:110%}
+ aside .logo #menuTg{display:grid;place-items:center;order:9;margin-left:auto;flex:none;width:32px;height:32px;padding:0;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff;font:400 17px/1 var(--ui);cursor:pointer}
+ aside .logo #menuTg:hover{background:rgba(255,255,255,.16)}
+ #menuTg:focus-visible,#menuAbre:focus-visible{outline:3px solid var(--gold,#c9973a);outline-offset:2px}
+ body.menu-fechado aside#side{display:none}
+ body.menu-fechado #menuAbre{display:grid;place-items:center;position:fixed;z-index:90;left:16px;top:16px;width:40px;height:40px;padding:0;border:0;border-radius:11px;background:var(--side);color:#fff;font:400 19px/1 var(--ui);box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
+ body.menu-fechado main#app{padding-left:76px}
+}
+.troca-painel{display:block;width:max-content;margin:20px auto 6px;font-size:13px;color:var(--mut)}`;
 document.head.appendChild(css);
-const arruma=()=>{document.body.classList.toggle('simples',liga);const app=document.getElementById('app');if(!app)return;
- const hero=app.querySelector(':scope > .hero');if(!hero||!app.querySelector(':scope > .at-wrap'))return; /* só no painel */
+
+/* botão ☰ do menu lateral (computador): um dentro do menu para esconder, outro fixo para mostrar de volta */
+const trocaMenu=()=>{menuAberto=!menuAberto;gravar('menu_aberto',menuAberto);pintaMenu();const f=document.getElementById(menuAberto?'menuTg':'menuAbre');if(f)f.focus()};
+const pintaMenu=()=>{document.body.classList.toggle('menu-fechado',!menuAberto);
+ let ab=document.getElementById('menuAbre');
+ if(!ab){ab=document.createElement('button');ab.id='menuAbre';ab.type='button';ab.textContent='☰';ab.title='Mostrar o menu';ab.setAttribute('aria-label','Mostrar o menu');ab.onclick=trocaMenu;document.body.appendChild(ab)}
+ const logo=document.querySelector('aside#side .logo');
+ if(logo&&!logo.querySelector('#menuTg')){const b=document.createElement('button');b.id='menuTg';b.type='button';b.textContent='☰';b.title='Esconder o menu';b.setAttribute('aria-label','Esconder o menu');b.onclick=trocaMenu;logo.appendChild(b)}};
+const side=document.getElementById('side');if(side)new MutationObserver(pintaMenu).observe(side,{childList:true});
+
+window.__ferTg=()=>{ferAberto=!ferAberto;gravar('fer_aberto',ferAberto);const w=document.querySelector('#app > .at-wrap'),t=document.querySelector('.fer-tg');
+ if(w)w.classList.toggle('fechado',!ferAberto);if(t){t.setAttribute('aria-expanded',ferAberto?'true':'false');const e=t.querySelector('.est');if(e)e.textContent=ferAberto?'esconder':'mostrar'}};
+
+const arruma=()=>{pintaMenu();document.body.classList.toggle('simples',liga);const app=document.getElementById('app');if(!app)return;
+ const hero=app.querySelector(':scope > .hero'),wrap=app.querySelector(':scope > .at-wrap');if(!hero||!wrap)return; /* só no painel */
  if(!app.querySelector('.troca-painel'))app.insertAdjacentHTML('beforeend',`<a href="#" class="troca-painel" onclick="__painelSimples(${!liga});return false">${liga?'Ver painel completo':'Ver painel simples'}</a>`);
- if(!liga||app.querySelector('details.mais'))return;
+ if(!liga)return;
+ /* Ferramentas: título vira botão ☰ que esconde a lista */
+ const h=wrap.previousElementSibling;
+ if(h&&h.tagName==='H2'&&!h.dataset.fer){h.dataset.fer='1';h.outerHTML=`<button type="button" class="fer-tg" onclick="__ferTg()" aria-controls="ferLista" aria-expanded="${ferAberto}"><span class="tres" aria-hidden="true">☰</span>Ferramentas<span class="est">${ferAberto?'esconder':'mostrar'}</span></button>`;wrap.id='ferLista'}
+ wrap.classList.toggle('fechado',!ferAberto);
+ if(app.querySelector('details.mais'))return;
  const grid=app.querySelector(':scope > .grid'),g2=app.querySelector(':scope > .g2'),foco=g2&&g2.querySelector('.foco-mat');
  if(foco)hero.insertAdjacentElement('afterend',foco);
  const d=document.createElement('details');d.className='mais';d.innerHTML='<summary>📊 Meus números e gráfico</summary>';
  if(grid)d.appendChild(grid);if(g2)d.appendChild(g2);
  const depois=app.querySelector('#painelAula')||foco||hero;depois.insertAdjacentElement('afterend',d)};
 const r=window.render;if(typeof r==='function')window.render=function(){const x=r.apply(this,arguments);try{arruma()}catch(e){}return x};
-new MutationObserver(()=>{try{arruma()}catch(e){}}).observe(document.documentElement,{childList:true,subtree:true});
-arruma();
+new MutationObserver(()=>{try{arruma()}catch(e){}}).observe(document.getElementById('app')||document.body,{childList:true,subtree:false});
+if(document.body)arruma();else document.addEventListener('DOMContentLoaded',arruma);
 })();
