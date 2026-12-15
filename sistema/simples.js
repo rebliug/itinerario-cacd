@@ -96,7 +96,11 @@ const curto=n=>n.replace(/^\s*\d{4}-\d{4}\s*·\s*/,'').replace(/^INICIANTES\s*-\
 const sala=()=>{const na=!!document.querySelector('#app .sala');document.body.classList.toggle('na-sala',na);if(!na){document.body.classList.remove('sala-menu');return}
  const bb=document.querySelector('#app > .bar > button:first-child');if(bb&&!bb.dataset.curto){bb.dataset.curto='1';const t=bb.textContent.replace(/^‹\s*/,'');bb.title=t;bb.textContent='‹ '+curto(t)}
  const tg=document.getElementById('salaTg');if(tg&&!tg.dataset.txt){tg.dataset.txt='1';tg.textContent='☰ Aulas'}};
-const arruma=()=>{sala();pintaMenu();document.body.classList.toggle('simples',liga);const app=document.getElementById('app');if(!app)return;
+/* nomes de curso sem o prefixo longo ("2026-2027 · INICIANTES - ") em todas as telas */
+const PREF=/\b20\d\d-20\d\d\s*·\s*INICIANTES\s*-\s*|CACD Pílulas\s*·\s*/g;
+const limpaNomes=()=>{const app=document.getElementById('app');if(!app)return;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;
+ while((n=w.nextNode())){if(PREF.test(n.nodeValue)){PREF.lastIndex=0;n.nodeValue=n.nodeValue.replace(PREF,'')}PREF.lastIndex=0}};
+const arruma=()=>{sala();pintaMenu();try{limpaNomes()}catch(e){}document.body.classList.toggle('simples',liga);const app=document.getElementById('app');if(!app)return;
  const hero=app.querySelector(':scope > .hero'),wrap=app.querySelector(':scope > .at-wrap');if(!hero||!wrap)return; /* só no painel */
  if(!app.querySelector('.troca-painel'))app.insertAdjacentHTML('beforeend',`<a href="#" class="troca-painel" onclick="__painelSimples(${!liga});return false">${liga?'Ver painel completo':'Ver painel simples'}</a>`);
  if(!liga)return;
