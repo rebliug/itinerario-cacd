@@ -1,30 +1,46 @@
 /* Pomodoro: foco e pausa que seguem contando em qualquer página do site (e mesmo recarregando).
-   No celular fica na barra de cima; no computador, no rodapé do menu lateral.
-   Fica guardado só neste aparelho e não lança horas: as Horas de estudo já contam sozinhas o que você faz no site. */
+   O ícone e o painel flutuam e podem ser arrastados para qualquer lugar; o painel também diminui.
+   Os tempos e as opções ficam guardados no progresso (vão junto com o salvamento online);
+   o lugar do ícone e do painel fica neste aparelho, porque cada tela tem um tamanho.
+   Não lança horas: as Horas de estudo já contam sozinhas o que você faz no site. */
 (function(){
-const K='itinerario_pomo',MQ=matchMedia('(max-width:760px)');
+const K='itinerario_pomo',KU='itinerario_pomo_ui',MQ=matchMedia('(max-width:760px)');
 const FASE={foco:{n:'Foco',ic:'🍅'},curta:{n:'Pausa curta',ic:'☕'},longa:{n:'Pausa longa',ic:'☕'}};
 const PAD={foco:25,curta:5,longa:15,cada:4,auto:false,som:true,acesa:false,aviso:false};
 const LIM={foco:[1,120],curta:[1,60],longa:[1,90],cada:[2,8]};
 const dia=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const mmss=s=>{s=Math.max(0,Math.ceil(s-.05));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const hm=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+'h'+(m?String(m).padStart(2,'0'):''):m+' min'};
+const SV={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>',
+ pausa:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/></svg>',
+ zera:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12a7.5 7.5 0 1 0 2.4-5.5"/><path d="M4.5 4.5v4.6h4.6"/></svg>',
+ pula:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 5.5v13l9.5-6.5z" fill="currentColor"/><path d="M17.5 5.5v13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+ abre:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-6.5 6.5M4 20l6.5-6.5"/></svg>',
+ menos:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>',
+ x:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'};
 
-/* ---------- estado ---------- */
+/* ---------- opções (guardadas no progresso) e estado do relógio (neste aparelho) ---------- */
+const limpa=c=>{const o=Object.assign({},PAD,c&&typeof c==='object'?c:{});
+ for(const k in LIM){const[a,b]=LIM[k];o[k]=Math.min(b,Math.max(a,Math.round(+o[k]||PAD[k])))}
+ for(const k of['auto','som','acesa','aviso'])o[k]=!!o[k];return o};
+const doS=()=>{try{const p=typeof S==='object'&&S&&S.pomo;return p&&p.cfg&&typeof p.cfg==='object'?p:null}catch(e){return null}};
 let P;
 function le(){let p=null;try{p=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
  if(!p||typeof p!=='object')p={};
- const c=Object.assign({},PAD,p.cfg&&typeof p.cfg==='object'?p.cfg:{});
- for(const k in LIM){const[a,b]=LIM[k];c[k]=Math.min(b,Math.max(a,Math.round(+c[k]||PAD[k])))}
- for(const k of['auto','som','acesa','aviso'])c[k]=!!c[k];
- p.cfg=c;if(!FASE[p.f])p.f='foco';
+ const s=doS();if(s&&(+s.t||0)>=(+p.ct||0)){p.cfg=s.cfg;p.ct=+s.t||0}
+ p.cfg=limpa(p.cfg);p.ct=+p.ct||0;if(!FASE[p.f])p.f='foco';
  p.run=!!p.run&&+p.fim>0;if(!p.run)delete p.fim;
- if(!(+p.tot>0))p.tot=c[p.f]*60;
+ if(!(+p.tot>0))p.tot=p.cfg[p.f]*60;
  if(!(+p.resta>=0)||+p.resta>p.tot)p.resta=p.tot;
  p.n=Math.max(0,Math.round(+p.n||0));p.hn=+p.hn||0;p.hs=+p.hs||0;
  const hj=dia(Date.now());if(p.dia!==hj){p.dia=hj;p.hn=0;p.hs=0;if(!p.run&&p.f==='foco'&&p.resta>=p.tot)p.n=0}
  return p}
 const grava=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+/* opções mudaram: ficam no progresso (e no online, se estiver ligado) */
+function guardaCfg(){P.ct=Date.now();grava();try{if(typeof S==='object'&&S){S.pomo={cfg:Object.assign({},P.cfg),t:P.ct};if(typeof save==='function')save()}}catch(e){}}
+/* chegou do online uma opção mais nova (mudada em outro aparelho) */
+function puxaCfg(){const s=doS();if(!s||(+s.t||0)<=P.ct)return;P.cfg=limpa(s.cfg);P.ct=+s.t||0;
+ if(!P.run&&P.resta>=P.tot)P.tot=P.resta=dur(P.f);grava();atualiza();preencheCfg()}
 const resta=()=>P.run?Math.max(0,(P.fim-Date.now())/1000):P.resta;
 const ocioso=()=>!P.run&&P.f==='foco'&&P.resta>=P.tot;
 const dur=f=>P.cfg[f]*60;
@@ -75,36 +91,62 @@ function alerta(f,nx){toca(f);try{const ua=navigator.userActivation;if(navigator
  const m=P.cfg[nx],nome=FASE[nx].n.toLowerCase(),txt=f==='foco'
   ?(P.run?`Foco concluído! A ${nome} de ${m} min já começou.`:`Foco concluído! Hora da ${nome} de ${m} min.`)
   :(P.run?`A pausa acabou. O próximo foco de ${m} min já começou.`:`A pausa acabou. Pronto para o próximo foco de ${m} min?`);
- VIVO.textContent=txt;notifica(f==='foco'?'🍅 Foco concluído':'☕ A pausa acabou',txt);if(!box)aviso(txt,nx)}
+ VIVO.textContent=txt;notifica(f==='foco'?'🍅 Foco concluído':'☕ A pausa acabou',txt);if(!U.aberto)aviso(txt,nx)}
 
-/* ---------- botão (na barra de cima ou no rodapé do menu) ---------- */
-let B=null,ultH='';
-function botao(){if(B)return B;B=document.createElement('button');B.type='button';B.id='pomoBtn';B.title='Pomodoro';B.setAttribute('aria-haspopup','dialog');
- B.onclick=e=>{e.stopPropagation();box?fecha(false):abre()};return B}
-function encaixa(){const b=botao();
- if(MQ.matches){const tt=document.getElementById('topoT');if(tt&&b.previousElementSibling!==tt)tt.after(b)}
- else{const ft=document.getElementById('sideFoot');if(ft){if(ft.firstElementChild!==b)ft.prepend(b)}else if(!b.isConnected)(document.getElementById('side')||document.body).appendChild(b)}
- posiciona();posAviso()}
+/* ---------- arrastar (dedo ou mouse) para qualquer lugar da tela ---------- */
+let U={};try{U=JSON.parse(localStorage.getItem(KU)||'{}')||{}}catch(e){U={}}
+const guardaU=()=>{try{localStorage.setItem(KU,JSON.stringify(U))}catch(e){}};
+const M=8;
+/* coloca o elemento no lugar guardado (ou no lugar padrão), sem sair da tela */
+function poe(el,pos,padrao){if(!el||!el.isConnected)return;const w=el.offsetWidth,h=el.offsetHeight;
+ const p=pos&&isFinite(pos.x)&&isFinite(pos.y)?pos:padrao(w,h);
+ el.style.left=Math.round(Math.min(Math.max(M,p.x),Math.max(M,innerWidth-w-M)))+'px';
+ el.style.top=Math.round(Math.min(Math.max(M,p.y),Math.max(M,innerHeight-h-M)))+'px'}
+/* um toque é clique; arrastar mais de 6 px move e não vale como clique (o movimento é ouvido na janela inteira,
+   para o dedo ou o mouse não "escaparem" do ícone quando a mão vai rápido) */
+function arrastavel(el,alca,solta){
+ alca.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.pointerType==='mouse')e.preventDefault();
+  const r=el.getBoundingClientRect(),s={id:e.pointerId,x0:e.clientX,y0:e.clientY,l:r.left,t:r.top,mov:false};
+  const mv=ev=>{if(ev.pointerId!==s.id)return;const dx=ev.clientX-s.x0,dy=ev.clientY-s.y0;
+   if(!s.mov){if(Math.hypot(dx,dy)<6)return;s.mov=true;el.classList.add('pm-arrasta')}
+   ev.preventDefault();const w=el.offsetWidth,h=el.offsetHeight;
+   el.style.left=Math.round(Math.min(Math.max(4,s.l+dx),innerWidth-w-4))+'px';el.style.top=Math.round(Math.min(Math.max(4,s.t+dy),innerHeight-h-4))+'px'};
+  const up=ev=>{if(ev.pointerId!==s.id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
+   el.classList.remove('pm-arrasta');if(!s.mov)return;
+   const f=x=>{x.stopImmediatePropagation();x.preventDefault()};el.addEventListener('click',f,{capture:true,once:true});setTimeout(()=>el.removeEventListener("click",f,{capture:true}),60);
+   solta({x:parseFloat(el.style.left)||0,y:parseFloat(el.style.top)||0})};
+  addEventListener('pointermove',mv,{passive:false});addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
+
+/* ---------- ícone flutuante ---------- */
+const BL=document.createElement('button');BL.type='button';BL.id='pomoBolha';BL.title='Pomodoro (arraste para mudar de lugar)';BL.setAttribute('aria-haspopup','dialog');
+document.body.appendChild(BL);
+/* lugar padrão: no celular, no canto de baixo à esquerda, acima das abas; no computador, à direita */
+const padraoBolha=(w,h)=>MQ.matches?{x:14,y:innerHeight-h-100}:{x:innerWidth-w-24,y:innerHeight-h-84};
+BL.addEventListener('click',()=>abre('cheio'));
+arrastavel(BL,BL,p=>{U.b=p;guardaU()});
+let ultH='';
 const base=()=>document.title.replace(/^(🍅|☕) \d+:\d\d · /,'');
-function atualiza(){const b=botao(),r=resta(),f=FASE[P.f],oc=ocioso(),t=mmss(r);
- b.classList.toggle('ativo',!oc);b.classList.toggle('roda',P.run);b.classList.toggle('pausa',P.f!=='foco');
- b.style.setProperty('--p',P.tot?Math.min(1,Math.max(0,1-r/P.tot)).toFixed(4):'0');
- const h=oc?'<span class="pm-ic" aria-hidden="true">🍅</span><span class="pm-rot">Pomodoro</span>'
-  :`<span class="pm-ic" aria-hidden="true">${f.ic}</span><span class="pm-rot">${f.n}${P.run?'':' (parado)'}</span><span class="pm-t">${t}</span>`;
- if(h!==ultH){b.innerHTML=h;ultH=h}
- b.setAttribute('aria-label',oc?'Pomodoro':`Pomodoro: ${f.n}${P.run?'':', parado'}, faltam ${t}`);b.setAttribute('aria-expanded',box?'true':'false');
+function atualiza(){const r=resta(),f=FASE[P.f],oc=ocioso(),t=mmss(r),pr=P.tot?Math.min(1,Math.max(0,1-r/P.tot)):0;
+ BL.classList.toggle('ativo',!oc);BL.classList.toggle('roda',P.run);BL.classList.toggle('pausa',P.f!=='foco');BL.style.setProperty('--p',pr.toFixed(4));
+ const h=oc?'<span class="pm-ic" aria-hidden="true">🍅</span>':`<span class="pm-ic" aria-hidden="true">${f.ic}</span><span class="pm-t">${t}</span>`;
+ if(h!==ultH){const larg=BL.offsetWidth;BL.innerHTML=h;ultH=h;if(!BL.hidden&&BL.offsetWidth!==larg)poe(BL,{x:parseFloat(BL.style.left)||0,y:parseFloat(BL.style.top)||0},padraoBolha)}
+ BL.setAttribute('aria-label',oc?'Abrir o pomodoro':`Abrir o pomodoro: ${f.n}${P.run?'':', parado'}, faltam ${t}`);
  const tb=base();document.title=P.run?`${f.ic} ${t} · ${tb}`:tb;
- if(box)atualizaBox(r)}
+ if(box)atualizaBox(r,pr)}
 
-/* ---------- painel ---------- */
-let box=null;
-function abre(){if(box)return;fechaAviso();box=document.createElement('div');box.id='pomoBox';box.setAttribute('role','dialog');box.setAttribute('aria-label','Pomodoro');
- box.innerHTML=`<div class="pm-topo"><b>🍅 Pomodoro</b><button type="button" class="pm-x" data-a="fecha" aria-label="Fechar o pomodoro">✕</button></div>
+/* ---------- painel (cheio ou pequeno) ---------- */
+let box=null,refBolha=null;
+const padraoPainel=(w,h)=>{if(MQ.matches){const t=document.getElementById('topo');return{x:(innerWidth-w)/2,y:(t?t.getBoundingClientRect().bottom:0)+8}}
+ const r=refBolha;return r&&r.width?{x:r.right-w,y:r.top-h-10}:{x:innerWidth-w-24,y:innerHeight-h-24}};
+function monta(){box=document.createElement('div');box.id='pomoBox';box.setAttribute('role','dialog');box.setAttribute('aria-label','Pomodoro');
+ box.innerHTML=`<div class="pm-cheio">
+ <div class="pm-topo" title="Arraste para mudar de lugar"><span class="pm-grip" aria-hidden="true"></span><b>🍅 Pomodoro</b>
+  <button type="button" class="pm-ib" data-a="mini" title="Diminuir" aria-label="Diminuir o pomodoro">${SV.menos}</button><button type="button" class="pm-ib" data-a="fecha" title="Fechar" aria-label="Fechar o pomodoro">${SV.x}</button></div>
  <div class="chips pm-fases" role="group" aria-label="Etapa">${Object.keys(FASE).map(f=>`<button type="button" class="chip" data-f="${f}">${FASE[f].n}</button>`).join('')}</div>
  <div class="pm-tempo" id="pmT"></div>
  <div class="meter pm-meter" aria-hidden="true"><i id="pmM"></i></div>
  <p class="pm-ciclo" id="pmC"></p>
- <div class="pm-acoes"><button type="button" class="b p pm-go" id="pmGo" data-a="go"></button><button type="button" class="b" data-a="zera" title="Zerar" aria-label="Zerar o tempo desta etapa">↺</button><button type="button" class="b" data-a="pula" title="Pular para a próxima etapa" aria-label="Pular para a próxima etapa">⏭</button></div>
+ <div class="pm-acoes"><button type="button" class="b p pm-go" id="pmGo" data-a="go"></button><button type="button" class="b pm-ib2" data-a="zera" title="Zerar" aria-label="Zerar o tempo desta etapa">${SV.zera}</button><button type="button" class="b pm-ib2" data-a="pula" title="Pular para a próxima etapa" aria-label="Pular para a próxima etapa">${SV.pula}</button></div>
  <p class="sub pm-hoje" id="pmH"></p>
  <details class="pm-cfg"><summary>Ajustar tempos</summary>
   <div class="pm-grade">
@@ -118,42 +160,56 @@ function abre(){if(box)return;fechaAviso();box=document.createElement('div');box
   ${'wakeLock' in navigator?'<label class="pm-ck"><input type="checkbox" data-k="acesa"> Manter a tela acesa enquanto conta</label>':''}
   ${'Notification' in window?'<label class="pm-ck"><input type="checkbox" data-k="aviso"> Avisar também com o site em outra aba</label>':''}
   <p class="sub pm-nota" id="pmN"></p>
- </details>`;
- document.body.appendChild(box);
- box.querySelectorAll('[data-c]').forEach(i=>{i.value=P.cfg[i.dataset.c]});box.querySelectorAll('[data-k]').forEach(i=>{i.checked=!!P.cfg[i.dataset.k]});
+  <button type="button" class="b pm-lugar" data-a="lugar">Voltar o ícone e o painel para o lugar padrão</button>
+ </details></div>
+ <div class="pm-mini" title="Arraste para mudar de lugar"><span class="pm-mi-ic" id="pmMI" aria-hidden="true"></span><b class="pm-mi-t" id="pmMT"></b>
+  <button type="button" class="pm-ib pm-mi-go" id="pmMG" data-a="go"></button><button type="button" class="pm-ib" data-a="cheio" title="Aumentar" aria-label="Aumentar o pomodoro">${SV.abre}</button><button type="button" class="pm-ib" data-a="fecha" title="Fechar" aria-label="Fechar o pomodoro">${SV.x}</button>
+  <i class="pm-mi-bar" id="pmMB" aria-hidden="true"></i></div>`;
+ document.body.appendChild(box);preencheCfg();
  box.addEventListener('click',clicaBox);box.addEventListener('change',mudaCfg);
- posiciona();atualiza();const g=box.querySelector('#pmGo');if(g)g.focus({preventScroll:true})}
-function fecha(volta){if(!box)return;box.remove();box=null;atualiza();if(volta)botao().focus({preventScroll:true})}
-function atualizaBox(r){const $=id=>box.querySelector('#'+id),cada=P.cfg.cada;
- $('pmT').textContent=mmss(r);$('pmM').style.width=(P.tot?Math.min(1,1-r/P.tot)*100:0).toFixed(2)+'%';box.classList.toggle('pausa',P.f!=='foco');
+ box.querySelector('.pm-cfg').addEventListener('toggle',()=>poe(box,U.p,padraoPainel));
+ const solta=p=>{U.p=p;guardaU()};arrastavel(box,box.querySelector('.pm-topo'),solta);arrastavel(box,box.querySelector('.pm-mini'),solta)}
+function preencheCfg(){if(!box)return;box.querySelectorAll('[data-c]').forEach(i=>{if(document.activeElement!==i)i.value=P.cfg[i.dataset.c]});box.querySelectorAll('[data-k]').forEach(i=>{i.checked=!!P.cfg[i.dataset.k]})}
+/* mostra o que estava aberto: o painel (cheio ou pequeno) ou só o ícone */
+function mostra(){if(U.aberto){if(!box)monta();box.classList.toggle('mini',U.modo==='mini');BL.hidden=true;atualiza();poe(box,U.p,padraoPainel)}
+ else{if(box){box.remove();box=null}BL.hidden=false;atualiza();poe(BL,U.b,padraoBolha)}}
+function abre(m){refBolha=BL.hidden?null:BL.getBoundingClientRect();fechaAviso();U.aberto=true;U.modo=m||'cheio';guardaU();mostra();
+ const g=box&&box.querySelector(U.modo==='mini'?'#pmMG':'#pmGo');if(g)g.focus({preventScroll:true})}
+function fecha(){U.aberto=false;guardaU();mostra();BL.focus({preventScroll:true})}
+function modo(m){U.modo=m;guardaU();box.classList.toggle('mini',m==='mini');atualiza();poe(box,U.p,padraoPainel);
+ const g=box.querySelector(m==='mini'?'#pmMG':'#pmGo');if(g)g.focus({preventScroll:true})}
+function atualizaBox(r,pr){const $=id=>box.querySelector('#'+id),cada=P.cfg.cada,t=mmss(r),f=FASE[P.f];
+ box.classList.toggle('pausa',P.f!=='foco');box.classList.toggle('roda',P.run);
+ $('pmT').textContent=t;$('pmM').style.width=(pr*100).toFixed(2)+'%';
  box.querySelectorAll('.pm-fases .chip').forEach(c=>{const on=c.dataset.f===P.f;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false')});
- $('pmGo').textContent=P.run?'⏸ Pausar':(P.resta<P.tot?'▶ Continuar':'▶ Começar');
- const feitos=P.f==='longa'?cada:P.n%cada,rot=P.f==='foco'?`Foco ${feitos+1} de ${cada}`:FASE[P.f].n;
+ $('pmGo').innerHTML=P.run?`${SV.pausa}<span>Pausar</span>`:`${SV.play}<span>${P.resta<P.tot?'Continuar':'Começar'}</span>`;
+ const feitos=P.f==='longa'?cada:P.n%cada,rot=P.f==='foco'?`Foco ${feitos+1} de ${cada}`:f.n;
  $('pmC').innerHTML=`<span>${rot}${!P.run&&P.resta<P.tot?' · parado':''}</span><span class="pm-dots" role="img" aria-label="${feitos} de ${cada} focos até a pausa longa">${Array.from({length:cada},(_,i)=>`<i class="${i<feitos?'on':''}"></i>`).join('')}</span>`;
- $('pmH').textContent=P.hn||P.hs>=60?`Hoje: ${P.hn} ${P.hn===1?'foco completo':'focos completos'} · ${hm(P.hs)} de foco`:'Nenhum foco hoje ainda.'}
+ $('pmH').textContent=P.hn||P.hs>=60?`Hoje: ${P.hn} ${P.hn===1?'foco completo':'focos completos'} · ${hm(P.hs)} de foco`:'Nenhum foco hoje ainda.';
+ $('pmMI').textContent=f.ic;$('pmMT').textContent=t;$('pmMB').style.width=(pr*100).toFixed(2)+'%';
+ const mg=$('pmMG'),ml=P.run?'Pausar':(P.resta<P.tot?'Continuar':'Começar');mg.innerHTML=P.run?SV.pausa:SV.play;mg.setAttribute('aria-label',ml);mg.title=ml}
 function clicaBox(e){const a=e.target.closest('[data-a],[data-f]');if(!a)return;
  if(a.dataset.f){escolhe(a.dataset.f);return}
- const x=a.dataset.a;if(x==='fecha')fecha(true);else if(x==='go')P.run?pausa():comeca();else if(x==='zera')zera();else if(x==='pula')pula()}
+ const x=a.dataset.a;if(x==='fecha')fecha();else if(x==='mini')modo('mini');else if(x==='cheio')modo('cheio');
+ else if(x==='go')P.run?pausa():comeca();else if(x==='zera')zera();else if(x==='pula')pula();
+ else if(x==='lugar'){delete U.b;delete U.p;guardaU();refBolha=null;poe(box,null,padraoPainel);nota('Pronto: o ícone e o painel voltaram para o lugar padrão.')}}
 const nota=t=>{const n=box&&box.querySelector('#pmN');if(n)n.textContent=t};
 function mudaCfg(e){const i=e.target;
  if(i.dataset.c){const k=i.dataset.c,[a,b]=LIM[k],v=Math.min(b,Math.max(a,Math.round(+i.value||P.cfg[k])));i.value=v;P.cfg[k]=v;
   /* a etapa que ainda nem começou já passa a usar o tempo novo */
-  if(k===P.f&&!P.run&&P.resta>=P.tot)P.tot=P.resta=v*60;grava();atualiza();return}
+  if(k===P.f&&!P.run&&P.resta>=P.tot)P.tot=P.resta=v*60;guardaCfg();atualiza();return}
  if(!i.dataset.k)return;const k=i.dataset.k;P.cfg[k]=i.checked;nota('');
  if(k==='aviso'&&i.checked&&Notification.permission!=='granted'){
-  Notification.requestPermission().then(p=>{if(p==='granted')return;P.cfg.aviso=false;grava();const c=box&&box.querySelector('[data-k=aviso]');if(c)c.checked=false;
+  Notification.requestPermission().then(p=>{if(p==='granted')return;P.cfg.aviso=false;guardaCfg();const c=box&&box.querySelector('[data-k=aviso]');if(c)c.checked=false;
    nota('O navegador não deixou o site mandar avisos. Dá para liberar nas configurações do navegador.')}).catch(()=>{})}
  if(k==='acesa')P.cfg.acesa?acende():apaga();
  if(k==='som'&&i.checked)som0();
- grava()}
-function posiciona(){if(!box)return;
- if(MQ.matches){const t=document.getElementById('topo'),y=Math.max(0,t?t.getBoundingClientRect().bottom:0);box.style.top=Math.round(y+6)+'px';box.style.bottom='';box.style.left='';box.style.maxHeight=Math.max(240,innerHeight-y-16)+'px'}
- else{const sd=document.getElementById('side'),x=sd?sd.getBoundingClientRect().right:0;box.style.left=Math.round(x+12)+'px';box.style.top='';box.style.bottom='16px';box.style.maxHeight=(innerHeight-32)+'px'}}
+ guardaCfg()}
 
-/* ---------- aviso quando uma etapa acaba (em qualquer página) ---------- */
+/* ---------- aviso quando uma etapa acaba (com o painel fechado) ---------- */
 let AV=null;
 function aviso(txt,nx){fechaAviso();AV=document.createElement('div');AV.id='pomoAviso';if(nx!=='foco')AV.className='pausa';
- AV.innerHTML=`<p>${nx==='foco'?'☕':'🍅'} ${txt}</p><div class="pm-av-b">${P.run?'':`<button type="button" class="b p" data-a="go">${nx==='foco'?'▶ Começar foco':'▶ Começar pausa'}</button>`}<button type="button" class="b" data-a="x">Fechar</button></div>`;
+ AV.innerHTML=`<p>${nx==='foco'?'☕':'🍅'} ${txt}</p><div class="pm-av-b">${P.run?'':`<button type="button" class="b p" data-a="go">${nx==='foco'?'Começar foco':'Começar pausa'}</button>`}<button type="button" class="b" data-a="x">Fechar</button></div>`;
  AV.addEventListener('click',e=>{const a=e.target.closest('[data-a]');if(!a)return;e.stopPropagation();if(a.dataset.a==='go')comeca();fechaAviso()});
  document.body.appendChild(AV);posAviso()}
 function fechaAviso(){if(AV){AV.remove();AV=null}}
@@ -161,30 +217,27 @@ function posAviso(){if(!AV)return;if(MQ.matches){const t=document.getElementById
 
 /* ---------- visual ---------- */
 const st=document.createElement('style');st.id='pomoCss';st.textContent=`
-#pomoBtn{cursor:pointer;-webkit-tap-highlight-color:transparent;font-variant-numeric:tabular-nums;--pm-c:rgba(245,196,49,.3)}
-#pomoBtn.pausa{--pm-c:rgba(90,207,140,.3)}
-#pomoBtn .pm-ic{font-size:16px;line-height:1}
-#pomoBtn:focus-visible{outline:2px solid var(--ipe);outline-offset:2px}
-@media(max-width:760px){
- #topo #pomoBtn{flex:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;min-width:38px;padding:0;margin:0;border-radius:19px;
-  border:1px solid rgba(255,255,255,.18);color:#fff;font:700 14.5px/1 var(--ui);background:linear-gradient(90deg,var(--pm-c) calc(var(--p,0)*100%),rgba(255,255,255,.08) 0)}
- #topo #pomoBtn.ativo{padding:0 12px 0 10px}
- #topo #pomoBtn .pm-rot{display:none}
- #topo #pomoBtn.ativo:not(.roda) .pm-t{opacity:.72}
-}
-@media(min-width:761px){
- #pomoBtn{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 8px;padding:9px 12px;border:0;border-radius:10px;color:var(--sidet);font:600 13px/1.3 var(--ui);text-align:left;
-  background:linear-gradient(90deg,var(--pm-c) calc(var(--p,0)*100%),rgba(255,255,255,.06) 0)}
- #pomoBtn:hover{color:#fff;background:linear-gradient(90deg,var(--pm-c) calc(var(--p,0)*100%),rgba(255,255,255,.12) 0)}
- #pomoBtn .pm-rot{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #pomoBtn .pm-t{font-weight:700;color:#fff}
- #pomoBtn.ativo:not(.roda) .pm-t{opacity:.72}
-}
-#pomoBox{position:fixed;z-index:120;left:10px;right:10px;margin-left:auto;max-width:400px;overflow:auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:12px 16px 14px;box-shadow:0 16px 40px rgba(0,0,0,.28)}
-@media(min-width:761px){#pomoBox{right:auto;width:340px;margin:0}}
-#pomoBox .pm-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 -6px 8px 0;font-size:16px}
-#pomoBox .pm-x{width:40px;height:40px;border:0;background:none;color:var(--mut);font-size:17px;border-radius:12px;cursor:pointer}
-#pomoBox .pm-x:hover{background:var(--hov);color:var(--ink)}
+#pomoBolha{position:fixed;z-index:210;left:0;top:0;display:inline-flex;align-items:center;justify-content:center;gap:7px;height:52px;min-width:52px;padding:0;margin:0;border-radius:26px;
+ border:1px solid rgba(255,255,255,.2);color:#fff;font:700 16px/1 var(--ui);font-variant-numeric:tabular-nums;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+ background:linear-gradient(90deg,var(--pm-c) calc(var(--p,0)*100%),transparent 0),var(--side);box-shadow:0 8px 22px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.14);--pm-c:rgba(245,196,49,.34)}
+#pomoBolha[hidden]{display:none}
+#pomoBolha.pausa{--pm-c:rgba(90,207,140,.32)}
+#pomoBolha.ativo{padding:0 16px 0 13px}
+#pomoBolha .pm-ic{font-size:23px;line-height:1}
+#pomoBolha.ativo .pm-ic{font-size:18px}
+#pomoBolha.ativo:not(.roda) .pm-t{opacity:.72}
+#pomoBolha:focus-visible{outline:2px solid var(--ipe);outline-offset:3px}
+.pm-arrasta{cursor:grabbing!important;opacity:.94}
+#pomoBox{position:fixed;z-index:211;left:0;top:0;width:min(350px,calc(100vw - 16px));max-height:calc(100vh - 16px);overflow:auto;margin:0;
+ background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:0 16px 14px;box-shadow:0 18px 44px rgba(0,0,0,.3)}
+#pomoBox.mini{width:auto;padding:0;overflow:hidden;border-radius:16px}
+#pomoBox.mini .pm-cheio,#pomoBox:not(.mini) .pm-mini{display:none}
+#pomoBox .pm-topo{position:relative;display:flex;align-items:center;gap:2px;margin:0 -8px 8px -4px;padding:16px 0 2px 4px;font-size:16px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#pomoBox .pm-topo b{flex:1;min-width:0}
+#pomoBox .pm-grip{position:absolute;left:50%;top:6px;width:38px;height:4px;margin-left:-19px;border-radius:2px;background:var(--line)}
+#pomoBox .pm-ib{display:inline-grid;place-items:center;width:40px;height:40px;flex:none;padding:0;border:0;border-radius:12px;background:none;color:var(--mut);cursor:pointer}
+#pomoBox .pm-ib:hover{background:var(--hov);color:var(--ink)}
+#pomoBox .pm-ib svg,#pomoBox .pm-ib2 svg{width:18px;height:18px;display:block}
 #pomoBox .pm-fases .chip{min-height:36px}
 #pomoBox .pm-tempo{font:760 64px/1 var(--ui);font-stretch:112%;letter-spacing:-.02em;text-align:center;margin:20px 0 14px;font-variant-numeric:tabular-nums}
 #pomoBox .pm-meter i{transition:width 1s linear}
@@ -195,8 +248,9 @@ const st=document.createElement('style');st.id='pomoCss';st.textContent=`
 #pomoBox .pm-dots i.on{background:var(--acc)}
 #pomoBox .pm-acoes{display:flex;gap:8px}
 #pomoBox .pm-acoes .b{min-height:48px;font-size:16px;cursor:pointer}
-#pomoBox .pm-acoes .pm-go{flex:1;font-weight:700}
-#pomoBox .pm-acoes .b:not(.pm-go){width:54px;flex:none}
+#pomoBox .pm-acoes .pm-go{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700}
+#pomoBox .pm-acoes .pm-go svg{width:18px;height:18px;flex:none}
+#pomoBox .pm-ib2{width:54px;flex:none;display:inline-grid;place-items:center;padding:0}
 #pomoBox .pm-hoje{text-align:center;margin:12px 0 2px;max-width:none}
 #pomoBox .pm-cfg{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
 #pomoBox .pm-cfg summary{cursor:pointer;font-weight:600;font-size:14.5px;padding:8px 0;color:var(--ink)}
@@ -206,8 +260,16 @@ const st=document.createElement('style');st.id='pomoCss';st.textContent=`
 #pomoBox .pm-grade input{width:66px;min-height:40px;padding:6px 8px;text-align:center}
 #pomoBox .pm-ck{display:flex;align-items:center;gap:9px;font-size:14px;min-height:38px;cursor:pointer}
 #pomoBox .pm-ck input{width:18px;height:18px;flex:none;accent-color:var(--acc)}
-#pomoBox .pm-nota:empty{display:none}
-#pomoAviso{position:fixed;z-index:130;left:10px;right:10px;margin-left:auto;max-width:400px;display:flex;flex-direction:column;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--ipe);border-radius:16px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.25)}
+#pomoBox .pm-nota{margin:6px 0 0}#pomoBox .pm-nota:empty{display:none}
+#pomoBox .pm-lugar{width:100%;min-height:42px;margin-top:10px;font-size:14px;cursor:pointer}
+#pomoBox .pm-mini{position:relative;display:flex;align-items:center;gap:2px;padding:6px 6px 9px 12px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#pomoBox .pm-mi-ic{font-size:18px;line-height:1}
+#pomoBox .pm-mi-t{font:760 22px/1 var(--ui);font-stretch:108%;min-width:64px;margin:0 6px 0 6px;font-variant-numeric:tabular-nums}
+#pomoBox .pm-mi-go{background:var(--acc);color:var(--onacc)}
+#pomoBox .pm-mi-go:hover{background:var(--accd);color:var(--onacc)}
+#pomoBox .pm-mi-bar{position:absolute;left:0;bottom:0;height:3px;width:0;background:var(--acc)}
+#pomoBox.pausa .pm-mi-bar,#pomoBox.pausa .pm-mi-go{background:var(--ok)}
+#pomoAviso{position:fixed;z-index:212;left:10px;right:10px;margin-left:auto;max-width:400px;display:flex;flex-direction:column;gap:10px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-left:4px solid var(--ipe);border-radius:16px;padding:12px 14px;box-shadow:0 14px 34px rgba(0,0,0,.25)}
 #pomoAviso.pausa{border-left-color:var(--ok)}
 #pomoAviso p{margin:0;font-size:15px;line-height:1.45}
 #pomoAviso .pm-av-b{display:flex;gap:8px;justify-content:flex-end}
@@ -218,18 +280,17 @@ document.head.appendChild(st);
 
 /* ---------- liga tudo ---------- */
 P=le();
-document.addEventListener('click',e=>{if(box&&!box.contains(e.target)&&!botao().contains(e.target))fecha(false)});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box)fecha(true)});
-addEventListener('resize',()=>{posiciona();posAviso()});
-MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
-/* a barra de cima e o menu lateral são redesenhados: o botão volta para o lugar dele */
-const r0=window.render;if(typeof r0==='function')window.render=function(){const x=r0.apply(this,arguments);encaixa();return x};
-const s0=window.side;if(typeof s0==='function')window.side=function(){const x=s0.apply(this,arguments);encaixa();return x};
+/* quem já tinha mudado os tempos neste aparelho: as opções passam a ir junto com o progresso */
+if(!doS()&&JSON.stringify(P.cfg)!==JSON.stringify(limpa({})))guardaCfg();
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box&&U.modo!=='mini'&&box.contains(document.activeElement))fecha()});
+addEventListener('resize',()=>{if(box)poe(box,U.p,padraoPainel);if(!BL.hidden)poe(BL,U.b,padraoBolha);posAviso()});
+/* o progresso pode ter chegado de outro aparelho (salvamento online): confere as opções */
+const r0=window.render;if(typeof r0==='function')window.render=function(){const x=r0.apply(this,arguments);try{puxaCfg()}catch(e){}return x};
 /* outra aba mexeu no pomodoro */
-addEventListener('storage',e=>{if(e.key!==K)return;P=le();P.run?acende():apaga();muda();
- if(box){box.querySelectorAll('[data-c]').forEach(i=>{if(document.activeElement!==i)i.value=P.cfg[i.dataset.c]});box.querySelectorAll('[data-k]').forEach(i=>{i.checked=!!P.cfg[i.dataset.k]})}});
+addEventListener('storage',e=>{if(e.key===K){P=le();P.run?acende():apaga();muda();preencheCfg()}
+ else if(e.key===KU){try{U=JSON.parse(e.newValue||'{}')||{}}catch(x){U={}}mostra()}});
 /* voltou para o site (celular desbloqueado, outra aba): confere se a etapa acabou enquanto isso */
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;if(P.run&&resta()<=0)termina();else{atualiza();if(P.run)acende()}});
-encaixa();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;puxaCfg();if(P.run&&resta()<=0)termina();else{atualiza();if(P.run)acende()}});
+mostra();
 if(P.run&&resta()<=0)termina();else{muda();if(P.run)acende()}
 })();
