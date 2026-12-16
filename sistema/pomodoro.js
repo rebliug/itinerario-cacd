@@ -1,7 +1,8 @@
 /* Pomodoro: foco e pausa que seguem contando em qualquer página do site (e mesmo recarregando).
    O ícone e o painel flutuam e podem ser arrastados para qualquer lugar; o painel também diminui.
-   Os tempos e as opções ficam guardados no progresso (vão junto com o salvamento online);
-   o lugar do ícone e do painel fica neste aparelho, porque cada tela tem um tamanho.
+   O relógio, os tempos e as opções ficam guardados no progresso e vão junto com o salvamento online:
+   começou o foco no computador, o celular mostra o mesmo tempo correndo (e o contrário).
+   O lugar do ícone e do painel fica em cada aparelho, porque cada tela tem um tamanho.
    Não lança horas: as Horas de estudo já contam sozinhas o que você faz no site. */
 (function(){
 const K='itinerario_pomo',KU='itinerario_pomo_ui',MQ=matchMedia('(max-width:760px)');
@@ -19,28 +20,46 @@ const SV={play:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l1
  menos:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></svg>',
  x:'<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11"/></svg>'};
 
-/* ---------- opções (guardadas no progresso) e estado do relógio (neste aparelho) ---------- */
-const limpa=c=>{const o=Object.assign({},PAD,c&&typeof c==='object'?c:{});
+/* ---------- opções e relógio: neste aparelho e no progresso (o salvamento online leva para os outros) ---------- */
+const limpa=c=>{const o=Object.assign({},PAD,c&&typeof c==='object'?c:{});delete o.t;
  for(const k in LIM){const[a,b]=LIM[k];o[k]=Math.min(b,Math.max(a,Math.round(+o[k]||PAD[k])))}
  for(const k of['auto','som','acesa','aviso'])o[k]=!!o[k];return o};
-const doS=()=>{try{const p=typeof S==='object'&&S&&S.pomo;return p&&p.cfg&&typeof p.cfg==='object'?p:null}catch(e){return null}};
+const CAMPOS=['f','run','fim','resta','tot','n','dia','hn','hs'];
+/* o que está no progresso; cada parte tem a hora em que mudou, e a mais nova vale (aceita o formato antigo) */
+function doS(){try{const p=typeof S==='object'&&S&&S.pomo;if(!p||typeof p!=='object')return null;
+ const c=p.cfg&&typeof p.cfg==='object'?p.cfg:null,st=p.st&&typeof p.st==='object'?p.st:null;
+ return{c,ct:c?(+c.t||+p.t||0):0,st,stt:st?(+st.t||0):0}}catch(e){return null}}
+function arruma(p){p.cfg=limpa(p.cfg);if(!FASE[p.f])p.f='foco';
+ p.run=!!p.run&&+p.fim>0;if(p.run)p.fim=+p.fim;else delete p.fim;
+ if(!(+p.tot>0))p.tot=p.cfg[p.f]*60;p.tot=+p.tot;
+ if(!(+p.resta>=0)||+p.resta>p.tot)p.resta=p.tot;p.resta=+p.resta;
+ p.n=Math.max(0,Math.round(+p.n||0));p.hn=+p.hn||0;p.hs=+p.hs||0;p.st=+p.st||0;p.ct=+p.ct||0;
+ const hj=dia(Date.now());if(p.dia!==hj){p.dia=hj;p.hn=0;p.hs=0;if(!p.run&&p.f==='foco'&&p.resta>=p.tot)p.n=0}
+ return p}
 let P;
 function le(){let p=null;try{p=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}
  if(!p||typeof p!=='object')p={};
- const s=doS();if(s&&(+s.t||0)>=(+p.ct||0)){p.cfg=s.cfg;p.ct=+s.t||0}
- p.cfg=limpa(p.cfg);p.ct=+p.ct||0;if(!FASE[p.f])p.f='foco';
- p.run=!!p.run&&+p.fim>0;if(!p.run)delete p.fim;
- if(!(+p.tot>0))p.tot=p.cfg[p.f]*60;
- if(!(+p.resta>=0)||+p.resta>p.tot)p.resta=p.tot;
- p.n=Math.max(0,Math.round(+p.n||0));p.hn=+p.hn||0;p.hs=+p.hs||0;
- const hj=dia(Date.now());if(p.dia!==hj){p.dia=hj;p.hn=0;p.hs=0;if(!p.run&&p.f==='foco'&&p.resta>=p.tot)p.n=0}
- return p}
-const grava=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
-/* opções mudaram: ficam no progresso (e no online, se estiver ligado) */
-function guardaCfg(){P.ct=Date.now();grava();try{if(typeof S==='object'&&S){S.pomo={cfg:Object.assign({},P.cfg),t:P.ct};if(typeof save==='function')save()}}catch(e){}}
-/* chegou do online uma opção mais nova (mudada em outro aparelho) */
-function puxaCfg(){const s=doS();if(!s||(+s.t||0)<=P.ct)return;P.cfg=limpa(s.cfg);P.ct=+s.t||0;
- if(!P.run&&P.resta>=P.tot)P.tot=P.resta=dur(P.f);grava();atualiza();preencheCfg()}
+ const s=doS();
+ if(s&&s.c&&s.ct>=(+p.ct||0)){p.cfg=s.c;p.ct=s.ct}
+ if(s&&s.st&&s.stt>(+p.st||0)){for(const k of CAMPOS)p[k]=s.st[k];p.st=s.stt}
+ return arruma(p)}
+const guardaLocal=()=>{try{localStorage.setItem(K,JSON.stringify(P))}catch(e){}};
+/* manda para o progresso: o salvamento online sobe em alguns segundos e os outros aparelhos puxam */
+function publica(){try{if(typeof S!=='object'||!S)return;const st={t:P.st};for(const k of CAMPOS)if(P[k]!==undefined)st[k]=P[k];
+ S.pomo={cfg:Object.assign({},P.cfg,{t:P.ct}),st};if(typeof save==='function')save()}catch(e){}}
+/* o relógio mudou aqui (começou, pausou, acabou…): vale desde agora, ou desde a hora em que a etapa acabou */
+function grava(quando){P.st=quando||Date.now();guardaLocal();publica()}
+function guardaCfg(){P.ct=Date.now();guardaLocal();publica()}
+/* chegou do online um relógio ou uma opção mais nova (mexidos em outro aparelho) */
+let reenvia=0;
+function puxa(){const s=doS();if(!s)return;let mudou=false,velho=false;
+ if(s.st&&s.stt>P.st){for(const k of CAMPOS)P[k]=s.st[k];P.st=s.stt;mudou=true;fechaAviso()}
+ else if(P.st>s.stt)velho=true;
+ if(s.c&&s.ct>P.ct){P.cfg=limpa(s.c);P.ct=s.ct;mudou=true}
+ else if(P.ct>s.ct)velho=true;
+ if(mudou){arruma(P);if(!P.run&&P.resta>=P.tot&&P.tot!==dur(P.f))P.tot=P.resta=dur(P.f);guardaLocal();P.run?acende():apaga();muda();preencheCfg()}
+ /* o progresso ficou com uma versão mais velha que a deste aparelho: devolve a deste */
+ if(velho&&!reenvia)reenvia=setTimeout(()=>{reenvia=0;const s2=doS();if(!s2||P.st>s2.stt||P.ct>s2.ct)publica()},1500)}
 const resta=()=>P.run?Math.max(0,(P.fim-Date.now())/1000):P.resta;
 const ocioso=()=>!P.run&&P.f==='foco'&&P.resta>=P.tot;
 const dur=f=>P.cfg[f]*60;
@@ -63,7 +82,7 @@ function pula(){if(P.cfg.som)som0();avanca(false,false);grava();P.run?acende():a
 function escolhe(f){if(!FASE[f]||f===P.f)return;if(P.f==='foco')soma(P.tot-resta());etapa(f,false);grava();apaga();muda()}
 /* acabou o tempo: se outra aba já cuidou disso, só acompanha; se acabou faz tempo (site fechado), passa sem alarme */
 function termina(){const ag=le();if(!ag.run||ag.fim!==P.fim){P=ag;muda();return}
- const quieto=Date.now()-P.fim>30*60000,[f,nx]=avanca(true,quieto);grava();P.run?acende():apaga();if(!quieto)alerta(f,nx);muda()}
+ const quando=P.fim,quieto=Date.now()-P.fim>30*60000,[f,nx]=avanca(true,quieto);grava(quando);P.run?acende():apaga();if(!quieto)alerta(f,nx);muda()}
 
 /* ---------- relógio ---------- */
 let TM=0;
@@ -280,17 +299,17 @@ document.head.appendChild(st);
 
 /* ---------- liga tudo ---------- */
 P=le();
-/* quem já tinha mudado os tempos neste aparelho: as opções passam a ir junto com o progresso */
-if(!doS()&&JSON.stringify(P.cfg)!==JSON.stringify(limpa({})))guardaCfg();
+/* primeira vez com o relógio sincronizado: o que este aparelho tem vai para o progresso */
+{const s0=doS();if(!s0||(!s0.st&&P.st)||(!s0.c&&JSON.stringify(P.cfg)!==JSON.stringify(limpa({}))))publica()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box&&U.modo!=='mini'&&box.contains(document.activeElement))fecha()});
 addEventListener('resize',()=>{if(box)poe(box,U.p,padraoPainel);if(!BL.hidden)poe(BL,U.b,padraoBolha);posAviso()});
 /* o progresso pode ter chegado de outro aparelho (salvamento online): confere as opções */
-const r0=window.render;if(typeof r0==='function')window.render=function(){const x=r0.apply(this,arguments);try{puxaCfg()}catch(e){}return x};
+const r0=window.render;if(typeof r0==='function')window.render=function(){const x=r0.apply(this,arguments);try{puxa()}catch(e){}return x};
 /* outra aba mexeu no pomodoro */
 addEventListener('storage',e=>{if(e.key===K){P=le();P.run?acende():apaga();muda();preencheCfg()}
  else if(e.key===KU){try{U=JSON.parse(e.newValue||'{}')||{}}catch(x){U={}}mostra()}});
 /* voltou para o site (celular desbloqueado, outra aba): confere se a etapa acabou enquanto isso */
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;puxaCfg();if(P.run&&resta()<=0)termina();else{atualiza();if(P.run)acende()}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;puxa();if(P.run&&resta()<=0)termina();else{atualiza();if(P.run)acende()}});
 mostra();
 if(P.run&&resta()<=0)termina();else{muda();if(P.run)acende()}
 })();
