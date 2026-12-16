@@ -12,9 +12,11 @@ const CAT=[
  {k:'rev',n:'Revisão',ic:'🧠',at:1}];
 const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
 /* matérias do CACD com um código curto e fixo (é o que fica gravado em cada resposta) */
-const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito']];
+const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação']];
 const MN=Object.fromEntries(MATS);
-const codDe=nome=>{if(!nome)return'';const n=window.__materiaChave?window.__materiaChave(nome):String(nome);const e=MATS.find(x=>x[1]===n);return e?e[0]:''};
+/* um curso de redação (ex.: Redação Sob Medida, do Gran) que não é de nenhuma matéria da prova conta como Redação */
+const codDe=nome=>{if(!nome)return'';const n=window.__materiaChave?window.__materiaChave(nome):String(nome);const e=MATS.find(x=>x[1]===n);if(e)return e[0];
+ return/reda[cç][aã]o/i.test(String(nome).normalize('NFC'))?'RD':''};
 window.__matCod=codDe;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H=()=>{if(!S.horas||typeof S.horas!=='object'||Array.isArray(S.horas))S.horas={};return S.horas};
@@ -179,7 +181,8 @@ window.__hrTodos=()=>{todosRegs=true;render()};
 function porMateria(I){const dias=perMat==='tudo'?(I.ini?diasDesde(I.ini):[hoje()]):ultDias(+perMat),o={};let sem=0;
  for(const d of dias){const x=dia(d,I);for(const c in x.M){if(MN[c])o[c]=(o[c]||0)+x.M[c];else sem+=x.M[c]}}
  const nQ={};let tq=0;if(typeof Q!=='undefined')for(const q of Q){const c=codDe(q.materia);if(c){nQ[c]=(nQ[c]||0)+1;tq++}}
- const tot=MATS.reduce((s,[c])=>s+(o[c]||0),0),ref=c=>tq&&tot?tot*(nQ[c]||0)/tq:0;
+ /* a marca do peso na prova usa só as matérias que têm questões (Redação fica fora da conta) */
+ const tot=MATS.reduce((s,[c])=>s+(o[c]||0),0),totR=MATS.reduce((s,[c])=>s+(nQ[c]?(o[c]||0):0),0),ref=c=>tq&&totR?totR*(nQ[c]||0)/tq:0;
  const L=MATS.map(([c,n])=>({c,n,v:o[c]||0,r:ref(c)})).sort((a,b)=>b.v-a.v||b.r-a.r),mx=Math.max(1,...L.map(x=>Math.max(x.v,x.r)),sem);
  const f=window.__fraca&&window.__fraca();
  return`<div class="card hr-mat" id="hrMat"><div class="hr-topo"><b>Por matéria</b>
