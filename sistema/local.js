@@ -33,15 +33,12 @@ const troca=(fr,f,id)=>{const box=fr.parentElement;if(!box)return;const v=docume
  box.replaceChild(v,fr)};
 const aviso=(fr,txt)=>{const box=fr.parentElement;if(!box||box.querySelector('.hd-av'))return;const d=document.createElement('div');d.className='hd-av';
  d.style.cssText='position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:13px;background:rgba(0,0,0,.75);color:#fff;z-index:2';d.textContent=txt;box.appendChild(d)};
+const semNet=()=>{if(navigator.onLine===false)return Promise.resolve(true);const ct=new AbortController(),to=setTimeout(()=>ct.abort(),3500);
+ return fetch('https://www.youtube-nocookie.com/favicon.ico',{mode:'no-cors',cache:'no-store',signal:ct.signal}).then(()=>false,()=>true).then(x=>{clearTimeout(to);return x})};
 const trata=fr=>{if(fr.dataset.hdOk)return;fr.dataset.hdOk='1';const id=idDe(fr);if(!id||!window.__aulaInfo)return;
  const info=window.__aulaInfo('yt:'+id);if(!info&&!window.AULAS_INST)return;
- const sem=navigator.onLine===false;
- carrega().then(idx=>{if(!fr.isConnected)return;const f=idx&&achaId(idx,id,info);
-  if(!f){if(sem)aviso(fr,idx?'Esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.');return}
-  if(sem){troca(fr,f,id);return}
-  const alvo=document.querySelector('#ytPlayer .yt-ft,.sala-bar');
-  if(alvo&&!alvo.querySelector('.hd-bt')){const b=document.createElement('button');b.type='button';b.className='b hd-bt';b.textContent='💾 Tocar do HD';
-   b.onclick=()=>{const cur=document.querySelector('#ytPlayer iframe,.sala-v iframe');if(cur)troca(cur,f,id);b.remove()};alvo.insertBefore(b,alvo.firstChild)}})};
+ Promise.all([semNet(),carrega()]).then(([sem,idx])=>{if(!sem||!fr.isConnected)return;const f=idx&&achaId(idx,id,info);
+  if(f)troca(fr,f,id);else aviso(fr,idx?'Sem internet e esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.')})};
 const varre=n=>{if(n.nodeType!==1)return;if(n.tagName==='IFRAME'&&/youtube-nocookie\.com\/embed\//.test(n.src||''))trata(n);else if(n.querySelectorAll)n.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(trata)};
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(varre)}).observe(document.documentElement,{childList:true,subtree:true});
 window.addEventListener('offline',()=>{document.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(fr=>{delete fr.dataset.hdOk;trata(fr)})});
