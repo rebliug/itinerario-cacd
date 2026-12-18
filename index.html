@@ -114,16 +114,15 @@ function chartDias(){const L=porDia(30),mx=Math.max(5,...L.map(x=>x[1].n)),dt=k=
 function focoDoDia(){const pm=MAT.map(m=>[m,stats(Q.filter(q=>q.materia===m))]);const c=pm.filter(([,s])=>s.tot>=8).sort((a,b)=>a[1].taxa-b[1].taxa);return c.length?[c[0][0],'é a matéria com menor acerto']:[pm.sort((a,b)=>a[1].tot-b[1].tot)[0][0],'é a matéria menos praticada']}
 function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=focoDoDia(),dow=new Date().getDay(),ag=(S.agenda[dow]||[]);
  app.innerHTML=`<div class="card hero"><h1>Olá, Guilber!</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>
- <div class="bar" style="margin:0"><button class="b g" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar ${foco}</button><button class="b" onclick="go('simulado')">Fazer simulado</button>${fcDue().length?`<button class="b" onclick="go('flash')">Revisar ${fcDue().length} flashcards</button>`:''}</div></div>
+ <div class="bar" style="margin:0"><button class="b g" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar ${foco}</button><button class="b" onclick="go('simulado')">Fazer simulado</button>${fcDue().length?`<button class="b" onclick="go('flash')">Revisar ${fcDue().length} flashcards</button>`:''}</div><div class="hero-por" id="heroPor">${porq}</div></div>
+ ${ag.length?`<div class="card ag-hoje"><b>Agenda de hoje</b>${ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${esc(b.h)} · ${esc(b.m)} · ${b.n} itens</span></div>`).join('')}</div>`:''}
  <div class="grid" style="margin-top:14px">
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
   <div class="card kpi"><small>Taxa de acerto</small><b>${st.tot?pct(st.taxa):'–'}</b><small>${st.c} certos · ${st.e} errados</small></div>
   <div class="card kpi"><small>Nota líquida (+1 / −0,25)</small><b>${fmt(st.nota)}</b><small>regra rigorosa (+1/−1): ${fmt(st.c-st.e)}</small></div>
   <div class="card kpi"><small>Dias seguidos</small><b>🔥 ${seguidos()}</b><small>${S.dias.length} ${S.dias.length===1?'dia':'dias'} de estudo no total</small></div>
  </div>
- <div class="g2" style="margin-top:14px"><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div>
- <div class="card"><b>Foco de hoje</b><p style="margin:6px 0 10px"><span class="tag">${foco}</span> ${porq}.</p><b>Agenda de hoje</b>
- ${ag.length?ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${esc(b.h)} · ${esc(b.m)} · ${b.n} itens</span></div>`).join(''):'<p class="sub" style="margin:6px 0">Nada planejado para hoje. <a href="#" onclick="go(\'agenda\');return false">Montar agenda</a></p>'}</div></div>`}
+ <div class="g2" style="margin-top:14px;grid-template-columns:1fr"><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div></div>`}
 /* ferramentas do painel: no computador, cartões com descrição nos mesmos grupos do menu; no celular, uma grade só de ícones (como a tela inicial do celular) */
 function atalhos(){const fora=window.__soPC||new Set();
  return MENU.map(([g,it])=>{const L=it.filter(([k])=>k!=='inicio'&&!fora.has(k));if(!L.length)return'';
@@ -478,7 +477,7 @@ side();render();
 <script src="sistema/enem.js?v=202612141700"></script>
 <script src="sistema/enem_expl.js?v=202612141700"></script>
 <script src="sistema/enem_app.js?v=202612180900"></script>
-<script src="sistema/hub.js?v=202612141700"></script>
+<script src="sistema/hub.js?v=202612180930"></script>
 <script src="sistema/cpa.js?v=202612141700"></script>
 <script src="sistema/cpa_gab.js?v=202612141700"></script>
 <script src="sistema/cpa_app.js?v=202612141700"></script>
@@ -496,14 +495,14 @@ side();render();
 <script src="sistema/web.js?v=202612141700"></script>
 <script src="sistema/video_tempo.js?v=202612151440"></script>
 <script src="sistema/sync.js?v=202612151320"></script>
-<script src="sistema/simples.js?v=202612180900"></script>
+<script src="sistema/simples.js?v=202612180930"></script>
 <script src="sistema/documentos.js?v=202612180900"></script>
 <script src="sistema/redacoes.js?v=202612141700"></script>
-<script src="sistema/horas.js?v=202612180900"></script>
+<script src="sistema/horas.js?v=202612180930"></script>
 <script src="sistema/visual.js?v=202612141700"></script>
 <script src="sistema/pomodoro.js?v=202612161700"></script>
 <script src="sistema/pip.js?v=202612180830"></script>
-<link rel="stylesheet" href="sistema/tema.css?v=202612141700">
+<link rel="stylesheet" href="sistema/tema.css?v=202612180930">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 </body>
 </html>

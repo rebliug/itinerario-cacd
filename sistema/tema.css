@@ -76,6 +76,11 @@ aside .badge{margin-left:auto;background:var(--ipe);color:#2a1f00;border-radius:
 
 /* painel: cartão de boas-vindas com a arcada do palácio */
 .hero{position:relative;overflow:hidden;border:0;border-radius:var(--r);padding:26px 28px 52px;color:#fff;background:var(--side)}
+/* por que esta matéria: logo embaixo do botão "Praticar" */
+.hero-por{margin-top:12px;font-size:14.5px;line-height:1.45;color:rgba(255,255,255,.82);max-width:60ch}
+.hero-por:empty{display:none}
+.hero-por .tag{background:rgba(255,255,255,.14);color:#fff}
+.ag-hoje{margin-top:14px}
 :root[data-tema=escuro] .hero{background:#0f2a33}
 @media (prefers-color-scheme:dark){:root:not([data-tema=claro]) .hero{background:#0f2a33}}
 .hero>*{position:relative;max-width:none}
