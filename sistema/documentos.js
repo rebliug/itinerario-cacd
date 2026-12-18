@@ -56,7 +56,7 @@ X.documentos=function(){
   <article lang="pt-BR" class="doc-ler" id="docCorpo">${corpo(d)}</article>
   <p class="doc-sub" style="max-width:68ch;margin:2em auto">Fonte: <a href="${d.fonte}" target="_blank" rel="noopener">texto oficial no Planalto</a></p>
   <button class="b p doc-topo" onclick="window.scrollTo(0,0)" aria-label="Voltar ao topo">↑</button>`;ajusta();rola();return}
- app.innerHTML=`<h1>Documentos</h1><p class="sub">Textos oficiais para consulta, com leitura feita para o celular.</p>
+ app.innerHTML=`<h1>Documentos</h1>
  <div class="doc-lista">${DOCS.map((d,i)=>`<button class="card" onclick="__docAbre(${i})"><b>📜 ${esc(d.t)}</b><span class="doc-sub">${esc(d.alt)} · ${d.caps.reduce((n,c)=>n+c.a.length,0)} artigos</span></button>`).join('')}</div>`};
 window.DA=null;Object.defineProperty(window,'DA',{get:()=>DA,set:v=>{DA=v}});
 })();

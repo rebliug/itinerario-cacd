@@ -45,7 +45,7 @@ function linha(x){const ok=feito(x);
  <div class="ls-t"><b>${E(x.t)}</b>${x.nota?`<div class="n">${E(x.nota)}</div>`:''}</div>
  ${x.ir?`<button class="b ls-x" onclick="go('${x.ir[0]}')">${E(x.ir[1])}</button>`:''}${x.custom?`<button class="b ls-x" aria-label="Apagar" onclick="__lsDel('${x.id}')">🗑</button>`:''}</div>`}
 function pagina(){const L=todos(),f=L.filter(feito),p=L.filter(x=>!feito(x)),pc=L.length?Math.round(f.length/L.length*100):0;
- app.innerHTML=`<h1>Lista de estudos</h1><div class="sub">Temas do caderno · toque no círculo quando terminar de estudar um tema.</div>
+ app.innerHTML=`<h1>Lista de estudos</h1>
  <div class="card"><b>${f.length} de ${L.length} estudados</b> · ${pc}%<div class="ls-bar"><i style="width:${pc}%"></i></div>
  <div class="ls-add"><input id="lsIn" placeholder="Novo tema para estudar" enterkeyhint="done" onkeydown="if(event.key==='Enter')__lsAdd()"><button class="b p" onclick="__lsAdd()">Adicionar</button></div></div>
  <h2 style="margin-top:18px">Falta estudar (${p.length})</h2><div class="card">${p.length?p.map(linha).join(''):'Nada pendente. 🎉'}</div>

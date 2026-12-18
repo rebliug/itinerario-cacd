@@ -119,7 +119,7 @@ window.enemBanco=function(){const L=eFiltra(),POR=10,pgs=Math.max(1,Math.ceil(L.
  const o=(v,t,c)=>`<option value="${v}" ${String(c)===String(v)?'selected':''}>${t}</option>`;
  const pager=pgs>1?`<div class="pager"><button class="b" ${EF.pg?'':'disabled'} onclick="PIN.clear();EF.pg--;enemBanco();scrollTo(0,0)">‹ Anterior</button><span>Página ${EF.pg+1} de ${pgs}</span><button class="b" ${EF.pg<pgs-1?'':'disabled'} onclick="PIN.clear();EF.pg++;enemBanco();scrollTo(0,0)">Próxima ›</button></div>`:'';
  const nX=EQ.filter(q=>q.prova==='Encceja').length;
- app.innerHTML=`<h1>${NOMEP()}</h1><p class="sub">${NQ()} questões oficiais do Inep com gabarito${DET()}. Cada questão abre como imagem da prova ou como texto, e clicar na imagem amplia.</p>
+ app.innerHTML=`<h1>${NOMEP()}</h1><p class="sub">${NQ()} questões${DET()}</p>
  <div class="card" style="margin-bottom:16px"><div class="bar" style="margin:0"><select onchange="EFset('pv',this.value)">${o('','Todas as provas',EF.pv)}${PVSf().map(([k,t])=>o(k,t,EF.pv)).join('')}</select>
  <select onchange="EFset('area',this.value)">${o('','Todas as áreas',EF.area)}${AREAS.map(a=>o(a,a,EF.area)).join('')}</select>
  <select onchange="EFset('lang',this.value)">${o('en','Língua estrangeira: inglês',EF.lang)}${o('es','Língua estrangeira: espanhol',EF.lang)}</select></div>
@@ -143,13 +143,13 @@ window.cacdTesteStart=function(){const a=cta.value,t=ctt.value,L=Q.filter(q=>q.a
 window.enemTeste=function(){clearInterval(ETICK);if(S.esim)return eRun();
  const turnos=[...new Set(Q.map(q=>q.turno))];
  const hist=[...S.sims.map(s=>({d:s.d,tipo:s.tipo||'CACD',txt:`${s.c} certos, ${s.e} errados, ${s.b} em branco`,nota:`${fmt(s.nota)} pontos (edital: +1/−0,25)`})),...S.etests.map(t=>({d:t.d,tipo:t.tipo,txt:`${t.c} de ${t.n} (${pct(t.c/Math.max(1,t.n))}), ${t.b} em branco`,nota:`${fmt(t.nota10)} de 10`}))].sort((a,b)=>b.d-a.d);
- app.innerHTML=`<h1>Teste de nota</h1><p class="sub">Escolha uma prova, faça sem gabarito e veja a nota no fim. O histórico fica na mesma tabela.</p>
- <div class="g2"><div class="card"><b>🎓 Enem e Encceja</b><p class="sub" style="margin:4px 0 12px">Provas oficiais do Inep. A nota de 0 a 10 é acertos ÷ total válido × 10, boa para comparar com a média 5,0 que a CPA pede por matéria.</p>
+ app.innerHTML=`<h1>Teste de nota</h1>
+ <div class="g2"><div class="card"><b>🎓 Enem e Encceja</b><div style="height:10px"></div>
  <div class="bar"><select id="eta" onchange="eParts()">${PVSf().filter(([k])=>k.startsWith('Enem')).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}${fonteOk("enem")?'<option value="Enem|">Todos os Enem</option>':''}${PVSf().filter(([k])=>k.startsWith('Encceja')).map(([k,t])=>`<option value="${k}">${t}</option>`).join('')}</select>
  <select id="etp">${Object.entries(PARTES).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join('')}</select>
  <select id="etl"><option value="en">Língua estrangeira: inglês</option><option value="es">Língua estrangeira: espanhol</option></select></div>
  <div class="bar" style="margin:0"><label><input type="checkbox" id="ete" checked> com cronômetro</label><button class="b p" onclick="enemTesteStart()">Começar teste</button></div></div>
- ${fonteOk("cacd")?`<div class="card"><b>🏛️ CACD</b><p class="sub" style="margin:4px 0 12px">Primeira fase, um turno inteiro. A nota sai pela regra do edital (+1 certo, −0,25 errado).</p>
+ ${fonteOk("cacd")?`<div class="card"><b>🏛️ CACD</b><div style="height:10px"></div>
  <div class="bar"><select id="cta">${ANOS.map(a=>`<option>${a}</option>`).join('')}</select><select id="ctt">${turnos.map(t=>`<option>${t}</option>`).join('')}</select></div>
  <div class="bar" style="margin:0"><label><input type="checkbox" id="ctm" checked> com tempo (5 h por turno)</label><button class="b p" onclick="cacdTesteStart()">Começar prova</button></div></div>`:''}</div>
  <h2>Histórico de testes</h2>${hist.length?`<table><tr><th>Data</th><th>Prova</th><th>Resultado</th><th>Nota</th></tr>${hist.map(h=>`<tr><td>${new Date(h.d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</td><td>${esc(h.tipo)}</td><td>${h.txt}</td><td><b>${h.nota}</b></td></tr>`).join('')}</table>`:'<div class="empty">Nenhum teste feito ainda.</div>'}`};

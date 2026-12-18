@@ -27,7 +27,7 @@ function lista(){const q=filtro.trim().toLowerCase();const g={};
  const h=Object.keys(g).map(c=>`<h2>${esc(c)} <span class="sub" style="font-weight:400">· ${g[c].length}</span></h2><table>${g[c].map(i=>`<tr><td><a href="#" onclick="__matAbre(${i});return false">${esc(idx[i][1])}</a></td><td class="sub" style="white-space:nowrap">${(idx[i][3]/1048576).toFixed(1)} MB</td></tr>`).join('')}</table>`).join('');
  document.getElementById('matL').innerHTML=h||'<p class="sub">Nenhum PDF encontrado.</p>'}
 X.materiais=function(){
- app.innerHTML=`<h1>Materiais em PDF</h1><p class="sub">PDFs dos cursos, protegidos por senha.</p><input id="matQ" type="search" placeholder="Buscar por matéria ou aula" style="width:100%;max-width:460px" oninput="__matFiltro(this.value)" value="${esc(filtro)}"><div id="matM" class="sub"></div><div id="matL"><p class="sub">⏳ Carregando…</p></div>`;
+ app.innerHTML=`<h1>Materiais em PDF</h1><input id="matQ" type="search" placeholder="Buscar por matéria ou aula" style="width:100%;max-width:460px" oninput="__matFiltro(this.value)" value="${esc(filtro)}"><div id="matM" class="sub"></div><div id="matL"><p class="sub">⏳ Carregando…</p></div>`;
  if(idx)return lista();
  (carr=carr||carrega()).then(()=>{carr=null;if(page==='materiais')lista()}).catch(e=>{carr=null;const l=document.getElementById('matL');if(l)l.innerHTML='<p class="sub">⚠️ Não consegui abrir a lista. Confira a internet ou saia e entre de novo com a senha.</p>'})};
 })();
