@@ -18,6 +18,7 @@ const acha=(idx,info)=>{const pf=pastaDe(info.curso);if(!pf)return null;const tt
  for(const f of idx.arquivos){if(!pf.test(nk(f.p)))continue;const ft=toks(f.t),inter=tt.filter(w=>ft.includes(w)).length,jac=inter/((new Set([...tt,...ft])).size||1);
   let s=jac;if(f.n===info.n&&(jac>=0.2||!tt.length||!ft.length))s+=2;if(s>bs){bs=s;best=f}}
  return bs>=0.5?best:null};
+window.__hdCobertura=async()=>{const idx=await carrega();if(!idx)return null;const r={total:0,ok:0,falta:[]};for(const c of (window.AULAS_INST||[]))for(const a of c.aulas||[]){if(!a.u)continue;r.total++;const f=acha(idx,{curso:c.nome,n:a.n,t:a.t});if(f)r.ok++;else r.falta.push(c.nome+' Nº'+a.n)}return r};
 const idDe=fr=>{const m=String(fr.src||'').match(/\/embed\/([\w-]{11})/);return m?m[1]:''};
 const troca=(fr,f,id)=>{const box=fr.parentElement;if(!box)return;const v=document.createElement('video');
  v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk='yt:'+id;
