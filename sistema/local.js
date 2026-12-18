@@ -18,7 +18,11 @@ const acha=(idx,info)=>{const pf=pastaDe(info.curso);if(!pf)return null;const tt
  for(const f of idx.arquivos){if(!pf.test(nk(f.p)))continue;const ft=toks(f.t),inter=tt.filter(w=>ft.includes(w)).length,jac=inter/((new Set([...tt,...ft])).size||1);
   let s=jac;if(f.n===info.n&&(jac>=0.2||!tt.length||!ft.length))s+=2;if(s>bs){bs=s;best=f}}
  return bs>=0.5?best:null};
-window.__hdCobertura=async()=>{const idx=await carrega();if(!idx)return null;const r={total:0,ok:0,falta:[]};for(const c of (window.AULAS_INST||[]))for(const a of c.aulas||[]){if(!a.u)continue;r.total++;const f=acha(idx,{curso:c.nome,n:a.n,t:a.t});if(f)r.ok++;else r.falta.push(c.nome+' Nº'+a.n)}return r};
+window.__hdCobertura=async()=>{const idx=await carrega();if(!idx)return null;const r={total:0,ok:0,falta:[]};for(const c of (window.AULAS_INST||[]))for(const a of c.aulas||[]){if(!a.u)continue;r.total++;const f=achaId(idx,vidDe(a.u),{curso:c.nome,n:a.n,t:a.t});if(f)r.ok++;else r.falta.push(c.nome+' Nº'+a.n)}return r};
+const vidDe=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/);return m?m[1]:''};
+const achaId=(idx,id,base)=>{let f=base?acha(idx,base):null;if(f)return f;
+ for(const c of (window.AULAS_INST||[]))for(const a of c.aulas||[]){if(!a.u||vidDe(a.u)!==id)continue;f=acha(idx,{curso:c.nome,n:a.n,t:a.t});if(f)return f}
+ return null};
 const idDe=fr=>{const m=String(fr.src||'').match(/\/embed\/([\w-]{11})/);return m?m[1]:''};
 const troca=(fr,f,id)=>{const box=fr.parentElement;if(!box)return;const v=document.createElement('video');
  v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk='yt:'+id;
@@ -29,9 +33,9 @@ const troca=(fr,f,id)=>{const box=fr.parentElement;if(!box)return;const v=docume
 const aviso=(fr,txt)=>{const box=fr.parentElement;if(!box||box.querySelector('.hd-av'))return;const d=document.createElement('div');d.className='hd-av';
  d.style.cssText='position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:13px;background:rgba(0,0,0,.75);color:#fff;z-index:2';d.textContent=txt;box.appendChild(d)};
 const trata=fr=>{if(fr.dataset.hdOk)return;fr.dataset.hdOk='1';const id=idDe(fr);if(!id||!window.__aulaInfo)return;
- const info=window.__aulaInfo('yt:'+id);if(!info)return;
+ const info=window.__aulaInfo('yt:'+id);if(!info&&!window.AULAS_INST)return;
  const sem=navigator.onLine===false;
- carrega().then(idx=>{if(!fr.isConnected)return;const f=idx&&acha(idx,info);
+ carrega().then(idx=>{if(!fr.isConnected)return;const f=idx&&achaId(idx,id,info);
   if(!f){if(sem)aviso(fr,idx?'Esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.');return}
   if(sem){troca(fr,f,id);return}
   const alvo=document.querySelector('#ytPlayer .yt-ft,.sala-bar');
