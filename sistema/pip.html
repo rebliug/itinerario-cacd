@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="robots" content="noindex">
+<title>Aula</title>
+<style>html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}</style>
+</head>
+<body>
+<!-- página da janela de imagem em imagem: só o player da aula, no mesmo minuto em que estava -->
+<script>
+(function(){const q=new URLSearchParams(location.search),v=(q.get('v')||'').replace(/[^\w-]/g,'').slice(0,11),t=Math.max(0,parseInt(q.get('t')||'0',10)||0);
+ if(!v)return;const f=document.createElement('iframe');
+ f.src='https://www.youtube-nocookie.com/embed/'+v+'?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1'+(t?'&start='+t:'')+'&origin='+encodeURIComponent(location.origin);
+ f.title='Aula';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.referrerPolicy='strict-origin-when-cross-origin';
+ document.body.appendChild(f)})();
+</script>
+</body>
+</html>
