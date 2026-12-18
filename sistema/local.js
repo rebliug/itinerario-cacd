@@ -13,9 +13,9 @@ const pastaDe=c=>{const n=nk(c);for(const [a,b,r] of PASTAS){if(a.test(n)&&(!b||
 let IDX=null,TS=0;
 const carrega=()=>{if(IDX&&Date.now()-TS<60000)return Promise.resolve(IDX);
  const ct=new AbortController(),to=setTimeout(()=>ct.abort(),2500);
- return fetch(BASE+'/indice',{signal:ct.signal}).then(r=>r.json()).then(j=>{clearTimeout(to);IDX=j&&j.ok?j:null;TS=Date.now();return IDX}).catch(()=>{clearTimeout(to);IDX=null;return null})};
+ return fetch(BASE+'/indice',{signal:ct.signal}).then(r=>r.json()).then(j=>{clearTimeout(to);IDX=j&&j.ok?j:null;if(IDX)for(const f of IDX.arquivos){f._ft=toks(f.t);f._pn=nk(f.p)}TS=Date.now();return IDX}).catch(()=>{clearTimeout(to);IDX=null;return null})};
 const acha=(idx,info)=>{const pf=pastaDe(info.curso);if(!pf)return null;const tt=toks(info.t);let best=null,bs=0;
- for(const f of idx.arquivos){if(!pf.test(nk(f.p)))continue;const ft=toks(f.t),inter=tt.filter(w=>ft.includes(w)).length,jac=inter/((new Set([...tt,...ft])).size||1);
+ for(const f of idx.arquivos){if(!pf.test(f._pn))continue;const ft=f._ft,inter=tt.filter(w=>ft.includes(w)).length,jac=inter/((new Set([...tt,...ft])).size||1);
   let s=jac;if(f.n===info.n&&(jac>=0.2||!tt.length||!ft.length))s+=2;if(s>bs){bs=s;best=f}}
  return bs>=0.5?best:null};
 window.__hdCobertura=async()=>{const idx=await carrega();if(!idx)return null;const r={total:0,ok:0,falta:[]};for(const c of (window.AULAS_INST||[]))for(const a of c.aulas||[]){if(!a.u)continue;r.total++;const f=achaId(idx,vidDe(a.u),{curso:c.nome,n:a.n,t:a.t});if(f)r.ok++;else r.falta.push(c.nome+' Nº'+a.n)}return r};
