@@ -80,6 +80,7 @@ function painelProva(on){if(on.includes('cacd'))return;const EQ2=(window.ENEM&&w
  if(on.includes('cpa')){cards.push(card('CPA Bahia · simulados','8','4 do médio · 4 do fundamental',TH.cpa.acc),card('CPA Bahia · para passar','5,0','em cada área e na redação',TH.cpa.acc));fracas.push(`<span class="tag">CPA Bahia</span> faça 1 simulado do médio e anote a nota`)}
  cards.push(card('Dias seguidos','🔥 '+seguidos(),S.dias.length+(S.dias.length===1?' dia':' dias')+' de estudo no total','var(--gold)'));
  if(grid)grid.innerHTML=cards.join('');
+ const hp=document.getElementById('heroPor');if(hp){hp.innerHTML=fracas.join('<br>');return}
  const foco=[...app.querySelectorAll('.card')].find(c=>/Foco de hoje/.test(c.textContent));if(foco){const pf=foco.querySelector('p');if(pf)pf.innerHTML=fracas.join('<br>')}}
 function tema(){const on=FT.filter(([k])=>fonteOk(k)).map(x=>x[0]);const k=on.length===1&&TH[on[0]]?on[0]:(on.length>1&&on.length<FT.length?'multi':'');const SH={cacd:'CACD',enem:'ENEM',encceja:'ENC',cpa:'CPA'},NM={cacd:'CACD',enem:'Enem',encceja:'Encceja',cpa:'CPA Bahia'};
  if(k==='multi'){const sel=on.map(x=>SH[x]).join('·');let st=document.getElementById('temamulti');if(!st){st=document.createElement('style');st.id='temamulti';document.head.appendChild(st)}st.textContent=`html.th-multi .hero::after{content:"${sel}";font-size:${sel.length>8?12:14}px}`}

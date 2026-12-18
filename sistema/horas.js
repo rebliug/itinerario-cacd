@@ -147,12 +147,13 @@ const cor=k=>`var(--h-${k})`;
 function barraMeta(o,m){const esc_=Math.max(m,o.tot)||1,falta=Math.max(0,m-o.tot);
  const seg=CAT.filter(c=>o.L[c.k]>=30).map(c=>`<i style="flex-grow:${o.L[c.k]/esc_};background:${cor(c.k)}"></i>`).join('')+(falta>0?`<i class="falta" style="flex-grow:${falta/esc_}"></i>`:'');
  return`<div class="hr-meta-bar" role="img" aria-label="${hm(o.tot)} líquidas de ${fh(meta())} de meta">${seg}</div>`}
-function legenda(o){const grupo=(at,t)=>`<li class="hr-lg-h">${t}</li>`+CAT.filter(c=>c.at===at).map(c=>{const l=o.L[c.k],b=o.B[c.k];
-  return`<li class="${l>=30?'':'zero'}"><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(l)}</b><em>${b-l>=60?'bruto '+hk(b):''}</em></li>`}).join('');
- return`<ul class="hr-leg">${grupo(0,'Passivas')}${grupo(1,'Ativas')}</ul>`}
-function mini(o){return`<div class="hr-mini"><div><small>Bruto</small><b>${hk(o.totB)}</b><small>${o.totB>=60?'aproveitou '+pc(o.tot,o.totB):'tempo na tela'}</small></div>
- <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':'questões, simulados…'}</small></div>
- <div><small>Passivas</small><b>${hk(o.pa)}</b><small>${o.tot>=60?pc(o.pa,o.tot)+' do líquido':'aulas e leitura'}</small></div></div>`}
+function legenda(o){const grupo=(at,t)=>{const L=CAT.filter(c=>c.at===at&&(o.L[c.k]>=30||o.B[c.k]>=60));if(!L.length)return'';
+  return`<li class="hr-lg-h">${t}</li>`+L.map(c=>{const l=o.L[c.k],b=o.B[c.k];
+  return`<li><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(l)}</b><em>${b-l>=60?'bruto '+hk(b):''}</em></li>`}).join('')};
+ const h=grupo(0,'Passivas')+grupo(1,'Ativas');return h?`<ul class="hr-leg">${h}</ul>`:''}
+function mini(o){return`<div class="hr-mini"><div><small>Bruto</small><b>${hk(o.totB)}</b><small>${o.totB>=60?'aproveitou '+pc(o.tot,o.totB):''}</small></div>
+ <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':''}</small></div>
+ <div><small>Passivas</small><b>${hk(o.pa)}</b><small>${o.tot>=60?pc(o.pa,o.tot)+' do líquido':''}</small></div></div>`}
 function detalhe(d,o){const it=CAT.filter(c=>o.L[c.k]>=30);
  return`<b>${rotDia(d)}</b> · ${o.tot>=30?`${hm(o.tot)} líquidas · ${hm(o.totB)} brutas · ${pc(o.at,o.tot)} ativas`:'nada registrado'}${it.length?`<span class="hr-det-l">${it.map(c=>`<span><i style="background:${cor(c.k)}"></i>${c.n} ${hk(o.L[c.k])}${o.B[c.k]-o.L[c.k]>=60?` <em>(bruto ${hk(o.B[c.k])})</em>`:''}</span>`).join('')}</span>`:''}`}
 let GD={};
@@ -187,8 +188,7 @@ function porMateria(I){const dias=perMat==='tudo'?(I.ini?diasDesde(I.ini):[hoje(
  const f=window.__fraca&&window.__fraca();
  return`<div class="card hr-mat" id="hrMat"><div class="hr-topo"><b>Por matéria</b>
   <div class="chips hr-per" role="group" aria-label="Período">${[['7','7 dias'],['30','30 dias'],['tudo','Tudo']].map(([v,t])=>`<button type="button" class="chip${perMat===v?' on':''}" aria-pressed="${perMat===v}" onclick="__hrPer('${v}')">${t}</button>`).join('')}</div></div>
-  <p class="sub hr-mat-s"><i class="hr-tk-ex" aria-hidden="true"></i> = peso na prova</p>
-  ${tot+sem>=60?`<div class="hr-mrs">${L.map(x=>`<div class="hr-mr${f&&f.mat===x.n?' foco':''}"><span class="hr-mn">${E(x.n)}</span><span class="hr-mb" role="img" aria-label="${E(x.n)}: ${hm(x.v)}; pelo peso na prova seria ${hm(x.r)}"><i style="width:${(x.v/mx*100).toFixed(1)}%"></i>${x.r?`<u style="left:${(x.r/mx*100).toFixed(1)}%"></u>`:''}</span><b>${hk(x.v)}</b></div>`).join('')}
+  ${tot+sem>=60?`<p class="sub hr-mat-s"><i class="hr-tk-ex" aria-hidden="true"></i> = peso na prova</p><div class="hr-mrs">${L.map(x=>`<div class="hr-mr${f&&f.mat===x.n?' foco':''}"><span class="hr-mn">${E(x.n)}</span><span class="hr-mb" role="img" aria-label="${E(x.n)}: ${hm(x.v)}; pelo peso na prova seria ${hm(x.r)}"><i style="width:${(x.v/mx*100).toFixed(1)}%"></i>${x.r?`<u style="left:${(x.r/mx*100).toFixed(1)}%"></u>`:''}</span><b>${hk(x.v)}</b></div>`).join('')}
    ${sem>=60?`<div class="hr-mr sem"><span class="hr-mn">Sem matéria</span><span class="hr-mb"><i style="width:${(sem/mx*100).toFixed(1)}%"></i></span><b>${hk(sem)}</b></div>`:''}</div>`
    :'<p class="sub" style="margin:0">Sem horas com matéria nesse período.</p>'}</div>`}
 const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${n}</option>`).join('')}`;
@@ -206,9 +206,9 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
  <div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>
    <span class="hr-meta">Meta por dia <button type="button" class="b hr-mm" onclick="__hrMeta(-.5)" aria-label="Diminuir a meta">−</button><b>${fh(meta())}</b><button type="button" class="b hr-mm" onclick="__hrMeta(.5)" aria-label="Aumentar a meta">+</button></span></div>
   <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
-  <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)} líquidas para a meta de ${fh(meta())}.`}</p>${mini(o)}${legenda(o)}</div>
+  <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)}`}</p>${mini(o)}${legenda(o)}</div>
  <div class="card hr-crono${c?' on':''}" id="hrCrono">${c?`<span class="hr-lab">⏱️ Cronômetro ${c.pz?'pausado':'ligado'} · ${E(CK[c.c].n)}${c.m&&MN[c.m]?' · '+E(MN[c.m]):''}</span>
-   <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Líquido. Bruto, com as pausas: <b class="hr-crono-b">${rel(T0.bru)}</b>. Começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}; ele continua contando mesmo se você fechar o site.</p>
+   <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Bruto <b class="hr-crono-b">${rel(T0.bru)}</b> · começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}</p>
    <div class="bar" style="margin:0"><button type="button" class="b" onclick="__hrPausa()">${c.pz?'▶ Continuar':'⏸ Pausar'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar e lançar</button><button type="button" class="b" onclick="if(confirm('Descartar o tempo deste cronômetro?'))__hrPara(1)">Descartar</button></div>`
   :`<span class="hr-lab">⏱️ Cronômetro</span>
    <div class="chips hr-cats">${CAT.map(k=>`<button type="button" class="chip${k.k===catSel?' on':''}" data-k="${k.k}" aria-pressed="${k.k===catSel}" onclick="__hrSel('${k.k}')">${k.ic} ${k.n}</button>`).join('')}</div>
@@ -216,16 +216,16 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
    <button type="button" class="b p hr-go" onclick="__hrCrono()">▶ Começar</button>`}
   ${av?`<p class="hr-aviso" role="status">${E(av)}</p>`:''}</div>
  <div class="grid hr-kpis">
-  <div class="card kpi"><small>Últimos 7 dias</small><b>${hk(s7)}</b><small>${sA>=60?`${dif>=0?'↑':'↓'} ${hk(Math.abs(dif))} ${dif>=0?'a mais':'a menos'} que na semana antes`:'líquidas'}</small></div>
-  <div class="card kpi"><small>Média por dia</small><b>${hk(s7/7)}</b><small>líquidas, últimos 7 dias</small></div>
-  <div class="card kpi"><small>Dias na meta</small><b>${naMeta} de 7</b><small>meta de ${fh(meta())} líquidas</small></div>
-  <div class="card kpi"><small>Estudo ativo</small><b>${pc(at7,s7)}</b><small>do líquido dos últimos 7 dias</small></div></div>
+  <div class="card kpi"><small>Últimos 7 dias</small><b>${hk(s7)}</b><small>${sA>=60?`${dif>=0?'↑':'↓'} ${hk(Math.abs(dif))} ${dif>=0?'a mais':'a menos'} que na semana antes`:''}</small></div>
+  <div class="card kpi"><small>Média por dia</small><b>${hk(s7/7)}</b><small></small></div>
+  <div class="card kpi"><small>Dias na meta</small><b>${naMeta} de 7</b><small>meta ${fh(meta())}</small></div>
+  <div class="card kpi"><small>Estudo ativo</small><b>${pc(at7,s7)}</b><small>do líquido</small></div></div>
  <div class="card hr-gcard"><b>Últimos 14 dias</b><div style="height:10px"></div>
-  ${grafico(d14,T)}<div class="hr-det" id="hrDet" aria-live="polite">${detalhe(hj,o)}</div>
-  <ul class="hr-leg hr-leg14">${CAT.map(k=>`<li class="${t14[k.k]>=30?'':'zero'}"><i style="background:${cor(k.k)}"></i><span>${k.n}</span><b>${hm(t14[k.k])}</b><em>${k.at?'ativa':'passiva'}</em></li>`).join('')}</ul>
-  <p class="sub" style="margin:6px 0 0;font-size:13px">Melhor dia em 30 dias: ${T[melhor].tot>=30?`${hm(T[melhor].tot)} (${rotDia(melhor).toLowerCase()})`:'nenhum ainda'}.</p></div>
+  ${grafico(d14,T)}<div class="hr-det" id="hrDet" aria-live="polite"></div>
+  ${CAT.some(k=>t14[k.k]>=30)?`<ul class="hr-leg hr-leg14">${CAT.filter(k=>t14[k.k]>=30).map(k=>`<li><i style="background:${cor(k.k)}"></i><span>${k.n}</span><b>${hm(t14[k.k])}</b><em>${k.at?'ativa':'passiva'}</em></li>`).join('')}</ul>`:''}
+  ${T[melhor].tot>=30?`<p class="sub" style="margin:6px 0 0;font-size:13px">Melhor dia em 30 dias: ${hm(T[melhor].tot)} (${rotDia(melhor).toLowerCase()})</p>`:''}</div>
  ${porMateria(I)}
- <div class="card hr-lanca" id="hrLanca"><b>Lançar tempo à mão</b><div style="height:10px"></div>
+ <details class="card hr-lanca" id="hrLanca"${lancaAb()?' open':''} ontoggle="__hrLancaAb(this.open)"><summary><b>Lançar tempo à mão</b></summary><div style="height:10px"></div>
   <div class="hr-form">
    <label>O que<select id="hrC">${CAT.map(k=>`<option value="${k.k}"${k.k===catSel?' selected':''}>${k.n}</option>`).join('')}</select></label>
    <label>Matéria<select id="hrMt">${optMat(matSel)}</select></label>
@@ -233,7 +233,7 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
    <span class="hr-f-t"><label>Horas<input type="number" id="hrH" min="0" max="16" step="1" inputmode="numeric" value="0"></label><label>Minutos<input type="number" id="hrM" min="0" max="59" step="5" inputmode="numeric" value="30"></label></span>
    <label class="hr-f-n">Anotação (opcional)<input id="hrN" maxlength="120" placeholder="Ex.: simulado no site do Instituto"></label></div>
   <div class="chips hr-rap" aria-label="Tempos prontos">${[[0,15],[0,30],[1,0],[2,0],[4,0]].map(([h,mm])=>`<button type="button" class="chip" onclick="__hrRap(${h},${mm})">${h?h+'h':''}${mm?mm+'min':''}</button>`).join('')}</div>
-  <button type="button" class="b p" onclick="__hrLanca()">Lançar</button></div>
+  <button type="button" class="b p" onclick="__hrLanca()">Lançar</button></details>
  <h2>Registros</h2><div class="card hr-regs">${regs.length?(todosRegs?regs:regs.slice(0,8)).map(([k,r])=>{const b=r.b!=null?+r.b:+r.s;
    return`<div class="hr-r"><i class="hr-sw" style="background:${cor(r.c)}"></i><div class="hr-r-t"><b>${E(CK[r.c].n)} · ${hm(r.s)}${b-(+r.s||0)>=60?` <em>(bruto ${hm(b)})</em>`:''}</b><small>${rotDia(r.d)} · ${orig(r)}${r.m&&MN[r.m]&&!(r.o==='auto'&&r.n&&r.n.includes(MN[r.m]))?' · '+E(MN[r.m]):''}${r.n&&r.o!=='auto'?' · '+E(r.n):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este registro" onclick="__hrDel('${E(k)}')">🗑</button></div>`}).join('')
    +(!todosRegs&&regs.length>8?`<button type="button" class="b hr-mais" onclick="__hrTodos()">Mostrar todos os ${regs.length} registros</button>`:'')
@@ -243,11 +243,13 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
    return`<tr class="${x.tot>=60?'':'hr-dz'}"><td>${rotDiaAno(d)}</td><td><b>${hk(x.tot)}</b></td><td>${hk(x.totB)}</td><td>${hk(x.at)}</td><td>${hk(x.pa)}</td></tr>`}).join('')}</table></div>
   ${tdias.length>vis.length?`<button type="button" class="b hr-mais" onclick="__hrMais()">Mostrar mais dias (${tdias.length-vis.length} antes)</button>`:''}</div>`}
 window.__hrRap=(h,m)=>{const a=document.getElementById('hrH'),b=document.getElementById('hrM');if(a)a.value=h;if(b)b.value=m};
+const lancaAb=()=>{try{return localStorage.getItem('hr_lanca_aberto')==='1'}catch(e){return false}};
+window.__hrLancaAb=v=>{try{localStorage.setItem('hr_lanca_aberto',v?'1':'0')}catch(e){}};
 window.__hrLanca=()=>{const v=id=>(document.getElementById(id)||{}).value||'';const c=v('hrC'),mt=v('hrMt'),d=v('hrD')||hoje(),s=Math.round(((+v('hrH')||0)*60+(+v('hrM')||0))*60),n=v('hrN').trim();
  if(!CK[c])return;if(s<60){alert('Coloque quanto tempo você estudou.');return}if(s>16*3600){alert('No máximo 16 horas por lançamento.');return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>hoje()){alert('Escolha um dia até hoje.');return}
  const k='m_'+Date.now()+'_'+DEV,r={d,c,s,b:s,o:'man',t:Date.now()};if(MN[mt])r.m=mt;if(n)r.n=n.slice(0,120);H()[k]=r;
- aviso='';save();render();const el=document.getElementById('hrLanca');if(el){el.insertAdjacentHTML('afterbegin',`<p class="hr-aviso" role="status">✓ Lançado: ${E(CK[c].n)}${MN[mt]?' de '+E(MN[mt]):''}, ${hm(s)} (${rotDia(d).toLowerCase()}).</p>`);el.scrollIntoView({block:'nearest'})}};
+ aviso='';save();render();const el=document.getElementById('hrLanca');if(el){el.open=true;(el.querySelector('summary')||el).insertAdjacentHTML('afterend',`<p class="hr-aviso" role="status">✓ Lançado: ${E(CK[c].n)}${MN[mt]?' de '+E(MN[mt]):''}, ${hm(s)} (${rotDia(d).toLowerCase()}).</p>`);el.scrollIntoView({block:'nearest'})}};
 window.__hrDel=k=>{const r=H()[k];if(!r)return;if(!confirm(`Apagar ${CK[r.c]?CK[r.c].n:'registro'}, ${hm(r.s)} (${rotDia(r.d).toLowerCase()})? Ele deixa de contar, mas fica guardado.`))return;H()[k]=Object.assign({},r,{x:1,t:Date.now()});save();render()};
 
 /* ---------- painel: horas de hoje, com o cronômetro ---------- */
@@ -257,7 +259,7 @@ function painelHoras(){if(document.getElementById('painelHoras'))return;const he
  ap.insertAdjacentHTML('afterend',`<div class="card hr-painel" id="painelHoras">
   <div class="hr-topo"><span class="hr-lab">⏳ Horas de estudo hoje</span><button type="button" class="b" onclick="go('horas')">Ver tudo</button></div>
   <div class="hr-p-n"><b>${hm(o.tot)}</b><span class="sub">líquidas de ${fh(meta())}</span></div>${barraMeta(o,m)}
-  <p class="sub hr-p-it">${o.totB>=60?`Bruto ${hk(o.totB)} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}`:'Nada registrado ainda hoje.'}</p>
+  ${o.totB>=60?`<p class="sub hr-p-it">Bruto ${hk(o.totB)} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}</p>`:''}
   ${c?`<div class="hr-p-cr"><span>⏱️ ${E(CK[c.c].n)} · <b class="hr-crono-t">${rel(tempos(c).liq)}</b>${c.pz?' (pausado)':''}</span><span class="hr-p-bt"><button type="button" class="b" onclick="__hrPausa()" aria-label="${c.pz?'Continuar':'Pausar'}">${c.pz?'▶':'⏸'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar</button></span></div>`
    :`<button type="button" class="b hr-p-go" onclick="go('horas');setTimeout(()=>{const e=document.getElementById('hrCrono');e&&e.scrollIntoView({block:'center'})},60)">▶ Cronômetro</button>`}</div>`)}
 const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);try{if(page==='inicio')painelHoras()}catch(e){console.error(e)}return o};
@@ -314,6 +316,7 @@ const st=document.createElement('style');st.textContent=`
 .hr-mlab{position:relative;min-width:34px}.hr-mlab span{position:absolute;left:0;transform:translateY(50%);font-size:11px;font-weight:650;line-height:1.15;color:var(--mut);white-space:nowrap}
 .hr-x{grid-column:2;display:grid;margin-top:6px;font-size:11px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}
 .hr-x span{white-space:nowrap;overflow:visible}.hr-x span.hr-on{color:var(--ink);font-weight:700}
+.hr-det:empty{display:none}
 .hr-det{margin:12px 0 10px;padding:10px 12px;border-radius:12px;background:var(--hov);font-size:14.5px;line-height:1.5;min-height:46px}
 .hr-det em,.hr-r-t em{font-style:normal;color:var(--mut);font-weight:400}
 .hr-det-l{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:2px;color:var(--mut);font-size:13.5px}.hr-det-l span{display:inline-flex;align-items:center;gap:6px}
@@ -330,6 +333,10 @@ const st=document.createElement('style');st.textContent=`
 .hr-mr.sem{color:var(--mut)}.hr-mr.sem .hr-mb i{background:var(--line)}
 .hr-ind{margin:14px 0 0;padding:10px 12px;border-radius:12px;background:var(--acc2);font-size:14px;line-height:1.45}
 .hr-lanca{margin-top:14px}
+.hr-lanca>summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:28px}
+.hr-lanca>summary::-webkit-details-marker{display:none}
+.hr-lanca>summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.hr-lanca[open]>summary::after{transform:rotate(-135deg) translateY(-2px)}
 .hr-form{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:10px}
 .hr-form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--mut);min-width:0}
 .hr-form select,.hr-form input{width:100%;min-width:0;color:var(--ink);font-weight:400}
