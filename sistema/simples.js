@@ -56,20 +56,9 @@ body.simples #app .at-wrap .at .ds{display:none}
  body.menu-fechado #menuAbre{display:grid;place-items:center;position:fixed;z-index:90;left:16px;top:16px;width:40px;height:40px;padding:0;border:0;border-radius:11px;background:var(--side);color:#fff;font:400 19px/1 var(--ui);box-shadow:0 2px 10px rgba(0,0,0,.18);cursor:pointer}
  body.menu-fechado main#app{padding-left:76px}
 }
-/* ---------- modo cinema: vídeo de ponta a ponta ---------- */
-body.cinema{background:#000}
-body.cinema aside#side,body.cinema #menuAbre,body.cinema #app > .bar,body.cinema .sala-lat{display:none!important}
-body.cinema main#app{max-width:none!important;padding:0!important;margin:0!important}
-body.cinema .sala{display:block}
-body.cinema .sala-v{width:100vw;height:min(56.25vw,100vh);aspect-ratio:auto;margin:0;border-radius:0;background:#000}
-body.cinema .sala-main > *:not(.sala-v){margin-left:16px;margin-right:16px;color:#e8e8e8}
-body.cinema .sala-main > h1,body.cinema .sala-mat{color:#fff}
-body.cinema #cinemaSai{display:inline-flex}
-#cinemaSai{display:none}
-.cinema-tg{flex:none;white-space:nowrap}
 /* ---------- player (sala de aula) ---------- */
 body.na-sala #app > .bar{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
-body.na-sala #app > .bar > button:first-child{min-width:0;max-width:calc(100% - 230px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.na-sala #app > .bar > button:first-child{min-width:0;max-width:calc(100% - 110px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body.na-sala #app > .bar .sala-tg{flex:none;white-space:nowrap}
 body.na-sala h1.sala-t{font-size:21px;line-height:1.3;margin:14px 0 10px}
 body.na-sala .sala-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:0 0 12px}
@@ -103,20 +92,8 @@ const side=document.getElementById('side');if(side)new MutationObserver(pintaMen
 window.__ferTg=()=>{ferAberto=!ferAberto;gravar('fer_aberto',ferAberto);const w=document.querySelector('#app > .at-wrap'),t=document.querySelector('.fer-tg');
  if(w)w.classList.toggle('fechado',!ferAberto);if(t){t.setAttribute('aria-expanded',ferAberto?'true':'false');const e=t.querySelector('.est');if(e)e.textContent=ferAberto?'esconder':'mostrar'}};
 
-
-/* modo cinema */
-const cinemaLiga=on=>{document.body.classList.toggle('cinema',on);
- const b=document.getElementById('cinemaTg');if(b){b.setAttribute('aria-pressed',on?'true':'false')}
- try{if(on&&!document.fullscreenElement&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});
-  if(!on&&document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})}catch(e){}
- if(on)window.scrollTo(0,0)};
-window.__cinema=()=>cinemaLiga(!document.body.classList.contains('cinema'));
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('cinema'))cinemaLiga(false)});
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('cinema'))cinemaLiga(false)});
 const curto=n=>n.replace(/^\s*\d{4}-\d{4}\s*·\s*/,'').replace(/^INICIANTES\s*-\s*/i,'').replace(/^CACD Pílulas\s*·\s*/i,'');
-const sala=()=>{const na=!!document.querySelector('#app .sala');document.body.classList.toggle('na-sala',na);if(!na){document.body.classList.remove('sala-menu');if(document.body.classList.contains('cinema'))cinemaLiga(false);return}
- const bar=document.querySelector('#app > .bar');if(bar&&!document.getElementById('cinemaTg')){const c=document.createElement('button');c.id='cinemaTg';c.type='button';c.className='b cinema-tg';c.textContent='🎬 Cinema';c.title='Vídeo de ponta a ponta (Esc sai)';c.setAttribute('aria-pressed','false');c.onclick=window.__cinema;bar.appendChild(c)}
- const sb=document.querySelector('.sala-bar');if(sb&&!document.getElementById('cinemaSai')){const x=document.createElement('button');x.id='cinemaSai';x.type='button';x.className='b';x.textContent='✕ Sair do cinema';x.onclick=window.__cinema;sb.appendChild(x)}
+const sala=()=>{const na=!!document.querySelector('#app .sala');document.body.classList.toggle('na-sala',na);if(!na){document.body.classList.remove('sala-menu');return}
  const bb=document.querySelector('#app > .bar > button:first-child');if(bb&&!bb.dataset.curto){bb.dataset.curto='1';const t=bb.textContent.replace(/^‹\s*/,'');bb.title=t;bb.textContent='‹ '+curto(t)}
  const tg=document.getElementById('salaTg');if(tg&&!tg.dataset.txt){tg.dataset.txt='1';tg.textContent='☰ Aulas'}};
 /* nomes de curso sem o prefixo longo ("2026-2027 · INICIANTES - ") em todas as telas */
