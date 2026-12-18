@@ -34,7 +34,7 @@ function pagina(){const L=fil(),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F
  <div class="bar" style="justify-content:center;margin-top:14px"><button class="b" ${F.pg?'':'disabled'} onclick="ssPg(${F.pg-1})">← Anterior</button><span style="align-self:center">Página ${F.pg+1} de ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="ssPg(${F.pg+1})">Próxima →</button></div>`}
 function videos(){const V=window.VCPA||[];
  const tit=f=>f.replace(/\s*\[[^\]]+\]\.mp4$/i,'').replace(/\.mp4$/i,'');
- app.innerHTML=`<h1>Videoaulas do CPA Digital</h1><p class="sub">${V.length} vídeos do AVA CPA Digital, salvos no seu computador.</p>`+(V.length?V.map(f=>`<div class="card" style="margin-bottom:16px"><b>${esc(tit(f))}</b><video controls preload="metadata" style="width:100%;max-height:70vh;margin-top:10px;border-radius:10px;background:#000" src="CPA Bahia/Videoaulas/${encodeURIComponent(f)}"></video></div>`).join(''):'<p class="sub">Nenhum vídeo encontrado na pasta CPA Bahia\\Videoaulas.</p>');}
+ app.innerHTML=`<h1>Videoaulas do CPA Digital</h1><p class="sub">${V.length} vídeos</p>`+(V.length?V.map(f=>`<div class="card" style="margin-bottom:16px"><b>${esc(tit(f))}</b><video controls preload="metadata" style="width:100%;max-height:70vh;margin-top:10px;border-radius:10px;background:#000" src="CPA Bahia/Videoaulas/${encodeURIComponent(f)}"></video></div>`).join(''):'<p class="sub">Nenhum vídeo encontrado na pasta CPA Bahia\\Videoaulas.</p>');}
 window.EXTRA=Object.assign(window.EXTRA||{},{ssol:pagina,vcpa:videos});
 if(typeof DESC!=='undefined'){DESC.ssol='Questões do site Simulado Solidário (Encceja), com gabarito e explicação.';DESC.vcpa='Videoaulas do AVA CPA Digital sobre agendamento, exames e redação.'}
 })();

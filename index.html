@@ -113,7 +113,7 @@ function chartDias(){const L=porDia(30),mx=Math.max(5,...L.map(x=>x[1].n)),dt=k=
 /* ---------- painel ---------- */
 function focoDoDia(){const pm=MAT.map(m=>[m,stats(Q.filter(q=>q.materia===m))]);const c=pm.filter(([,s])=>s.tot>=8).sort((a,b)=>a[1].taxa-b[1].taxa);return c.length?[c[0][0],'é a matéria com menor acerto']:[pm.sort((a,b)=>a[1].tot-b[1].tot)[0][0],'é a matéria menos praticada']}
 function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=focoDoDia(),dow=new Date().getDay(),ag=(S.agenda[dow]||[]);
- app.innerHTML=`<div class="card hero"><h1>Olá, Guilber!</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})} · ${Q.length} itens oficiais do Cebraspe<span class="so-pc"> (${ANOS.join(', ')})</span> prontos para treinar.</p>
+ app.innerHTML=`<div class="card hero"><h1>Olá, Guilber!</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>
  <div class="bar" style="margin:0"><button class="b g" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar ${foco}</button><button class="b" onclick="go('simulado')">Fazer simulado</button>${fcDue().length?`<button class="b" onclick="go('flash')">Revisar ${fcDue().length} flashcards</button>`:''}</div></div>
  <div class="grid" style="margin-top:14px">
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
@@ -123,8 +123,7 @@ function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=
  </div>
  <div class="g2" style="margin-top:14px"><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div>
  <div class="card"><b>Foco de hoje</b><p style="margin:6px 0 10px"><span class="tag">${foco}</span> ${porq}.</p><b>Agenda de hoje</b>
- ${ag.length?ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${esc(b.h)} · ${esc(b.m)} · ${b.n} itens</span></div>`).join(''):'<p class="sub" style="margin:6px 0">Nada planejado para hoje. <a href="#" onclick="go(\'agenda\');return false">Montar agenda</a></p>'}</div></div>
- <h2>Ferramentas</h2><div class="at-wrap">${atalhos()}</div>`}
+ ${ag.length?ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${esc(b.h)} · ${esc(b.m)} · ${b.n} itens</span></div>`).join(''):'<p class="sub" style="margin:6px 0">Nada planejado para hoje. <a href="#" onclick="go(\'agenda\');return false">Montar agenda</a></p>'}</div></div>`}
 /* ferramentas do painel: no computador, cartões com descrição nos mesmos grupos do menu; no celular, uma grade só de ícones (como a tela inicial do celular) */
 function atalhos(){const fora=window.__soPC||new Set();
  return MENU.map(([g,it])=>{const L=it.filter(([k])=>k!=='inicio'&&!fora.has(k));if(!L.length)return'';
@@ -169,7 +168,7 @@ function questoes(){const L=filtra(),POR=15,pgs=Math.max(1,Math.ceil(L.length/PO
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(q=>qCard(q,'q')).join('')||'<div class="empty">Nenhum item com esses filtros.</div>'}${pager(pgs)}`}
 function pager(pgs){return `<div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="F.pg--;render();scrollTo(0,0)">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="F.pg++;render();scrollTo(0,0)">Próxima ›</button></div>`}
 function salvas(){const L=Q.filter(q=>S.fav[q.id]||S.nota[q.id]);
- app.innerHTML=`<h1>Questões salvas</h1><p class="sub">${Object.keys(S.fav).length} favoritos · ${Object.keys(S.nota).length} itens com anotação</p>${L.map(q=>qCard(q,'q')).join('')||'<div class="empty">Clique na ★ de um item para salvar, ou escreva uma anotação depois de responder.</div>'}`}
+ app.innerHTML=`<h1>Questões salvas</h1><p class="sub">${Object.keys(S.fav).length} favoritos · ${Object.keys(S.nota).length} itens com anotação</p>${L.map(q=>qCard(q,'q')).join('')||'<div class="empty">Nenhuma questão salva.</div>'}`}
 
 /* ---------- simulados ---------- */
 let SIM=S.simAtual||null,TICK=null;const saveSim=()=>{S.simAtual=SIM;save()};
@@ -180,14 +179,14 @@ function simulado(){if(SIM&&!SIM.fim)return simRun();
  const tm=seg=>{const m=Math.round((seg||0)/60);return m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+'min'},tot=S.sims.reduce((a,s)=>a+(s.dur||0),0);
  const dt=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' ·');
  const vis=new Set(MENU.flatMap(g=>g[1]).map(x=>x[0])),outros=[['ssol','🤝','Simulado Solidário','CPA Bahia'],['teste','🎯','Teste de nota','Enem e Encceja']].filter(x=>vis.has(x[0]));
- app.innerHTML=`<h1>Simulados</h1><p class="sub">Sem gabarito durante a prova. No fim sai a nota pela regra do edital: +1 certo, −0,25 errado, 0 em branco.</p>
+ app.innerHTML=`<h1>Simulados</h1>
  ${ul?`<div class="card sim-res"><div><small>Último</small><b>${fmt(ul.nota)}</b><small>${pc(ul)}% da nota máxima</small></div><div><small>Média dos últimos ${u5.length}</small><b>${med}%</b><small>da nota máxima</small></div><div><small>Feitos</small><b>${H.length}</b><small>${tot?tm(tot)+' de prova':'simulados'}</small></div></div>`:''}
  <div class="sim-op">
-  <div class="card"><b>📄 Prova oficial completa</b><p class="sub">Um turno inteiro do CACD, na ordem original.</p>
+  <div class="card"><b>📄 Prova oficial completa</b>
    <div class="bar"><select id="oa" aria-label="Ano da prova">${ANOS.map(a=>`<option>${a}</option>`).join('')}</select><select id="ot" aria-label="Turno"><option>manhã</option><option>tarde</option></select></div>
    <label class="sim-chk"><input type="checkbox" id="otm" checked> Com tempo (5 h por turno)</label>
    <button type="button" class="b p sim-go" onclick="simOficial()">Começar prova</button></div>
-  <div class="card"><b>🧩 Montar simulado</b><p class="sub">Marque as matérias (nenhuma marcada vale todas) e escolha quantos itens.</p>
+  <div class="card"><b>🧩 Montar simulado</b><p class="sub">Nenhuma marcada = todas.</p>
    <div class="chips" id="chm">${MAT.map(m=>`<button type="button" class="chip" aria-pressed="false" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${m}</button>`).join('')}</div>
    <div class="bar"><select id="sq" aria-label="Quantidade de itens">${[10,20,30,50,73,100].map(n=>`<option value="${n}">${n} itens</option>`).join('')}</select></div>
    <details class="sim-mais"><summary>Mais opções</summary>
@@ -225,10 +224,10 @@ function simEnd(){clearInterval(TICK);TICK=null;let c=0,e=0;for(const id of SIM.
 /* ---------- caderno de erros ---------- */
 function erros(){const E=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false),conv=E.filter(q=>!S.resp[q.id].chute),ch=E.filter(q=>S.resp[q.id].chute),rec=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok&&S.resp[q.id].errou);
  const tab=['conv','ch','rec'].includes(F.et)?F.et:'conv',L={conv,ch,rec}[tab];
- app.innerHTML=`<h1>Caderno de erros</h1><p class="sub">No Cebraspe cada erro tira 0,25. Comece pelos erros de convicção: são buracos de conteúdo.</p>
- <div class="grid"><div class="card kpi tool" onclick="F.et='conv';render()"><small>Erros de convicção</small><b style="color:var(--bad)">${conv.length}</b><small>respondeu com certeza e errou</small></div>
- <div class="card kpi tool" onclick="F.et='ch';render()"><small>Chutes errados</small><b>${ch.length}</b><small>aqui vale aprender a deixar em branco</small></div>
- <div class="card kpi tool" onclick="F.et='rec';render()"><small>Já recuperados</small><b style="color:var(--ok)">${rec.length}</b><small>errou antes e acertou depois</small></div></div>
+ app.innerHTML=`<h1>Caderno de erros</h1>
+ <div class="grid"><div class="card kpi tool" onclick="F.et='conv';render()"><small>Erros de convicção</small><b style="color:var(--bad)">${conv.length}</b></div>
+ <div class="card kpi tool" onclick="F.et='ch';render()"><small>Chutes errados</small><b>${ch.length}</b></div>
+ <div class="card kpi tool" onclick="F.et='rec';render()"><small>Já recuperados</small><b style="color:var(--ok)">${rec.length}</b></div></div>
  <div class="bar" style="margin-top:16px"><button class="b g" onclick="go('simulado');setTimeout(simErros,0)">Simulado só com os erros</button></div>
  <h2>${{conv:'Erros de convicção',ch:'Chutes errados',rec:'Já recuperados'}[tab]}</h2>${L.map(q=>qCard(q,'q')).join('')||'<div class="empty">Nada aqui.</div>'}`}
 
@@ -238,7 +237,7 @@ function fcAll(){return[...Q.filter(q=>q.g!=='X').map(q=>({id:q.id,deck:q.materi
 function fcDue(deck){const now=Date.now();return fcAll().filter(c=>(!deck||c.deck===deck)&&S.fc[c.id]&&S.fc[c.id].due<=now)}
 function fcNovo(deck){return fcAll().filter(c=>(!deck||c.deck===deck)&&!S.fc[c.id])}
 function flash(){if(FCI)return fcShow();const decks=['Meu deck',...MAT];
- app.innerHTML=`<h1>Flashcards</h1><p class="sub">Cada item oficial vira um cartão: frente com a afirmação, verso com o gabarito. A revisão volta no tempo certo (Errei = amanhã, Bom = intervalo maior, Fácil = bem maior).</p>
+ app.innerHTML=`<h1>Flashcards</h1>
  <table><tr><th>Baralho</th><th>Cartões</th><th>Para revisar hoje</th><th>Novos</th><th></th></tr>${decks.map(d=>{const t=fcAll().filter(c=>c.deck===d).length,du=fcDue(d).length,nv=fcNovo(d).length;
   return `<tr><td>${d}</td><td>${t}</td><td><b>${du}</b></td><td>${nv}</td><td>${t?`<button class="b p" onclick="fcStart('${d}')">Estudar</button>`:''}</td></tr>`}).join('')}</table>
  <h2>Criar cartão pessoal</h2><div class="card"><div class="bar"><input id="pf" placeholder="Frente (pergunta)" style="flex:1"><select id="pm"><option value="">Matéria</option>${MAT.map(m=>`<option>${m}</option>`).join('')}</select></div>
@@ -357,7 +356,7 @@ const DQ=D.dq||[];let DI=null,DNOVA=null;
 function linhas(t){return t?t.split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(S.ia.cpl||70))),0):0}
 function discursivas(){if(DI!=null)return discEdit();
  const mats=[...new Set(DQ.map(d=>d.materia))];
- app.innerHTML=`<h1>Redação e discursivas</h1><p class="sub">Escolha uma questão oficial, escreva sua resposta e gere um texto pronto para colar numa IA. O texto já vem com as regras de correção do Anexo IV do edital.</p>
+ app.innerHTML=`<h1>Redação e discursivas</h1>
  <h2>Questões oficiais</h2><table><tr><th>Matéria</th><th>Questão</th><th>Ano</th><th>Valor</th><th>Sua resposta</th></tr>${DQ.map((d,i)=>{const r=S.disc['o'+i],c=S.cor.filter(x=>x.k==='o'+i).pop();return `<tr><td>${d.materia}</td><td>${esc(d.titulo)}</td><td>${d.ano}</td><td>${TIPOS[d.tipo].max} pts</td><td><button class="b ${r?'':'p'}" onclick="DI='o${i}';render()">${r?'Continuar':'Responder'}</button>${c?` <span class="pill">nota ${fmt(c.total)}</span>`:''}</td></tr>`}).join('')||'<tr><td colspan=5 class="empty">Ainda sem questões extraídas.</td></tr>'}</table>
  ${S.cor.length?`<h2>Correções anteriores</h2><table><tr><th>Data</th><th>Questão</th><th>Nota</th><th>IA</th></tr>${S.cor.slice().reverse().slice(0,20).map(c=>`<tr><td>${new Date(c.d).toLocaleDateString('pt-BR')}</td><td>${esc(c.titulo)}</td><td><b>${fmt(c.total)}</b> / ${c.max}</td><td>${esc(c.ia)}</td></tr>`).join('')}</table>`:''}`}
 async function gera(b){const m=nm.value,tp=nt.value,T=TIPOS[tp];b.disabled=true;b.textContent='Criando... (pode demorar)';
@@ -418,14 +417,14 @@ function copiaPrompt(b){const t=document.getElementById('pr');t.focus();t.select
 /* ---------- agenda ---------- */
 const DIAS=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
 function agenda(){const dow=new Date().getDay();
- app.innerHTML=`<h1>Agenda de estudo</h1><p class="sub">Monte sua semana em blocos. Cada bloco aparece no painel no dia certo.</p>
+ app.innerHTML=`<h1>Agenda de estudo</h1>
  <div class="card"><div class="bar"><select id="ad">${DIAS.map((d,i)=>`<option value="${i}" ${i==dow?'selected':''}>${d}</option>`).join('')}</select><input id="ah" type="time" value="08:00"><select id="am">${MAT.map(m=>`<option>${m}</option>`).join('')}<option>Revisão de flashcards</option><option>Discursiva</option><option>Simulado</option></select>
  <label class="ag-n" title="meta de itens">Meta<input id="an" type="number" min="0" value="20" inputmode="numeric" aria-label="Meta de itens">itens</label><button class="b p" onclick="(S.agenda[ad.value]=S.agenda[ad.value]||[]).push({h:ah.value,m:am.value,n:+an.value,ok:false});S.agenda[ad.value].sort((a,b)=>a.h.localeCompare(b.h));save();render()">Adicionar bloco</button></div></div>
  <div class="grid days7" style="margin-top:14px">${DIAS.map((d,i)=>`<div class="card day" style="${i==dow?'border-color:var(--gold)':''}"><b>${d}</b>${(S.agenda[i]||[]).map((b,j)=>`<div class="blk ${b.ok?'done':''}"><span onclick="S.agenda[${i}][${j}].ok=!S.agenda[${i}][${j}].ok;save();render()" style="cursor:pointer" title="marcar como feito">${esc(b.h)} ${esc(b.m)}${b.n?' · '+b.n:''}</span><button onclick="S.agenda[${i}].splice(${j},1);save();render()" title="remover">✕</button></div>`).join('')||'<p class="sub" style="font-size:13px">Livre</p>'}</div>`).join('')}</div>
- <p class="sub" style="margin-top:10px">Clique num bloco para marcar como feito. <a href="#" onclick="for(const k in S.agenda)S.agenda[k].forEach(b=>b.ok=false);save();render();return false">Desmarcar tudo (nova semana)</a></p>`}
+ <p class="sub" style="margin-top:10px"><a href="#" onclick="for(const k in S.agenda)S.agenda[k].forEach(b=>b.ok=false);save();render();return false">Desmarcar tudo (nova semana)</a></p>`}
 
 /* ---------- trilha ---------- */
-function trilha(){app.innerHTML=`<h1>Trilha</h1><p class="sub">Cada matéria dividida pelas provas. Uma etapa fica completa quando você responde todos os itens dela.</p>
+function trilha(){app.innerHTML=`<h1>Trilha</h1>
  ${MAT.map(m=>{const L=Q.filter(q=>q.materia===m),s=stats(L),r=L.filter(q=>S.resp[q.id]).length;return `<div class="card" style="margin-bottom:12px"><div class="bar" style="margin:0 0 8px"><b style="flex:1">${m}</b><span class="sub" style="margin:0">${r}/${L.length} respondidos · acerto ${s.tot?pct(s.taxa):'–'}</span></div>
  <div class="meter" style="height:10px"><i style="width:${pct(r/L.length)}"></i></div><div class="chips" style="margin-top:10px">${ANOS.map(a=>{const E=L.filter(q=>q.ano==a);if(!E.length)return'';const rr=E.filter(q=>S.resp[q.id]).length,done=rr===E.length;
   return `<span class="chip ${done?'on':''}" onclick="go('questoes',{mat:'${m}',ano:'${a}'})">${done?'✔ ':''}CACD ${a} · ${rr}/${E.length}</span>`}).join('')}</div></div>`}).join('')}`}
@@ -433,7 +432,7 @@ function trilha(){app.innerHTML=`<h1>Trilha</h1><p class="sub">Cada matéria div
 /* ---------- desempenho ---------- */
 function barH(rows){return `<div class="bh">${rows.map(r=>{const v=Math.max(0,Math.min(1,r.v||0));return `<div class="bh-l">${r.l}</div><div class="bh-m"><i class="${r.v>=.7?'a':r.v>=.5?'g':'r'}" style="width:${(v*100).toFixed(1)}%"></i></div><div class="bh-v">${r.t}</div>`}).join('')}</div>`}
 function desempenho(){const rows=MAT.map(m=>{const L=Q.filter(q=>q.materia===m),s=stats(L);return{m,n:L.length,...s}});
- app.innerHTML=`<h1>Desempenho</h1><p class="sub">Nota líquida pela regra do edital: +1 por certo, −0,25 por errado.</p>
+ app.innerHTML=`<h1>Desempenho</h1>
  <div class="g2"><div class="card"><b>Acerto por matéria</b>${barH(rows.map(r=>({l:r.m,v:r.taxa,t:r.tot?pct(r.taxa):'–'})))}</div><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div></div>
  <h2>Detalhe por matéria</h2><table><tr><th>Matéria</th><th>Respondidos</th><th>Certos</th><th>Errados</th><th>Acerto</th><th>Nota líquida</th></tr>
  ${rows.map(r=>`<tr><td>${r.m}</td><td>${r.tot} / ${r.n}</td><td>${r.c}</td><td>${r.e}</td><td>${r.tot?pct(r.taxa):'–'}</td><td><b>${fmt(r.nota)}</b></td></tr>`).join('')}</table>
@@ -445,10 +444,10 @@ function termos(L,n){const c={};for(const q of L)for(const w of q.t.toLowerCase(
 function mapa(){const sel=F.mat||MAT[0];const cor=(v,max)=>`background:rgba(31,107,79,${(0.08+0.75*v/max).toFixed(2)});color:${v/max>.55?'#fff':'inherit'}`;
  const cnt=(m,a)=>Q.filter(q=>q.materia===m&&q.ano==a).length,mx=Math.max(...MAT.flatMap(m=>ANOS.map(a=>cnt(m,a))));
  const ac=(m,a)=>{const s=stats(Q.filter(q=>q.materia===m&&q.ano==a));return s.tot?s.taxa:null};
- app.innerHTML=`<h1>Mapa de calor</h1><p class="sub">Quanto cada matéria pesou em cada prova e, ao lado, onde você está pior.</p>
+ app.innerHTML=`<h1>Mapa de calor</h1>
  <div class="g2"><div><b>Itens por matéria e ano</b><table class="heat" style="margin-top:8px"><tr><th>Matéria</th>${ANOS.map(a=>`<th style="text-align:center">${a}</th>`).join('')}</tr>${MAT.map(m=>`<tr><td>${m}</td>${ANOS.map(a=>{const v=cnt(m,a);return`<td style="${cor(v,mx)}">${v}</td>`}).join('')}</tr>`).join('')}</table></div>
  <div><b>Seu acerto por matéria e ano</b><table class="heat" style="margin-top:8px"><tr><th>Matéria</th>${ANOS.map(a=>`<th style="text-align:center">${a}</th>`).join('')}</tr>${MAT.map(m=>`<tr><td>${m}</td>${ANOS.map(a=>{const v=ac(m,a);return v==null?'<td style="color:var(--mut)">–</td>':`<td style="background:${v>=.7?'var(--okb)':v>=.5?'var(--warnb)':'var(--badb)'}">${pct(v)}</td>`}).join('')}</tr>`).join('')}</table></div></div>
- <h2>Termos que mais aparecem nos itens</h2><div class="bar"><select onchange="F.mat=this.value;render()">${MAT.map(m=>opt(m,m,sel)).join('')}</select><span class="sub" style="margin:0">Clique num termo para ver os itens.</span></div>
+ <h2>Termos que mais aparecem nos itens</h2><div class="bar"><select onchange="F.mat=this.value;render()">${MAT.map(m=>opt(m,m,sel)).join('')}</select></div>
  <div class="card"><div class="chips">${termos(Q.filter(q=>q.materia===sel),40).map(([w,n])=>`<span class="chip" style="font-size:${12+Math.min(8,n)}px" onclick="go('questoes',{mat:'${sel}',busca:'${w}'})">${w} <b>${n}</b></span>`).join('')}</div></div>`}
 
 
@@ -466,11 +465,11 @@ function aulas(){const A=D.aulas||[];
  <div class="grid">${A.map((c,i)=>{const v=c.arqs.filter(a=>/\.mp4$/i.test(a.n)),f=v.filter(a=>S.aulaOk[c.pasta+'/'+a.n]).length,p=c.arqs.length-v.length;return`<div class="card" style="cursor:pointer" onclick="AC=${i};AQ='';render()"><b>${esc(c.nome)}</b><div class="sub" style="margin:6px 0">${v.length} vídeos · ${p} outros arquivos</div><div class="sub" style="margin:0">${f}/${v.length} assistidos</div></div>`}).join('')}</div>`}
 function tocar(i,n){const c=D.aulas[i];document.getElementById('ply').innerHTML=`<div class="card" style="margin-top:10px"><b>${esc(n)}</b><video controls autoplay data-vk="${esc(c.pasta+'/'+n)}" style="width:100%;margin-top:8px;max-height:70vh" src="${aUrl(c.pasta,n)}"></video></div>`;window.scrollTo(0,0)}
 /* ---------- provas e backup ---------- */
-function provas(){app.innerHTML=`<h1>Provas em PDF</h1><p class="sub">Arquivos oficiais do Cebraspe salvos no seu computador.</p>
+function provas(){app.innerHTML=`<h1>Provas em PDF</h1>
  ${Object.keys(D.provas).sort().reverse().map(a=>`<h2>CACD ${a}</h2><table><tr><th>Fase</th><th>Arquivo</th></tr>${D.provas[a].map(([f,t,h])=>`<tr><td>${f}</td><td><a href="https://rebliug.github.io/itinerario-cacd-arquivos/${encodeURI(h)}" target="_blank">${t}</a></td></tr>`).join('')}</table>`).join('')}`}
-function backup(){app.innerHTML=`<h1>Backup do progresso</h1><p class="sub">Seu progresso fica guardado neste navegador. Para levar a outro aparelho, salve um backup aqui e restaure lá.</p>
+function backup(){app.innerHTML=`<h1>Backup do progresso</h1>
  <div class="card"><div class="bar"><button class="b p" onclick="baixar()">Salvar backup</button><label class="b" style="cursor:pointer">Restaurar backup<input type="file" accept=".json" style="display:none" onchange="restaura(this.files[0])"></label></div>
- <p class="sub" style="margin:0">O backup guarda tudo, de todas as provas, mesmo as que não estão selecionadas: CACD ${Object.keys(S.resp).length} respondidas · Enem e Encceja ${Object.keys(S.er||{}).length} · CPA Bahia ${Object.keys(S.cpa||{}).length} · Simulado Solidário ${Object.keys(S.ssol||{}).length} · ${S.sims.length} simulados · ${Object.keys(S.fc).length} flashcards revisados.</p></div>`}
+ <p class="sub" style="margin:0">CACD ${Object.keys(S.resp).length} respondidas · Enem e Encceja ${Object.keys(S.er||{}).length} · CPA Bahia ${Object.keys(S.cpa||{}).length} · Simulado Solidário ${Object.keys(S.ssol||{}).length} · ${S.sims.length} simulados · ${Object.keys(S.fc).length} flashcards revisados.</p></div>`}
 function baixar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='backup-cacd-'+hoje()+'.json';a.click()}
 function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.resp)throw 0;if(confirm('Substituir o progresso atual pelo do arquivo?')){S=o;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];save();side();render()}}catch(e){alert('Arquivo de backup inválido.')}};r.readAsText(f)}
 
@@ -478,29 +477,29 @@ side();render();
 </script>
 <script src="sistema/enem.js?v=202612141700"></script>
 <script src="sistema/enem_expl.js?v=202612141700"></script>
-<script src="sistema/enem_app.js?v=202612141700"></script>
+<script src="sistema/enem_app.js?v=202612180900"></script>
 <script src="sistema/hub.js?v=202612141700"></script>
 <script src="sistema/cpa.js?v=202612141700"></script>
 <script src="sistema/cpa_gab.js?v=202612141700"></script>
 <script src="sistema/cpa_app.js?v=202612141700"></script>
 <script src="sistema/videos_cpa.js?v=202612141700"></script>
-<script src="sistema/ssol_app.js?v=202612141700"></script>
-<script src="sistema/aulas_pg.js?v=202612180830"></script>
+<script src="sistema/ssol_app.js?v=202612180900"></script>
+<script src="sistema/aulas_pg.js?v=202612180900"></script>
 <script src="sistema/inst_app.js?v=202612141700"></script>
-<script src="sistema/foco.js?v=202612141700"></script>
-<script src="sistema/deslizar.js?v=202612141700"></script>
+<script src="sistema/foco.js?v=202612180900"></script>
+<script src="sistema/deslizar.js?v=202612180900"></script>
 <script src="sistema/aovivo.js?v=202612141700"></script>
-<script src="sistema/lista_estudos.js?v=202612141700"></script>
-<script src="sistema/materiais.js?v=202612141700"></script>
+<script src="sistema/lista_estudos.js?v=202612180900"></script>
+<script src="sistema/materiais.js?v=202612180900"></script>
 <script src="sistema/acesso.js?v=202612141700"></script>
 <script src="sistema/privado.js?v=202612141700"></script>
 <script src="sistema/web.js?v=202612141700"></script>
 <script src="sistema/video_tempo.js?v=202612151440"></script>
 <script src="sistema/sync.js?v=202612151320"></script>
-<script src="sistema/simples.js?v=202612151500"></script>
-<script src="sistema/documentos.js?v=202612141700"></script>
+<script src="sistema/simples.js?v=202612180900"></script>
+<script src="sistema/documentos.js?v=202612180900"></script>
 <script src="sistema/redacoes.js?v=202612141700"></script>
-<script src="sistema/horas.js?v=202612161600"></script>
+<script src="sistema/horas.js?v=202612180900"></script>
 <script src="sistema/visual.js?v=202612141700"></script>
 <script src="sistema/pomodoro.js?v=202612161700"></script>
 <script src="sistema/pip.js?v=202612180830"></script>

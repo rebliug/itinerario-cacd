@@ -31,7 +31,6 @@ function inicio(){
  if(CF.mat&&!mats.includes(CF.mat))CF.mat='';
  const f=window.__fraca&&window.__fraca(),sug=f&&mats.find(m=>chave(m)===chave(f.mat)),n=filtra(L).length;
  app.innerHTML=`<div class="dz dz-ini"><h1>Modo deslizar</h1>
- <p class="sub">Uma questão por vez. Arraste o cartão: <b>para a direita é Certo</b>, <b>para a esquerda é Errado</b>.</p>
  <div class="card dz-cfg">
   <label>Banco<select onchange="__dzCfg('banco',this.value)">${op('cacd','Provas do CACD',CF.banco)}${inst()?op('inst','Questões do Instituto',CF.banco):''}</select></label>
   ${inst()?'':'<p class="sub dz-obs">Para usar os simulados do Instituto, abra a aba Instituto uma vez.</p>'}

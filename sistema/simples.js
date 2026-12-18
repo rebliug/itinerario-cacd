@@ -101,13 +101,8 @@ const PREF=/\b20\d\d-20\d\d\s*·\s*INICIANTES\s*-\s*|CACD Pílulas\s*·\s*/g;
 const limpaNomes=()=>{const app=document.getElementById('app');if(!app)return;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;
  while((n=w.nextNode())){if(PREF.test(n.nodeValue)){PREF.lastIndex=0;n.nodeValue=n.nodeValue.replace(PREF,'')}PREF.lastIndex=0}};
 const arruma=()=>{sala();pintaMenu();try{limpaNomes()}catch(e){}document.body.classList.toggle('simples',liga);const app=document.getElementById('app');if(!app)return;
- const hero=app.querySelector(':scope > .hero'),wrap=app.querySelector(':scope > .at-wrap');if(!hero||!wrap)return; /* só no painel */
- if(!app.querySelector('.troca-painel'))app.insertAdjacentHTML('beforeend',`<a href="#" class="troca-painel" onclick="__painelSimples(${!liga});return false">${liga?'Ver painel completo':'Ver painel simples'}</a>`);
+ const hero=app.querySelector(':scope > .hero');if(!hero||page!=='inicio')return; /* só no painel */
  if(!liga)return;
- /* Ferramentas: título vira botão ☰ que esconde a lista */
- const h=wrap.previousElementSibling;
- if(h&&h.tagName==='H2'&&!h.dataset.fer){h.dataset.fer='1';h.outerHTML=`<button type="button" class="fer-tg" onclick="__ferTg()" aria-controls="ferLista" aria-expanded="${ferAberto}"><span class="tres" aria-hidden="true">☰</span>Ferramentas<span class="est">${ferAberto?'esconder':'mostrar'}</span></button>`;wrap.id='ferLista'}
- wrap.classList.toggle('fechado',!ferAberto);
  if(app.querySelector('details.mais'))return;
  const grid=app.querySelector(':scope > .grid'),g2=app.querySelector(':scope > .g2'),foco=g2&&g2.querySelector('.foco-mat');
  if(foco)hero.insertAdjacentElement('afterend',foco);

@@ -75,22 +75,20 @@ window.__fraca=function(){
  const b=best,fr=[];
  const gap=([f,z])=>PROVA[f].w*(PROVA[f].p-z.c/z.n);
  const des=Object.entries(b.fontes).filter(([f,z])=>z.n>=3&&z.c/z.n<PROVA[f].p).sort((a,c)=>gap(c)-gap(a)).slice(0,2)
-  .map(([f,z])=>`acerta ${pc(z.c/z.n)} ${PROVA[f].n} (o esperado é ${pc(PROVA[f].p)})`);
- const motivos=[['des',b.parte.des,des.length?`você ${des.join(' e ').replace(/^acerta/,'acerta só')}`:''],
-  ['pou',b.parte.pou,b.Wt>0?`ela vale ${pc(b.share)} da prova do CACD, mas recebeu só ${pc(b.peso/b.Wt)} do seu treino`:'você ainda não respondeu questões dela'],
-  ['aul',b.parte.aul,b.v&&b.v.t?`você viu ${b.v.f} de ${b.v.t} aulas dela`:''],
-  ['tem',b.parte.tem,b.dias<99?`faz ${Math.round(b.dias)} dias que você não pratica`:''],
-  ['hor',b.parte.hor,b.Hs!=null?`nos últimos 14 dias ela teve ${hmF(b.Hm)} de estudo (${pc(b.Hs)} do seu tempo), mas vale ${pc(b.share)} da prova`:'']].filter(x=>x[2]&&x[1]>0).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[2]);
- b.motivo=motivos.join('; ')||'é a que mais precisa de atenção agora';
- b.porque=`é onde você mais precisa estudar: ${b.motivo}`;
+  .map(([f,z])=>`acerto de ${pc(z.c/z.n)} ${PROVA[f].n} (meta ${pc(PROVA[f].p)})`);
+ const motivos=[['des',b.parte.des,des.length?des.join(' e '):''],
+  ['pou',b.parte.pou,b.Wt>0?`vale ${pc(b.share)} da prova e teve ${pc(b.peso/b.Wt)} do seu treino`:'nenhuma questão respondida'],
+  ['aul',b.parte.aul,b.v&&b.v.t?`${b.v.f} de ${b.v.t} aulas vistas`:''],
+  ['tem',b.parte.tem,b.dias<99?`${Math.round(b.dias)} dias sem praticar`:''],
+  ['hor',b.parte.hor,b.Hs!=null?`${hmF(b.Hm)} em 14 dias (${pc(b.Hs)} do seu tempo; vale ${pc(b.share)} da prova)`:'']].filter(x=>x[2]&&x[1]>0).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[2]);
+ b.motivo=motivos.join(' · ')||'precisa de mais atenção agora';
+ b.porque=b.motivo.charAt(0).toUpperCase()+b.motivo.slice(1);
  return b};
 /* o Painel e o botão "Praticar" passam a usar o mesmo cálculo */
-window.focoDoDia=function(){const f=window.__fraca();return f?[f.mat,f.porque]:[MAT[0],'é a matéria menos praticada']};
+window.focoDoDia=function(){const f=window.__fraca();return f?[f.mat,f.porque]:[MAT[0],'menos praticada']};
 
 function marca(){const f=window.__fraca();if(!f)return;const alvo=f.mat,app=document.getElementById('app');if(!app)return;
- const aviso=`<span class="foco-aviso">🎯 Estude esta matéria: ${f.motivo}.</span>`;
- app.querySelectorAll('.aulas-curso').forEach(c=>{const b=c.querySelector('b');if(b&&chave(b.textContent)===alvo&&!c.classList.contains('foco-mat')){c.classList.add('foco-mat');c.insertAdjacentHTML('beforeend',aviso)}});
- const h=app.querySelector('h1.aulas-h');if(h&&chave(h.textContent)===alvo&&!app.querySelector('.foco-faixa'))h.insertAdjacentHTML('afterend',`<div class="foco-faixa">${aviso}</div>`);
+ app.querySelectorAll('.aulas-curso').forEach(c=>{const b=c.querySelector('b');if(b&&chave(b.textContent)===alvo){c.classList.add('foco-mat');c.title='Sua matéria mais fraca'}});
  app.querySelectorAll('.q .tag').forEach(t=>{if(chave(t.textContent)===alvo){t.classList.add('foco-tag');t.title='Sua matéria mais fraca'}});
  app.querySelectorAll('#chm .chip').forEach(c=>{if(chave(c.textContent)===alvo){c.classList.add('foco-mat');c.title='Sua matéria mais fraca'}});
  app.querySelectorAll('.card').forEach(c=>{const b=c.querySelector(':scope > b');if(b&&/^Foco de hoje/.test(b.textContent))c.classList.add('foco-mat')});

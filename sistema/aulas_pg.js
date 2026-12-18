@@ -111,7 +111,7 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
  const cartao=i=>{const c=AI[i],com=c.aulas.filter(a=>a.u&&!oculta(kaula(a.u))),f=com.filter(a=>vistaK(kaula(a.u))).length,sem=c.aulas.filter(a=>!a.u).length;
   return`<button type="button" class="card aulas-curso" onclick="AC=${i};AQ='';render()"><b>${esc(nomeC(c))}</b><span class="sub">${pl(com.length,'vídeo','vídeos')}${sem?` · ${sem} só no site do curso`:''}</span>${prog(f,com.length)}</button>`};
  const grupo=(cls,tit,info,itens)=>`<section class="aulas-grupo ${cls}"><div class="aulas-grupo-h"><h2>${tit}</h2><span class="sub">${info}</span></div><div class="aulas-cursos">${itens}</div></section>`;
- app.innerHTML=`<h1>Minhas aulas</h1><p class="sub">${tI} videoaulas do Instituto Diplomacia${tG?` e ${tG} do Gran Cursos Online`:''}. Elas tocam aqui mesmo, sem abrir o app do YouTube.</p>${abas}${blocoCont}
+ app.innerHTML=`<h1>Minhas aulas</h1>${abas}${blocoCont}
  ${E==='inst'?grupo('aulas-inst','Instituto Diplomacia',`${pl(ins.length,'curso','cursos')} · ${pl(tI,'vídeo','vídeos')}`,ins.map(cartao).join('')+`<button type="button" class="card aulas-curso" onclick="AC='canal';AQ='';render()"><b>Canal do Instituto Diplomacia</b><span class="sub">${CN.length} vídeos públicos</span></button>`)
   :grupo('aulas-gran','Gran Cursos Online',`${pl(gra.length,'curso','cursos')} · ${pl(tG,'vídeo','vídeos')}`,gra.map(cartao).join(''))}`};
 /* Painel: a última aula começada e não terminada */

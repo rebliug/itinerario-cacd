@@ -187,11 +187,10 @@ function porMateria(I){const dias=perMat==='tudo'?(I.ini?diasDesde(I.ini):[hoje(
  const f=window.__fraca&&window.__fraca();
  return`<div class="card hr-mat" id="hrMat"><div class="hr-topo"><b>Por matéria</b>
   <div class="chips hr-per" role="group" aria-label="Período">${[['7','7 dias'],['30','30 dias'],['tudo','Tudo']].map(([v,t])=>`<button type="button" class="chip${perMat===v?' on':''}" aria-pressed="${perMat===v}" onclick="__hrPer('${v}')">${t}</button>`).join('')}</div></div>
-  <p class="sub hr-mat-s">Horas líquidas de cada matéria. A marca <i class="hr-tk-ex" aria-hidden="true"></i> mostra quanto daria se o seu tempo seguisse o peso dela na prova.</p>
+  <p class="sub hr-mat-s"><i class="hr-tk-ex" aria-hidden="true"></i> = peso na prova</p>
   ${tot+sem>=60?`<div class="hr-mrs">${L.map(x=>`<div class="hr-mr${f&&f.mat===x.n?' foco':''}"><span class="hr-mn">${E(x.n)}</span><span class="hr-mb" role="img" aria-label="${E(x.n)}: ${hm(x.v)}; pelo peso na prova seria ${hm(x.r)}"><i style="width:${(x.v/mx*100).toFixed(1)}%"></i>${x.r?`<u style="left:${(x.r/mx*100).toFixed(1)}%"></u>`:''}</span><b>${hk(x.v)}</b></div>`).join('')}
    ${sem>=60?`<div class="hr-mr sem"><span class="hr-mn">Sem matéria</span><span class="hr-mb"><i style="width:${(sem/mx*100).toFixed(1)}%"></i></span><b>${hk(sem)}</b></div>`:''}</div>`
-   :'<p class="sub" style="margin:0">Ainda não há horas com matéria nesse período. Aulas dos cursos, questões e simulados entram sozinhos; no cronômetro e no lançamento, escolha a matéria.</p>'}
-  ${f?`<p class="hr-ind">🎯 <b>Indicação de hoje: ${E(f.mat)}.</b> ${E(f.motivo.charAt(0).toUpperCase()+f.motivo.slice(1))}.</p>`:''}</div>`}
+   :'<p class="sub" style="margin:0">Sem horas com matéria nesse período.</p>'}</div>`}
 const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${n}</option>`).join('')}`;
 
 function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of dias)T[d]=dia(d,I);
@@ -203,7 +202,7 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
  const orig=r=>r.o==='auto'?(r.n?E(r.n):'vídeo no site'):r.o==='crono'?`cronômetro, ${hora(r.i)}–${hora(r.f)}`:'lançado à mão';
  const tdias=(I.ini?diasDesde(I.ini):[hj]).reverse(),vis=tdias.slice(0,nDiario);
  const av=aviso;aviso='';const T0=c?tempos(c):null;
- app.innerHTML=`<h1>Horas de estudo</h1><p class="sub">Horas <b>líquidas</b> são o estudo de verdade; as <b>brutas</b> são todo o tempo na tela, com pausas. Uma aula conta no máximo a duração dela como líquido. Aulas, questões e simulados do site entram sozinhos; o que for fora do site, marque no cronômetro ou lance à mão.</p>
+ app.innerHTML=`<h1>Horas de estudo</h1>
  <div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>
    <span class="hr-meta">Meta por dia <button type="button" class="b hr-mm" onclick="__hrMeta(-.5)" aria-label="Diminuir a meta">−</button><b>${fh(meta())}</b><button type="button" class="b hr-mm" onclick="__hrMeta(.5)" aria-label="Aumentar a meta">+</button></span></div>
   <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
@@ -211,7 +210,7 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
  <div class="card hr-crono${c?' on':''}" id="hrCrono">${c?`<span class="hr-lab">⏱️ Cronômetro ${c.pz?'pausado':'ligado'} · ${E(CK[c.c].n)}${c.m&&MN[c.m]?' · '+E(MN[c.m]):''}</span>
    <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Líquido. Bruto, com as pausas: <b class="hr-crono-b">${rel(T0.bru)}</b>. Começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}; ele continua contando mesmo se você fechar o site.</p>
    <div class="bar" style="margin:0"><button type="button" class="b" onclick="__hrPausa()">${c.pz?'▶ Continuar':'⏸ Pausar'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar e lançar</button><button type="button" class="b" onclick="if(confirm('Descartar o tempo deste cronômetro?'))__hrPara(1)">Descartar</button></div>`
-  :`<span class="hr-lab">⏱️ Cronômetro</span><p class="sub">Escolha o que vai estudar e toque em Começar. Use Pausar nas pausas: o líquido não conta as pausas, o bruto conta.</p>
+  :`<span class="hr-lab">⏱️ Cronômetro</span>
    <div class="chips hr-cats">${CAT.map(k=>`<button type="button" class="chip${k.k===catSel?' on':''}" data-k="${k.k}" aria-pressed="${k.k===catSel}" onclick="__hrSel('${k.k}')">${k.ic} ${k.n}</button>`).join('')}</div>
    <label class="hr-cr-m">Matéria<select onchange="__hrMatSel(this.value)">${optMat(matSel)}</select></label>
    <button type="button" class="b p hr-go" onclick="__hrCrono()">▶ Começar</button>`}
@@ -221,12 +220,12 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
   <div class="card kpi"><small>Média por dia</small><b>${hk(s7/7)}</b><small>líquidas, últimos 7 dias</small></div>
   <div class="card kpi"><small>Dias na meta</small><b>${naMeta} de 7</b><small>meta de ${fh(meta())} líquidas</small></div>
   <div class="card kpi"><small>Estudo ativo</small><b>${pc(at7,s7)}</b><small>do líquido dos últimos 7 dias</small></div></div>
- <div class="card hr-gcard"><b>Últimos 14 dias</b><p class="sub" style="margin:2px 0 12px">Horas líquidas, de ${rotDia(d14[0]).replace(/^\w+, /,'')} a hoje. Toque num dia para ver o bruto e cada tipo de estudo.</p>
+ <div class="card hr-gcard"><b>Últimos 14 dias</b><div style="height:10px"></div>
   ${grafico(d14,T)}<div class="hr-det" id="hrDet" aria-live="polite">${detalhe(hj,o)}</div>
   <ul class="hr-leg hr-leg14">${CAT.map(k=>`<li class="${t14[k.k]>=30?'':'zero'}"><i style="background:${cor(k.k)}"></i><span>${k.n}</span><b>${hm(t14[k.k])}</b><em>${k.at?'ativa':'passiva'}</em></li>`).join('')}</ul>
-  <p class="sub" style="margin:6px 0 0;font-size:13px">Totais líquidos dos 14 dias. Questões: tempo entre uma resposta e a seguinte. Melhor dia dos últimos 30: ${T[melhor].tot>=30?`${hm(T[melhor].tot)} (${rotDia(melhor).toLowerCase()})`:'nenhum ainda'}.</p></div>
+  <p class="sub" style="margin:6px 0 0;font-size:13px">Melhor dia em 30 dias: ${T[melhor].tot>=30?`${hm(T[melhor].tot)} (${rotDia(melhor).toLowerCase()})`:'nenhum ainda'}.</p></div>
  ${porMateria(I)}
- <div class="card hr-lanca" id="hrLanca"><b>Lançar tempo à mão</b><p class="sub" style="margin:2px 0 10px">Para o que você estudou sem o cronômetro, inclusive em dias anteriores. Conta como líquido.</p>
+ <div class="card hr-lanca" id="hrLanca"><b>Lançar tempo à mão</b><div style="height:10px"></div>
   <div class="hr-form">
    <label>O que<select id="hrC">${CAT.map(k=>`<option value="${k.k}"${k.k===catSel?' selected':''}>${k.n}</option>`).join('')}</select></label>
    <label>Matéria<select id="hrMt">${optMat(matSel)}</select></label>
@@ -238,9 +237,8 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
  <h2>Registros</h2><div class="card hr-regs">${regs.length?(todosRegs?regs:regs.slice(0,8)).map(([k,r])=>{const b=r.b!=null?+r.b:+r.s;
    return`<div class="hr-r"><i class="hr-sw" style="background:${cor(r.c)}"></i><div class="hr-r-t"><b>${E(CK[r.c].n)} · ${hm(r.s)}${b-(+r.s||0)>=60?` <em>(bruto ${hm(b)})</em>`:''}</b><small>${rotDia(r.d)} · ${orig(r)}${r.m&&MN[r.m]&&!(r.o==='auto'&&r.n&&r.n.includes(MN[r.m]))?' · '+E(MN[r.m]):''}${r.n&&r.o!=='auto'?' · '+E(r.n):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este registro" onclick="__hrDel('${E(k)}')">🗑</button></div>`}).join('')
    +(!todosRegs&&regs.length>8?`<button type="button" class="b hr-mais" onclick="__hrTodos()">Mostrar todos os ${regs.length} registros</button>`:'')
-   :'<p class="sub" style="margin:0">Nenhum registro nos últimos 14 dias. As aulas vistas aqui, o cronômetro e o que você lançar aparecem nesta lista.</p>'}
-  <p class="sub hr-regs-n">Questões e simulados feitos no site entram sozinhos no total. Nada é jogado fora: o que você apaga só deixa de contar.</p></div>
- <h2>Diário</h2><div class="card hr-tab"><p class="sub" style="margin:0 0 10px">Todos os dias, desde o primeiro registro. Cada dia fica anotado e guardado no seu progresso.</p>
+   :'<p class="sub" style="margin:0">Nenhum registro nos últimos 14 dias.</p>'}</div>
+ <h2>Diário</h2><div class="card hr-tab">
   <div class="sem-cartao"><table><tr><th>Dia</th><th>Líquido</th><th>Bruto</th><th>Ativas</th><th>Passivas</th></tr>${vis.map(d=>{const x=T[d]||dia(d,I);
    return`<tr class="${x.tot>=60?'':'hr-dz'}"><td>${rotDiaAno(d)}</td><td><b>${hk(x.tot)}</b></td><td>${hk(x.totB)}</td><td>${hk(x.at)}</td><td>${hk(x.pa)}</td></tr>`}).join('')}</table></div>
   ${tdias.length>vis.length?`<button type="button" class="b hr-mais" onclick="__hrMais()">Mostrar mais dias (${tdias.length-vis.length} antes)</button>`:''}</div>`}
