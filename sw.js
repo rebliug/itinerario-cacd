@@ -5,7 +5,7 @@ self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.
   const t=await r.text(),us=new Set((t.match(/(?:src|href)="([^"#]+)"/g)||[]).map(s=>s.slice(s.indexOf('"')+1,-1)).filter(u=>!/^(https?:|\/\/|data:|mailto:)/.test(u)));
   await Promise.all([...us].map(u=>c.add(u).catch(()=>{})))}catch(x){}
  self.skipWaiting()})())});
-self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V)await caches.delete(k);await self.clients.claim()})())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V&&k!=='itin-aulas')await caches.delete(k);await self.clients.claim()})())});
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin)return;
  e.respondWith((async()=>{const c=await caches.open(V);
   try{const r=await fetch(q);if(r&&r.ok)c.put(q,r.clone());return r}

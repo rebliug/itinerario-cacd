@@ -1,4 +1,4 @@
-/* Aulas do HD: sem internet (ou pelo botão "Tocar do HD"), o vídeo vem do servidor local do PC (127.0.0.1:8777) */
+/* Sem internet: o vídeo vem da cópia baixada no site; se não tiver, do servidor local do PC com o HD (127.0.0.1:8777) */
 (function(){
 const BASE='http://127.0.0.1:8777';
 const nk=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -25,9 +25,11 @@ const achaId=(idx,id,base)=>{let f=base?acha(idx,base):null;if(f)return f;
  for(const c of (window.AULAS_INST||[]))for(const a of c.aulas||[]){if(!a.u||vidDe(a.u)!==id)continue;f=acha(idx,{curso:c.nome,n:a.n,t:a.t});if(f)return f}
  return null};
 const idDe=fr=>{const m=String(fr.src||'').match(/\/embed\/([\w-]{11})/);return m?m[1]:''};
-const troca=(fr,f,id)=>{const box=fr.parentElement;if(!box)return;const v=document.createElement('video');
+window.__hdArquivo=async id=>{const idx=await carrega();if(!idx)return null;const f=achaId(idx,id,window.__aulaInfo&&window.__aulaInfo('yt:'+id));if(!f)return false;
+ return{url:BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/'),nome:f.rel.split('/').pop()}};
+const troca=(fr,f,id,src)=>{const box=fr.parentElement;if(!box)return;const v=document.createElement('video');
  v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk='yt:'+id;
- v.src=BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/');
+ v.src=src||BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/');
  const ab=getComputedStyle(box).position!=='static';
  v.style.cssText=ab?'position:absolute;inset:0;width:100%;height:100%;background:#000':'display:block;width:100%;aspect-ratio:16/9;background:#000';
  box.replaceChild(v,fr)};
@@ -37,7 +39,8 @@ const semNet=()=>{if(navigator.onLine===false)return Promise.resolve(true);const
  return fetch('https://www.youtube-nocookie.com/favicon.ico',{mode:'no-cors',cache:'no-store',signal:ct.signal}).then(()=>false,()=>true).then(x=>{clearTimeout(to);return x})};
 const trata=fr=>{if(fr.dataset.hdOk)return;fr.dataset.hdOk='1';const id=idDe(fr);if(!id||!window.__aulaInfo)return;
  const info=window.__aulaInfo('yt:'+id);if(!info&&!window.AULAS_INST)return;
- Promise.all([semNet(),carrega()]).then(([sem,idx])=>{if(!sem||!fr.isConnected)return;const f=idx&&achaId(idx,id,info);
+ semNet().then(async sem=>{if(!sem||!fr.isConnected)return;const bx=window.__bxUrl&&await window.__bxUrl(id).catch(()=>null);if(bx){if(fr.isConnected)troca(fr,null,id,bx);return}
+  const idx=await carrega();if(!fr.isConnected)return;const f=idx&&achaId(idx,id,info);
   if(f)troca(fr,f,id);else aviso(fr,idx?'Sem internet e esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.')})};
 const varre=n=>{if(n.nodeType!==1)return;if(n.tagName==='IFRAME'&&/youtube-nocookie\.com\/embed\//.test(n.src||''))trata(n);else if(n.querySelectorAll)n.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(trata)};
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(varre)}).observe(document.documentElement,{childList:true,subtree:true});
