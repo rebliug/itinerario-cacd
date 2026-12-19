@@ -64,8 +64,11 @@ const pinta=(bar,id,st,x)=>{if(!bar.isConnected)return;let h='';
  bar.innerHTML=h};
 const estado=async(bar,id)=>{if(BAIXANDO[id])return;const r=await pega(id);pinta(bar,id,r?'ok':'nada')};
 const idDe=fr=>{const m=String(fr.src||'').match(/\/embed\/([\w-]{11})/);return m?m[1]:''};
-const poe=fr=>{if(fr.dataset.bx)return;fr.dataset.bx='1';const id=idDe(fr),box=fr.parentElement;if(!id||!box||box.nextElementSibling&&box.nextElementSibling.classList.contains('bx-bar'))return;
- const bar=document.createElement('div');bar.className='bx-bar';bar.dataset.id=id;box.insertAdjacentElement('afterend',bar);
+const poe=fr=>{if(fr.dataset.bx)return;fr.dataset.bx='1';const id=idDe(fr),box=fr.parentElement;
+ /* na sala de aula a caixa vai depois dos botões, para o nome da aula ficar logo abaixo do vídeo */
+ const ref=box&&box.classList.contains('sala-v')&&box.parentElement&&box.parentElement.querySelector('.sala-bar')||box;
+ if(!id||!ref||ref.nextElementSibling&&ref.nextElementSibling.classList.contains('bx-bar'))return;
+ const bar=document.createElement('div');bar.className='bx-bar';bar.dataset.id=id;ref.insertAdjacentElement('afterend',bar);
  bar.addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='baixa')baixa(id,bar);else if(a==='cancela'){BAIXANDO[id]&&BAIXANDO[id].abort()}else if(a==='salva')salva(id,bar);else if(a==='apaga')apaga(id,bar)});
  if(!('caches' in window)){bar.innerHTML='<span class="bx-st">Este navegador não deixa guardar aulas.</span>';return}
