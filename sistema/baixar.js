@@ -11,22 +11,38 @@ const pega=async id=>{const c=await ab();return c?await c.match(chave(id)):null}
 const URLS={};
 window.__bxUrl=async id=>{if(URLS[id])return URLS[id];const r=await pega(id);if(!r)return null;let b=await r.blob();if(!b.type)b=new Blob([b],{type:'video/mp4'});return URLS[id]=URL.createObjectURL(b)};
 const nomeDe=r=>{let n='';try{n=decodeURIComponent(r.headers.get('X-Nome')||'')}catch(e){}return n||'aula.mp4'};
-const BAIXANDO={};
+const BAIXANDO={},YT='http://127.0.0.1:8778';
+const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
+const jget=(u,ms)=>{const ct=new AbortController(),to=setTimeout(()=>ct.abort(),ms||4000);return fetch(u,{signal:ct.signal,cache:'no-store'}).then(r=>r.ok?r.json():null).catch(()=>null).finally(()=>clearTimeout(to))};
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const limpaNome=t=>String(t||'aula').replace(/[\\/:*?"<>|]+/g,' -').replace(/\s+/g,' ').trim().slice(0,150);
+const nomeAula=id=>{const i=window.__aulaInfo&&window.__aulaInfo('yt:'+id);return limpaNome(i?(i.curso+' - Aula '+i.n+' - '+i.t):id)+'.mp4'};
+/* guarda o vídeo dentro do navegador (Cache Storage), sem passar por Downloads */
+const guarda=async(id,bar,url,nome,ct,txt)=>{const r=await fetch(url,{signal:ct.signal});if(!r.ok&&r.status!==206)throw new Error('HTTP '+r.status);
+ const tot=+r.headers.get('Content-Length')||0;let n=0,ult=0;
+ if(tot&&navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.quota&&e.quota-e.usage<tot*1.05)throw new Error('sem espaço: precisa de '+mb(tot)+' e o navegador só libera '+mb(e.quota-e.usage)+' para o site')}
+ const conta=new TransformStream({transform(ch,c){n+=ch.byteLength;const t=Date.now();if(t-ult>400){ult=t;pinta(bar,id,'baixando',{n,tot,txt})}c.enqueue(ch)}});
+ const tipo=/\.webm$/i.test(nome)?'video/webm':'video/mp4';
+ const h={'Content-Type':tipo,'X-Nome':encodeURIComponent(nome)};if(tot)h['Content-Length']=String(tot);
+ const c=await ab();if(!c)throw new Error('o navegador não deixou guardar');
+ await c.put(chave(id),new Response(r.body.pipeThrough(conta),{status:200,headers:h}));
+ if(tot&&n<tot){await c.delete(chave(id));throw new Error('o download parou no meio')}};
+/* sem o HD: o programa do PC (servidor_youtube.py) baixa do YouTube e entrega aqui */
+const peloPC=async(id,bar,ct)=>{let j=await jget(YT+'/yt/'+id+'/iniciar');if(!j)return false;
+ ct.signal.addEventListener('abort',()=>{jget(YT+'/yt/'+id+'/cancelar')});
+ while(j&&!['pronto','erro','cancelado'].includes(j.fase)){if(ct.signal.aborted)throw new DOMException('','AbortError');
+  pinta(bar,id,'pc',j);await espera(1000);j=await jget(YT+'/yt/'+id+'/estado')||j}
+ if(ct.signal.aborted||j.fase==='cancelado')throw new DOMException('','AbortError');
+ if(j.fase==='erro')throw new Error('o PC não conseguiu baixar do YouTube ('+(j.msg||'erro')+')');
+ await guarda(id,bar,YT+'/yt/'+id+'/arquivo',nomeAula(id),ct,'Guardando no site…');
+ jget(YT+'/yt/'+id+'/apagar');return true};
 const baixa=async(id,bar)=>{
- if(!window.__hdArquivo){return pinta(bar,id,'erro','O site ainda está carregando. Tente de novo.')}
- pinta(bar,id,'busca');const f=await window.__hdArquivo(id);
- if(!f)return pinta(bar,id,'erro',f===null?'Não achei o arquivo: o PC com o HD precisa estar ligado e com o servidor das aulas rodando.':'Esta aula não está no HD.');
+ pinta(bar,id,'busca');const f=window.__hdArquivo?await window.__hdArquivo(id):null;
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  const ct=new AbortController();BAIXANDO[id]=ct;
- try{const r=await fetch(f.url,{signal:ct.signal});if(!r.ok&&r.status!==206)throw new Error('HTTP '+r.status);
-  const tot=+r.headers.get('Content-Length')||0;let n=0,ult=0;
-  if(tot&&navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();if(e.quota&&e.quota-e.usage<tot*1.05)throw new Error('sem espaço: precisa de '+mb(tot)+' e o navegador só libera '+mb(e.quota-e.usage)+' para o site')}
-  const conta=new TransformStream({transform(ch,c){n+=ch.byteLength;const t=Date.now();if(t-ult>400){ult=t;pinta(bar,id,'baixando',{n,tot})}c.enqueue(ch)}});
-  const tipo=/\.webm$/i.test(f.nome)?'video/webm':'video/mp4';
-  const h={'Content-Type':tipo,'X-Nome':encodeURIComponent(f.nome)};if(tot)h['Content-Length']=String(tot);
-  const c=await ab();if(!c)throw new Error('o navegador não deixou guardar');
-  await c.put(chave(id),new Response(r.body.pipeThrough(conta),{status:200,headers:h}));
-  if(tot&&n<tot){await c.delete(chave(id));throw new Error('o download parou no meio')}
+ try{if(f)await guarda(id,bar,f.url,f.nome,ct);
+  else if(!await peloPC(id,bar,ct)){delete BAIXANDO[id];
+   return pinta(bar,id,'erro',ios?'No iPhone ainda não dá para baixar: ele precisa alcançar o PC (falta ligar esse acesso).':'O PC não respondeu. Ele precisa estar ligado, com os programas das aulas rodando.')}
   delete BAIXANDO[id];pinta(bar,id,'ok')}
  catch(e){delete BAIXANDO[id];const c=await ab();if(c)await c.delete(chave(id));pinta(bar,id,'erro',e.name==='AbortError'?'Download cancelado.':'Não deu para baixar: '+(e.message||e))}};
 const salva=async(id,bar)=>{const r=await pega(id);if(!r)return pinta(bar,id,'nada');const nome=nomeDe(r);
@@ -40,8 +56,9 @@ const alertBar=(bar,t)=>{const s=bar.querySelector('.bx-st');if(s)s.textContent=
 const apaga=async(id,bar)=>{const c=await ab();if(c)await c.delete(chave(id));if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}pinta(bar,id,'nada')};
 const pinta=(bar,id,st,x)=>{if(!bar.isConnected)return;let h='';
  if(st==='nada')h=`<span class="bx-st">Baixe para assistir sem internet. Fica guardada dentro do site, sem aparecer em Downloads.</span><button class="b" type="button" data-a="baixa">⬇️ Baixar</button>`;
- else if(st==='busca')h=`<span class="bx-st">Procurando a aula no HD…</span>`;
- else if(st==='baixando'){const p=x.tot?Math.floor(x.n/x.tot*100):0;h=`<span class="bx-st">Baixando… <b>${x.tot?p+'%':mb(x.n)}</b>${x.tot?' ('+mb(x.n)+' de '+mb(x.tot)+')':''}</span><progress max="100" value="${p}"></progress><button class="b" type="button" data-a="cancela">Cancelar</button>`}
+ else if(st==='busca')h=`<span class="bx-st">Procurando a aula…</span>`;
+ else if(st==='pc'){const p=Math.floor(x.pct||0),fs={comecando:'O PC está começando a baixar do YouTube…',atualizando:'O PC está atualizando o baixador…',juntando:'O PC está juntando vídeo e áudio…'};h=`<span class="bx-st">${fs[x.fase]||'O PC está baixando do YouTube…'} <b>${x.fase==='baixando'?p+'%':''}</b></span><progress max="100" value="${p}"></progress><button class="b" type="button" data-a="cancela">Cancelar</button>`}
+ else if(st==='baixando'){const p=x.tot?Math.floor(x.n/x.tot*100):0;h=`<span class="bx-st">${x.txt||'Baixando…'} <b>${x.tot?p+'%':mb(x.n)}</b>${x.tot?' ('+mb(x.n)+' de '+mb(x.tot)+')':''}</span><progress max="100" value="${p}"></progress><button class="b" type="button" data-a="cancela">Cancelar</button>`}
  else if(st==='ok')h=`<span class="bx-st">✅ <b>Baixada.</b> Sem internet, ela toca daqui.</span><button class="b" type="button" data-a="salva">💾 Salvar como</button><button class="b" type="button" data-a="apaga">🗑️ Apagar</button>`;
  else h=`<span class="bx-st">${x}</span><button class="b" type="button" data-a="baixa">Tentar de novo</button>`;
  bar.innerHTML=h};
