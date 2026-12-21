@@ -16,7 +16,7 @@ const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['LF','Língua 
 const MN=Object.fromEntries(MATS);
 /* um curso de redação (ex.: Redação Sob Medida, do Gran) que não é de nenhuma matéria da prova conta como Redação */
 const codDe=nome=>{if(!nome)return'';const n=window.__materiaChave?window.__materiaChave(nome):String(nome);const e=MATS.find(x=>x[1]===n);if(e)return e[0];
- const t=String(nome).normalize('NFC');if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';
+ const t=String(nome).normalize('NFC');if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';if(/matem[aá]tica/i.test(t))return'EC';
  return/reda[cç][aã]o/i.test(t)?'RD':''};
 window.__matCod=codDe;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
