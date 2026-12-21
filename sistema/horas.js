@@ -12,12 +12,18 @@ const CAT=[
  {k:'rev',n:'Revisão',ic:'🧠',at:1}];
 const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
 /* matérias do CACD com um código curto e fixo (é o que fica gravado em cada resposta) */
-const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['LF','Língua Francesa'],['LE','Língua Espanhola'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação']];
+const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['LF','Língua Francesa'],['LE','Língua Espanhola'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação'],['GR','Geral e outras']];
 const MN=Object.fromEntries(MATS);
 /* um curso de redação (ex.: Redação Sob Medida, do Gran) que não é de nenhuma matéria da prova conta como Redação */
 const codDe=nome=>{if(!nome)return'';const n=window.__materiaChave?window.__materiaChave(nome):String(nome);const e=MATS.find(x=>x[1]===n);if(e)return e[0];
  const t=String(nome).normalize('NFC');if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';if(/matem[aá]tica/i.test(t))return'EC';
- return/reda[cç][aã]o/i.test(t)?'RD':''};
+ if(/matem[aá]tica|racioc[ií]nio l[oó]gico/i.test(t))return'EC';
+ if(/atua[cç][aã]o internacional|paradiplomacia|miss[aã]o goi[aá]s/i.test(t))return'PI';
+ if(/\bHB\b|\bDelmo\b/.test(t))return'HB';if(/\bHM\b/.test(t))return'HM';if(/\bPI\b|\bGiovanni\b/.test(t))return'PI';if(/\bDIR\b/.test(t))return'DI';if(/\bGEO\b/.test(t))return'GE';if(/Gustavo Afiune/.test(t))return'LI';
+ if(/legisla[cç][aã]o/i.test(t))return'DI';
+ if(/reda[cç][aã]o|an[aá]lise por bancas|discursiv/i.test(t))return'RD';
+ if(/inform[aá]tica|intelig[eê]ncia emocional|plant[aã]o|aulas? magna|conclave|expedi[cç][aã]o|^tutorial|corre[cç][aã]o d[eo] simulado|corre[cç][aã]o simulado|simulado \+ bdi/i.test(t))return'GR';
+ return''};
 window.__matCod=codDe;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H=()=>{if(!S.horas||typeof S.horas!=='object'||Array.isArray(S.horas))S.horas={};return S.horas};
@@ -105,7 +111,11 @@ function matSim(s){const key=s.d+'|'+(s.tipo||'');if(memoSim.has(key))return mem
   if(mo&&typeof Q!=='undefined'){for(const q of Q)if(String(q.ano)===mo[1]&&q.turno===mo[2]){const c=codDe(q.materia);if(c)o[c]=(o[c]||0)+1}}
   else for(const part of t.split(/,\s*/)){const c=codDe(part);if(c)o[c]=1}}
  memoSim.set(key,o);return o}
-function indice(){const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
+function migra(){const h=H();if(h._mig&&h._mig.v>=3)return;let n=0;
+ for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||r.m||!r.n)continue;const c=codDe(r.n);if(c){r.m=c;r.t=Date.now();n++}}
+ h._mig={v:3,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
+ window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}
+function indice(){migra();const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
  for(const h of S.hist||[]){if(!h||!h[0])continue;const d=dstr(h[0]);(I.hist[d]=I.hist[d]||[]).push(h);pr(d)}
  const h=H();for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||!r.d||!CK[r.c])continue;(I.rec[r.d]=I.rec[r.d]||[]).push(r);pr(r.d);if(!r.x&&r.o==='crono'&&r.i&&r.f)I.cr.push([r.i,r.f])}
  for(const s of[].concat(S.sims||[],S.etests||[])){if(s&&s.d){const d=dstr(s.d);(I.sims[d]=I.sims[d]||[]).push(s);pr(d)}}
@@ -150,7 +160,7 @@ function barraMeta(o,m){const esc_=Math.max(m,o.tot)||1,falta=Math.max(0,m-o.tot
  return`<div class="hr-meta-bar" role="img" aria-label="${hm(o.tot)} líquidas de ${fh(meta())} de meta">${seg}</div>`}
 function leg14M(d14,T){const t={};for(const d of d14)for(const c in T[d].M)t[c]=(t[c]||0)+T[d].M[c];
  const L=[...MATS.map(([c,n])=>[c,n]),['','Sem matéria']].filter(([c])=>(t[c]||0)>=30).sort((a,b)=>t[b[0]]-t[a[0]]);
- return L.length?`<ul class="hr-leg hr-leg14">${L.map(([c,n])=>`<li><i style="background:${MC[c]}"></i><span>${n}</span><b>${hm(t[c])}</b><em></em></li>`).join('')}</ul>`:''}
+ return L.length?`<ul class="hr-leg hr-leg14 hr-leg14m">${L.map(([c,n])=>`<li><i style="background:${MC[c]}"></i><span>${n}</span><b>${hm(t[c])}</b></li>`).join('')}</ul>`:''}
 function legenda(o){const grupo=(at,t)=>{const L=CAT.filter(c=>c.at===at&&(o.L[c.k]>=30||o.B[c.k]>=60));if(!L.length)return'';
   return`<li class="hr-lg-h">${t}</li>`+L.map(c=>{const l=o.L[c.k],b=o.B[c.k];
   return`<li><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(l)}</b><em>${b-l>=60?'bruto '+hk(b):''}</em></li>`}).join('')};
@@ -159,7 +169,7 @@ function mini(o){return`<div class="hr-mini"><div><small>Bruto</small><b>${hk(o.
  <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':''}</small></div>
  <div><small>Passivas</small><b>${hk(o.pa)}</b><small>${o.tot>=60?pc(o.pa,o.tot)+' do líquido':''}</small></div></div>`}
 let vis14=ls.get('itinerario_hr_vis')==='mat'?'mat':'tipo';
-const MC={LP:'#2f6fdb',LI:'#e0902a',LF:'#8b5cf6',LE:'#e5484d',HB:'#0f9d7a',HM:'#14a3b8',GE:'#7c9a2d',PI:'#d6409f',EC:'#b45f06',DI:'#5b6578',RD:'#c2410c','':'#9aa4a6'};
+const MC={LP:'#2f6fdb',LI:'#e0902a',LF:'#8b5cf6',LE:'#e5484d',HB:'#0f9d7a',HM:'#14a3b8',GE:'#7c9a2d',PI:'#d6409f',EC:'#b45f06',DI:'#5b6578',RD:'#c2410c',GR:'#7e6bb5','':'#9aa4a6'};
 const itens=o=>vis14==='mat'?[...MATS.map(([c,n])=>({k:c,n,v:o.M[c]||0,b:0})),{k:'',n:'Sem matéria',v:o.M['']||0,b:0}].filter(x=>x.v>=30).map(x=>({k:x.k,n:x.n,v:x.v,b:0,cor:MC[x.k]})):CAT.filter(c=>o.L[c.k]>=30).map(c=>({k:c.k,n:c.n,v:o.L[c.k],b:o.B[c.k],cor:cor(c.k)}));
 window.__hrVis=v=>{vis14=v==='mat'?'mat':'tipo';ls.set('itinerario_hr_vis',vis14);render()};
 function detalhe(d,o){const it=itens(o);
@@ -294,7 +304,7 @@ const st=document.createElement('style');st.textContent=`
 .hr-mini b{font-size:22px;line-height:1.15}
 .hr-leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px}
 .hr-leg li{display:grid;grid-template-columns:10px minmax(0,1fr) 5.2em 6.4em;align-items:center;column-gap:8px;font-size:14px;min-width:0}
-.hr-leg li b{text-align:right}.hr-leg li em{text-align:right}
+.hr-leg.hr-leg14m li{grid-template-columns:10px minmax(0,1fr) auto}.hr-leg li b{text-align:right}.hr-leg li em{text-align:right}
 .hr-leg li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hr-leg li i,.hr-det-l i{flex:none;width:10px;height:10px;border-radius:3px;display:inline-block}
 .hr-leg li b{font-weight:650;white-space:nowrap}.hr-leg li em{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap;min-width:0}
