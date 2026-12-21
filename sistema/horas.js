@@ -148,6 +148,9 @@ const cor=k=>`var(--h-${k})`;
 function barraMeta(o,m){const esc_=Math.max(m,o.tot)||1,falta=Math.max(0,m-o.tot);
  const seg=CAT.filter(c=>o.L[c.k]>=30).map(c=>`<i style="flex-grow:${o.L[c.k]/esc_};background:${cor(c.k)}"></i>`).join('')+(falta>0?`<i class="falta" style="flex-grow:${falta/esc_}"></i>`:'');
  return`<div class="hr-meta-bar" role="img" aria-label="${hm(o.tot)} líquidas de ${fh(meta())} de meta">${seg}</div>`}
+function leg14M(d14,T){const t={};for(const d of d14)for(const c in T[d].M)t[c]=(t[c]||0)+T[d].M[c];
+ const L=[...MATS.map(([c,n])=>[c,n]),['','Sem matéria']].filter(([c])=>(t[c]||0)>=30).sort((a,b)=>t[b[0]]-t[a[0]]);
+ return L.length?`<ul class="hr-leg hr-leg14">${L.map(([c,n])=>`<li><i style="background:${MC[c]}"></i><span>${n}</span><b>${hm(t[c])}</b><em></em></li>`).join('')}</ul>`:''}
 function legenda(o){const grupo=(at,t)=>{const L=CAT.filter(c=>c.at===at&&(o.L[c.k]>=30||o.B[c.k]>=60));if(!L.length)return'';
   return`<li class="hr-lg-h">${t}</li>`+L.map(c=>{const l=o.L[c.k],b=o.B[c.k];
   return`<li><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(l)}</b><em>${b-l>=60?'bruto '+hk(b):''}</em></li>`}).join('')};
@@ -155,8 +158,12 @@ function legenda(o){const grupo=(at,t)=>{const L=CAT.filter(c=>c.at===at&&(o.L[c
 function mini(o){return`<div class="hr-mini"><div><small>Bruto</small><b>${hk(o.totB)}</b><small>${o.totB>=60?'aproveitou '+pc(o.tot,o.totB):''}</small></div>
  <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':''}</small></div>
  <div><small>Passivas</small><b>${hk(o.pa)}</b><small>${o.tot>=60?pc(o.pa,o.tot)+' do líquido':''}</small></div></div>`}
-function detalhe(d,o){const it=CAT.filter(c=>o.L[c.k]>=30);
- return`<b>${rotDia(d)}</b> · ${o.tot>=30?`${hm(o.tot)} líquidas · ${hm(o.totB)} brutas · ${pc(o.at,o.tot)} ativas`:'nada registrado'}${it.length?`<span class="hr-det-l">${it.map(c=>`<span><i style="background:${cor(c.k)}"></i>${c.n} ${hk(o.L[c.k])}${o.B[c.k]-o.L[c.k]>=60?` <em>(bruto ${hk(o.B[c.k])})</em>`:''}</span>`).join('')}</span>`:''}`}
+let vis14=ls.get('itinerario_hr_vis')==='mat'?'mat':'tipo';
+const MC={LP:'#2f6fdb',LI:'#e0902a',LF:'#8b5cf6',LE:'#e5484d',HB:'#0f9d7a',HM:'#14a3b8',GE:'#7c9a2d',PI:'#d6409f',EC:'#b45f06',DI:'#5b6578',RD:'#c2410c','':'#9aa4a6'};
+const itens=o=>vis14==='mat'?[...MATS.map(([c,n])=>({k:c,n,v:o.M[c]||0,b:0})),{k:'',n:'Sem matéria',v:o.M['']||0,b:0}].filter(x=>x.v>=30).map(x=>({k:x.k,n:x.n,v:x.v,b:0,cor:MC[x.k]})):CAT.filter(c=>o.L[c.k]>=30).map(c=>({k:c.k,n:c.n,v:o.L[c.k],b:o.B[c.k],cor:cor(c.k)}));
+window.__hrVis=v=>{vis14=v==='mat'?'mat':'tipo';ls.set('itinerario_hr_vis',vis14);render()};
+function detalhe(d,o){const it=itens(o);
+ return`<b>${rotDia(d)}</b> · ${o.tot>=30?`${hm(o.tot)} líquidas · ${hm(o.totB)} brutas · ${pc(o.at,o.tot)} ativas`:'nada registrado'}${it.length?`<span class="hr-det-l">${it.map(c=>`<span><i style="background:${c.cor}"></i>${c.n} ${hk(c.v)}${c.b-c.v>=60?` <em>(bruto ${hk(c.b)})</em>`:''}</span>`).join('')}</span>`:''}`}
 let GD={};
 window.__hrVer=d=>{const o=GD[d];if(!o)return;const el=document.getElementById('hrDet');if(el)el.innerHTML=detalhe(d,o);
  document.querySelectorAll('.hr-col').forEach(b=>b.classList.toggle('hr-on',b.dataset.d===d));
@@ -164,9 +171,9 @@ window.__hrVer=d=>{const o=GD[d];if(!o)return;const el=document.getElementById('
 function grafico(dias,T){GD={};for(const d of dias)GD[d]=T[d];
  const m=meta()*3600,mx=Math.max(m,...dias.map(d=>T[d].tot)),passo=mx<=5*3600?3600:mx<=10*3600?2*3600:4*3600,topo=Math.ceil(mx*1.1/passo)*passo,y=v=>(v/topo*100).toFixed(2)+'%';
  const ticks=[];for(let v=0;v<=topo;v+=passo)ticks.push(v);
- const cols=dias.map(d=>{const o=T[d],it=CAT.filter(c=>o.L[c.k]>=30);
-  const lab=`${rotDia(d)}: ${o.tot>=30?hm(o.tot)+' líquidas, '+hm(o.totB)+' brutas':'nada registrado'}${it.length?'. '+it.map(c=>`${c.n} ${hm(o.L[c.k])}`).join(', '):''}`;
-  return`<button type="button" class="hr-col${d===hoje()?' hr-on':''}" data-d="${d}" aria-label="${E(lab)}" onclick="__hrVer('${d}')" onmouseenter="__hrVer('${d}')" onfocus="__hrVer('${d}')"><span class="hr-pilha" style="height:${y(o.tot)}">${it.map(c=>`<i style="flex-grow:${o.L[c.k]};background:${cor(c.k)}"></i>`).join('')}</span></button>`}).join('');
+ const cols=dias.map(d=>{const o=T[d],it=itens(o);
+  const lab=`${rotDia(d)}: ${o.tot>=30?hm(o.tot)+' líquidas, '+hm(o.totB)+' brutas':'nada registrado'}${it.length?'. '+it.map(c=>`${c.n} ${hm(c.v)}`).join(', '):''}`;
+  return`<button type="button" class="hr-col${d===hoje()?' hr-on':''}" data-d="${d}" aria-label="${E(lab)}" onclick="__hrVer('${d}')" onmouseenter="__hrVer('${d}')" onfocus="__hrVer('${d}')"><span class="hr-pilha" style="height:${y(o.tot)}">${it.map(c=>`<i style="flex-grow:${c.v};background:${c.cor}"></i>`).join('')}</span></button>`}).join('');
  const xs=dias.map(d=>`<span data-d="${d}" class="${d===hoje()?'hr-on':''}">${+d.slice(8)}</span>`).join('');
  return`<div class="hr-graf" role="group" aria-label="Horas líquidas por dia nos últimos ${dias.length} dias, com a meta de ${fh(meta())}">
   <div class="hr-y" aria-hidden="true">${ticks.map(v=>`<span style="bottom:${y(v)}">${v?Math.round(v/3600)+'h':'0'}</span>`).join('')}</div>
@@ -221,9 +228,9 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
   <div class="card kpi"><small>Média por dia</small><b>${hk(s7/7)}</b><small></small></div>
   <div class="card kpi"><small>Dias na meta</small><b>${naMeta} de 7</b><small>meta ${fh(meta())}</small></div>
   <div class="card kpi"><small>Estudo ativo</small><b>${pc(at7,s7)}</b><small>do líquido</small></div></div>
- <div class="card hr-gcard"><b>Últimos 14 dias</b><div style="height:10px"></div>
+ <div class="card hr-gcard"><div class="hr-topo"><b>Últimos 14 dias</b><div class="chips hr-per" role="group" aria-label="Separar por">${[['tipo','Por tipo'],['mat','Por matéria']].map(([v,t])=>`<button type="button" class="chip${vis14===v?' on':''}" aria-pressed="${vis14===v}" onclick="__hrVis('${v}')">${t}</button>`).join('')}</div></div><div style="height:10px"></div>
   ${grafico(d14,T)}<div class="hr-det" id="hrDet" aria-live="polite"></div>
-  ${CAT.some(k=>t14[k.k]>=30)?`<ul class="hr-leg hr-leg14">${CAT.filter(k=>t14[k.k]>=30).map(k=>`<li><i style="background:${cor(k.k)}"></i><span>${k.n}</span><b>${hm(t14[k.k])}</b><em>${k.at?'ativa':'passiva'}</em></li>`).join('')}</ul>`:''}
+  ${vis14==='mat'?leg14M(d14,T):''}${vis14!=='mat'&&CAT.some(k=>t14[k.k]>=30)?`<ul class="hr-leg hr-leg14">${CAT.filter(k=>t14[k.k]>=30).map(k=>`<li><i style="background:${cor(k.k)}"></i><span>${k.n}</span><b>${hm(t14[k.k])}</b><em>${k.at?'ativa':'passiva'}</em></li>`).join('')}</ul>`:''}
   ${T[melhor].tot>=30?`<p class="sub" style="margin:6px 0 0;font-size:13px">Melhor dia em 30 dias: ${hm(T[melhor].tot)} (${rotDia(melhor).toLowerCase()})</p>`:''}</div>
  ${porMateria(I)}
  <details class="card hr-lanca" id="hrLanca"${lancaAb()?' open':''} ontoggle="__hrLancaAb(this.open)"><summary><b>Lançar tempo à mão</b></summary><div style="height:10px"></div>
