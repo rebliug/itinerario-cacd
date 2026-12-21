@@ -12,11 +12,12 @@ const CAT=[
  {k:'rev',n:'Revisão',ic:'🧠',at:1}];
 const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
 /* matérias do CACD com um código curto e fixo (é o que fica gravado em cada resposta) */
-const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação']];
+const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['LF','Língua Francesa'],['LE','Língua Espanhola'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação']];
 const MN=Object.fromEntries(MATS);
 /* um curso de redação (ex.: Redação Sob Medida, do Gran) que não é de nenhuma matéria da prova conta como Redação */
 const codDe=nome=>{if(!nome)return'';const n=window.__materiaChave?window.__materiaChave(nome):String(nome);const e=MATS.find(x=>x[1]===n);if(e)return e[0];
- return/reda[cç][aã]o/i.test(String(nome).normalize('NFC'))?'RD':''};
+ const t=String(nome).normalize('NFC');if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';
+ return/reda[cç][aã]o/i.test(t)?'RD':''};
 window.__matCod=codDe;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H=()=>{if(!S.horas||typeof S.horas!=='object'||Array.isArray(S.horas))S.horas={};return S.horas};
