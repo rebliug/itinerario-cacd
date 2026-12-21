@@ -32,10 +32,10 @@ window.__ytVer=i=>{const v=LV[i];if(!v)return;const id=vid(v.u);__ytFecha();cons
  const o=document.createElement('div');o.id='ytPlayer';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',v.t);
  o.innerHTML=`<div class="yt-box"><div class="yt-hd"><b>${esc(v.t)}</b><button class="b" type="button" onclick="__ytFecha()">✕ Fechar</button></div>
  <div class="yt-v">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
- <div class="yt-ft">${v.k?`<label><input type="checkbox" ${vistaK(v.k)?'checked':''} onchange="__ytMarca('${cod(v.k)}',this.checked)"> marcar como vista</label>`:'<span></span>'}${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">📺 Imagem em imagem</button>':''}<a href="${esc(v.u)}" target="_blank" rel="noopener">O vídeo não abriu aqui? Abrir no YouTube</a></div></div>`;
+ <div class="yt-ft">${v.k?`<label><input type="checkbox" ${vistaK(v.k)?'checked':''} onchange="__ytMarca('${cod(v.k)}',this.checked,this)"> marcar como vista</label>`:'<span></span>'}${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">📺 Imagem em imagem</button>':''}<a href="${esc(v.u)}" target="_blank" rel="noopener">O vídeo não abriu aqui? Abrir no YouTube</a></div></div>`;
  o.onclick=e=>{if(e.target===o)__ytFecha()};document.body.appendChild(o);document.body.classList.add('yt-on');const fr=o.querySelector('iframe');if(fr&&window.__ytOuvir)__ytOuvir(fr);o.querySelector('.yt-hd button').focus()};
 const busca=(ph)=>`<div class="bar" style="margin-top:8px"><input id="aq" placeholder="${ph}" value="${esc(AQ)}" oninput="AQ=this.value;window.__aulasFiltra&&__aulasFiltra()" style="width:280px;max-width:100%"></div>`;
-const vista=k=>`<td style="white-space:nowrap"><label><input type="checkbox" ${vistaK(k)?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked)"> vista</label></td>`;
+const vista=k=>`<td style="white-space:nowrap"><label><input type="checkbox" ${vistaK(k)?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label></td>`;
 const SEP='\n',chaves=k=>String(k).split(SEP).filter(Boolean),vistaK=k=>chaves(k).some(x=>S.aulaOk[x]);
 const oculta=k=>{try{return chaves(k).some(x=>S.aulaNao&&S.aulaNao[x])}catch(e){return false}};
 let SHOWO=false,AV=null,LADO=false;try{LADO=localStorage.getItem('sala_lado')==='0'}catch(e){}
@@ -50,9 +50,9 @@ window.__salaIr=(ci,ai)=>{AC=ci;AV=ai;AQ='';if(page!=='aulas')go('aulas');else r
 window.__salaVai=i=>{AV=i;render();window.scrollTo(0,0)};
 window.__salaLado=()=>{LADO=!LADO;try{localStorage.setItem('sala_lado',LADO?'0':'1')}catch(e){}const sl=document.querySelector('.sala'),tg=document.getElementById('salaTg');if(sl)sl.classList.toggle('fechada',LADO);if(tg)tg.setAttribute('aria-expanded',LADO?'false':'true')};
 window.__salaSai=()=>{window.__ytFecha&&__ytFecha();AV=null;render()};
-window.__salaMarca=(k,i,v)=>{for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaOk[x]=true;else delete S.aulaOk[x]}save();const b=document.getElementById('si'+i);if(b){b.classList.toggle('vista',v);const n=b.querySelector('.n');if(n){const a=(window.AULAS_INST||[])[AC];n.textContent=v?'✓':(a&&a.aulas[i]?a.aulas[i].n:'')}}};
+window.__salaMarca=(k,i,v,el)=>{if(!window.__okMarca(v,el))return;for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaOk[x]=true;else delete S.aulaOk[x]}save();const b=document.getElementById('si'+i);if(b){b.classList.toggle('vista',v);const n=b.querySelector('.n');if(n){const a=(window.AULAS_INST||[])[AC];n.textContent=v?'✓':(a&&a.aulas[i]?a.aulas[i].n:'')}}};
 window.__aulaOculta=oculta;
-window.__ytMarca=(k,v)=>{for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaOk[x]=true;else delete S.aulaOk[x]}save();render()};
+window.__ytMarca=(k,v,el)=>{if(!window.__okMarca(v,el))return;for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaOk[x]=true;else delete S.aulaOk[x]}save();render()};
 let MAPA=null;const mapa=()=>{if(MAPA)return MAPA;MAPA={};const Y=window.YT||{};for(const f in Y){const id=vid(Y[f]);if(id)(MAPA[id]=MAPA[id]||[]).push(f)}return MAPA};
 const kaula=u=>{const id=vid(u);return['yt:'+id,...(mapa()[id]||[])].join(SEP)};
 /* para as Horas de estudo: o vídeo pertence a qual curso, qual é o número e o título da aula */
@@ -68,7 +68,7 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
  const linha=(n,tt,u,k,sl)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
   const v=vistaK(k),r=vt(k);
   return`<div class="aula${v?' vista':''}${oculta(k)?' oculta':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${esc(tt)}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
-  <span class="aula-a">${sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
+  <span class="aula-a">${sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
  if(AC==='canal'){
   app.innerHTML=`<div class="bar"><button class="b" onclick="AC=null;AQ='';render()">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
   ${liga(()=>CN.filter(x=>x.t.toLowerCase().includes(qq())).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
@@ -80,7 +80,7 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
   <div class="sala${LADO?' fechada':''}"><div class="sala-main">
    <div class="sala-v">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
    <h1 class="aulas-h sala-t">Aula ${a.n} · ${esc(a.t)}</h1>
-   <div class="sala-bar"><label class="aula-v"><input type="checkbox" id="salaCk" ${vistaK(k)?'checked':''} onchange="__salaMarca('${cod(k)}',${AV},this.checked)"> marcar como vista</label>
+   <div class="sala-bar"><label class="aula-v"><input type="checkbox" id="salaCk" ${vistaK(k)?'checked':''} onchange="__salaMarca('${cod(k)}',${AV},this.checked,this)"> marcar como vista</label>
     <span>${ant?`<button class="b" type="button" onclick="__salaVai(${ant.i})">‹ Anterior</button>`:''}${prox?`<button class="b p" type="button" onclick="__salaVai(${prox.i})">Próxima ›</button>`:''}</span>
     ${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">📺 Imagem em imagem</button>':''}<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a></div>
    <div class="card sala-mat" id="salaMat"><h2>Materiais complementares</h2><p class="sub">⏳ Carregando…</p></div>

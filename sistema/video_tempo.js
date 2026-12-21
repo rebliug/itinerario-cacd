@@ -34,7 +34,7 @@ window.__vtSet=(k,t,d,lento,o)=>{try{o=o||{};if(!S.vt)S.vt={};t=Math.floor(t||0)
  const s=ses[k];if(s){const ult=r.l[r.l.length-1];const it={i:s.i,de:s.de,ate:t,dev:(navigator.userAgent.match(/Android|iPhone|iPad|Windows|Mac/)||['?'])[0]};
   if(ult&&ult.i===s.i)r.l[r.l.length-1]=it;else r.l.push(it)}
  if(fim)r.ok=1;
- for(const x of ks(k))S.vt[x]=r;if(fim&&S.aulaOk)for(const x of ks(k))S.aulaOk[x]=true;
+ for(const x of ks(k))S.vt[x]=r;if(fim&&S.aulaOk&&!navigator.webdriver)for(const x of ks(k))S.aulaOk[x]=true;
  grava(lento&&!fim)}catch(e){}};
 /* durante o vídeo: grava a cada 5 s; ao pausar, fechar ou sair: na hora */
 const ult={};
