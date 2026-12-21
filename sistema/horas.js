@@ -87,7 +87,7 @@ const PV={},PT={};let ult=Date.now(),ultGrava=Date.now();
 function grava(){const h=H(),dia=hoje(),ag=Date.now();let mud=false;
  for(const k in PV){const p=PV[k];if(p.liq<1&&p.bru<1)continue;const key='av_'+dia+'_'+hs(k)+'_'+DEV;let r=h[key];
   if(!r||r.x)r=h[key]={d:dia,c:'aula',o:'auto',s:0,b:0,l:0};
-  if(p.info){if(p.info.m)r.m=p.info.m;if(p.info.n)r.n=p.info.n}if(p.dur>0)r.dur=Math.round(p.dur);
+  if(p.info){if(p.info.m)r.m=p.info.m;if(p.info.n)r.n=p.info.n}if(!r.m)r.m='GR';if(p.dur>0)r.dur=Math.round(p.dur);
   r.b=Math.round((+r.b||0)+p.bru);r.l=Math.round((+r.l||0)+p.liq);r.s=r.dur?Math.min(r.l,r.dur):r.l;r.t=ag;p.liq=0;p.bru=0;mud=true}
  for(const c in PT){const p=PT[c];if(p.liq<1&&p.bru<1)continue;const key='tl_'+dia+'_'+c+'_'+DEV;let r=h[key];
   if(!r||r.x)r=h[key]={d:dia,c,o:'tela',s:0,b:0};r.b=Math.round((+r.b||0)+p.bru);r.s=Math.round((+r.s||0)+p.liq);r.t=ag;p.liq=0;p.bru=0;mud=true}
@@ -111,9 +111,13 @@ function matSim(s){const key=s.d+'|'+(s.tipo||'');if(memoSim.has(key))return mem
   if(mo&&typeof Q!=='undefined'){for(const q of Q)if(String(q.ano)===mo[1]&&q.turno===mo[2]){const c=codDe(q.materia);if(c)o[c]=(o[c]||0)+1}}
   else for(const part of t.split(/,\s*/)){const c=codDe(part);if(c)o[c]=1}}
  memoSim.set(key,o);return o}
-function migra(){const h=H();if(h._mig&&h._mig.v>=3)return;let n=0;
+function migra(){const h=H();if(h._mig&&h._mig.v>=4)return;let n=0;
  for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||r.m||!r.n)continue;const c=codDe(r.n);if(c){r.m=c;r.t=Date.now();n++}}
- h._mig={v:3,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
+ /* aula sem matéria identificável: fica na matéria da aula mais próxima do mesmo dia, ou em "Geral e outras" */
+ for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||r.m||r.c!=='aula'||r.x)continue;let b=null,bd=1e18;
+  for(const j in h){if(j===k||j[0]==='_')continue;const q=h[j];if(q&&typeof q==='object'&&q.d===r.d&&q.c==='aula'&&q.m&&!q.x){const dd=Math.abs((q.i||q.t||0)-(r.i||r.t||0));if(dd<bd){bd=dd;b=q.m}}}
+  r.m=b||'GR';r.t=Date.now();n++}
+ h._mig={v:4,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
  window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}
 function indice(){migra();const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
  for(const h of S.hist||[]){if(!h||!h[0])continue;const d=dstr(h[0]);(I.hist[d]=I.hist[d]||[]).push(h);pr(d)}
