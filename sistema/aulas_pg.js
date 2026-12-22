@@ -54,7 +54,9 @@ window.__salaMarca=(k,i,v,el)=>{if(!window.__okMarca(v,el))return;for(const x of
 window.__aulaOculta=oculta;
 window.__ytMarca=(k,v,el)=>{if(!window.__okMarca(v,el))return;for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaOk[x]=true;else delete S.aulaOk[x]}save();render()};
 let MAPA=null;const mapa=()=>{if(MAPA)return MAPA;MAPA={};const Y=window.YT||{};for(const f in Y){const id=vid(Y[f]);if(id)(MAPA[id]=MAPA[id]||[]).push(f)}return MAPA};
-const kaula=u=>{const id=vid(u);return['yt:'+id,...(mapa()[id]||[])].join(SEP)};
+/* aula que abre no site do Gran (sem cópia no YouTube): chave própria, para a marca de vista */
+const gid=u=>{const m=/^https:\/\/www\.grancursosonline\.com\.br\/aluno\/.*\/v\/([^\/?#]+)$/.exec(String(u||''));if(!m)return'';try{return decodeURIComponent(m[1])}catch(e){return m[1]}};
+const kaula=u=>{const id=vid(u),g=id?'':gid(u);if(g)return'gran:'+g;return['yt:'+id,...(mapa()[id]||[])].join(SEP)};
 /* para as Horas de estudo: o vídeo pertence a qual curso, qual é o número e o título da aula */
 let MI=null,MIn=-1;window.__aulaInfo=k=>{const id=(String(k||'').match(/yt:([\w-]{11})/)||[])[1];if(!id)return null;const AI=window.AULAS_INST||[];
  if(!MI||MIn!==AI.length){MI={};MIn=AI.length;for(const c of AI)for(const a of c.aulas||[]){if(!a.u)continue;const v=vid(a.u);if(v&&!MI[v])MI[v]={curso:c.nome,n:a.n,t:a.t}}}
@@ -65,17 +67,18 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
  const liga=f=>{window.__aulasFiltra=()=>{const el=document.getElementById('aulasLista');if(el)el.innerHTML=f()};return`<div class="aulas-lista" id="aulasLista">${f()}</div>`};
  const vt=k=>window.__vtGet?window.__vtGet(k):null,hm=window.__vtHm||(x=>x);
  const prog=(f,t)=>`<div class="aulas-prog"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${f}"><i style="width:${t?Math.round(f/t*100):0}%"></i></div><span>${f}/${t} vistas</span></div>`;
+ const botGran=u=>`<a class="b p" href="${esc(u)}" target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none" title="Abre no site do Gran, com a sua conta">▶️ Assistir no Gran</a>`;
  const linha=(n,tt,u,k,sl)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
   const v=vistaK(k),r=vt(k);
   return`<div class="aula${v?' vista':''}${oculta(k)?' oculta':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${esc(tt)}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
-  <span class="aula-a">${sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
+  <span class="aula-a">${!vid(u)&&gid(u)?botGran(u):sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
  if(AC==='canal'){
   app.innerHTML=`<div class="bar"><button class="b" onclick="AC=null;AV=null;AQ='';render()">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
   ${liga(()=>CN.filter(x=>x.t.toLowerCase().includes(qq())).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
 
- if(AC!==null&&AI[AC]&&AV!==null&&AI[AC].aulas[AV]&&AI[AC].aulas[AV].u){const c=AI[AC],a=c.aulas[AV],k=kaula(a.u),id=vid(a.u),vr=vt(k);
+ if(AC!==null&&AI[AC]&&AV!==null&&AI[AC].aulas[AV]&&vid(AI[AC].aulas[AV].u||'')){const c=AI[AC],a=c.aulas[AV],k=kaula(a.u),id=vid(a.u),vr=vt(k);
   window.__ytFecha&&__ytFecha();window.__ytAtual={k,t:vr?vr.t:0,d:vr?vr.d:0};window.__salaOn=true;
-  const com=c.aulas.map((x,i)=>x.u?{x,i}:null).filter(Boolean),pos=com.findIndex(o=>o.i===AV),ant=com[pos-1],prox=com[pos+1],nv=com.filter(o=>vistaK(kaula(o.x.u))).length;
+  const com=c.aulas.map((x,i)=>vid(x.u||'')?{x,i}:null).filter(Boolean),pos=com.findIndex(o=>o.i===AV),ant=com[pos-1],prox=com[pos+1],nv=com.filter(o=>vistaK(kaula(o.x.u))).length;
   app.innerHTML=`<div class="bar"><button class="b" type="button" onclick="__salaSai()">‹ ${esc(rotulo(c))}</button><button class="b sala-tg" type="button" id="salaTg" onclick="__salaLado()" title="Mostrar ou esconder a lista de aulas" aria-label="Mostrar ou esconder a lista de aulas" aria-expanded="${LADO?'false':'true'}">☰</button></div>
   <div class="sala${LADO?' fechada':''}"><div class="sala-main">
    <div class="sala-v">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
@@ -84,7 +87,7 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
     <span>${ant?`<button class="b" type="button" onclick="__salaVai(${ant.i})">‹ Anterior</button>`:''}${prox?`<button class="b p" type="button" onclick="__salaVai(${prox.i})">Próxima ›</button>`:''}</span>
     ${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">📺 Imagem em imagem</button>':''}<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a></div>
    <div class="card sala-mat" id="salaMat"><h2>Materiais complementares</h2><p class="sub">⏳ Carregando…</p></div>
-  </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${c.aulas.map((x,i)=>{if(!x.u)return`<div class="sala-it fora"><span class="n">${x.n}</span><span class="t">${esc(x.t)}<small>Só no site do curso</small></span></div>`;
+  </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${c.aulas.map((x,i)=>{if(!vid(x.u||''))return`<div class="sala-it fora"><span class="n">${x.n}</span><span class="t">${esc(x.t)}<small>Só no site do curso</small></span></div>`;
     const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${esc(x.t)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('')}</div></div></div>`;
   const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
@@ -109,7 +112,7 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
  const blocoCont=cont.length?`<h2>Continuar</h2><div class="aulas-cont">${cont.slice(0,3).map(x=>`<div class="card aula-cont"><span class="sub">${esc(rotulo(x.c))}</span><b>Aula ${x.a.n} · ${esc(x.a.t)}</b>
   <div class="meter"><i style="width:${x.r.d?Math.min(100,Math.round(x.r.t/x.r.d*100)):0}%"></i></div>${botSala(AI.indexOf(x.c),x.c.aulas.indexOf(x.a),x.k)}</div>`).join('')}</div>`:'';
  const cartao=i=>{const c=AI[i],com=c.aulas.filter(a=>a.u&&!oculta(kaula(a.u))),f=com.filter(a=>vistaK(kaula(a.u))).length,sem=c.aulas.filter(a=>!a.u).length;
-  return`<button type="button" class="card aulas-curso" onclick="AC=${i};AV=null;AQ='';render()"><b>${esc(nomeC(c))}</b><span class="sub">${pl(com.length,'vídeo','vídeos')}${sem?` · ${sem} só no site do curso`:''}</span>${prog(f,com.length)}</button>`};
+  return`<button type="button" class="card aulas-curso" onclick="AC=${i};AV=null;AQ='';render()"><b>${esc(nomeC(c))}</b><span class="sub">${pl(com.length,'vídeo','vídeos')}${com.some(a=>!vid(a.u))?' · abre no site do Gran':''}${sem?` · ${sem} só no site do curso`:''}</span>${prog(f,com.length)}</button>`};
  const grupo=(cls,tit,info,itens)=>`<section class="aulas-grupo ${cls}"><div class="aulas-grupo-h"><h2>${tit}</h2><span class="sub">${info}</span></div><div class="aulas-cursos">${itens}</div></section>`;
  app.innerHTML=`<h1>Minhas aulas</h1>${abas}${blocoCont}
  ${E==='inst'?grupo('aulas-inst','Instituto Diplomacia',`${pl(ins.length,'curso','cursos')} · ${pl(tI,'vídeo','vídeos')}`,ins.map(cartao).join('')+`<button type="button" class="card aulas-curso" onclick="AC='canal';AV=null;AQ='';render()"><b>Canal do Instituto Diplomacia</b><span class="sub">${CN.length} vídeos públicos</span></button>`)

@@ -56,7 +56,7 @@ window.__fraca=function(){
   if(/matem/.test(mm))soma(EC,'ssol',ok,.3,0);else if(/histor/.test(mm))for(const[m,k]of soHist(x.t||''))soma(m,'ssol',ok,k,0);
   else{const k=chave(x.m);if(k)soma(k,'ssol',ok,1,0)}}
  /* aulas assistidas de cada matéria */
- const V={};for(const c of(window.AULAS_INST||[])){const k=chave(c.nome);if(!k||!M[k])continue;const v=V[k]||(V[k]={f:0,t:0});
+ const V={};for(const c of(window.AULAS_INST||[])){if(/\bSLMB\b/.test(c.nome))continue; /* outro concurso: não entra no foco do CACD */ const k=chave(c.nome);if(!k||!M[k])continue;const v=V[k]||(V[k]={f:0,t:0});
   for(const a of c.aulas){if(!a.u)continue;v.t++;if(window.__aulaVista&&window.__aulaVista(a.u))v.f++}}
  /* peso de cada matéria na prova do CACD (pela quantidade de itens no banco oficial) */
  const nQ={};for(const q of Q)nQ[q.materia]=(nQ[q.materia]||0)+1;const totQ=Q.length||1,maxS=Math.max(...MAT.map(m=>(nQ[m]||0)/totQ));
