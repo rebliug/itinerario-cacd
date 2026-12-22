@@ -2,7 +2,7 @@
    Só links: o vídeo toca no player do YouTube e o áudio vem do endereço oficial de cada podcast.
    O tempo daqui é contado à parte (S.leve) e não entra na meta de estudo. */
 (function(){
-const E=s=>esc(String(s==null?'':s)),V='202612221900';
+const E=s=>esc(String(s==null?'':s)),V='202612221910';
 const MT={HB:'História do Brasil',HM:'História Mundial',GE:'Geografia',PI:'Política Internacional',EC:'Economia',DI:'Direito',LP:'Português',LI:'Inglês',LE:'Espanhol',CU:'Ciência e cultura'};
 const DEV=(()=>{try{return localStorage.getItem('itinerario_dev')||'x'}catch(e){return 'x'}})();
 const lento=()=>{window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}};
