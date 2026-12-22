@@ -3,6 +3,19 @@
 const PK='itinerario_priv',ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
 const norm=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 window.__privOk=false;let carregando=null,ruim='';
+/* links novos das aulas em tempo real: o PC publica sistema/links.dat e o site confere sozinho */
+let chaveLinks='',ultimo='',lendo=false;
+async function atualiza(){if(!chaveLinks||lendo||!window.__privOk||document.hidden)return;lendo=true;
+ try{const r=await fetch('sistema/links.dat?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const b=new Uint8Array(await r.arrayBuffer());
+  const marca=b.length+':'+String(b.slice(4,16));if(marca===ultimo||String.fromCharCode(...b.slice(0,4))!=='ICL1')return;
+  const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chaveLinks),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+  const L=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(4,16)},k,b.slice(16))));ultimo=marca;
+  let n=0;for(const c of window.AULAS_INST||[])for(const a of c.aulas||[]){const m=/^https:\/\/www\.grancursosonline\.com\.br\/aluno\/.*\/v\/([^\/?#]+)$/.exec(a.u||'');if(!m)continue;const g=decodeURIComponent(m[1]);if(/^https:\/\/youtu\.be\/[\w-]{11}$/.test(L[g]||'')){a.g=g;a.u=L[g];n++}}
+  if(!n)return;window.__aulasZera&&__aulasZera();
+  /* não redesenha em cima de um vídeo tocando nem de quem está digitando */
+  const f=document.activeElement;if((page==='aulas'||page==='inicio')&&!document.querySelector('#salaFr,#ytPlayer')&&!(f&&f.tagName==='INPUT'&&f.type!=='checkbox')){const y=scrollY;render();scrollTo(0,y)}
+ }catch(e){}finally{lendo=false}}
+window.__linksAtualiza=atualiza;setInterval(atualiza,60000);document.addEventListener('visibilitychange',atualiza);
 async function abre(senha){const r=await fetch('sistema/privado.dat',{cache:'no-cache'});if(!r.ok)throw new Error('arquivo');
  const b=new Uint8Array(await r.arrayBuffer());if(String.fromCharCode(...b.slice(0,4))!=='ICP1')throw new Error('formato');
  const salt=b.slice(4,20),iv=b.slice(20,32),ct=b.slice(32);
@@ -10,7 +23,7 @@ async function abre(senha){const r=await fetch('sistema/privado.dat',{cache:'no-
  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
  let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct)}catch(e){const er=new Error('senha');er.senha=true;throw er}
  const txt=await new Response(new Response(pt).body.pipeThrough(new DecompressionStream('gzip'))).text();const o=JSON.parse(txt);
- window.SSOL=o.ssol||[];window.INST=o.inst||{};window.__instRecarrega&&window.__instRecarrega();window.YT=o.yt||{};window.YT_EXTRA=o.ytx||{};window.AULAS_INST=o.ai||[];window.YT_CANAL=o.canal||[];window.AGENDA_INST=o.ag||null;window.__privOk=true;
+ window.SSOL=o.ssol||[];window.INST=o.inst||{};window.__instRecarrega&&window.__instRecarrega();window.YT=o.yt||{};window.YT_EXTRA=o.ytx||{};window.AULAS_INST=o.ai||[];window.YT_CANAL=o.canal||[];window.AGENDA_INST=o.ag||null;window.__privOk=true;chaveLinks=o.lk||'';ultimo='';setTimeout(atualiza,300);
  window.__ssolRecarrega&&window.__ssolRecarrega()}
 const X=window.EXTRA=window.EXTRA||{},orig={ssol:X.ssol,aulas:X.aulas,inst:X.inst,aovivo:X.aovivo,materiais:X.materiais},TIT={ssol:'Simulado Solidário',aulas:'Minhas aulas',inst:'Questões do Instituto',aovivo:'Aulas ao vivo',materiais:'Materiais em PDF'};
 function tranca(k){app.innerHTML=`<h1>${TIT[k]}</h1><div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:10px">
