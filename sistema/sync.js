@@ -20,7 +20,15 @@ const st=t=>{bd.textContent=t;bd.title=t;bd.dataset.ic=String(t).split(' ')[0]};
 /* GitHub */
 async function api(p,o={}){const hd={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok};if(o.body)hd['Content-Type']='application/json';Object.assign(hd,o.headers||{});
  const r=await fetch(API+p,{method:o.method||'GET',headers:hd,body:o.body,cache:'no-store',keepalive:!!o.keepalive});
- if(r.status===304)return r;if(!r.ok){const e=new Error('GitHub '+r.status);e.code=r.status;throw e}return r}
+ if(r.status===304)return r;if(!r.ok){const e=new Error('GitHub '+r.status);e.code=r.status;if(r.headers.get('x-ratelimit-remaining')==='0')e.volta=(+r.headers.get('x-ratelimit-reset')||0)*1000;throw e}return r}
+/* o GitHub aceita só cerca de 100 gravações de gist por hora, somando todas as abas e aparelhos:
+   conta as deste navegador e espaça quando está perto; se passou, espera a hora que o GitHub informou */
+const GV='itinerario_gh_grav',PZ='itinerario_gh_pausa';
+const gravs=()=>{try{const h=Date.now()-36e5;return JSON.parse(ls.get(GV)||'[]').filter(t=>t>h)}catch(e){return []}};
+const contaGrav=()=>ls.set(GV,JSON.stringify([...gravs(),Date.now()]));
+const pausa=()=>{const t=+ls.get(PZ)||0;return t>Date.now()&&t<Date.now()+39e5?t:0};
+const intervalo=()=>{const n=gravs().length,m=rapido?20000:120000;return n>=50?Math.max(m,300000):n>=30?Math.max(m,150000):m};
+const stPausa=()=>st('⏸️ Salvo neste aparelho; sobe às '+new Date(pausa()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}));
 
 /* compacta o progresso para gastar menos internet */
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
@@ -68,7 +76,7 @@ function recebe(r){const rt=vs(r.t);if(vistos.has(rt))return false;vistos.add(rt
  /* os dois aparelhos mudaram coisas: junta tudo, sem apagar nada */
  const m=junta(copia(),r.o);m.vt=juntaVT(S.vt,r.o.vt);fixaBase(rt);aplica(m,Date.now());pendente=true;rapido=true;st('✏️ Juntando com outro aparelho');return true}
 
-async function envia(keep){if(!tok||!gid||parado)return;if(ocupado){denovo=true;return}ocupado=true;clearTimeout(tm);tm=null;tmAt=0;st('⏳ Salvando…');
+async function envia(keep){if(!tok||!gid||parado)return;if(pausa()){stPausa();if(!keep)agenda();return}if(ocupado){denovo=true;return}ocupado=true;clearTimeout(tm);tm=null;tmAt=0;st('⏳ Salvando…');
  try{let c,t0;
   if(keep){t0=S._t;c=pacoteJa();if(c.length>400000){keep=false;c=null}}
   /* antes de gravar, confere se outro aparelho mudou algo, para não apagar o que ele fez */
@@ -77,17 +85,18 @@ async function envia(keep){if(!tok||!gid||parado)return;if(ocupado){denovo=true;
    t0=S._t;c=await pacote();
    if(Date.now()-lido<8000||i>=2)break}
   const resp=await api('/gists/'+gid,{method:'PATCH',body:JSON.stringify({files:{[ARQ]:{content:c}}}),keepalive:!!keep&&c.length<60000});
-  fixaBase(t0);try{const et=resp.headers.get('ETag');if(et)etag=et}catch(e){}
+  contaGrav();fixaBase(t0);try{const et=resp.headers.get('ETag');if(et)etag=et}catch(e){}
   ultEnvio=ultSync=Date.now();if(S._t===t0){pendente=false;rapido=false}st(pendente?'✏️ Salvando em instantes':'☁️ Salvo online')}
  catch(e){falhou(e)}
  finally{ocupado=false;if(denovo||pendente){denovo=false;if(pendente)agenda()}}}
-/* resposta de questão sobe em até 10 s; o minuto do vídeo, a cada 30 s (e na hora em que você pausa, fecha ou sai) */
-function agenda(){const espera=Math.max(2000,(rapido?10000:30000)-(Date.now()-ultEnvio)),at=Date.now()+espera;
+/* resposta de questão sobe em até 20 s; o minuto do vídeo, a cada 2 min (e na hora em que você fecha ou sai) */
+function agenda(){const pz=pausa(),espera=pz?pz-Date.now()+5000:Math.max(2000,intervalo()-(Date.now()-ultEnvio)),at=Date.now()+espera;
  if(tm&&tmAt&&tmAt<=at)return;clearTimeout(tm);tmAt=at;tm=setTimeout(()=>{tm=null;tmAt=0;envia()},espera)}
 
 function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Chave do GitHub recusada: toque aqui')}
  else if(e&&e.code===403&&!pronto){parado=true;st('⚠️ A chave não tem permissão de gist: toque aqui')}
  else if(e&&e.code===404){gid='';ls.set(GK,'');st('⚠️ Progresso online não encontrado: toque aqui');parado=true}
+ else if(e&&e.volta>Date.now()){ls.set(PZ,String(e.volta));stPausa()}
  else if(e&&(e.code===403||e.code===429)){ultEnvio=Date.now()+60000;st('⚠️ GitHub pediu uma pausa: tento de novo depois')}
  else{ultEnvio=Date.now()+15000;st('⚠️ Sem internet: salvo só neste aparelho')}}
 
@@ -95,7 +104,7 @@ function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Chave do GitHub re
 async function sincroniza(){if(!tok||!gid||parado||ocupado||!pronto||decidindo)return;
  try{const r=await le(true);ultSync=Date.now();
   if(!r){envia();return}
-  if(r==='igual'||vistos.has(vs(r.t))){if(pendente){if(!tm)agenda()}else st('☁️ Salvo online');return}
+  if(r==='igual'||vistos.has(vs(r.t))){if(pendente){if(!tm)agenda();if(pausa())stPausa()}else st('☁️ Salvo online');return}
   if(recebe(r))envia()}
  catch(e){falhou(e)}}
 window.__ghAgora=sincroniza;
