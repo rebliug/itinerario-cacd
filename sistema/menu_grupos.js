@@ -1,0 +1,49 @@
+/* Menu unificado: páginas do mesmo assunto viram um item só no menu, com abas no alto da página.
+   Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
+(function(){
+const GR=[
+ {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['deslizar','Modo deslizar'],['erros','Meus erros'],['salvas','Salvas']]},
+ {t:'Simulados e redação',ic:'✍️',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
+ {t:'Agenda e listas',ic:'🗓️',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
+ {t:'Desempenho',ic:'📈',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
+ {t:'Aulas',ic:'🎬',p:[['aulas','Minhas aulas'],['aovivo','Ao vivo']]},
+ {t:'Documentos e PDFs',ic:'📄',p:[['materiais','Materiais em PDF'],['documentos','Documentos'],['provas','Provas e editais']]}];
+const st=document.createElement('style');st.textContent=`aside button[hidden],aside .grp[hidden]{display:none}
+aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650;box-shadow:inset 3px 0 0 var(--ipe)}
+.sub-abas{display:flex;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.sub-abas::-webkit-scrollbar{display:none}
+.sub-abas button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:8px 12px;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;color:var(--mut);font:600 15px/1.2 var(--ui);cursor:pointer;white-space:nowrap}
+.sub-abas button:hover{color:var(--ink);background:var(--hov)}
+.sub-abas button[aria-current]{color:var(--acc);border-bottom-color:var(--acc)}
+.sub-abas button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.sub-abas i{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--ipe);color:#2a1f00}
+.sub-abas ~ #dzAtalho,.sub-abas ~ * #dzAtalho{display:none}
+@media(max-width:760px){.sub-abas{margin:0 -14px 14px;padding:0 8px}}`;document.head.appendChild(st);
+const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
+let TEM={},NUM={};
+function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};
+ sd.querySelectorAll('button').forEach(b=>{const k=idDe(b);if(!k||b.closest('.logo'))return;TEM[k]=b;const n=b.querySelector('.badge');if(n)NUM[k]=n.textContent});
+ for(const g of GR){const L=g.p.filter(([k])=>TEM[k]);if(L.length<2)continue;const cab=TEM[L[0][0]];
+  L.slice(1).forEach(([k])=>{TEM[k].hidden=true});
+  const soma=L.reduce((s,[k])=>s+(+NUM[k]||0),0);
+  cab.innerHTML=`<span class="ic">${g.ic}</span>${g.t}${soma?`<span class="badge">${soma}</span>`:''}`;
+  if(L.some(([k])=>k===page)){cab.classList.add('on-grupo');cab.setAttribute('aria-current','page')}}
+ /* título de seção que ficou sem nenhum item visível */
+ sd.querySelectorAll('.grp').forEach(h=>{let v=false;for(let e=h.nextElementSibling;e&&e.tagName==='BUTTON';e=e.nextElementSibling)if(!e.hidden)v=true;h.hidden=!v})}
+/* dentro de um simulado, de uma rodada, de um curso ou de um documento aberto as abas saem da frente */
+function ocupado(){try{if(page==='simulado')return !!(SIM&&!SIM.fim&&document.getElementById('tm'));
+ if(page==='deslizar')return !document.querySelector('#app .dz-ini');
+ if(page==='aulas')return AC!==null;
+ if(page==='documentos'){const h=document.querySelector('#app h1');return !h||h.textContent.trim()!=='Documentos'}}catch(e){}return false}
+function abas(){const app=document.getElementById('app'),at=app.querySelector(':scope > .sub-abas'),g=GR.find(g=>g.p.some(([k])=>k===page)),L=g?g.p.filter(([k])=>TEM[k]):[];
+ if(L.length<2||ocupado()){if(at)at.remove();return}
+ if(at&&at.dataset.p===page&&at===app.firstElementChild)return;if(at)at.remove();
+ const n=document.createElement('nav');n.className='sub-abas';n.dataset.p=page;n.setAttribute('aria-label',g.t);
+ n.innerHTML=L.map(([k,t])=>`<button type="button" data-k="${k}"${k===page?' aria-current="page"':''}>${t}${NUM[k]?`<i>${NUM[k]}</i>`:''}</button>`).join('');
+ n.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==page)go(b.dataset.k)};
+ app.prepend(n);const c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-n.clientWidth/2+c.offsetWidth/2)}
+const s0=window.side;window.side=function(){const r=s0.apply(this,arguments);try{agrupa()}catch(e){console.error(e)}return r};
+/* várias telas redesenham a página por conta própria: as abas voltam sozinhas */
+new MutationObserver(()=>{try{abas()}catch(e){}}).observe(document.getElementById('app'),{childList:true});
+try{side();abas()}catch(e){console.error(e)}
+})();

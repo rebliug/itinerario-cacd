@@ -84,11 +84,10 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['salvas','⭐','Questões salvas'],['flash','🧠','Flashcards'],['discursivas','✍️','Redação e discursivas']]],
- ['Prática',[['simulado','⏱️','Simulados'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros']]],
+const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros'],['salvas','⭐','Questões salvas'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
  ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
- ['Acervo',[['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['provas','📄','Provas e editais'],['documentos','📜','Documentos'],['materiais','📚','Materiais em PDF'],['backup','💾','Backup do progresso']]]];
+ ['Ajustes',[['backup','💾','Backup do progresso']]]];
 let page='inicio',F={ano:'',mat:'',turno:'',st:'',busca:'',pg:0};
 function side(){const nE=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false).length,nF=fcDue().length;
  document.getElementById('side').innerHTML=`<div class="logo">Itinerário <i>CACD</i></div>`+MENU.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(([k,ic,t])=>`<button class="${k==page?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span>${t}${k=='erros'&&nE?`<span class="badge">${nE}</span>`:''}${k=='flash'&&nF?`<span class="badge">${nF}</span>`:''}</button>`).join('')).join('')}
@@ -506,6 +505,7 @@ side();render();
 <script src="sistema/visual.js?v=202612141700"></script>
 <script src="sistema/pomodoro.js?v=202612161700"></script>
 <script src="sistema/pip.js?v=202612180830"></script>
+<script src="sistema/menu_grupos.js?v=202612220920"></script>
 <link rel="stylesheet" href="sistema/tema.css?v=202612191945">
 <div id="lt" onclick="if(event.target===this)fechaTexto()"><div class="box"><div class="hd"><b class="tt"></b><button class="b" onclick="fechaTexto()">✕ Fechar</button></div><div class="bd"></div><div class="it"></div></div></div>
 <script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){})</script>
