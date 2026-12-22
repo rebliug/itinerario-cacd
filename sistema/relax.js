@@ -2,7 +2,7 @@
    Só links: o vídeo toca no player do YouTube e o áudio vem do endereço oficial de cada podcast.
    O tempo daqui é contado à parte (S.leve) e não entra na meta de estudo. */
 (function(){
-const E=s=>esc(String(s==null?'':s)),V='202612221700';
+const E=s=>esc(String(s==null?'':s)),V='202612221800';
 const MT={HB:'História do Brasil',HM:'História Mundial',GE:'Geografia',PI:'Política Internacional',EC:'Economia',DI:'Direito',LP:'Português',LI:'Inglês',LE:'Espanhol',CU:'Ciência e cultura'};
 const DEV=(()=>{try{return localStorage.getItem('itinerario_dev')||'x'}catch(e){return 'x'}})();
 const lento=()=>{window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}};
@@ -29,21 +29,27 @@ const troca=(o,id)=>{S[o]=S[o]||{};S[o][id]={on:salvo(o,id)?0:1,t:Date.now()};sa
 let VID=null,POR={},vM='',vG='',vB='',vC='',vN=0,VER=null,LISTA=[];
 const chv=id=>'yt:'+id,visto=id=>window.__vtVisto&&__vtVisto(chv(id)),reg=id=>window.__vtRec?__vtRec(chv(id)):null;
 async function temVideos(){if(VID)return;await script('sistema/videos.js?v='+V);const D=window.VIDEOS;VID=[];
- for(const m in D.m)for(const x of D.m[m]){const o={id:x[0],t:x[1],c:D.c[x[2]],d:x[3],v:x[4],g:D.g[x[5]],m,b:''};o.b=sem(o.t+' '+o.c+' '+MT[m]+' '+o.g);VID.push(o);POR[o.id]=o}}
+ for(const m in D.m)for(const x of D.m[m]){const o={id:x[0],t:x[1],c:D.c[x[2]],f:(D.f||[])[x[2]]||'',d:x[3],v:x[4],g:D.g[x[5]],l:x[6]||(m==='LI'?'en':m==='LE'?'es':'pt'),m,b:''};o.b=sem(o.t+' '+o.c+' '+MT[m]+' '+o.g+(o.l==='en'?' ingles english':o.l==='es'?' espanhol espanol':''));VID.push(o);POR[o.id]=o}}
+/* Inglês e Espanhol têm as aulas do idioma e também história, geopolítica etc. falados nele */
+const IDI={LI:'en',LE:'es'},naAba=(x,m)=>x.m===m||(IDI[m]&&x.l===IDI[m]),temaDe=(x,m)=>x.m===m?x.g:MT[x.m];
 function filtraV(){let L=VID;
  if(vB){const p=sem(vB).split(/\s+/).filter(Boolean);return L.filter(x=>p.every(w=>x.b.includes(w))).slice(0,300)}
  if(vC)return L.filter(x=>x.c===vC).sort((a,b)=>b.v-a.v);
  if(vM==='salvos')return Object.entries(S.rxv||{}).filter(([,r])=>r.on).sort((a,b)=>b[1].t-a[1].t).map(([k])=>POR[k]).filter(Boolean);
  if(vM==='hist')return VID.map(x=>[x,reg(x.id)]).filter(x=>x[1]&&x[1].ts).sort((a,b)=>b[1].ts-a[1].ts).map(x=>x[0]);
  if(vM==='nost')return L.filter(x=>x.c==='Canal Nostalgia').sort((a,b)=>b.v-a.v);
- if(vM){L=L.filter(x=>x.m===vM&&(!vG||x.g===vG));return mistura(L)}
+ if(vM){L=L.filter(x=>naAba(x,vM)&&(!vG||temaDe(x,vM)===vG));return mistura(L)}
  /* início: um pouco de cada matéria, sem o que já foi visto */
  const F={HB:3,HM:4,GE:3,PI:2,EC:2,CU:1,DI:1,LP:1,LI:1,LE:1},Q={};for(const m in F)Q[m]=mistura(L.filter(x=>x.m===m&&!visto(x.id)));
  const o=[];for(let i=0;o.length<800&&Object.values(Q).some(q=>q.length);i++){const r=[];for(const m in F)r.push(...Q[m].splice(0,F[m]));o.push(...mistura(r,semente()+i))}
  return o}
-const capaV=(x,cl)=>{const r=reg(x.id),p=visto(x.id)?100:r&&r.d&&r.t>=5?Math.min(100,r.t/r.d*100):0;return`<span class="rv-capa ${cl||''}"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${x.id}/hqdefault.jpg" alt=""><em>${hms(x.d)}</em>${p?`<i style="width:${p.toFixed(0)}%"></i>`:''}</span>`};
+const capaV=(x,cl)=>{const r=reg(x.id),p=visto(x.id)?100:r&&r.d&&r.t>=5?Math.min(100,r.t/r.d*100):0;return`<span class="rv-capa ${cl||''}"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${x.id}/hqdefault.jpg" alt=""><em>${hms(x.d)}</em>${visto(x.id)?'<strong>✓ Visto</strong>':''}${p?`<i style="width:${p.toFixed(0)}%"></i>`:''}</span>`};
+const parou=x=>{if(visto(x.id))return'';const r=reg(x.id);return r&&r.t>=10?`<small class="rv-par">Parou em ${hms(r.t)}${r.d?` · faltam ${falado(r.d-r.t)}`:''}</small>`:''};
+const selo=x=>x.l==='en'?'Em inglês':x.l==='es'?'Em espanhol':'';
+/* foto oficial do canal; sem foto (ou sem internet), a inicial do nome */
+const av=x=>`<span class="rv-av" style="--h:${cor(x.c)}" aria-hidden="true">${E(x.c.trim()[0])}${x.f?`<img loading="lazy" decoding="async" referrerpolicy="no-referrer" src="${E(x.f)}" alt="" onerror="this.remove()">`:''}</span>`;
 const cartV=x=>`<article class="rv-c"><button type="button" class="rv-ab" data-v="${x.id}" aria-label="Assistir: ${E(x.t)}">${capaV(x)}</button>
- <div class="rv-inf"><span class="rv-av" style="--h:${cor(x.c)}" aria-hidden="true">${E(x.c.trim()[0])}</span><div><button type="button" class="rv-t" data-v="${x.id}">${E(x.t)}</button><button type="button" class="rv-cn" data-c="${E(x.c)}">${E(x.c)}</button>${x.v?`<small>${nv(x.v)}</small>`:''}<small>${MT[x.m]}</small></div>
+ <div class="rv-inf">${av(x)}<div><button type="button" class="rv-t" data-v="${x.id}">${E(x.t)}</button><button type="button" class="rv-cn" data-c="${E(x.c)}">${E(x.c)}</button>${x.v?`<small>${nv(x.v)}</small>`:''}<small>${[MT[x.m],x.m!=='LI'&&x.m!=='LE'?selo(x):''].filter(Boolean).join(' · ')}</small>${parou(x)}</div>
  <button type="button" class="rv-sv${salvo('rxv',x.id)?' on':''}" data-s="${x.id}" aria-pressed="${salvo('rxv',x.id)}" aria-label="Salvar para ver depois" title="Salvar para ver depois">${ICO.marca}</button></div></article>`;
 const ICO={marca:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v16l-6-4.5L6 20z"/></svg>',play:'<svg viewBox="0 0 24 24" class="ch" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>',pausa:'<svg viewBox="0 0 24 24" class="ch" aria-hidden="true"><path d="M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z"/></svg>',
  ant:'<svg viewBox="0 0 24 24" class="ch" aria-hidden="true"><path d="M6 5h2.2v14H6zM19 5v14L9 12z"/></svg>',prox:'<svg viewBox="0 0 24 24" class="ch" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM5 5l10 7-10 7z"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',lupa:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>'};
@@ -51,14 +57,14 @@ const chip=(on,at,t)=>`<button type="button" class="rx-chip${on?' on':''}" aria-
 const buscaH=(id,ph,v)=>`<form class="rx-busca" role="search" onsubmit="return false"><input id="${id}" type="search" placeholder="${ph}" aria-label="${ph}" value="${E(v)}" autocomplete="off"><span>${ICO.lupa}</span></form>`;
 function chipsV(){const mats=Object.keys(MT).filter(m=>VID.some(x=>x.m===m)&&m!=='CU');
  let h=`<div class="rx-chips">${chip(!vM,'data-m=""','Tudo')}${chip(vM==='nost','data-m="nost"','Canal Nostalgia')}${mats.map(m=>chip(vM===m,`data-m="${m}"`,MT[m])).join('')}${chip(vM==='salvos','data-m="salvos"','Salvos')}${chip(vM==='hist','data-m="hist"','Histórico')}</div>`;
- if(MT[vM]){const g=[...new Set(VID.filter(x=>x.m===vM).map(x=>x.g))];h+=`<div class="rx-chips rx-sub">${chip(!vG,'data-g=""','Todos os temas')}${g.map(t=>chip(vG===t,`data-g="${E(t)}"`,E(t))).join('')}</div>`}
+ if(MT[vM]){let g=[...new Set(VID.filter(x=>naAba(x,vM)).map(x=>temaDe(x,vM)))];if(IDI[vM]){const c=Object.values(MT);g=g.filter(t=>c.includes(t)).concat(g.filter(t=>!c.includes(t)))}h+=`<div class="rx-chips rx-sub">${chip(!vG,'data-g=""','Todos os temas')}${g.map(t=>chip(vG===t,`data-g="${E(t)}"`,E(t))).join('')}</div>`}
  return h}
 let OBS=null;
 function maisV(){const g=document.getElementById('rvGrade');if(!g)return;const L=LISTA.slice(vN,vN+24);g.insertAdjacentHTML('beforeend',L.map(cartV).join(''));vN+=L.length;const f=document.getElementById('rvFim');if(f&&vN>=LISTA.length)f.remove()}
 function gradeV(){LISTA=filtraV();vN=0;const el=document.getElementById('rvLista');if(!el)return;
  const vazio=vB?'Nenhum vídeo com essas palavras. Tente um tema, como "Vargas" ou "Guerra Fria".':vM==='salvos'?'Nada salvo ainda. Toque na fitinha de um vídeo para guardar aqui.':vM==='hist'?'Os vídeos que você abrir aparecem aqui.':'Você já viu tudo deste tema.';
  const c=!vM&&!vB&&!vC?VID.map(x=>[x,reg(x.id)]).filter(x=>x[1]&&x[1].t>=30&&!visto(x[0].id)).sort((a,b)=>b[1].ts-a[1].ts).slice(0,4).map(x=>x[0]):[];
- el.innerHTML=(vC?`<div class="rv-canal"><span class="rv-av" style="--h:${cor(vC)}" aria-hidden="true">${E(vC.trim()[0])}</span><div><h2>${E(vC)}</h2><small>${LISTA.length} ${LISTA.length===1?'vídeo escolhido':'vídeos escolhidos'}</small></div><button type="button" class="b" data-c="">Fechar canal</button></div>`:'')
+ el.innerHTML=(vC?`<div class="rv-canal">${av(LISTA[0]||{c:vC})}<div><h2>${E(vC)}</h2><small>${LISTA.length} ${LISTA.length===1?'vídeo escolhido':'vídeos escolhidos'}</small></div><button type="button" class="b" data-c="">Fechar canal</button></div>`:'')
   +(c.length?`<h2 class="rx-h">Continuar assistindo</h2><div class="rv-grade">${c.map(cartV).join('')}</div><h2 class="rx-h">Para você hoje</h2>`:'')
   +(LISTA.length?'<div class="rv-grade" id="rvGrade"></div><div id="rvFim" class="rv-fim"></div>':espera(vazio));
  if(LISTA.length){maisV();OBS&&OBS.disconnect();const f=document.getElementById('rvFim');if(f){OBS=new IntersectionObserver(e=>{if(e[0].isIntersecting){maisV();const f2=document.getElementById('rvFim');if(f2){OBS.unobserve(f2);OBS.observe(f2)}}},{rootMargin:'900px'});OBS.observe(f)}}}
@@ -70,11 +76,13 @@ function telaVer(){const x=POR[VER];if(!x){VER=null;return paginaV()}
  const r=window.__vtGet&&__vtGet(chv(x.id)),t0=r&&r.t>=10?r.t:0,sg=seguintes(x);PROX=sg[0]&&sg[0].id;
  app.innerHTML=`<div class="rx rv rv-ver"><div class="rv-esq"><button type="button" class="b rv-volta" data-volta>‹ Voltar aos vídeos</button>
   <div class="rv-play"><iframe id="rvFr" data-id="${x.id}" src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${t0?'&start='+t0:''}&origin=${encodeURIComponent(location.origin)}" title="${E(x.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
-  <h1>${E(x.t)}</h1><div class="rv-dono"><span class="rv-av" style="--h:${cor(x.c)}" aria-hidden="true">${E(x.c.trim()[0])}</span><div><button type="button" class="rv-cn" data-c="${E(x.c)}">${E(x.c)}</button><small>${[nv(x.v),MT[x.m],x.g!==x.c?x.g:''].filter(Boolean).map(E).join(' · ')}</small></div>
-  <div class="rv-acoes"><button type="button" class="b${salvo('rxv',x.id)?' p':''}" data-s="${x.id}" data-txt="1">${salvo('rxv',x.id)?'Salvo':'Salvar'}</button><a class="b" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">Abrir no YouTube</a></div></div></div>
-  <section class="rv-dir"><div class="rv-seg"><h2>A seguir</h2><label><input type="checkbox" id="rvAuto"${autoLe()?' checked':''}> Tocar em sequência</label></div>${sg.map(y=>`<button type="button" class="rv-l" data-v="${y.id}">${capaV(y,'p')}<span><b>${E(y.t)}</b><small>${E(y.c)}</small><small>${nv(y.v)}</small></span></button>`).join('')}</section></div>`;
+  <p class="rv-onde" id="rvOnde" role="status">${ondeTx(x)}</p><h1>${E(x.t)}</h1><div class="rv-dono">${av(x)}<div><button type="button" class="rv-cn" data-c="${E(x.c)}">${E(x.c)}</button><small>${[nv(x.v),MT[x.m],x.g!==x.c?x.g:''].filter(Boolean).map(E).join(' · ')}</small></div>
+  <div class="rv-acoes"><button type="button" class="b" data-visto="${x.id}" aria-pressed="${visto(x.id)}">${visto(x.id)?'✓ Visto':'Marcar como visto'}</button><button type="button" class="b${salvo('rxv',x.id)?' p':''}" data-s="${x.id}" data-txt="1">${salvo('rxv',x.id)?'Salvo':'Salvar'}</button><a class="b" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">Abrir no YouTube</a></div></div></div>
+  <section class="rv-dir"><div class="rv-seg"><h2>A seguir</h2><label><input type="checkbox" id="rvAuto"${autoLe()?' checked':''}> Tocar em sequência</label></div>${sg.map(y=>`<button type="button" class="rv-l" data-v="${y.id}">${capaV(y,'p')}<span><b>${E(y.t)}</b><small>${E(y.c)}</small><small>${nv(y.v)}</small>${parou(y)}</span></button>`).join('')}</section></div>`;
  window.__ytAtual={k:chv(x.id),t:t0,d:x.d,leve:1};if(window.__ytOuvir)__ytOuvir(document.getElementById('rvFr'))}
 let PROX=null;
+/* recado embaixo do vídeo: de onde continuou ou se já viu até o fim */
+function ondeTx(x){if(visto(x.id))return'✓ Você já viu este vídeo até o fim.';const r=reg(x.id);return r&&r.t>=10?`Você parou em ${hms(r.t)}. O vídeo continua daí.`:'O ponto em que você parar fica guardado.'}
 function paginaV(){document.body.classList.add('pg-rx');
  if(!VID){app.innerHTML=`<div class="rx rv">${espera('Carregando os vídeos…')}</div>`;temVideos().then(()=>page==='videos'&&render()).catch(()=>{if(page==='videos')app.innerHTML=`<div class="rx rv">${espera('Não consegui carregar os vídeos. Confira a internet e abra de novo.')}</div>`});return}
  if(VER)return telaVer();
@@ -155,6 +163,7 @@ if('mediaSession' in navigator)for(const[a,f]of[['play','play'],['pause','play']
 document.getElementById('app').addEventListener('click',e=>{if(page!=='videos'&&page!=='podcasts')return;const q=s=>e.target.closest(s);let b;
  if(b=q('[data-s]')){troca('rxv',b.dataset.s);const on=salvo('rxv',b.dataset.s);if(b.dataset.txt){b.textContent=on?'Salvo':'Salvar';b.classList.toggle('p',on)}else{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}return}
  if(b=q('[data-sp]')){troca('rxp',b.dataset.sp);const on=salvo('rxp',b.dataset.sp);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);return}
+ if(b=q('[data-visto]')){const id=b.dataset.visto,k=chv(id),on=!visto(id);S.aulaOk=S.aulaOk||{};if(on)S.aulaOk[k]=true;else{delete S.aulaOk[k];if(S.vt&&S.vt[k])S.vt[k]=Object.assign({},S.vt[k],{ok:0,ts:Date.now()})}save();b.textContent=on?'✓ Visto':'Marcar como visto';b.setAttribute('aria-pressed',on);const o=document.getElementById('rvOnde');if(o)o.textContent=ondeTx(POR[id]);return}
  if(b=q('[data-v]'))return abreV(b.dataset.v);
  if(b=q('[data-c]')){vC=b.dataset.c;vB='';VER=null;render();scrollTo(0,0);return}
  if(b=q('[data-m]')){vM=b.dataset.m;vG='';vB='';vC='';render();return}
@@ -169,6 +178,7 @@ let tq=null;document.getElementById('app').addEventListener('input',e=>{const t=
 document.getElementById('app').addEventListener('change',e=>{if(e.target.id==='rvAuto')try{localStorage.setItem('rx_auto',e.target.checked?'1':'0')}catch(x){}});
 let fimDe='';
 setInterval(()=>{const a=window.__ytAtual,v=a&&a.leve&&a.st===1,p=TOCA&&!AU.paused;if(v||p)soma(5);
+ if(v&&page==='videos'&&VER&&visto(VER)){const b=document.querySelector('[data-visto]');if(b&&b.getAttribute('aria-pressed')!=='true'){b.textContent='✓ Visto';b.setAttribute('aria-pressed','true');const o=document.getElementById('rvOnde');if(o)o.textContent=ondeTx(POR[VER])}}
  if(dorme&&Date.now()>dorme){dorme=0;iS=0;AU.pause()}
  if(a&&a.leve&&a.st===0&&a.tocou&&fimDe!==a.k){fimDe=a.k;if(page==='videos'&&autoLe()&&PROX)abreV(PROX)}},5000);
 window.EXTRA=window.EXTRA||{};EXTRA.videos=paginaV;EXTRA.podcasts=paginaP;
@@ -190,9 +200,11 @@ const st=document.createElement('style');st.textContent=`
 .rv-c{min-width:0}.rv-ab{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:12px}
 .rv-capa{position:relative;display:block;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:var(--line)}.rv-capa img{width:100%;height:100%;object-fit:cover;display:block}
 .rv-capa em{position:absolute;right:8px;bottom:8px;padding:1px 6px;border-radius:5px;background:rgba(0,0,0,.82);color:#fff;font:600 12px/1.5 var(--ui);font-style:normal}.rv-capa i{position:absolute;left:0;bottom:0;height:4px;background:var(--ipe)}
+.rv-capa strong{position:absolute;left:8px;top:8px;padding:2px 8px;border-radius:5px;background:#17804a;color:#fff;font:650 12px/1.5 var(--ui)}.rv-par{color:var(--acc)!important;font-weight:600}.rv-onde{margin:12px 0 0;font-size:14px;color:var(--mut)}.rv-onde+h1{margin-top:6px}
 .rv-ab:hover .rv-capa{border-radius:4px}.rv-ab .rv-capa{transition:border-radius .2s}
 .rv-inf{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;gap:12px;margin-top:12px}
-.rv-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:hsl(var(--h) 45% 34%);color:#fff;font-weight:700;font-size:16px;text-transform:uppercase}
+.rv-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rv-av{position:relative;overflow:hidden;flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:hsl(var(--h) 45% 34%);color:#fff;font-weight:700;font-size:16px;text-transform:uppercase}
 .rv-t{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;width:100%;padding:0;border:0;background:none;text-align:left;font-weight:650!important;font-size:15.5px!important;line-height:1.35!important;cursor:pointer}
 .rv-cn{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px;padding:0;border:0;background:none;color:var(--mut)!important;font-size:13.5px!important;text-align:left;cursor:pointer}.rv-cn:hover{color:var(--ink)!important}.rv-inf small{display:block;font-size:13px;color:var(--mut)}
 .rv-sv{width:36px;height:36px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:none;color:var(--mut)!important;cursor:pointer}.rv-sv:hover{background:var(--hov)}.rv-sv.on{color:var(--acc)!important}.rv-sv.on svg{fill:currentColor}.rx .rv-sv svg{width:19px;height:19px}
