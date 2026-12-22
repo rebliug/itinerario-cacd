@@ -2,7 +2,7 @@
    Só links: o vídeo toca no player do YouTube e o áudio vem do endereço oficial de cada podcast.
    O tempo daqui é contado à parte (S.leve) e não entra na meta de estudo. */
 (function(){
-const E=s=>esc(String(s==null?'':s)),V='202612221800';
+const E=s=>esc(String(s==null?'':s)),V='202612221900';
 const MT={HB:'História do Brasil',HM:'História Mundial',GE:'Geografia',PI:'Política Internacional',EC:'Economia',DI:'Direito',LP:'Português',LI:'Inglês',LE:'Espanhol',CU:'Ciência e cultura'};
 const DEV=(()=>{try{return localStorage.getItem('itinerario_dev')||'x'}catch(e){return 'x'}})();
 const lento=()=>{window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}};
@@ -29,7 +29,7 @@ const troca=(o,id)=>{S[o]=S[o]||{};S[o][id]={on:salvo(o,id)?0:1,t:Date.now()};sa
 let VID=null,POR={},vM='',vG='',vB='',vC='',vN=0,VER=null,LISTA=[];
 const chv=id=>'yt:'+id,visto=id=>window.__vtVisto&&__vtVisto(chv(id)),reg=id=>window.__vtRec?__vtRec(chv(id)):null;
 async function temVideos(){if(VID)return;await script('sistema/videos.js?v='+V);const D=window.VIDEOS;VID=[];
- for(const m in D.m)for(const x of D.m[m]){const o={id:x[0],t:x[1],c:D.c[x[2]],f:(D.f||[])[x[2]]||'',d:x[3],v:x[4],g:D.g[x[5]],l:x[6]||(m==='LI'?'en':m==='LE'?'es':'pt'),m,b:''};o.b=sem(o.t+' '+o.c+' '+MT[m]+' '+o.g+(o.l==='en'?' ingles english':o.l==='es'?' espanhol espanol':''));VID.push(o);POR[o.id]=o}}
+ for(const m in D.m)for(const x of D.m[m]){const o={id:x[0],t:x[1],c:D.c[x[2]],f:(D.f||[])[x[2]]||'',d:x[3],v:x[4],g:D.g[x[5]],pv:x[7]||0,l:x[6]||(m==='LI'?'en':m==='LE'?'es':'pt'),m,b:''};o.b=sem(o.t+' '+o.c+' '+MT[m]+' '+o.g+(o.l==='en'?' ingles english':o.l==='es'?' espanhol espanol':''));VID.push(o);POR[o.id]=o}}
 /* Inglês e Espanhol têm as aulas do idioma e também história, geopolítica etc. falados nele */
 const IDI={LI:'en',LE:'es'},naAba=(x,m)=>x.m===m||(IDI[m]&&x.l===IDI[m]),temaDe=(x,m)=>x.m===m?x.g:MT[x.m];
 function filtraV(){let L=VID;
@@ -37,10 +37,11 @@ function filtraV(){let L=VID;
  if(vC)return L.filter(x=>x.c===vC).sort((a,b)=>b.v-a.v);
  if(vM==='salvos')return Object.entries(S.rxv||{}).filter(([,r])=>r.on).sort((a,b)=>b[1].t-a[1].t).map(([k])=>POR[k]).filter(Boolean);
  if(vM==='hist')return VID.map(x=>[x,reg(x.id)]).filter(x=>x[1]&&x[1].ts).sort((a,b)=>b[1].ts-a[1].ts).map(x=>x[0]);
+ if(vM==='voce')return mistura(L.filter(x=>x.pv&&!visto(x.id)));
  if(vM==='nost')return L.filter(x=>x.c==='Canal Nostalgia').sort((a,b)=>b.v-a.v);
  if(vM){L=L.filter(x=>naAba(x,vM)&&(!vG||temaDe(x,vM)===vG));return mistura(L)}
  /* início: um pouco de cada matéria, sem o que já foi visto */
- const F={HB:3,HM:4,GE:3,PI:2,EC:2,CU:1,DI:1,LP:1,LI:1,LE:1},Q={};for(const m in F)Q[m]=mistura(L.filter(x=>x.m===m&&!visto(x.id)));
+ const F={VC:6,HB:2,HM:3,GE:2,PI:2,EC:1,CU:1,DI:1,LP:1,LI:1,LE:1},Q={};for(const m in F)Q[m]=mistura(L.filter(x=>(m==='VC'?x.pv:x.m===m&&!x.pv)&&!visto(x.id)));
  const o=[];for(let i=0;o.length<800&&Object.values(Q).some(q=>q.length);i++){const r=[];for(const m in F)r.push(...Q[m].splice(0,F[m]));o.push(...mistura(r,semente()+i))}
  return o}
 const capaV=(x,cl)=>{const r=reg(x.id),p=visto(x.id)?100:r&&r.d&&r.t>=5?Math.min(100,r.t/r.d*100):0;return`<span class="rv-capa ${cl||''}"><img loading="lazy" decoding="async" src="https://i.ytimg.com/vi/${x.id}/hqdefault.jpg" alt=""><em>${hms(x.d)}</em>${visto(x.id)?'<strong>✓ Visto</strong>':''}${p?`<i style="width:${p.toFixed(0)}%"></i>`:''}</span>`};
@@ -55,8 +56,8 @@ const ICO={marca:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v1
  ant:'<svg viewBox="0 0 24 24" class="ch" aria-hidden="true"><path d="M6 5h2.2v14H6zM19 5v14L9 12z"/></svg>',prox:'<svg viewBox="0 0 24 24" class="ch" aria-hidden="true"><path d="M15.8 5H18v14h-2.2zM5 5l10 7-10 7z"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',lupa:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>'};
 const chip=(on,at,t)=>`<button type="button" class="rx-chip${on?' on':''}" aria-pressed="${on}" ${at}>${t}</button>`;
 const buscaH=(id,ph,v)=>`<form class="rx-busca" role="search" onsubmit="return false"><input id="${id}" type="search" placeholder="${ph}" aria-label="${ph}" value="${E(v)}" autocomplete="off"><span>${ICO.lupa}</span></form>`;
-function chipsV(){const mats=Object.keys(MT).filter(m=>VID.some(x=>x.m===m)&&m!=='CU');
- let h=`<div class="rx-chips">${chip(!vM,'data-m=""','Tudo')}${chip(vM==='nost','data-m="nost"','Canal Nostalgia')}${mats.map(m=>chip(vM===m,`data-m="${m}"`,MT[m])).join('')}${chip(vM==='salvos','data-m="salvos"','Salvos')}${chip(vM==='hist','data-m="hist"','Histórico')}</div>`;
+function chipsV(){const mats=Object.keys(MT).filter(m=>VID.some(x=>x.m===m)&&m);
+ let h=`<div class="rx-chips">${chip(!vM,'data-m=""','Tudo')}${VID.some(x=>x.pv)?chip(vM==='voce','data-m="voce"','Para você'):''}${chip(vM==='nost','data-m="nost"','Canal Nostalgia')}${mats.map(m=>chip(vM===m,`data-m="${m}"`,MT[m])).join('')}${chip(vM==='salvos','data-m="salvos"','Salvos')}${chip(vM==='hist','data-m="hist"','Histórico')}</div>`;
  if(MT[vM]){let g=[...new Set(VID.filter(x=>naAba(x,vM)).map(x=>temaDe(x,vM)))];if(IDI[vM]){const c=Object.values(MT);g=g.filter(t=>c.includes(t)).concat(g.filter(t=>!c.includes(t)))}h+=`<div class="rx-chips rx-sub">${chip(!vG,'data-g=""','Todos os temas')}${g.map(t=>chip(vG===t,`data-g="${E(t)}"`,E(t))).join('')}</div>`}
  return h}
 let OBS=null;
