@@ -86,6 +86,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
 const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros'],['salvas','⭐','Questões salvas'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
+ ['Descanso',[['videos','📺','Vídeos'],['podcasts','🎧','Podcasts']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
  ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Ajustes',[['backup','💾','Backup do progresso']]]];
@@ -502,11 +503,12 @@ side();render();
 <script src="sistema/simples.js?v=202612180945"></script>
 <script src="sistema/documentos.js?v=202612180900"></script>
 <script src="sistema/redacoes.js?v=202612141700"></script>
-<script src="sistema/horas.js?v=202612221600"></script>
+<script src="sistema/horas.js?v=202612221700"></script>
 <script src="sistema/visual.js?v=202612141700"></script>
 <script src="sistema/pomodoro.js?v=202612161700"></script>
 <script src="sistema/pip.js?v=202612180830"></script>
 <script src="sistema/home.js?v=202612221600"></script>
+<script src="sistema/relax.js?v=202612221700"></script>
 <script src="sistema/atualiza.js?v=202612221135"></script>
 <script src="sistema/menu_grupos.js?v=202612220920"></script>
 <link rel="stylesheet" href="sistema/tema.css?v=202612191945">

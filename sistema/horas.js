@@ -75,6 +75,7 @@ addEventListener('message',e=>{const a=window.__ytAtual;if(a&&a.ifr&&e.source===
 const PAG={questoes:'quest',deslizar:'quest',inst:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit'};
 const LIQ_TELA={leit:1,red:1,rev:1};
 function videoAgora(){const a=window.__ytAtual;
+ if(a&&a.leve)return null; /* vídeo de descanso: contado à parte, no relax.js */
  if(a&&a.ifr&&a.ifr.isConnected)return{k:String(a.k||'yt'),toc:a.st===1&&Date.now()-ultMsg<15000,dur:+a.d||0};
  const vs=[...document.querySelectorAll('video')].filter(v=>v.currentSrc||v.src);if(!vs.length)return null;
  const v=vs.find(x=>!x.paused&&!x.ended)||vs[0],src=v.currentSrc||v.src;
