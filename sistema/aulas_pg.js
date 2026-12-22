@@ -76,7 +76,7 @@ window.__salaVai=i=>{AV=i;render();window.scrollTo(0,0)};
 window.__salaLado=()=>{LADO=!LADO;try{localStorage.setItem('sala_lado',LADO?'0':'1')}catch(e){}const sl=document.querySelector('.sala'),tg=document.getElementById('salaTg');if(sl)sl.classList.toggle('fechada',LADO);if(tg)tg.setAttribute('aria-expanded',LADO?'false':'true')};
 window.__salaSai=()=>{window.__ytFecha&&__ytFecha();AV=null;render()};
 window.__salaMarca=(k,i,v,el)=>{if(!window.__okMarca(v,el))return;for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaOk[x]=true;else delete S.aulaOk[x]}save();const b=document.getElementById('si'+i);if(b){b.classList.toggle('vista',v);const n=b.querySelector('.n');if(n){const a=(window.AULAS_INST||[])[AC];n.textContent=v?'✓':(a&&a.aulas[i]?a.aulas[i].n:'')}}};
-window.__aulaOculta=oculta;
+window.__aulaOculta=oculta;window.__aulaK=u=>kaula(u);
 window.__aulasZera=()=>{MAPA=null;MI=null};
 window.__ytMarca=(k,v,el)=>{if(!window.__okMarca(v,el))return;for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaOk[x]=true;else delete S.aulaOk[x]}save();render()};
 let MAPA=null;const mapa=()=>{if(MAPA)return MAPA;MAPA={};const Y=window.YT||{};for(const f in Y){const id=vid(Y[f]);if(id)(MAPA[id]=MAPA[id]||[]).push(f)}

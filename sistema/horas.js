@@ -275,8 +275,10 @@ window.__hrLanca=()=>{const v=id=>(document.getElementById(id)||{}).value||'';co
  aviso='';save();render();const el=document.getElementById('hrLanca');if(el){el.open=true;(el.querySelector('summary')||el).insertAdjacentHTML('afterend',`<p class="hr-aviso" role="status">✓ Lançado: ${E(CK[c].n)}${MN[mt]?' de '+E(MN[mt]):''}, ${hm(s)} (${rotDia(d).toLowerCase()}).</p>`);el.scrollIntoView({block:'nearest'})}};
 window.__hrDel=k=>{const r=H()[k];if(!r)return;if(!confirm(`Apagar ${CK[r.c]?CK[r.c].n:'registro'}, ${hm(r.s)} (${rotDia(r.d).toLowerCase()})? Ele deixa de contar, mas fica guardado.`))return;H()[k]=Object.assign({},r,{x:1,t:Date.now()});save();render()};
 
+/* horas líquidas de vários dias, para o Painel */
+window.__hrDias=ds=>{const I=indice();return{meta:meta()*3600,tot:ds.map(d=>dia(d,I).tot)}};
 /* ---------- painel: horas de hoje, com o cronômetro ---------- */
-function painelHoras(){if(document.getElementById('painelHoras'))return;const hero=document.querySelector('#app > .hero');if(!hero)return;
+function painelHoras(){if(document.getElementById('painelHoras'))return;const hero=document.querySelector('#app > .hero')||document.getElementById('hmHoras');if(!hero)return;
  grava();const I=indice(),hj=hoje(),o=dia(hj,I),m=meta()*3600,c=crono();
  const ap=document.getElementById('painelAula')||hero;
  ap.insertAdjacentHTML('afterend',`<div class="card hr-painel" id="painelHoras">
