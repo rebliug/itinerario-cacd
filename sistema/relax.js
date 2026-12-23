@@ -27,7 +27,7 @@ const hx=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;
 const repOn=k=>!!(S.rep&&S.rep[k]&&S.rep[k].on);
 const guardaIT=()=>{const L=dstr(new Date(Date.now()-14*864e5));for(const k in IT){for(const d in IT[k])if(d<L)delete IT[k][d];if(!Object.keys(IT[k]).length)delete IT[k]}try{localStorage.setItem('rx_it',JSON.stringify(IT))}catch(e){}};
 function moveLeve(d,s){const k=d+'_'+DEV;S.leve=S.leve||{};S.leve[k]={s:Math.max(0,Math.round((+(S.leve[k]||{}).s||0)+s)),t:Date.now()}}
-function poeRep(k,d,s,inf){if(!S.horas||typeof S.horas!=='object')S.horas={};S.horas['rp_'+d+'_'+hx(k)+'_'+DEV]={d,c:'rep',o:'rep',k,s:Math.round(s),b:Math.round(s),m:MT[inf.m]&&inf.m!=='CU'?inf.m:'GR',n:String(inf.n).slice(0,120),t:Date.now()}}
+function poeRep(k,d,s,inf){if(!S.horas||typeof S.horas!=='object')S.horas={};S.horas['rp_'+d+'_'+hx(k)+'_'+DEV]={d,c:'rep',o:'rep',k,s:Math.round(s),b:Math.round(s),m:MT[inf.m]&&inf.m?inf.m:'CU',n:String(inf.n).slice(0,120),t:Date.now()}}
 function infoIt(k){if(k.startsWith('yt:')){const x=POR[k.slice(3)];return x?{m:x.m,n:x.t+' · '+x.c}:null}return TOCA&&TOCA.k===k?{m:TOCA.p.m,n:TOCA.e[0]+' · '+TOCA.p.n}:null}
 window.__rxRep=(k,on)=>{const inf=infoIt(k);if(on&&!inf)return;S.rep=S.rep||{};S.rep[k]={on:on?1:0,t:Date.now()};
  if(on)for(const d in IT[k]||{}){poeRep(k,d,IT[k][d],inf);moveLeve(d,-IT[k][d])}
@@ -88,7 +88,7 @@ const autoLe=()=>{try{return localStorage.getItem('rx_auto')!=='0'}catch(e){retu
 function telaVer(){const x=POR[VER];if(!x){VER=null;return paginaV()}
  const fr=document.getElementById('rvFr');if(fr&&fr.dataset.id===x.id)return; /* já está tocando: não recria o player */
  window.__ytFecha&&__ytFecha();paraPod();
- const r=window.__vtGet&&__vtGet(chv(x.id)),t0=r&&r.t>=10?r.t:0,sg=seguintes(x);PROX=sg[0]&&sg[0].id;
+ const r=window.__vtRec&&__vtRec(chv(x.id)),t0=r&&r.t>=10?r.t:0,sg=seguintes(x);PROX=sg[0]&&sg[0].id;
  app.innerHTML=`<div class="rx rv rv-ver"><div class="rv-esq"><button type="button" class="b rv-volta" data-volta>‹ Voltar aos vídeos</button>
   <div class="rv-play"><iframe id="rvFr" data-id="${x.id}" src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${t0?'&start='+t0:''}&origin=${encodeURIComponent(location.origin)}" title="${E(x.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <p class="rv-onde" id="rvOnde" role="status">${ondeTx(x)}</p><h1>${E(x.t)}</h1><div class="rv-dono">${av(x)}<div><button type="button" class="rv-cn" data-c="${E(x.c)}">${E(x.c)}</button><small>${[nv(x.v),MT[x.m],x.g!==x.c?x.g:''].filter(Boolean).map(E).join(' · ')}</small></div>

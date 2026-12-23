@@ -55,9 +55,14 @@ async function acha(){for(let p=1;p<=3;p++){const a=await (await api('/gists?per
 async function cria(){if(!S._t)S._t=Date.now();const t0=S._t;const r=await api('/gists',{method:'POST',body:JSON.stringify({description:DESC,public:false,files:{[ARQ]:{content:await pacote()}}})});
  const g=await r.json();gid=g.id;ls.set(GK,gid);fixaBase(t0);pendente=false;ultEnvio=ultSync=Date.now()}
 
+/* chegou progresso de outro aparelho: com vídeo aberto ou texto sendo escrito, os dados entram mas a tela espera
+   (redesenhar recriava o player e a aula voltava para o começo) */
+let devendo=false;
+const ocupada=()=>{const f=document.activeElement;return !!document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video')||!!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')};
+setInterval(()=>{if(!devendo||document.hidden||ocupada())return;devendo=false;const y=scrollY;render();scrollTo(0,y)},3000);
 function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=true;
  try{S=o;window.__rev++;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];S._t=t||S._t;if(ch&&S.ia)S.ia.chave=ch;
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}side();render();try{scrollTo(0,y)}catch(e){}}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}side();if(ocupada())devendo=true;else{render();try{scrollTo(0,y)}catch(e){}}}
  finally{aplicando=false}
  try{window.dispatchEvent(new Event('progresso-sync'))}catch(e){}}
 

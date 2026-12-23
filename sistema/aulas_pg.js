@@ -52,7 +52,7 @@ p.aulas-escola{margin:-4px 0 10px;font-size:14px}
 @media(max-width:620px){.gran-curso header{padding:16px 16px 12px}.gran-mat{grid-template-columns:minmax(0,1fr) 14px;padding:10px 16px}.gran-mat .aulas-prog{grid-column:1;grid-row:2}.gran-ir{grid-column:2;grid-row:1/3}.gran-nota{padding:10px 16px 12px}}`;document.head.appendChild(pcss);
 window.__ytFecha=()=>{if(window.__pipFecha)__pipFecha(true);const at=window.__ytAtual;if(at&&at.tocou&&window.__vtTick)window.__vtTick(at.k,at.t,at.d,true);window.__ytAtual=null;const o=document.getElementById('ytPlayer');if(o)o.remove();document.body.classList.remove('yt-on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')__ytFecha()});
-window.__ytVer=i=>{const v=LV[i];if(!v)return;const id=vid(v.u);__ytFecha();const vk=v.k||('yt:'+id),vr=window.__vtGet&&window.__vtGet(vk);window.__ytAtual={k:vk,t:vr?vr.t:0,d:vr?vr.d:0};
+window.__ytVer=i=>{const v=LV[i];if(!v)return;const id=vid(v.u);__ytFecha();const vk=v.k||('yt:'+id),vr=ondeP(vk);window.__ytAtual={k:vk,t:vr?vr.t:0,d:vr?vr.d:0};
  const o=document.createElement('div');o.id='ytPlayer';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',v.t);
  o.innerHTML=`<div class="yt-box"><div class="yt-hd"><b>${esc(v.t)}</b><button class="b" type="button" onclick="__ytFecha()">✕ Fechar</button></div>
  <div class="yt-v">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
@@ -62,6 +62,8 @@ const busca=(ph)=>`<div class="bar" style="margin-top:8px"><input id="aq" placeh
 const vista=k=>`<td style="white-space:nowrap"><label><input type="checkbox" ${vistaK(k)?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label></td>`;
 const SEP='\n',chaves=k=>String(k).split(SEP).filter(Boolean),vistaK=k=>chaves(k).some(x=>S.aulaOk[x]);
 const oculta=k=>{try{return chaves(k).some(x=>S.aulaNao&&S.aulaNao[x])}catch(e){return false}};
+/* minuto para abrir o vídeo: vale também para a aula que já contou como vista (aos 90%), senão ela reabria no começo */
+const ondeP=k=>{const r=window.__vtRec&&__vtRec(k);return r&&r.t>=5?r:null};
 let SHOWO=false,AV=null,LADO=false;try{LADO=localStorage.getItem('sala_lado')==='0'}catch(e){}
 /* escola escolhida na lista de cursos (fica guardada neste aparelho) */
 let ESC='inst';try{ESC=localStorage.getItem('aulas_escola')==='gran'?'gran':'inst'}catch(e){}
@@ -93,7 +95,8 @@ window.EXTRA=window.EXTRA||{};
 window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],qq=()=>String(AQ||'').toLowerCase();
  /* a busca só troca a lista (sem redesenhar a página), para o teclado do iPhone não bagunçar a tela */
  const liga=f=>{window.__aulasFiltra=()=>{const el=document.getElementById('aulasLista');if(el)el.innerHTML=f()};return`<div class="aulas-lista" id="aulasLista">${f()}</div>`};
- const vt=k=>window.__vtGet?window.__vtGet(k):null,hm=window.__vtHm||(x=>x);
+ const vt=k=>window.__vtGet?window.__vtGet(k):null,
+hm=window.__vtHm||(x=>x);
  const prog=(f,t)=>`<div class="aulas-prog"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${f}"><i style="width:${t?Math.round(f/t*100):0}%"></i></div><span>${f}/${t} vistas</span></div>`;
  const botGran=(u,sl)=>`<a class="b p" href="${esc(u)}"${sl?` onclick="setTimeout(()=>__salaIr(${sl[0]},${sl[1]}),80)"`:''} target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none" title="Abre no site do Gran, com a sua conta">▶️ Assistir no Gran</a>`;
  const pdf=(c,n)=>window.__matTem&&__matTem(c.nome,n)?' <span class="tem-pdf">📄 PDF</span>':'';
@@ -105,19 +108,23 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
   ${liga(()=>CN.filter(x=>x.t.toLowerCase().includes(qq())).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
 
- if(AC!==null&&AI[AC]&&AV!==null&&AI[AC].aulas[AV]&&AI[AC].aulas[AV].u){const c=AI[AC],a=c.aulas[AV],k=kaula(a.u),id=vid(a.u),vr=vt(k);
-  window.__ytFecha&&__ytFecha();window.__ytAtual={k,t:vr?vr.t:0,d:vr?vr.d:0};window.__salaOn=true;
+ if(AC!==null&&AI[AC]&&AV!==null&&AI[AC].aulas[AV]&&AI[AC].aulas[AV].u){const c=AI[AC],a=c.aulas[AV],k=kaula(a.u),id=vid(a.u),vr=ondeP(k);
   const com=c.aulas.map((x,i)=>x.u&&(i===AV||!oculta(kaula(x.u)))?{x,i}:null).filter(Boolean),pos=com.findIndex(o=>o.i===AV),ant=com[pos-1],prox=com[pos+1],nv=com.filter(o=>vistaK(kaula(o.x.u))).length;
+  const itens=()=>c.aulas.map((x,i)=>{if(!x.u)return`<div class="sala-it fora"><span class="n">${x.n}</span><span class="t">${esc(x.t)}<small>Só no site do curso</small></span></div>`;
+    const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${esc(x.t)}${pdf(c,x.n)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('');
+  /* esta aula já está aberta: só atualiza a lista. O player nunca é recriado, para o vídeo não parar nem voltar */
+  const viva=id&&document.querySelector('#app .sala[data-id="'+id+'"]');
+  if(viva&&window.__salaOn&&viva.querySelector('.sala-v iframe,.sala-v video')){const LL=document.getElementById('salaLista'),ck=document.getElementById('salaCk');if(LL){const y=LL.scrollTop;LL.innerHTML=itens();LL.scrollTop=y}if(ck)ck.checked=vistaK(k);return}
+  window.__ytFecha&&__ytFecha();window.__ytAtual={k,t:vr?vr.t:0,d:vr?vr.d:0};window.__salaOn=true;
   app.innerHTML=`<div class="bar"><button class="b" type="button" onclick="__salaSai()">‹ ${esc(rotulo(c))}</button><button class="b sala-tg" type="button" id="salaTg" onclick="__salaLado()" title="Mostrar ou esconder a lista de aulas" aria-label="Mostrar ou esconder a lista de aulas" aria-expanded="${LADO?'false':'true'}">☰</button></div>
-  <div class="sala${LADO?' fechada':''}"><div class="sala-main">
+  <div class="sala${LADO?' fechada':''}" data-id="${id||''}"><div class="sala-main">
    <div class="sala-v${id?'':' sala-fora'}">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`${botGran(a.u)}`}</div>
    <h1 class="aulas-h sala-t">Aula ${a.n} · ${esc(a.t)}</h1>
    <div class="sala-bar"><label class="aula-v"><input type="checkbox" id="salaCk" ${vistaK(k)?'checked':''} onchange="__salaMarca('${cod(k)}',${AV},this.checked,this)"> marcar como vista</label>
     <span>${ant?`<button class="b" type="button" onclick="__salaVai(${ant.i})">‹ Anterior</button>`:''}${prox?`<button class="b p" type="button" onclick="__salaVai(${prox.i})">Próxima ›</button>`:''}</span>
     ${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">📺 Imagem em imagem</button>':''}${id?`<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a>`:''}</div>
    <div class="card sala-mat" id="salaMat"><p class="sub">⏳ PDFs…</p></div>
-  </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${c.aulas.map((x,i)=>{if(!x.u)return`<div class="sala-it fora"><span class="n">${x.n}</span><span class="t">${esc(x.t)}<small>Só no site do curso</small></span></div>`;
-    const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${esc(x.t)}${pdf(c,x.n)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('')}</div></div></div>`;
+  </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${itens()}</div></div></div>`;
   const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
   const meu=AV;

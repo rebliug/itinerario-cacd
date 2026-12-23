@@ -27,7 +27,10 @@ const achaId=(idx,id,base)=>{let f=base?acha(idx,base):null;if(f)return f;
 const idDe=fr=>{const m=String(fr.src||'').match(/\/embed\/([\w-]{11})/);return m?m[1]:''};
 window.__hdArquivo=async id=>{const idx=await carrega();if(!idx)return null;const f=achaId(idx,id,window.__aulaInfo&&window.__aulaInfo('yt:'+id));if(!f)return false;
  return{url:BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/'),nome:f.rel.split('/').pop()}};
-const troca=(fr,f,id,src)=>{const box=fr.parentElement;if(!box)return;const v=document.createElement('video');
+/* o vídeo do YouTube está tocando? então não mexe nele, mesmo que a conferência da internet tenha falhado */
+const tocando=fr=>{const a=window.__ytAtual;return !!a&&a.ifr===fr&&a.st===1&&Date.now()-(a.msg||0)<4000};
+const troca=(fr,f,id,src)=>{const box=fr.parentElement;if(!box||tocando(fr))return;const v=document.createElement('video');
+ const at=window.__ytAtual;if(at&&at.ifr===fr&&at.t>5)v.dataset.t0=String(at.t);
  v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk='yt:'+id;
  v.src=src||BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/');
  const ab=getComputedStyle(box).position!=='static';
@@ -41,8 +44,10 @@ const trata=fr=>{if(fr.dataset.hdOk)return;fr.dataset.hdOk='1';const id=idDe(fr)
  const info=window.__aulaInfo('yt:'+id);if(!info&&!window.AULAS_INST)return;
  semNet().then(async sem=>{if(!sem||!fr.isConnected)return;const bx=window.__bxUrl&&await window.__bxUrl(id).catch(()=>null);if(bx){if(fr.isConnected)troca(fr,null,id,bx);return}
   const idx=await carrega();if(!fr.isConnected)return;const f=idx&&achaId(idx,id,info);
-  if(f)troca(fr,f,id);else aviso(fr,idx?'Sem internet e esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.')})};
+  if(f)troca(fr,f,id);else if(!tocando(fr))aviso(fr,idx?'Sem internet e esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.')})};
 const varre=n=>{if(n.nodeType!==1)return;if(n.tagName==='IFRAME'&&/youtube-nocookie\.com\/embed\//.test(n.src||''))trata(n);else if(n.querySelectorAll)n.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(trata)};
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(varre)}).observe(document.documentElement,{childList:true,subtree:true});
-window.addEventListener('offline',()=>{document.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(fr=>{delete fr.dataset.hdOk;trata(fr)})});
+/* caiu a internet: o que já carregou continua tocando; só troca pelo HD quando o vídeo parar de verdade */
+let esperaOff=null;const semRede=()=>{clearTimeout(esperaOff);if(navigator.onLine!==false)return;document.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(fr=>{if(tocando(fr)){esperaOff=setTimeout(semRede,3000);return}delete fr.dataset.hdOk;trata(fr)})};
+window.addEventListener('offline',()=>{esperaOff=setTimeout(semRede,8000)});
 })();

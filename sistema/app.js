@@ -943,7 +943,7 @@ p.aulas-escola{margin:-4px 0 10px;font-size:14px}
 @media(max-width:620px){.gran-curso header{padding:16px 16px 12px}.gran-mat{grid-template-columns:minmax(0,1fr) 14px;padding:10px 16px}.gran-mat .aulas-prog{grid-column:1;grid-row:2}.gran-ir{grid-column:2;grid-row:1/3}.gran-nota{padding:10px 16px 12px}}`;document.head.appendChild(pcss);
 window.__ytFecha=()=>{if(window.__pipFecha)__pipFecha(true);const at=window.__ytAtual;if(at&&at.tocou&&window.__vtTick)window.__vtTick(at.k,at.t,at.d,true);window.__ytAtual=null;const o=document.getElementById('ytPlayer');if(o)o.remove();document.body.classList.remove('yt-on')};
 document.addEventListener('keydown',e=>{if(e.key==='Escape')__ytFecha()});
-window.__ytVer=i=>{const v=LV[i];if(!v)return;const id=vid(v.u);__ytFecha();const vk=v.k||('yt:'+id),vr=window.__vtGet&&window.__vtGet(vk);window.__ytAtual={k:vk,t:vr?vr.t:0,d:vr?vr.d:0};
+window.__ytVer=i=>{const v=LV[i];if(!v)return;const id=vid(v.u);__ytFecha();const vk=v.k||('yt:'+id),vr=ondeP(vk);window.__ytAtual={k:vk,t:vr?vr.t:0,d:vr?vr.d:0};
  const o=document.createElement('div');o.id='ytPlayer';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',v.t);
  o.innerHTML=`<div class="yt-box"><div class="yt-hd"><b>${esc(v.t)}</b><button class="b" type="button" onclick="__ytFecha()">✕ Fechar</button></div>
  <div class="yt-v">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
@@ -953,6 +953,8 @@ const busca=(ph)=>`<div class="bar" style="margin-top:8px"><input id="aq" placeh
 const vista=k=>`<td style="white-space:nowrap"><label><input type="checkbox" ${vistaK(k)?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label></td>`;
 const SEP='\n',chaves=k=>String(k).split(SEP).filter(Boolean),vistaK=k=>chaves(k).some(x=>S.aulaOk[x]);
 const oculta=k=>{try{return chaves(k).some(x=>S.aulaNao&&S.aulaNao[x])}catch(e){return false}};
+/* minuto para abrir o vídeo: vale também para a aula que já contou como vista (aos 90%), senão ela reabria no começo */
+const ondeP=k=>{const r=window.__vtRec&&__vtRec(k);return r&&r.t>=5?r:null};
 let SHOWO=false,AV=null,LADO=false;try{LADO=localStorage.getItem('sala_lado')==='0'}catch(e){}
 /* escola escolhida na lista de cursos (fica guardada neste aparelho) */
 let ESC='inst';try{ESC=localStorage.getItem('aulas_escola')==='gran'?'gran':'inst'}catch(e){}
@@ -984,7 +986,8 @@ window.EXTRA=window.EXTRA||{};
 window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],qq=()=>String(AQ||'').toLowerCase();
  /* a busca só troca a lista (sem redesenhar a página), para o teclado do iPhone não bagunçar a tela */
  const liga=f=>{window.__aulasFiltra=()=>{const el=document.getElementById('aulasLista');if(el)el.innerHTML=f()};return`<div class="aulas-lista" id="aulasLista">${f()}</div>`};
- const vt=k=>window.__vtGet?window.__vtGet(k):null,hm=window.__vtHm||(x=>x);
+ const vt=k=>window.__vtGet?window.__vtGet(k):null,
+hm=window.__vtHm||(x=>x);
  const prog=(f,t)=>`<div class="aulas-prog"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${f}"><i style="width:${t?Math.round(f/t*100):0}%"></i></div><span>${f}/${t} vistas</span></div>`;
  const botGran=(u,sl)=>`<a class="b p" href="${esc(u)}"${sl?` onclick="setTimeout(()=>__salaIr(${sl[0]},${sl[1]}),80)"`:''} target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none" title="Abre no site do Gran, com a sua conta">▶️ Assistir no Gran</a>`;
  const pdf=(c,n)=>window.__matTem&&__matTem(c.nome,n)?' <span class="tem-pdf">📄 PDF</span>':'';
@@ -996,19 +999,23 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
   ${liga(()=>CN.filter(x=>x.t.toLowerCase().includes(qq())).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
 
- if(AC!==null&&AI[AC]&&AV!==null&&AI[AC].aulas[AV]&&AI[AC].aulas[AV].u){const c=AI[AC],a=c.aulas[AV],k=kaula(a.u),id=vid(a.u),vr=vt(k);
-  window.__ytFecha&&__ytFecha();window.__ytAtual={k,t:vr?vr.t:0,d:vr?vr.d:0};window.__salaOn=true;
+ if(AC!==null&&AI[AC]&&AV!==null&&AI[AC].aulas[AV]&&AI[AC].aulas[AV].u){const c=AI[AC],a=c.aulas[AV],k=kaula(a.u),id=vid(a.u),vr=ondeP(k);
   const com=c.aulas.map((x,i)=>x.u&&(i===AV||!oculta(kaula(x.u)))?{x,i}:null).filter(Boolean),pos=com.findIndex(o=>o.i===AV),ant=com[pos-1],prox=com[pos+1],nv=com.filter(o=>vistaK(kaula(o.x.u))).length;
+  const itens=()=>c.aulas.map((x,i)=>{if(!x.u)return`<div class="sala-it fora"><span class="n">${x.n}</span><span class="t">${esc(x.t)}<small>Só no site do curso</small></span></div>`;
+    const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${esc(x.t)}${pdf(c,x.n)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('');
+  /* esta aula já está aberta: só atualiza a lista. O player nunca é recriado, para o vídeo não parar nem voltar */
+  const viva=id&&document.querySelector('#app .sala[data-id="'+id+'"]');
+  if(viva&&window.__salaOn&&viva.querySelector('.sala-v iframe,.sala-v video')){const LL=document.getElementById('salaLista'),ck=document.getElementById('salaCk');if(LL){const y=LL.scrollTop;LL.innerHTML=itens();LL.scrollTop=y}if(ck)ck.checked=vistaK(k);return}
+  window.__ytFecha&&__ytFecha();window.__ytAtual={k,t:vr?vr.t:0,d:vr?vr.d:0};window.__salaOn=true;
   app.innerHTML=`<div class="bar"><button class="b" type="button" onclick="__salaSai()">‹ ${esc(rotulo(c))}</button><button class="b sala-tg" type="button" id="salaTg" onclick="__salaLado()" title="Mostrar ou esconder a lista de aulas" aria-label="Mostrar ou esconder a lista de aulas" aria-expanded="${LADO?'false':'true'}">☰</button></div>
-  <div class="sala${LADO?' fechada':''}"><div class="sala-main">
+  <div class="sala${LADO?' fechada':''}" data-id="${id||''}"><div class="sala-main">
    <div class="sala-v${id?'':' sala-fora'}">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`${botGran(a.u)}`}</div>
    <h1 class="aulas-h sala-t">Aula ${a.n} · ${esc(a.t)}</h1>
    <div class="sala-bar"><label class="aula-v"><input type="checkbox" id="salaCk" ${vistaK(k)?'checked':''} onchange="__salaMarca('${cod(k)}',${AV},this.checked,this)"> marcar como vista</label>
     <span>${ant?`<button class="b" type="button" onclick="__salaVai(${ant.i})">‹ Anterior</button>`:''}${prox?`<button class="b p" type="button" onclick="__salaVai(${prox.i})">Próxima ›</button>`:''}</span>
     ${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">📺 Imagem em imagem</button>':''}${id?`<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a>`:''}</div>
    <div class="card sala-mat" id="salaMat"><p class="sub">⏳ PDFs…</p></div>
-  </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${c.aulas.map((x,i)=>{if(!x.u)return`<div class="sala-it fora"><span class="n">${x.n}</span><span class="t">${esc(x.t)}<small>Só no site do curso</small></span></div>`;
-    const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${esc(x.t)}${pdf(c,x.n)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('')}</div></div></div>`;
+  </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${itens()}</div></div></div>`;
   const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
   const meu=AV;
@@ -1655,7 +1662,7 @@ window.__vtFimSes=k=>{delete ses[k];delete ult[k]};
 const chave=v=>v.dataset.vk||('v:'+decodeURIComponent((v.currentSrc||v.src||'').split('?')[0].split('/').pop()));
 const tocou=v=>v.played&&v.played.length>0;
 document.addEventListener('loadedmetadata',e=>{const v=e.target;if(!v||v.tagName!=='VIDEO'||v.dataset.vtOk)return;v.dataset.vtOk='1';v.dataset.vtAt=String(Date.now());
- const r=window.__vtGet(chave(v));if(r&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(x){}}
+ const r=+v.dataset.t0>5?{t:+v.dataset.t0}:rec(chave(v));if(r&&r.t>=5&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(x){}}
  if(window.__ghAgora)window.__ghAgora()},true);
 document.addEventListener('timeupdate',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk&&!v.paused)window.__vtTick(chave(v),v.currentTime,v.duration)},true);
 ['pause','ended'].forEach(n=>document.addEventListener(n,e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk&&tocou(v))window.__vtTick(chave(v),v.currentTime,v.duration,true)},true));
@@ -1673,8 +1680,9 @@ window.addEventListener('message',e=>{const a=window.__ytAtual;if(!a||!a.ifr||e.
  let i=d.info;if(d.event==='onStateChange'&&typeof i==='number')i={playerState:i};if(!i||typeof i!=='object')return;
  if(typeof i.duration==='number'&&i.duration>0)a.d=i.duration;
  if(typeof i.currentTime==='number')a.t=i.currentTime;
- if(typeof i.playerState==='number'&&i.playerState!==a.st){a.st=i.playerState;if(a.st===1){a.tocou=true;a.tocWall=Date.now()}else if((a.st===2||a.st===0)&&a.tocou)window.__vtTick(a.k,a.t,a.d,true)}
- if(a.st===1)window.__vtTick(a.k,a.t,a.d)});
+ if(typeof i.playerState==='number'&&i.playerState!==a.st){a.st=i.playerState;if(a.st===-1&&a.bom>30)a.volta=a.bom;else if(a.st===0)a.bom=a.volta=0; /* -1 no meio da aula: o player do YouTube recarregou sozinho */
+  if(a.st===1){a.tocou=true;a.tocWall=Date.now();if(a.volta){const v=a.volta;a.volta=0;if(a.t<v-5){a.t=v;yt(a.ifr,'seekTo',[v,true]);return}}}else if((a.st===2||a.st===0)&&a.tocou)window.__vtTick(a.k,a.t,a.d,true)}
+ if(a.st===1){a.bom=a.t;window.__vtTick(a.k,a.t,a.d)}});
 /* estimativa pelo relógio: se o player não informar nada por 15 s, conta o tempo de tela aberta */
 setInterval(()=>{const a=window.__ytAtual;if(!a||!a.ifr)return;const ag=Date.now();
  if(document.visibilityState!=='visible'){a.vis=null;return}
@@ -1839,7 +1847,10 @@ const achaId=(idx,id,base)=>{let f=base?acha(idx,base):null;if(f)return f;
 const idDe=fr=>{const m=String(fr.src||'').match(/\/embed\/([\w-]{11})/);return m?m[1]:''};
 window.__hdArquivo=async id=>{const idx=await carrega();if(!idx)return null;const f=achaId(idx,id,window.__aulaInfo&&window.__aulaInfo('yt:'+id));if(!f)return false;
  return{url:BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/'),nome:f.rel.split('/').pop()}};
-const troca=(fr,f,id,src)=>{const box=fr.parentElement;if(!box)return;const v=document.createElement('video');
+/* o vídeo do YouTube está tocando? então não mexe nele, mesmo que a conferência da internet tenha falhado */
+const tocando=fr=>{const a=window.__ytAtual;return !!a&&a.ifr===fr&&a.st===1&&Date.now()-(a.msg||0)<4000};
+const troca=(fr,f,id,src)=>{const box=fr.parentElement;if(!box||tocando(fr))return;const v=document.createElement('video');
+ const at=window.__ytAtual;if(at&&at.ifr===fr&&at.t>5)v.dataset.t0=String(at.t);
  v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk='yt:'+id;
  v.src=src||BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/');
  const ab=getComputedStyle(box).position!=='static';
@@ -1853,10 +1864,12 @@ const trata=fr=>{if(fr.dataset.hdOk)return;fr.dataset.hdOk='1';const id=idDe(fr)
  const info=window.__aulaInfo('yt:'+id);if(!info&&!window.AULAS_INST)return;
  semNet().then(async sem=>{if(!sem||!fr.isConnected)return;const bx=window.__bxUrl&&await window.__bxUrl(id).catch(()=>null);if(bx){if(fr.isConnected)troca(fr,null,id,bx);return}
   const idx=await carrega();if(!fr.isConnected)return;const f=idx&&achaId(idx,id,info);
-  if(f)troca(fr,f,id);else aviso(fr,idx?'Sem internet e esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.')})};
+  if(f)troca(fr,f,id);else if(!tocando(fr))aviso(fr,idx?'Sem internet e esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.')})};
 const varre=n=>{if(n.nodeType!==1)return;if(n.tagName==='IFRAME'&&/youtube-nocookie\.com\/embed\//.test(n.src||''))trata(n);else if(n.querySelectorAll)n.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(trata)};
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(varre)}).observe(document.documentElement,{childList:true,subtree:true});
-window.addEventListener('offline',()=>{document.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(fr=>{delete fr.dataset.hdOk;trata(fr)})});
+/* caiu a internet: o que já carregou continua tocando; só troca pelo HD quando o vídeo parar de verdade */
+let esperaOff=null;const semRede=()=>{clearTimeout(esperaOff);if(navigator.onLine!==false)return;document.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(fr=>{if(tocando(fr)){esperaOff=setTimeout(semRede,3000);return}delete fr.dataset.hdOk;trata(fr)})};
+window.addEventListener('offline',()=>{esperaOff=setTimeout(semRede,8000)});
 })();
 }catch(e){__falha('local',e)}
 
@@ -2007,9 +2020,14 @@ async function acha(){for(let p=1;p<=3;p++){const a=await (await api('/gists?per
 async function cria(){if(!S._t)S._t=Date.now();const t0=S._t;const r=await api('/gists',{method:'POST',body:JSON.stringify({description:DESC,public:false,files:{[ARQ]:{content:await pacote()}}})});
  const g=await r.json();gid=g.id;ls.set(GK,gid);fixaBase(t0);pendente=false;ultEnvio=ultSync=Date.now()}
 
+/* chegou progresso de outro aparelho: com vídeo aberto ou texto sendo escrito, os dados entram mas a tela espera
+   (redesenhar recriava o player e a aula voltava para o começo) */
+let devendo=false;
+const ocupada=()=>{const f=document.activeElement;return !!document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video')||!!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')};
+setInterval(()=>{if(!devendo||document.hidden||ocupada())return;devendo=false;const y=scrollY;render();scrollTo(0,y)},3000);
 function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=true;
  try{S=o;window.__rev++;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];S._t=t||S._t;if(ch&&S.ia)S.ia.chave=ch;
-  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}side();render();try{scrollTo(0,y)}catch(e){}}
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}side();if(ocupada())devendo=true;else{render();try{scrollTo(0,y)}catch(e){}}}
  finally{aplicando=false}
  try{window.dispatchEvent(new Event('progresso-sync'))}catch(e){}}
 
@@ -2604,18 +2622,30 @@ const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
 /* repertório: vídeo, podcast ou leitura que ajuda na prova mas não é aula. Fica guardado junto das horas, com conta própria, fora da meta */
 const REP={k:'rep',n:'Repertório',ic:'🌍',at:0},CATR=[...CAT,REP],CR=Object.assign({},CK,{rep:REP});
 /* matérias do CACD com um código curto e fixo (é o que fica gravado em cada resposta) */
-const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['LF','Língua Francesa'],['LE','Língua Espanhola'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação'],['GR','Geral e outras']];
+const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['LF','Língua Francesa'],['LE','Língua Espanhola'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação'],
+ ['LG','Legislação'],['RL','Raciocínio Lógico'],['IN','Informática'],['IE','Inteligência Emocional'],['MA','Matemática'],['CN','Ciências da Natureza'],['CU','Ciência e Cultura'],['OE','Orientação de Estudos']];
 const MN=Object.fromEntries(MATS);
 /* um curso de redação (ex.: Redação Sob Medida, do Gran) que não é de nenhuma matéria da prova conta como Redação */
-const codDe=nome=>{if(!nome)return'';const n=window.__materiaChave?window.__materiaChave(nome):String(nome);const e=MATS.find(x=>x[1]===n);if(e)return e[0];
- const t=String(nome).normalize('NFC');if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';if(/matem[aá]tica/i.test(t))return'EC';
- if(/matem[aá]tica|racioc[ií]nio l[oó]gico/i.test(t))return'EC';
- if(/atua[cç][aã]o internacional|paradiplomacia|miss[aã]o goi[aá]s/i.test(t))return'PI';
- if(/\bHB\b|\bDelmo\b/.test(t))return'HB';if(/\bHM\b/.test(t))return'HM';if(/\bPI\b|\bGiovanni\b/.test(t))return'PI';if(/\bDIR\b/.test(t))return'DI';if(/\bGEO\b/.test(t))return'GE';if(/Gustavo Afiune/.test(t))return'LI';
- if(/legisla[cç][aã]o/i.test(t))return'DI';
+const codDe=nome=>{if(!nome)return'';const t=String(nome).normalize('NFC');
+ if(/racioc[ií]nio l[oó]gico/i.test(t))return'RL';if(/inform[aá]tica/i.test(t))return'IN';if(/intelig[eê]ncia emocional/i.test(t))return'IE';if(/^(gran — slmb · )?legisla[cç][aã]o/i.test(t))return'LG';
+ const e=MATS.find(x=>x[1]===t);if(e)return e[0];
+ const n=window.__materiaChave?window.__materiaChave(nome):t,e2=MATS.find(x=>x[1]===n);if(e2)return e2[0];
+ if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';if(/matem[aá]tica/i.test(t))return/econom|p[ií]lula/i.test(t)?'EC':'MA';
+ if(/ci[eê]ncias da natureza/i.test(t))return'CN';if(/^linguagens/i.test(t))return'LP';
+ if(/atua[cç][aã]o internacional|paradiplomacia|miss[aã]o goi[aá]s|\bPEB\b|expedi[cç][aã]o nacional/i.test(t))return'PI';
+ if(/geopol[ií]tica|terras raras|minerais/i.test(t))return'GE';
+ if(/simulado de setembro - 16\/09/i.test(t))return'HM'; /* correção de HM feita pelo Delmo, que também dá HB */
+ if(/\bHB\b/.test(t))return'HB';if(/\bHM\b/.test(t))return'HM';if(/\bPI\b|\bGiovanni\b/.test(t))return'PI';if(/\bDIR\b/.test(t))return'DI';if(/\bGEO\b/.test(t))return'GE';if(/Gustavo Afiune/.test(t))return'LI';if(/\bDelmo\b/.test(t))return'HB';
+ if(/legisla[cç][aã]o/i.test(t))return'LG';
  if(/reda[cç][aã]o|an[aá]lise por bancas|discursiv/i.test(t))return'RD';
- if(/inform[aá]tica|intelig[eê]ncia emocional|plant[aã]o|aulas? magna|conclave|expedi[cç][aã]o|^tutorial|corre[cç][aã]o d[eo] simulado|corre[cç][aã]o simulado|simulado \+ bdi/i.test(t))return'GR';
+ if(/plant[aã]o|conclave|tutorial|lucas brum|pedro henrique/i.test(t))return'OE';
  return''};
+/* cada módulo do curso é de uma matéria só; nestes, que misturam matérias, quem decide é o título de cada aula */
+const MISTO=/simulado|mentoria|aulas? magna/i;
+const matAula=(curso,tit)=>MISTO.test(curso)?(codDe(tit)||'OE'):(codDe(curso)||codDe(tit));
+/* a mesma aula pode estar num módulo misto e no módulo da matéria: vale o da matéria */
+window.__aulaMat=k=>{const id=(String(k||'').match(/yt:([\w-]{11})/)||[])[1];if(!id)return'';let m='';
+ for(const c of window.AULAS_INST||[])for(const a of c.aulas||[])if(a.u&&String(a.u).includes(id)){if(!MISTO.test(c.nome))return matAula(c.nome,a.t);m=m||matAula(c.nome,a.t)}return m};
 window.__matCod=codDe;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H=()=>{if(!S.horas||typeof S.horas!=='object'||Array.isArray(S.horas))S.horas={};return S.horas};
@@ -2676,18 +2706,18 @@ function videoAgora(){const a=window.__ytAtual;
  const v=vs.find(x=>!x.paused&&!x.ended)||vs[0],src=v.currentSrc||v.src;
  return{k:'v:'+(v.dataset.vk||src),toc:!v.paused&&!v.ended&&v.readyState>2,dur:isFinite(v.duration)?v.duration:0,src}}
 function infoVideo(v){let m='',n='';const inf=window.__aulaInfo&&window.__aulaInfo(v.k);
- if(inf){m=codDe(inf.curso);n=`${inf.curso} · aula ${inf.n}${inf.t?' · '+inf.t:''}`}
+ if(inf){m=window.__aulaMat(v.k)||matAula(inf.curso,inf.t);n=`${inf.curso} · aula ${inf.n}${inf.t?' · '+inf.t:''}`}
  else{const pl=document.getElementById('ytPlayer');n=pl&&pl.getAttribute('aria-label')||'';if(v.src){let a=v.src;try{a=decodeURIComponent(a)}catch(e){}n=n||a.split('/').pop();m=codDe(a)}}
  if(!m&&n)m=codDe(n);return{m,n:String(n).slice(0,90)}}
 const PV={},PT={};let ult=Date.now(),ultGrava=Date.now();
-function matRecente(dia){const h=H();let m='',t=-1;for(const k in h){if(k[0]==='_')continue;const q=h[k];if(q&&typeof q==='object'&&q.c!=='rep'&&q.d===dia&&q.m&&!q.x&&(q.t||0)>t){t=q.t||0;m=q.m}}return m}
+function matRecente(dia){const h=H();let m='',t=-1;for(const k in h){if(k[0]==='_')continue;const q=h[k];if(q&&typeof q==='object'&&q.c!=='rep'&&(!dia||q.d===dia)&&MN[q.m]&&!q.x&&(q.t||0)>t){t=q.t||0;m=q.m}}return m}
 function grava(){const h=H(),dia=hoje(),ag=Date.now();let mud=false;
  for(const k in PV){const p=PV[k];if(p.liq<1&&p.bru<1)continue;const key='av_'+dia+'_'+hs(k)+'_'+DEV;let r=h[key];
   if(!r||r.x)r=h[key]={d:dia,c:'aula',o:'auto',s:0,b:0,l:0,rf:0};if(r.rf==null)r.rf=+r.l||+r.s||0;
-  if(p.info){if(p.info.m)r.m=p.info.m;if(p.info.n)r.n=p.info.n}if(!r.m)r.m='GR';if(p.dur>0)r.dur=Math.round(p.dur);
+  if(p.info){if(p.info.m)r.m=p.info.m;if(p.info.n)r.n=p.info.n}if(!r.m)r.m=matRecente('')||'OE';if(p.dur>0)r.dur=Math.round(p.dur);
   r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.l=Math.round((+r.l||0)+p.liq);r.s=r.dur?Math.min(r.l,r.dur):r.l;r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
  for(const c in PT){const p=PT[c];if(p.liq<1&&p.bru<1)continue;const key='tl_'+dia+'_'+c+'_'+DEV;let r=h[key];
-  if(!r||r.x)r=h[key]={d:dia,c,o:'tela',s:0,b:0,rf:0};if(r.rf==null)r.rf=+r.s||0;if(!r.m)r.m=c==='red'?'RD':matRecente(dia)||'GR';r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.s=Math.round((+r.s||0)+p.liq);r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
+  if(!r||r.x)r=h[key]={d:dia,c,o:'tela',s:0,b:0,rf:0};if(r.rf==null)r.rf=+r.s||0;if(!r.m)r.m=c==='red'?'RD':matRecente(dia)||matRecente('')||'OE';r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.s=Math.round((+r.s||0)+p.liq);r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
  ultGrava=ag;if(mud){window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}}
 setInterval(()=>{const ag=Date.now(),dt=Math.min(ag-ult,60000)/1000;ult=ag;
  /* com o cronômetro correndo o tempo já está sendo contado nele */
@@ -2708,13 +2738,16 @@ function matSim(s){const key=s.d+'|'+(s.tipo||'');if(memoSim.has(key))return mem
   if(mo&&typeof Q!=='undefined'){for(const q of Q)if(String(q.ano)===mo[1]&&q.turno===mo[2]){const c=codDe(q.materia);if(c)o[c]=(o[c]||0)+1}}
   else for(const part of t.split(/,\s*/)){const c=codDe(part);if(c)o[c]=1}}
  memoSim.set(key,o);return o}
-function migra(){const h=H();if(h._mig&&h._mig.v>=5)return;let n=0;
- for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||r.m||!r.n)continue;const c=codDe(r.n);if(c){r.m=c;r.t=Date.now();n++}}
- /* aula sem matéria identificável: fica na matéria da aula mais próxima do mesmo dia, ou em "Geral e outras" */
- for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||r.m||r.x||!(r.c==='aula'||r.o==='tela'||r.o==='auto'))continue;if(r.c==='red'){r.m='RD';r.t=Date.now();n++;continue}let b=null,bd=1e18;
-  for(const j in h){if(j===k||j[0]==='_')continue;const q=h[j];if(q&&typeof q==='object'&&q.d===r.d&&q.m&&!q.x){const dd=Math.abs((q.i||q.t||0)-(r.i||r.t||0));if(dd<bd){bd=dd;b=q.m}}}
-  r.m=b||'GR';r.t=Date.now();n++}
- h._mig={v:5,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
+/* confere a matéria de cada registro pelo módulo e pelo título da aula (v6: acabou "Geral e outras") */
+function migra(){const h=H(),L=Object.keys(h).filter(k=>k[0]!=='_'&&h[k]&&typeof h[k]==='object');
+ if(h._mig&&h._mig.v>=6&&!L.some(k=>h[k].m==='GR'))return;let n=0;const poe=(r,m)=>{if(m&&r.m!==m){r.m=m;r.t=Date.now();n++}};
+ for(const k of L){const r=h[k];if(r.c==='rep'){if(r.m==='GR')poe(r,'CU');continue}if(r.o==='man'&&r.m&&r.m!=='GR')continue;
+  const p=/^(.*?) · aula [^·]+(?: · (.*))?$/.exec(r.n||'');if(p)poe(r,matAula(p[1],p[2]||''));else if(r.n)poe(r,codDe(r.n));if(r.m==='GR')r.m=''}
+ /* tempo de tela sem nome: fica na matéria estudada mais perto, no mesmo dia ou no dia mais próximo */
+ for(const k of L){const r=h[k];if(r.m||r.x||!(r.c==='aula'||r.o==='tela'||r.o==='auto'))continue;if(r.c==='red'){poe(r,'RD');continue}let b='',bd=1e18;
+  for(const j of L){const q=h[j];if(j!==k&&q.c!=='rep'&&MN[q.m]&&!q.x){const dd=Math.abs((q.i||q.t||0)-(r.i||r.t||0))+(q.d===r.d?0:1e12);if(dd<bd){bd=dd;b=q.m}}}
+  poe(r,b||'OE')}
+ h._mig={v:6,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
  window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}
 function indice(){migra();const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
  for(const h of S.hist||[]){if(!h||!h[0])continue;const d=dstr(h[0]);(I.hist[d]=I.hist[d]||[]).push(h);pr(d)}
@@ -2772,7 +2805,7 @@ function mini(o){return`<div class="hr-mini"><div><small>Bruto${o.totR!=null&&o.
  <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':''}</small></div>
  <div><small>Passivas</small><b>${hk(o.pa)}</b><small>${o.tot>=60?pc(o.pa,o.tot)+' do líquido':''}</small></div></div>`}
 let vis14=ls.get('itinerario_hr_vis')==='mat'?'mat':'tipo';
-const MC={LP:'#2f6fdb',LI:'#e0902a',LF:'#8b5cf6',LE:'#e5484d',HB:'#0f9d7a',HM:'#14a3b8',GE:'#7c9a2d',PI:'#d6409f',EC:'#b45f06',DI:'#5b6578',RD:'#c2410c',GR:'#7e6bb5','':'#9aa4a6'};
+const MC={LP:'#2f6fdb',LI:'#e0902a',LF:'#8b5cf6',LE:'#e5484d',HB:'#0f9d7a',HM:'#14a3b8',GE:'#7c9a2d',PI:'#d6409f',EC:'#b45f06',DI:'#5b6578',RD:'#c2410c',LG:'#64748b',RL:'#7e6bb5',IN:'#0284c7',IE:'#db2777',MA:'#ca8a04',CN:'#16a34a',CU:'#9333ea',OE:'#78716c','':'#9aa4a6'};
 const itens=o=>vis14==='mat'?[...MATS.map(([c,n])=>({k:c,n,v:o.M[c]||0,b:0})),{k:'',n:'Sem matéria',v:o.M['']||0,b:0}].filter(x=>x.v>=30).map(x=>({k:x.k,n:x.n,v:x.v,b:0,cor:MC[x.k]})):CAT.filter(c=>o.L[c.k]>=30).map(c=>({k:c.k,n:c.n,v:o.L[c.k],b:o.B[c.k],cor:cor(c.k)}));
 window.__hrVis=v=>{vis14=v==='mat'?'mat':'tipo';ls.set('itinerario_hr_vis',vis14);render()};
 function detalhe(d,o){const it=itens(o);
@@ -2805,7 +2838,7 @@ function porMateria(I){const dias=perMat==='tudo'?(I.ini?diasDesde(I.ini):[hoje(
  const nQ={};let tq=0;if(typeof Q!=='undefined')for(const q of Q){const c=codDe(q.materia);if(c){nQ[c]=(nQ[c]||0)+1;tq++}}
  /* a marca do peso na prova usa só as matérias que têm questões (Redação fica fora da conta) */
  const tot=MATS.reduce((s,[c])=>s+(o[c]||0),0),totR=MATS.reduce((s,[c])=>s+(nQ[c]?(o[c]||0):0),0),ref=c=>tq&&totR?totR*(nQ[c]||0)/tq:0;
- const L=MATS.map(([c,n])=>({c,n,v:o[c]||0,r:ref(c)})).sort((a,b)=>b.v-a.v||b.r-a.r),mx=Math.max(1,...L.map(x=>Math.max(x.v,x.r)),sem);
+ const L=MATS.map(([c,n])=>({c,n,v:o[c]||0,r:ref(c)})).filter(x=>x.v>=30||x.r>0).sort((a,b)=>b.v-a.v||b.r-a.r),mx=Math.max(1,...L.map(x=>Math.max(x.v,x.r)),sem);
  const f=window.__fraca&&window.__fraca();
  return`<div class="card hr-mat" id="hrMat"><div class="hr-topo"><b>Por matéria</b>
   <div class="chips hr-per" role="group" aria-label="Período">${[['7','7 dias'],['30','30 dias'],['tudo','Tudo']].map(([v,t])=>`<button type="button" class="chip${perMat===v?' on':''}" aria-pressed="${perMat===v}" onclick="__hrPer('${v}')">${t}</button>`).join('')}</div></div>
@@ -2818,23 +2851,24 @@ const repDe=ds=>repL().reduce((s,[,r])=>s+(ds.includes(r.d)?+r.s:0),0);
 let repTodos=false;window.__hrRepTodos=()=>{repTodos=true;render()};
 window.__hrRepNovo=()=>{const d=document.getElementById('hrLanca'),s=document.getElementById('hrC'),n=document.getElementById('hrN');if(!d||!s)return;d.open=true;s.value='rep';if(n)n.placeholder='Ex.: vídeo sobre a China e a soja';d.scrollIntoView({block:'center'});if(n)n.focus({preventScroll:true})};
 function cartaoRep(){const L=repL().filter(([,r])=>+r.s>=30).sort((a,b)=>b[1].d.localeCompare(a[1].d)||(b[1].t||0)-(a[1].t||0)),d30=ultDias(30),M={};
- for(const[,r]of L)if(d30.includes(r.d)){const m=MN[r.m]?r.m:'GR';M[m]=(M[m]||0)+(+r.s)}
+ for(const[,r]of L)if(d30.includes(r.d)){const m=MN[r.m]?r.m:'CU';M[m]=(M[m]||0)+(+r.s)}
  const mt=Object.entries(M).sort((a,b)=>b[1]-a[1]);
  return`<div class="card hr-rep" id="hrRep"><div class="hr-topo"><b>🌍 Repertório</b><button type="button" class="b" onclick="__hrRepNovo()">Lançar repertório</button></div>
   <div class="hr-mini"><div><small>Hoje</small><b>${hk(repDe([hoje()]))}</b></div><div><small>7 dias</small><b>${hk(repDe(ultDias(7)))}</b></div><div><small>30 dias</small><b>${hk(repDe(d30))}</b></div></div>
   ${mt.length?`<ul class="hr-leg hr-leg14m">${mt.map(([c,s])=>`<li><i style="background:${MC[c]}"></i><span>${MN[c]}</span><b>${hm(s)}</b></li>`).join('')}</ul>`:''}
-  ${L.length?(repTodos?L:L.slice(0,5)).map(([k,r])=>`<div class="hr-r"><i class="hr-sw" style="background:${MC[MN[r.m]?r.m:'GR']}"></i><div class="hr-r-t"><b>${E(r.n||'Repertório')}</b><small>${rotDia(r.d)} · ${hm(r.s)}${MN[r.m]?' · '+E(MN[r.m]):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este repertório" onclick="__hrDel('${E(k)}')">🗑</button></div>`).join('')+(!repTodos&&L.length>5?`<button type="button" class="b hr-mais" onclick="__hrRepTodos()">Mostrar todos os ${L.length}</button>`:'')
+  ${L.length?(repTodos?L:L.slice(0,5)).map(([k,r])=>`<div class="hr-r"><i class="hr-sw" style="background:${MC[MN[r.m]?r.m:'CU']}"></i><div class="hr-r-t"><b>${E(r.n||'Repertório')}</b><small>${rotDia(r.d)} · ${hm(r.s)}${MN[r.m]?' · '+E(MN[r.m]):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este repertório" onclick="__hrDel('${E(k)}')">🗑</button></div>`).join('')+(!repTodos&&L.length>5?`<button type="button" class="b hr-mais" onclick="__hrRepTodos()">Mostrar todos os ${L.length}</button>`:'')
    :'<p class="sub" style="margin:0">Nada lançado ainda.</p>'}</div>`}
 const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${n}</option>`).join('')}`;
 
 /* ---------- total até o CACD: 6.000 h líquidas (estimativa), prova em meados do ano ---------- */
-const PL={tot:6000,g:[['História do Brasil e Mundial',['HB','HM'],1400],['Economia e Direito',['EC','DI'],1300],['Política Internacional e Geografia',['PI','GE'],1200],['Português e Redação',['LP','RD'],1100],['Inglês, Espanhol e Francês',['LI','LE','LF'],1000]],
+const PL={tot:6000,g:[['História do Brasil e Mundial',['HB','HM'],1400],['Economia e Direito',['EC','DI','LG'],1300],['Política Internacional e Geografia',['PI','GE'],1200],['Português e Redação',['LP','RD'],1100],['Inglês, Espanhol e Francês',['LI','LE','LF'],1000]],
  f:[['2027-03-31','até mar/2027',4],['2027-06-30','abr a jun/2027',5.5],['9999','de jul/2027 até a prova',7]]};
 const planoAno=()=>{const p=H()._plano;return p&&+p.a===2030?2030:2029};
 window.__hrPlano=a=>{H()._plano={a:a===2030?2030:2029,t:Date.now()};save();render()};
 const n0=v=>Math.round(v).toLocaleString('pt-BR');
-/* "Geral e outras" (informática, inteligência emocional…) não cai no CACD e fica fora da soma */
-function contaPlano(I){let s=0;const M={};for(const d of(I.ini?diasDesde(I.ini):[hoje()])){const x=dia(d,I);s+=x.tot-(x.M.GR||0);for(const c in x.M)M[c]=(M[c]||0)+x.M[c]}
+/* só soma o que cai no CACD: Raciocínio Lógico, Informática, Inteligência Emocional etc. ficam de fora */
+const NOPL=new Set(['',...PL.g.flatMap(g=>g[1])]);
+function contaPlano(I){let s=0;const M={};for(const d of(I.ini?diasDesde(I.ini):[hoje()])){const x=dia(d,I);for(const c in x.M){M[c]=(M[c]||0)+x.M[c];if(NOPL.has(c))s+=x.M[c]}}
  const feito=Math.max(0,s)/3600,falta=Math.max(0,PL.tot-feito),ano=planoAno(),dias=Math.max(1,Math.round((new Date(ano,6,1,12)-dataDe(hoje()))/864e5));
  return{feito,falta,ano,dias,pd:falta/dias,M}}
 function cartaoPlano(I){const p=contaPlano(I),hj=hoje(),fx=PL.f.findIndex(f=>hj<=f[0]),pct=Math.min(100,p.feito/PL.tot*100);
@@ -3712,7 +3746,7 @@ const hx=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;
 const repOn=k=>!!(S.rep&&S.rep[k]&&S.rep[k].on);
 const guardaIT=()=>{const L=dstr(new Date(Date.now()-14*864e5));for(const k in IT){for(const d in IT[k])if(d<L)delete IT[k][d];if(!Object.keys(IT[k]).length)delete IT[k]}try{localStorage.setItem('rx_it',JSON.stringify(IT))}catch(e){}};
 function moveLeve(d,s){const k=d+'_'+DEV;S.leve=S.leve||{};S.leve[k]={s:Math.max(0,Math.round((+(S.leve[k]||{}).s||0)+s)),t:Date.now()}}
-function poeRep(k,d,s,inf){if(!S.horas||typeof S.horas!=='object')S.horas={};S.horas['rp_'+d+'_'+hx(k)+'_'+DEV]={d,c:'rep',o:'rep',k,s:Math.round(s),b:Math.round(s),m:MT[inf.m]&&inf.m!=='CU'?inf.m:'GR',n:String(inf.n).slice(0,120),t:Date.now()}}
+function poeRep(k,d,s,inf){if(!S.horas||typeof S.horas!=='object')S.horas={};S.horas['rp_'+d+'_'+hx(k)+'_'+DEV]={d,c:'rep',o:'rep',k,s:Math.round(s),b:Math.round(s),m:MT[inf.m]&&inf.m?inf.m:'CU',n:String(inf.n).slice(0,120),t:Date.now()}}
 function infoIt(k){if(k.startsWith('yt:')){const x=POR[k.slice(3)];return x?{m:x.m,n:x.t+' · '+x.c}:null}return TOCA&&TOCA.k===k?{m:TOCA.p.m,n:TOCA.e[0]+' · '+TOCA.p.n}:null}
 window.__rxRep=(k,on)=>{const inf=infoIt(k);if(on&&!inf)return;S.rep=S.rep||{};S.rep[k]={on:on?1:0,t:Date.now()};
  if(on)for(const d in IT[k]||{}){poeRep(k,d,IT[k][d],inf);moveLeve(d,-IT[k][d])}
@@ -3773,7 +3807,7 @@ const autoLe=()=>{try{return localStorage.getItem('rx_auto')!=='0'}catch(e){retu
 function telaVer(){const x=POR[VER];if(!x){VER=null;return paginaV()}
  const fr=document.getElementById('rvFr');if(fr&&fr.dataset.id===x.id)return; /* já está tocando: não recria o player */
  window.__ytFecha&&__ytFecha();paraPod();
- const r=window.__vtGet&&__vtGet(chv(x.id)),t0=r&&r.t>=10?r.t:0,sg=seguintes(x);PROX=sg[0]&&sg[0].id;
+ const r=window.__vtRec&&__vtRec(chv(x.id)),t0=r&&r.t>=10?r.t:0,sg=seguintes(x);PROX=sg[0]&&sg[0].id;
  app.innerHTML=`<div class="rx rv rv-ver"><div class="rv-esq"><button type="button" class="b rv-volta" data-volta>‹ Voltar aos vídeos</button>
   <div class="rv-play"><iframe id="rvFr" data-id="${x.id}" src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${t0?'&start='+t0:''}&origin=${encodeURIComponent(location.origin)}" title="${E(x.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <p class="rv-onde" id="rvOnde" role="status">${ondeTx(x)}</p><h1>${E(x.t)}</h1><div class="rv-dono">${av(x)}<div><button type="button" class="rv-cn" data-c="${E(x.c)}">${E(x.c)}</button><small>${[nv(x.v),MT[x.m],x.g!==x.c?x.g:''].filter(Boolean).map(E).join(' · ')}</small></div>

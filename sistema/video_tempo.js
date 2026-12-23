@@ -55,7 +55,7 @@ window.__vtFimSes=k=>{delete ses[k];delete ult[k]};
 const chave=v=>v.dataset.vk||('v:'+decodeURIComponent((v.currentSrc||v.src||'').split('?')[0].split('/').pop()));
 const tocou=v=>v.played&&v.played.length>0;
 document.addEventListener('loadedmetadata',e=>{const v=e.target;if(!v||v.tagName!=='VIDEO'||v.dataset.vtOk)return;v.dataset.vtOk='1';v.dataset.vtAt=String(Date.now());
- const r=window.__vtGet(chave(v));if(r&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(x){}}
+ const r=+v.dataset.t0>5?{t:+v.dataset.t0}:rec(chave(v));if(r&&r.t>=5&&r.t<(v.duration||1e9)-15){try{v.currentTime=r.t}catch(x){}}
  if(window.__ghAgora)window.__ghAgora()},true);
 document.addEventListener('timeupdate',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk&&!v.paused)window.__vtTick(chave(v),v.currentTime,v.duration)},true);
 ['pause','ended'].forEach(n=>document.addEventListener(n,e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vtOk&&tocou(v))window.__vtTick(chave(v),v.currentTime,v.duration,true)},true));
@@ -73,8 +73,9 @@ window.addEventListener('message',e=>{const a=window.__ytAtual;if(!a||!a.ifr||e.
  let i=d.info;if(d.event==='onStateChange'&&typeof i==='number')i={playerState:i};if(!i||typeof i!=='object')return;
  if(typeof i.duration==='number'&&i.duration>0)a.d=i.duration;
  if(typeof i.currentTime==='number')a.t=i.currentTime;
- if(typeof i.playerState==='number'&&i.playerState!==a.st){a.st=i.playerState;if(a.st===1){a.tocou=true;a.tocWall=Date.now()}else if((a.st===2||a.st===0)&&a.tocou)window.__vtTick(a.k,a.t,a.d,true)}
- if(a.st===1)window.__vtTick(a.k,a.t,a.d)});
+ if(typeof i.playerState==='number'&&i.playerState!==a.st){a.st=i.playerState;if(a.st===-1&&a.bom>30)a.volta=a.bom;else if(a.st===0)a.bom=a.volta=0; /* -1 no meio da aula: o player do YouTube recarregou sozinho */
+  if(a.st===1){a.tocou=true;a.tocWall=Date.now();if(a.volta){const v=a.volta;a.volta=0;if(a.t<v-5){a.t=v;yt(a.ifr,'seekTo',[v,true]);return}}}else if((a.st===2||a.st===0)&&a.tocou)window.__vtTick(a.k,a.t,a.d,true)}
+ if(a.st===1){a.bom=a.t;window.__vtTick(a.k,a.t,a.d)}});
 /* estimativa pelo relógio: se o player não informar nada por 15 s, conta o tempo de tela aberta */
 setInterval(()=>{const a=window.__ytAtual;if(!a||!a.ifr)return;const ag=Date.now();
  if(document.visibilityState!=='visible'){a.vis=null;return}

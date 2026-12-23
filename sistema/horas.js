@@ -14,18 +14,30 @@ const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
 /* repertório: vídeo, podcast ou leitura que ajuda na prova mas não é aula. Fica guardado junto das horas, com conta própria, fora da meta */
 const REP={k:'rep',n:'Repertório',ic:'🌍',at:0},CATR=[...CAT,REP],CR=Object.assign({},CK,{rep:REP});
 /* matérias do CACD com um código curto e fixo (é o que fica gravado em cada resposta) */
-const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['LF','Língua Francesa'],['LE','Língua Espanhola'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação'],['GR','Geral e outras']];
+const MATS=[['LP','Língua Portuguesa'],['LI','Língua Inglesa'],['LF','Língua Francesa'],['LE','Língua Espanhola'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['EC','Economia'],['DI','Direito'],['RD','Redação'],
+ ['LG','Legislação'],['RL','Raciocínio Lógico'],['IN','Informática'],['IE','Inteligência Emocional'],['MA','Matemática'],['CN','Ciências da Natureza'],['CU','Ciência e Cultura'],['OE','Orientação de Estudos']];
 const MN=Object.fromEntries(MATS);
 /* um curso de redação (ex.: Redação Sob Medida, do Gran) que não é de nenhuma matéria da prova conta como Redação */
-const codDe=nome=>{if(!nome)return'';const n=window.__materiaChave?window.__materiaChave(nome):String(nome);const e=MATS.find(x=>x[1]===n);if(e)return e[0];
- const t=String(nome).normalize('NFC');if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';if(/matem[aá]tica/i.test(t))return'EC';
- if(/matem[aá]tica|racioc[ií]nio l[oó]gico/i.test(t))return'EC';
- if(/atua[cç][aã]o internacional|paradiplomacia|miss[aã]o goi[aá]s/i.test(t))return'PI';
- if(/\bHB\b|\bDelmo\b/.test(t))return'HB';if(/\bHM\b/.test(t))return'HM';if(/\bPI\b|\bGiovanni\b/.test(t))return'PI';if(/\bDIR\b/.test(t))return'DI';if(/\bGEO\b/.test(t))return'GE';if(/Gustavo Afiune/.test(t))return'LI';
- if(/legisla[cç][aã]o/i.test(t))return'DI';
+const codDe=nome=>{if(!nome)return'';const t=String(nome).normalize('NFC');
+ if(/racioc[ií]nio l[oó]gico/i.test(t))return'RL';if(/inform[aá]tica/i.test(t))return'IN';if(/intelig[eê]ncia emocional/i.test(t))return'IE';if(/^(gran — slmb · )?legisla[cç][aã]o/i.test(t))return'LG';
+ const e=MATS.find(x=>x[1]===t);if(e)return e[0];
+ const n=window.__materiaChave?window.__materiaChave(nome):t,e2=MATS.find(x=>x[1]===n);if(e2)return e2[0];
+ if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';if(/matem[aá]tica/i.test(t))return/econom|p[ií]lula/i.test(t)?'EC':'MA';
+ if(/ci[eê]ncias da natureza/i.test(t))return'CN';if(/^linguagens/i.test(t))return'LP';
+ if(/atua[cç][aã]o internacional|paradiplomacia|miss[aã]o goi[aá]s|\bPEB\b|expedi[cç][aã]o nacional/i.test(t))return'PI';
+ if(/geopol[ií]tica|terras raras|minerais/i.test(t))return'GE';
+ if(/simulado de setembro - 16\/09/i.test(t))return'HM'; /* correção de HM feita pelo Delmo, que também dá HB */
+ if(/\bHB\b/.test(t))return'HB';if(/\bHM\b/.test(t))return'HM';if(/\bPI\b|\bGiovanni\b/.test(t))return'PI';if(/\bDIR\b/.test(t))return'DI';if(/\bGEO\b/.test(t))return'GE';if(/Gustavo Afiune/.test(t))return'LI';if(/\bDelmo\b/.test(t))return'HB';
+ if(/legisla[cç][aã]o/i.test(t))return'LG';
  if(/reda[cç][aã]o|an[aá]lise por bancas|discursiv/i.test(t))return'RD';
- if(/inform[aá]tica|intelig[eê]ncia emocional|plant[aã]o|aulas? magna|conclave|expedi[cç][aã]o|^tutorial|corre[cç][aã]o d[eo] simulado|corre[cç][aã]o simulado|simulado \+ bdi/i.test(t))return'GR';
+ if(/plant[aã]o|conclave|tutorial|lucas brum|pedro henrique/i.test(t))return'OE';
  return''};
+/* cada módulo do curso é de uma matéria só; nestes, que misturam matérias, quem decide é o título de cada aula */
+const MISTO=/simulado|mentoria|aulas? magna/i;
+const matAula=(curso,tit)=>MISTO.test(curso)?(codDe(tit)||'OE'):(codDe(curso)||codDe(tit));
+/* a mesma aula pode estar num módulo misto e no módulo da matéria: vale o da matéria */
+window.__aulaMat=k=>{const id=(String(k||'').match(/yt:([\w-]{11})/)||[])[1];if(!id)return'';let m='';
+ for(const c of window.AULAS_INST||[])for(const a of c.aulas||[])if(a.u&&String(a.u).includes(id)){if(!MISTO.test(c.nome))return matAula(c.nome,a.t);m=m||matAula(c.nome,a.t)}return m};
 window.__matCod=codDe;
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const H=()=>{if(!S.horas||typeof S.horas!=='object'||Array.isArray(S.horas))S.horas={};return S.horas};
@@ -86,18 +98,18 @@ function videoAgora(){const a=window.__ytAtual;
  const v=vs.find(x=>!x.paused&&!x.ended)||vs[0],src=v.currentSrc||v.src;
  return{k:'v:'+(v.dataset.vk||src),toc:!v.paused&&!v.ended&&v.readyState>2,dur:isFinite(v.duration)?v.duration:0,src}}
 function infoVideo(v){let m='',n='';const inf=window.__aulaInfo&&window.__aulaInfo(v.k);
- if(inf){m=codDe(inf.curso);n=`${inf.curso} · aula ${inf.n}${inf.t?' · '+inf.t:''}`}
+ if(inf){m=window.__aulaMat(v.k)||matAula(inf.curso,inf.t);n=`${inf.curso} · aula ${inf.n}${inf.t?' · '+inf.t:''}`}
  else{const pl=document.getElementById('ytPlayer');n=pl&&pl.getAttribute('aria-label')||'';if(v.src){let a=v.src;try{a=decodeURIComponent(a)}catch(e){}n=n||a.split('/').pop();m=codDe(a)}}
  if(!m&&n)m=codDe(n);return{m,n:String(n).slice(0,90)}}
 const PV={},PT={};let ult=Date.now(),ultGrava=Date.now();
-function matRecente(dia){const h=H();let m='',t=-1;for(const k in h){if(k[0]==='_')continue;const q=h[k];if(q&&typeof q==='object'&&q.c!=='rep'&&q.d===dia&&q.m&&!q.x&&(q.t||0)>t){t=q.t||0;m=q.m}}return m}
+function matRecente(dia){const h=H();let m='',t=-1;for(const k in h){if(k[0]==='_')continue;const q=h[k];if(q&&typeof q==='object'&&q.c!=='rep'&&(!dia||q.d===dia)&&MN[q.m]&&!q.x&&(q.t||0)>t){t=q.t||0;m=q.m}}return m}
 function grava(){const h=H(),dia=hoje(),ag=Date.now();let mud=false;
  for(const k in PV){const p=PV[k];if(p.liq<1&&p.bru<1)continue;const key='av_'+dia+'_'+hs(k)+'_'+DEV;let r=h[key];
   if(!r||r.x)r=h[key]={d:dia,c:'aula',o:'auto',s:0,b:0,l:0,rf:0};if(r.rf==null)r.rf=+r.l||+r.s||0;
-  if(p.info){if(p.info.m)r.m=p.info.m;if(p.info.n)r.n=p.info.n}if(!r.m)r.m='GR';if(p.dur>0)r.dur=Math.round(p.dur);
+  if(p.info){if(p.info.m)r.m=p.info.m;if(p.info.n)r.n=p.info.n}if(!r.m)r.m=matRecente('')||'OE';if(p.dur>0)r.dur=Math.round(p.dur);
   r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.l=Math.round((+r.l||0)+p.liq);r.s=r.dur?Math.min(r.l,r.dur):r.l;r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
  for(const c in PT){const p=PT[c];if(p.liq<1&&p.bru<1)continue;const key='tl_'+dia+'_'+c+'_'+DEV;let r=h[key];
-  if(!r||r.x)r=h[key]={d:dia,c,o:'tela',s:0,b:0,rf:0};if(r.rf==null)r.rf=+r.s||0;if(!r.m)r.m=c==='red'?'RD':matRecente(dia)||'GR';r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.s=Math.round((+r.s||0)+p.liq);r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
+  if(!r||r.x)r=h[key]={d:dia,c,o:'tela',s:0,b:0,rf:0};if(r.rf==null)r.rf=+r.s||0;if(!r.m)r.m=c==='red'?'RD':matRecente(dia)||matRecente('')||'OE';r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.s=Math.round((+r.s||0)+p.liq);r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
  ultGrava=ag;if(mud){window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}}
 setInterval(()=>{const ag=Date.now(),dt=Math.min(ag-ult,60000)/1000;ult=ag;
  /* com o cronômetro correndo o tempo já está sendo contado nele */
@@ -118,13 +130,16 @@ function matSim(s){const key=s.d+'|'+(s.tipo||'');if(memoSim.has(key))return mem
   if(mo&&typeof Q!=='undefined'){for(const q of Q)if(String(q.ano)===mo[1]&&q.turno===mo[2]){const c=codDe(q.materia);if(c)o[c]=(o[c]||0)+1}}
   else for(const part of t.split(/,\s*/)){const c=codDe(part);if(c)o[c]=1}}
  memoSim.set(key,o);return o}
-function migra(){const h=H();if(h._mig&&h._mig.v>=5)return;let n=0;
- for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||r.m||!r.n)continue;const c=codDe(r.n);if(c){r.m=c;r.t=Date.now();n++}}
- /* aula sem matéria identificável: fica na matéria da aula mais próxima do mesmo dia, ou em "Geral e outras" */
- for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||r.m||r.x||!(r.c==='aula'||r.o==='tela'||r.o==='auto'))continue;if(r.c==='red'){r.m='RD';r.t=Date.now();n++;continue}let b=null,bd=1e18;
-  for(const j in h){if(j===k||j[0]==='_')continue;const q=h[j];if(q&&typeof q==='object'&&q.d===r.d&&q.m&&!q.x){const dd=Math.abs((q.i||q.t||0)-(r.i||r.t||0));if(dd<bd){bd=dd;b=q.m}}}
-  r.m=b||'GR';r.t=Date.now();n++}
- h._mig={v:5,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
+/* confere a matéria de cada registro pelo módulo e pelo título da aula (v6: acabou "Geral e outras") */
+function migra(){const h=H(),L=Object.keys(h).filter(k=>k[0]!=='_'&&h[k]&&typeof h[k]==='object');
+ if(h._mig&&h._mig.v>=6&&!L.some(k=>h[k].m==='GR'))return;let n=0;const poe=(r,m)=>{if(m&&r.m!==m){r.m=m;r.t=Date.now();n++}};
+ for(const k of L){const r=h[k];if(r.c==='rep'){if(r.m==='GR')poe(r,'CU');continue}if(r.o==='man'&&r.m&&r.m!=='GR')continue;
+  const p=/^(.*?) · aula [^·]+(?: · (.*))?$/.exec(r.n||'');if(p)poe(r,matAula(p[1],p[2]||''));else if(r.n)poe(r,codDe(r.n));if(r.m==='GR')r.m=''}
+ /* tempo de tela sem nome: fica na matéria estudada mais perto, no mesmo dia ou no dia mais próximo */
+ for(const k of L){const r=h[k];if(r.m||r.x||!(r.c==='aula'||r.o==='tela'||r.o==='auto'))continue;if(r.c==='red'){poe(r,'RD');continue}let b='',bd=1e18;
+  for(const j of L){const q=h[j];if(j!==k&&q.c!=='rep'&&MN[q.m]&&!q.x){const dd=Math.abs((q.i||q.t||0)-(r.i||r.t||0))+(q.d===r.d?0:1e12);if(dd<bd){bd=dd;b=q.m}}}
+  poe(r,b||'OE')}
+ h._mig={v:6,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
  window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}
 function indice(){migra();const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
  for(const h of S.hist||[]){if(!h||!h[0])continue;const d=dstr(h[0]);(I.hist[d]=I.hist[d]||[]).push(h);pr(d)}
@@ -182,7 +197,7 @@ function mini(o){return`<div class="hr-mini"><div><small>Bruto${o.totR!=null&&o.
  <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':''}</small></div>
  <div><small>Passivas</small><b>${hk(o.pa)}</b><small>${o.tot>=60?pc(o.pa,o.tot)+' do líquido':''}</small></div></div>`}
 let vis14=ls.get('itinerario_hr_vis')==='mat'?'mat':'tipo';
-const MC={LP:'#2f6fdb',LI:'#e0902a',LF:'#8b5cf6',LE:'#e5484d',HB:'#0f9d7a',HM:'#14a3b8',GE:'#7c9a2d',PI:'#d6409f',EC:'#b45f06',DI:'#5b6578',RD:'#c2410c',GR:'#7e6bb5','':'#9aa4a6'};
+const MC={LP:'#2f6fdb',LI:'#e0902a',LF:'#8b5cf6',LE:'#e5484d',HB:'#0f9d7a',HM:'#14a3b8',GE:'#7c9a2d',PI:'#d6409f',EC:'#b45f06',DI:'#5b6578',RD:'#c2410c',LG:'#64748b',RL:'#7e6bb5',IN:'#0284c7',IE:'#db2777',MA:'#ca8a04',CN:'#16a34a',CU:'#9333ea',OE:'#78716c','':'#9aa4a6'};
 const itens=o=>vis14==='mat'?[...MATS.map(([c,n])=>({k:c,n,v:o.M[c]||0,b:0})),{k:'',n:'Sem matéria',v:o.M['']||0,b:0}].filter(x=>x.v>=30).map(x=>({k:x.k,n:x.n,v:x.v,b:0,cor:MC[x.k]})):CAT.filter(c=>o.L[c.k]>=30).map(c=>({k:c.k,n:c.n,v:o.L[c.k],b:o.B[c.k],cor:cor(c.k)}));
 window.__hrVis=v=>{vis14=v==='mat'?'mat':'tipo';ls.set('itinerario_hr_vis',vis14);render()};
 function detalhe(d,o){const it=itens(o);
@@ -215,7 +230,7 @@ function porMateria(I){const dias=perMat==='tudo'?(I.ini?diasDesde(I.ini):[hoje(
  const nQ={};let tq=0;if(typeof Q!=='undefined')for(const q of Q){const c=codDe(q.materia);if(c){nQ[c]=(nQ[c]||0)+1;tq++}}
  /* a marca do peso na prova usa só as matérias que têm questões (Redação fica fora da conta) */
  const tot=MATS.reduce((s,[c])=>s+(o[c]||0),0),totR=MATS.reduce((s,[c])=>s+(nQ[c]?(o[c]||0):0),0),ref=c=>tq&&totR?totR*(nQ[c]||0)/tq:0;
- const L=MATS.map(([c,n])=>({c,n,v:o[c]||0,r:ref(c)})).sort((a,b)=>b.v-a.v||b.r-a.r),mx=Math.max(1,...L.map(x=>Math.max(x.v,x.r)),sem);
+ const L=MATS.map(([c,n])=>({c,n,v:o[c]||0,r:ref(c)})).filter(x=>x.v>=30||x.r>0).sort((a,b)=>b.v-a.v||b.r-a.r),mx=Math.max(1,...L.map(x=>Math.max(x.v,x.r)),sem);
  const f=window.__fraca&&window.__fraca();
  return`<div class="card hr-mat" id="hrMat"><div class="hr-topo"><b>Por matéria</b>
   <div class="chips hr-per" role="group" aria-label="Período">${[['7','7 dias'],['30','30 dias'],['tudo','Tudo']].map(([v,t])=>`<button type="button" class="chip${perMat===v?' on':''}" aria-pressed="${perMat===v}" onclick="__hrPer('${v}')">${t}</button>`).join('')}</div></div>
@@ -228,23 +243,24 @@ const repDe=ds=>repL().reduce((s,[,r])=>s+(ds.includes(r.d)?+r.s:0),0);
 let repTodos=false;window.__hrRepTodos=()=>{repTodos=true;render()};
 window.__hrRepNovo=()=>{const d=document.getElementById('hrLanca'),s=document.getElementById('hrC'),n=document.getElementById('hrN');if(!d||!s)return;d.open=true;s.value='rep';if(n)n.placeholder='Ex.: vídeo sobre a China e a soja';d.scrollIntoView({block:'center'});if(n)n.focus({preventScroll:true})};
 function cartaoRep(){const L=repL().filter(([,r])=>+r.s>=30).sort((a,b)=>b[1].d.localeCompare(a[1].d)||(b[1].t||0)-(a[1].t||0)),d30=ultDias(30),M={};
- for(const[,r]of L)if(d30.includes(r.d)){const m=MN[r.m]?r.m:'GR';M[m]=(M[m]||0)+(+r.s)}
+ for(const[,r]of L)if(d30.includes(r.d)){const m=MN[r.m]?r.m:'CU';M[m]=(M[m]||0)+(+r.s)}
  const mt=Object.entries(M).sort((a,b)=>b[1]-a[1]);
  return`<div class="card hr-rep" id="hrRep"><div class="hr-topo"><b>🌍 Repertório</b><button type="button" class="b" onclick="__hrRepNovo()">Lançar repertório</button></div>
   <div class="hr-mini"><div><small>Hoje</small><b>${hk(repDe([hoje()]))}</b></div><div><small>7 dias</small><b>${hk(repDe(ultDias(7)))}</b></div><div><small>30 dias</small><b>${hk(repDe(d30))}</b></div></div>
   ${mt.length?`<ul class="hr-leg hr-leg14m">${mt.map(([c,s])=>`<li><i style="background:${MC[c]}"></i><span>${MN[c]}</span><b>${hm(s)}</b></li>`).join('')}</ul>`:''}
-  ${L.length?(repTodos?L:L.slice(0,5)).map(([k,r])=>`<div class="hr-r"><i class="hr-sw" style="background:${MC[MN[r.m]?r.m:'GR']}"></i><div class="hr-r-t"><b>${E(r.n||'Repertório')}</b><small>${rotDia(r.d)} · ${hm(r.s)}${MN[r.m]?' · '+E(MN[r.m]):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este repertório" onclick="__hrDel('${E(k)}')">🗑</button></div>`).join('')+(!repTodos&&L.length>5?`<button type="button" class="b hr-mais" onclick="__hrRepTodos()">Mostrar todos os ${L.length}</button>`:'')
+  ${L.length?(repTodos?L:L.slice(0,5)).map(([k,r])=>`<div class="hr-r"><i class="hr-sw" style="background:${MC[MN[r.m]?r.m:'CU']}"></i><div class="hr-r-t"><b>${E(r.n||'Repertório')}</b><small>${rotDia(r.d)} · ${hm(r.s)}${MN[r.m]?' · '+E(MN[r.m]):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este repertório" onclick="__hrDel('${E(k)}')">🗑</button></div>`).join('')+(!repTodos&&L.length>5?`<button type="button" class="b hr-mais" onclick="__hrRepTodos()">Mostrar todos os ${L.length}</button>`:'')
    :'<p class="sub" style="margin:0">Nada lançado ainda.</p>'}</div>`}
 const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${n}</option>`).join('')}`;
 
 /* ---------- total até o CACD: 6.000 h líquidas (estimativa), prova em meados do ano ---------- */
-const PL={tot:6000,g:[['História do Brasil e Mundial',['HB','HM'],1400],['Economia e Direito',['EC','DI'],1300],['Política Internacional e Geografia',['PI','GE'],1200],['Português e Redação',['LP','RD'],1100],['Inglês, Espanhol e Francês',['LI','LE','LF'],1000]],
+const PL={tot:6000,g:[['História do Brasil e Mundial',['HB','HM'],1400],['Economia e Direito',['EC','DI','LG'],1300],['Política Internacional e Geografia',['PI','GE'],1200],['Português e Redação',['LP','RD'],1100],['Inglês, Espanhol e Francês',['LI','LE','LF'],1000]],
  f:[['2027-03-31','até mar/2027',4],['2027-06-30','abr a jun/2027',5.5],['9999','de jul/2027 até a prova',7]]};
 const planoAno=()=>{const p=H()._plano;return p&&+p.a===2030?2030:2029};
 window.__hrPlano=a=>{H()._plano={a:a===2030?2030:2029,t:Date.now()};save();render()};
 const n0=v=>Math.round(v).toLocaleString('pt-BR');
-/* "Geral e outras" (informática, inteligência emocional…) não cai no CACD e fica fora da soma */
-function contaPlano(I){let s=0;const M={};for(const d of(I.ini?diasDesde(I.ini):[hoje()])){const x=dia(d,I);s+=x.tot-(x.M.GR||0);for(const c in x.M)M[c]=(M[c]||0)+x.M[c]}
+/* só soma o que cai no CACD: Raciocínio Lógico, Informática, Inteligência Emocional etc. ficam de fora */
+const NOPL=new Set(['',...PL.g.flatMap(g=>g[1])]);
+function contaPlano(I){let s=0;const M={};for(const d of(I.ini?diasDesde(I.ini):[hoje()])){const x=dia(d,I);for(const c in x.M){M[c]=(M[c]||0)+x.M[c];if(NOPL.has(c))s+=x.M[c]}}
  const feito=Math.max(0,s)/3600,falta=Math.max(0,PL.tot-feito),ano=planoAno(),dias=Math.max(1,Math.round((new Date(ano,6,1,12)-dataDe(hoje()))/864e5));
  return{feito,falta,ano,dias,pd:falta/dias,M}}
 function cartaoPlano(I){const p=contaPlano(I),hj=hoje(),fx=PL.f.findIndex(f=>hj<=f[0]),pct=Math.min(100,p.feito/PL.tot*100);
