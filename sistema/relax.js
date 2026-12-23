@@ -19,7 +19,7 @@ function mistura(L,s){let a=(s||semente())>>>0;const r=()=>{a=(a+0x6D2B79F5)>>>0
  return L.map((x,i)=>[i/L.length*.9+r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
 const espera=t=>`<p class="rx-aviso">${t}</p>`;
 const tempoHoje=()=>{let n=0;const d=dstr(new Date());for(const k in S.leve||{})if(k.startsWith(d))n+=+S.leve[k].s||0;return n};
-const linhaTempo=()=>{const n=tempoHoje();return n>=60?`Hoje você passou ${falado(n)} aqui. Esse tempo é de lazer e não entra na meta.`:'O tempo aqui é de lazer e não entra na meta. Se um vídeo ajudar na prova, conte como repertório.'};
+const linhaTempo=()=>{const n=tempoHoje();return n>=60?`Hoje: ${falado(n)}`:''};
 function soma(s){const k=dstr(new Date())+'_'+DEV;S.leve=S.leve||{};const r=S.leve[k]||{s:0};S.leve[k]={s:Math.round((+r.s||0)+s),t:Date.now()}}
 /* repertório: cada vídeo ou episódio só conta quando o Guilber lança. O tempo dele sai do descanso e vai para as horas, na conta de repertório (fora da meta) */
 let IT={};try{IT=JSON.parse(localStorage.getItem('rx_it')||'{}')||{}}catch(e){}
@@ -77,7 +77,7 @@ function chipsV(){const mats=Object.keys(MT).filter(m=>VID.some(x=>x.m===m)&&m);
 let OBS=null;
 function maisV(){const g=document.getElementById('rvGrade');if(!g)return;const L=LISTA.slice(vN,vN+24);g.insertAdjacentHTML('beforeend',L.map(cartV).join(''));vN+=L.length;const f=document.getElementById('rvFim');if(f&&vN>=LISTA.length)f.remove()}
 function gradeV(){LISTA=filtraV();vN=0;const el=document.getElementById('rvLista');if(!el)return;
- const vazio=vB?'Nenhum vídeo com essas palavras. Tente um tema, como "Vargas" ou "Guerra Fria".':vM==='salvos'?'Nada salvo ainda. Toque na fitinha de um vídeo para guardar aqui.':vM==='hist'?'Os vídeos que você abrir aparecem aqui.':'Você já viu tudo deste tema.';
+ const vazio=vB?'Nenhum vídeo com essas palavras.':vM==='salvos'?'Nada salvo ainda.':vM==='hist'?'Nenhum vídeo visto ainda.':'Você já viu tudo deste tema.';
  const c=!vM&&!vB&&!vC?VID.map(x=>[x,reg(x.id)]).filter(x=>x[1]&&x[1].t>=30&&!visto(x[0].id)).sort((a,b)=>b[1].ts-a[1].ts).slice(0,4).map(x=>x[0]):[];
  el.innerHTML=(vC?`<div class="rv-canal">${av(LISTA[0]||{c:vC})}<div><h2>${E(vC)}</h2><small>${LISTA.length} ${LISTA.length===1?'vídeo escolhido':'vídeos escolhidos'}</small></div><button type="button" class="b" data-c="">Fechar canal</button></div>`:'')
   +(c.length?`<h2 class="rx-h">Continuar assistindo</h2><div class="rv-grade">${c.map(cartV).join('')}</div><h2 class="rx-h">Para você hoje</h2>`:'')
@@ -119,10 +119,10 @@ const linhaE=(p,e,i,cp)=>{const k=chp(p,e),r=rp(k),at=TOCA&&TOCA.k===k,to=at&&!A
 const todosE=()=>{const o=[];POD.forEach(p=>p.e.forEach((e,i)=>o.push([p,e,i])));return o};
 function corpoP(){
  if(pB){const w=sem(pB).split(/\s+/).filter(Boolean),P=POD.filter(p=>w.every(x=>p.b.includes(x))),L=todosE().filter(([p,e])=>{const b=sem(e[0]+' '+p.n);return w.every(x=>b.includes(x))}).slice(0,60);FILA=L;
-  return (P.length?`<h2 class="rx-h">Programas</h2><div class="rp-gr">${P.map(cartP).join('')}</div>`:'')+(L.length?`<h2 class="rx-h">Episódios</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:'')+(!P.length&&!L.length?espera('Nada com essas palavras. Tente um tema, como "Império" ou "Oriente Médio".'):'')}
+  return (P.length?`<h2 class="rx-h">Programas</h2><div class="rp-gr">${P.map(cartP).join('')}</div>`:'')+(L.length?`<h2 class="rx-h">Episódios</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:'')+(!P.length&&!L.length?espera('Nada com essas palavras.'):'')}
  if(pP!==null){const p=POD[pP];FILA=p.e.map((e,i)=>[p,e,i]);return`<header class="rp-cab" style="--h:${cor(p.n)}">${capaP(p)}<div><small>Podcast · ${E(MT[p.m])}</small><h1>${E(p.n)}</h1><p>${E(p.d)}</p><small>${E(p.a)} · ${p.e.length} episódios</small></div></header>
   <div class="rp-ac"><button type="button" class="rp-gde" data-pt="${p.x}" aria-label="Tocar">${ICO.play}</button><button type="button" class="b" data-volta>‹ Todos os podcasts</button></div><div class="rp-lst">${p.e.slice(0,pN).map((e,i)=>linhaE(p,e,i)).join('')}</div>${p.e.length>pN?'<button type="button" class="b rp-mais" data-mais>Mostrar mais episódios</button>':''}`}
- if(pM==='salvos'){const L=todosE().filter(([p,e])=>salvo('rxp',chp(p,e)));FILA=L;return L.length?`<h2 class="rx-h">Episódios salvos</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:espera('Nada salvo ainda. Toque na fitinha de um episódio para guardar aqui.')}
+ if(pM==='salvos'){const L=todosE().filter(([p,e])=>salvo('rxp',chp(p,e)));FILA=L;return L.length?`<h2 class="rx-h">Episódios salvos</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:espera('Nada salvo ainda.')}
  const and=todosE().map(x=>[x,rp(chp(x[0],x[1]))]).filter(x=>x[1]&&!x[1].ok&&x[1].p>30).sort((a,b)=>b[1].t-a[1].t).slice(0,5).map(x=>x[0]);
  if(pM){const P=POD.filter(p=>p.m===pM),N=P.flatMap(p=>p.e.slice(0,30).map((e,i)=>[p,e,i])).sort((a,b)=>b[1][1].localeCompare(a[1][1])).slice(0,30);FILA=N;
   return`<h2 class="rx-h">${E(MT[pM])}</h2><div class="rp-gr">${P.map(cartP).join('')}</div><h2 class="rx-h">Mais recentes</h2><div class="rp-lst">${N.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`}

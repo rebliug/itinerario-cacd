@@ -90,7 +90,7 @@ function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=
 /* ferramentas do painel: no computador, cartões com descrição nos mesmos grupos do menu; no celular, uma grade só de ícones (como a tela inicial do celular) */
 function atalhos(){const fora=window.__soPC||new Set();
  return MENU.map(([g,it])=>{const L=it.filter(([k])=>k!=='inicio'&&!fora.has(k));if(!L.length)return'';
-  return `<section class="atalhos"><h3>${esc(g)}</h3><div class="at-grid">${L.map(([k,ic,t])=>`<button type="button" class="at" onclick="go('${k}')"><span class="ic" aria-hidden="true">${ic}</span><span class="nm">${t}</span><span class="ds">${esc(DESC[k]||'')}</span></button>`).join('')}</div></section>`}).join('')}
+  return `<section class="atalhos"><h3>${esc(g)}</h3><div class="at-grid">${L.map(([k,ic,t])=>`<button type="button" class="at" onclick="go('${k}')"><span class="ic" aria-hidden="true">${ic}</span><span class="nm">${t}</span></button>`).join('')}</div></section>`}).join('')}
 const DESC={documentos:'Carta da ONU e outros textos oficiais, para ler no celular.',inst:'Questões do Instituto Diplomacia, com gabarito e explicação de cada item.',enem:'Questões oficiais do Enem e do Encceja, com gabarito.',teste:'Faça uma prova do Enem, do Encceja ou do CACD e veja sua nota.',aulas:'Videoaulas e PDFs que você baixou, com marcação do que já assistiu.',questoes:'Itens oficiais com filtros por ano, matéria, turno e situação.',salvas:'Favoritos e anotações que você fez nos itens.',flash:'Revisão com repetição espaçada: Errei, Bom, Fácil.',discursivas:'Escreva a resposta e gere um texto pronto para colar numa IA, com as regras da banca.',ia:'Escolha a IA: local no seu PC, Claude pela API, ou nenhuma.',simulado:'Prova oficial completa ou bateria sob medida, com cronômetro.',erros:'Erros de convicção, chutes errados e o que já recuperou.',agenda:'Blocos de estudo por dia da semana com metas.',trilha:'Seu avanço em cada matéria, prova por prova.',desempenho:'Gráficos de acerto e nota líquida por matéria e ano.',mapa:'Quanto cada matéria pesa em cada prova e onde você vai pior.',materiais:'PDFs dos cursos que você baixou, protegidos por senha.',provas:'Cadernos, gabaritos, padrões de resposta e editais oficiais.',backup:'Salvar ou restaurar seu progresso num arquivo.'};
 
 function abreTexto(id){const q=byId[id];const L=document.getElementById('lt');L.querySelector('.tt').textContent=q.materia+' · CACD '+q.ano+' ('+q.turno+') · '+q.ref;L.querySelector('.bd').textContent=(BL[q.b]||'').replace(/([^.!?:;”"\)])\n(?=[a-zà-úç(“"—–\-])/g,'$1 ');L.querySelector('.it').textContent='Item: '+q.t;L.classList.add('on');L.querySelector('.bd').scrollTop=0}
@@ -156,7 +156,7 @@ function simulado(){if(SIM&&!SIM.fim)return simRun();
    <div class="bar"><select id="oa" aria-label="Ano da prova">${ANOS.map(a=>`<option>${a}</option>`).join('')}</select><select id="ot" aria-label="Turno"><option>manhã</option><option>tarde</option></select></div>
    <label class="sim-chk"><input type="checkbox" id="otm" checked> Com tempo (5 h por turno)</label>
    <button type="button" class="b p sim-go" onclick="simOficial()">Começar prova</button></div>
-  <div class="card"><b>🧩 Montar simulado</b><p class="sub">Nenhuma marcada = todas.</p>
+  <div class="card"><b>🧩 Montar simulado</b>
    <div class="chips" id="chm">${MAT.map(m=>`<button type="button" class="chip" aria-pressed="false" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${m}</button>`).join('')}</div>
    <div class="bar"><select id="sq" aria-label="Quantidade de itens">${[10,20,30,50,73,100].map(n=>`<option value="${n}">${n} itens</option>`).join('')}</select></div>
    <details class="sim-mais"><summary>Mais opções</summary>
@@ -295,15 +295,13 @@ async function explica(id,btn){const q=byId[id];btn.disabled=true;btn.textConten
   `Matéria: ${q.materia}\nTexto/comando:\n${(BL[q.b]||'').slice(-3500)}\n\nItem: ${q.t}\nGabarito oficial: ${q.g==='C'?'CERTO':'ERRADO'}`);S.expl[id]=t.trim();save();document.getElementById('q'+id).outerHTML=qCard(q,'q')}
  catch(e){alert(e.message);btn.disabled=false;btn.textContent='🤖 Explicar com IA'}}
 function ia(){const ia=S.ia;
- app.innerHTML=`<h1>Configurar IA</h1><p class="sub">A IA é opcional. Ela corrige redações e discursivas e, se você quiser, explica os itens da prova objetiva.</p>
+ app.innerHTML=`<h1>Configurar IA</h1>
  <div class="card"><b>Modo</b><div class="bar" style="margin-top:8px">${[['','Nenhuma'],['puter','Grátis, sem chave (Puter.js)'],['auto','Automático (usa as chaves abaixo, uma depois da outra)'],['ollama','Local no meu PC (Ollama)']].map(([v,t])=>`<label class="chip ${ia.prov===v?'on':''}" onclick="S.ia.prov='${v}';save();render()">${t}</label>`).join('')}</div>
- <p class="sub" style="margin:8px 0 0">No modo automático, se a primeira IA falhar ou estiver sobrecarregada, o site tenta a próxima. Ordem: Gemini → Groq → OpenRouter → ChatGPT → Claude, e dentro de cada IA a ordem em que você guardou as chaves. O cofre fica guardado neste navegador e continua salvo depois que você fecha a página.</p>
- ${ia.prov==='puter'?`<div class="bar"><span>Modelo</span><input value="${esc(ia.puterModel||'gpt-5-nano')}" onchange="S.ia.puterModel=this.value.trim()||'gpt-5-nano';save()" style="width:220px"><button class="b p" onclick="testaIA(this,'puter')">Testar</button></div>
-  <p class="sub" style="margin:0">Não precisa de chave. Na primeira vez o navegador pode abrir uma janelinha pedindo login numa conta Puter (grátis, dá crédito inicial). Modelos: <b>gpt-5-nano</b> (leve), ou <b>gpt-5</b> / <b>claude-sonnet-4-6</b> (correção melhor). Precisa de internet.</p>`:''}
- ${ia.prov==='ollama'?`<div class="bar"><span>Endereço</span><input value="${esc(ia.url)}" onchange="S.ia.url=this.value;save()" style="width:240px"><span>Modelo</span><input value="${esc(ia.modelo)}" onchange="S.ia.modelo=this.value;save()" style="width:160px"><button class="b p" onclick="testaIA(this,'ollama')">Testar</button></div>
-  <p class="sub" style="margin:0">Roda no seu computador. No seu PC (8 GB de RAM) só cabem modelos pequenos e lentos; exige instalar o Ollama.</p>`:''}
+ 
+ ${ia.prov==='puter'?`<div class="bar"><span>Modelo</span><input value="${esc(ia.puterModel||'gpt-5-nano')}" onchange="S.ia.puterModel=this.value.trim()||'gpt-5-nano';save()" style="width:220px"><button class="b p" onclick="testaIA(this,'puter')">Testar</button></div>`:''}
+ ${ia.prov==='ollama'?`<div class="bar"><span>Endereço</span><input value="${esc(ia.url)}" onchange="S.ia.url=this.value;save()" style="width:240px"><span>Modelo</span><input value="${esc(ia.modelo)}" onchange="S.ia.modelo=this.value;save()" style="width:160px"><button class="b p" onclick="testaIA(this,'ollama')">Testar</button></div>`:''}
  <div id="iat" class="sub" style="margin-top:8px"></div></div>
- <div class="card" style="margin-top:14px"><b>Cofre de chaves</b><p class="sub" style="margin:4px 0 8px">Guarde quantas chaves quiser, até várias da mesma IA. O site tenta uma por uma até alguma responder.</p>
+ <div class="card" style="margin-top:14px"><b>Cofre de chaves</b>
  <div class="bar"><input id="cvk" type="password" placeholder="cole a chave aqui" style="width:260px" oninput="cvDet()"><select id="cvp" style="width:200px">${ORDEM.map(p=>`<option value="${p}">${PV[p].nome}</option>`).join('')}</select><input id="cvn" placeholder="apelido (opcional)" style="width:150px"><button class="b p" onclick="cvAdd()">Guardar</button></div>
  ${CV.length?`<table style="margin-top:10px"><tr><th>Apelido</th><th>IA</th><th>Chave</th><th>Usar</th><th></th></tr>${CV.map((e,i)=>`<tr><td><input value="${esc(e.nome)}" onchange="CV[${i}].nome=this.value.trim()||'Chave';saveCv()" style="width:130px"></td><td>${PV[e.p].nome}</td><td class="sub" style="margin:0">${esc(e.k.slice(0,4))}…${esc(e.k.slice(-4))}</td>
   <td><input type="checkbox" ${e.on?'checked':''} onchange="CV[${i}].on=this.checked?1:0;saveCv()"></td>
@@ -311,7 +309,7 @@ function ia(){const ia=S.ia;
  <div class="sub" style="margin-top:10px">Onde criar: ${ORDEM.map(p=>PV[p].nome+' ('+PV[p].link+(PV[p].gratis?', grátis':', pago')+')').join(' · ')}.</div>
  <div class="bar" style="margin-top:10px"><span>Modelo de cada IA:</span>${ORDEM.map(p=>`<span class="sub" style="margin:0">${PV[p].nome.split(' ')[0]}</span><input value="${esc(iaModelo(p))}" onchange="S.ia.modelos=S.ia.modelos||{};S.ia.modelos['${p}']=this.value.trim();save()" style="width:170px">`).join('')}</div></div>
  <div class="card" style="margin-top:14px"><b>Preferências</b><div class="bar" style="margin-top:8px"><label><input type="checkbox" ${ia.ajuda?'checked':''} onchange="S.ia.ajuda=this.checked;save()"> mostrar o botão "Explicar com IA" nos itens da prova objetiva</label></div>
- <div class="bar"><span>Caracteres por linha da folha de resposta</span><input type="number" value="${ia.cpl}" min="40" max="120" style="width:80px" onchange="S.ia.cpl=+this.value||70;save()"><span class="sub" style="margin:0">usado para estimar as linhas do seu texto</span></div></div>`}
+ <div class="bar"><span>Caracteres por linha da folha de resposta</span><input type="number" value="${ia.cpl}" min="40" max="120" style="width:80px" onchange="S.ia.cpl=+this.value||70;save()"></div></div>`}
 function cvDet(){const p=detectaProv(cvk.value.trim());if(p)cvp.value=p}
 function cvAdd(){const k=cvk.value.trim();if(!k){iat.textContent='Cole a chave primeiro.';return}
  const d=CV.find(e=>e.k===k);if(d){const m='⚠️ Chave repetida: essa chave é igual à "'+d.nome+'" ('+PV[d.p].nome+'), que já está no cofre. Não foi guardada.';iat.textContent=m;alert(m);return}
@@ -354,7 +352,7 @@ function discEdit(){const d=qAtual(),T=TIPOS[d.tipo],t=S.disc[DI]||'';
  app.innerHTML=`<div class="bar"><button class="b" onclick="DI=null;render()">‹ Voltar</button><b>${esc(d.materia)} · ${d.ano} · ${esc(d.titulo)}</b><span class="pill">${T.max} pontos${T.lmax?' · '+(T.lmin?T.lmin+' a ':'até ')+T.lmax+' linhas':''}</span>${d.prova?`<a href="${encodeURI(d.prova)}" target="_blank">Prova em PDF</a>`:''}</div>
  <div class="g2"><div class="card"><textarea class="rasc" id="ra" placeholder="Escreva sua resposta aqui. Salva sozinho." oninput="S.disc[DI]=this.value;save();conta()">${esc(t)}</textarea>
  <div class="bar" style="margin-top:8px"><span id="ct" class="sub" style="margin:0;flex:1"></span><button class="b p" onclick="promptRed(false)">📋 Gerar texto p/ colar na IA</button><button class="b" onclick="promptRed(true)">📋 Só ortografia</button></div>
- <div class="card" style="margin-top:12px;border:1px solid var(--gold)"><b>📥 Nota que a IA me deu</b><p class="sub" style="margin:4px 0 8px">Cole a resposta da IA (com o bloco #NOTA-CACD) ou digite só a nota.</p><textarea id="nc" class="rasc" style="height:110px" placeholder="#NOTA-CACD&#10;NOTA: 41,5&#10;MAXIMO: 70&#10;..."></textarea><div class="bar" style="margin-top:8px"><button class="b p" onclick="salvaNotaColada()">💾 Salvar nota</button><span id="ncm" class="sub" style="margin:0"></span></div></div><div id="res"></div></div>
+ <div class="card" style="margin-top:12px;border:1px solid var(--gold)"><b>📥 Nota que a IA me deu</b><textarea id="nc" class="rasc" style="height:110px" placeholder="#NOTA-CACD&#10;NOTA: 41,5&#10;MAXIMO: 70&#10;..."></textarea><div class="bar" style="margin-top:8px"><button class="b p" onclick="salvaNotaColada()">💾 Salvar nota</button><span id="ncm" class="sub" style="margin:0"></span></div></div><div id="res"></div></div>
  <div><div class="card"><b>Enunciado</b><div style="white-space:pre-wrap;font-size:14px;max-height:420px;overflow:auto;margin-top:6px">${esc(d.enunciado)}</div></div>
  <details class="card" style="margin-top:12px"><summary style="cursor:pointer"><b>Padrão de resposta</b> (abra só depois de escrever)</summary><div style="white-space:pre-wrap;font-size:14px;margin-top:8px">${esc(d.padrao||'—')}</div></details></div></div>`;conta();
  const c=S.cor.filter(x=>x.k===DI).pop();if(c)mostra(c)}
@@ -387,7 +385,7 @@ function mostra(c){const j=c.j,T=TIPOS[qAtual().tipo];
  ${(j.aspectos||[]).length?`<h2>Aspectos</h2><table><tr><th>Aspecto</th><th>Nota</th><th>Comentário</th></tr>${j.aspectos.map(a=>`<tr><td>${esc(a.aspecto)}</td><td>${fmt(+a.obtido||0)} / ${fmt(+a.maximo||0)}</td><td>${esc(a.comentario)}</td></tr>`).join('')}</table>`:''}`}
  ${(j.erros||[]).length?`<h2>Erros de linguagem</h2><table><tr><th>Trecho</th><th>Correção</th><th>Tipo</th></tr>${j.erros.map(e=>`<tr><td style="color:var(--bad)">${esc(e.trecho)}</td><td style="color:var(--ok)">${esc(e.correcao)}</td><td>${esc(e.tipo)}</td></tr>`).join('')}</table>`:''}
  ${j.pontos_fortes?`<p><b>Pontos fortes:</b> ${esc(j.pontos_fortes)}</p>`:''}${j.melhorar?`<p><b>O que melhorar:</b> ${esc(j.melhorar)}</p>`:''}${j.comentario_geral?`<p>${esc(j.comentario_geral)}</p>`:''}
- <p class="sub">Correção feita por IA (${esc(c.ia)}). É uma estimativa: a banca real pode dar nota diferente.</p></div>`}
+ <p class="sub">${esc(c.ia)}</p></div>`}
 
 function promptRed(soOrto){const d=qAtual(),T=TIPOS[d.tipo],txt=((window.ra&&ra.value)||S.disc[DI]||'').trim();if(txt.length<40){alert('Escreva a resposta primeiro.');return}
  const regra=soOrto?`Tarefa: revise APENAS a linguagem (ortografia, acentuação, concordância, regência, crase e pontuação) pela norma culta. Liste cada erro com o trecho, a correção e o tipo. Não dê nota de conteúdo.`:
@@ -395,7 +393,7 @@ function promptRed(soOrto){const d=qAtual(),T=TIPOS[d.tipo],txt=((window.ra&&ra.
   `Tarefa: corrija com o rigor da banca Cebraspe (Anexo IV). Só o conteúdo é avaliado, até ${T.max} pontos, pelos aspectos do padrão de resposta. Texto fora do tema vale zero.`;
  const p=`Você é corretor da banca Cebraspe na prova escrita do CACD (Concurso de Admissão à Carreira de Diplomata). Corrija em português, com rigor.\n\n${regra}\n\nApresente a correção em texto claro, nesta ordem:\n1) NOTA FINAL (de ${T.max}) e como chegou nela;\n2) ASPECTOS cobrados: para cada um, quanto obtive de quanto, com um comentário;\n3) ERROS DE LINGUAGEM: lista com o trecho, a correção e o tipo;\n4) PONTOS FORTES;\n5) O QUE MELHORAR.\n\n=== QUESTÃO (${d.materia}, ${T.nome}, ${T.max} pontos) ===\n${d.enunciado}\n\n${d.padrao&&!soOrto?'=== PADRÃO DE RESPOSTA DA BANCA ===\n'+d.padrao+'\n\n':''}=== MINHA RESPOSTA ===\n${txt}\n\n=== OBRIGATÓRIO NO FINAL ===\nNo FINAL da sua resposta, depois de tudo, escreva EXATAMENTE este bloco, trocando só os números (use vírgula ou ponto nos decimais, sem texto extra dentro do bloco). Eu vou copiar esse bloco para o meu site de estudos:\n\n#NOTA-CACD\n${soOrto?'ERROS: (número de erros de linguagem)':'NOTA: (nota final)\nMAXIMO: '+T.max+'\nCONTEUDO: (nota de conteúdo, de '+(T.cont||T.max)+')'+(T.ling?'\nLINGUA: (nota de língua, de '+T.cgpl+')':'')+'\nERROS: (número de erros de linguagem)'}\n#FIM`;
  mostraPrompt(p)}
-function mostraPrompt(p){res.innerHTML=`<div class="card" style="margin-top:12px"><b>Texto pronto para colar na IA</b><p class="sub" style="margin:4px 0 8px">Clique em Copiar, abra o ChatGPT, o Gemini ou o Claude no navegador e cole. O que a IA responder é a sua correção.</p><textarea id="pr" class="rasc" style="height:240px" readonly>${esc(p)}</textarea><div class="bar" style="margin-top:8px"><button class="b p" onclick="copiaPrompt(this)">📋 Copiar</button><span class="sub" style="margin:0">${p.length} caracteres</span></div></div>`;document.getElementById('pr').scrollIntoView({behavior:'smooth',block:'nearest'})}
+function mostraPrompt(p){res.innerHTML=`<div class="card" style="margin-top:12px"><b>Texto pronto para colar na IA</b><textarea id="pr" class="rasc" style="height:240px" readonly>${esc(p)}</textarea><div class="bar" style="margin-top:8px"><button class="b p" onclick="copiaPrompt(this)">📋 Copiar</button><span class="sub" style="margin:0">${p.length} caracteres</span></div></div>`;document.getElementById('pr').scrollIntoView({behavior:'smooth',block:'nearest'})}
 function copiaPrompt(b){const t=document.getElementById('pr');t.focus();t.select();try{t.setSelectionRange(0,t.value.length)}catch(e){}let ok=false;try{ok=document.execCommand('copy')}catch(e){}
  if(ok){b.textContent='✔ Copiado'}else if(navigator.clipboard){navigator.clipboard.writeText(t.value).then(()=>b.textContent='✔ Copiado',()=>b.textContent='Selecione tudo e aperte Ctrl+C')}else{b.textContent='Selecione tudo e aperte Ctrl+C'}}
 /* ---------- agenda ---------- */
@@ -445,7 +443,7 @@ function aulas(){const A=D.aulas||[];
   app.innerHTML=`<div class="bar"><button class="b" onclick="AC=null;AQ='';render()">‹ Voltar</button><b>${esc(c.nome)}</b><span class="pill">${feitas}/${vids.length} vídeos assistidos</span></div>
   <div class="bar" style="margin-top:8px"><input id="aq" placeholder="Buscar aula..." value="${esc(AQ)}" oninput="AQ=this.value;aulas();document.getElementById('aq').focus()" style="width:280px"></div>
   <div id="ply"></div><div class="card" style="margin-top:10px"><table>${L.map(([a])=>{const k=c.pasta+'/'+a.n,v=/\.mp4$/i.test(a.n);return`<tr><td>${aTipo(a.n)}</td><td>${v?`<a href="#" onclick="tocar(${AC},'${esc(a.n).replace(/'/g,"\\'")}');return false">${esc(a.n)}</a>${(r=>r?` <span class="sub">⏱ ${__vtHm(r.t)}</span>`:'')(window.__vtGet&&__vtGet(k))}`:`<a href="${aUrl(c.pasta,a.n)}" target="_blank">${esc(a.n)}</a>`}</td><td>${a.s} MB</td><td>${v?`<label><input type="checkbox" ${S.aulaOk[k]?'checked':''} onchange="if(!__okMarca(this.checked,this))return;S.aulaOk['${k.replace(/'/g,"\\'")}']=this.checked;save();aulas()"> visto</label>`:''}</td></tr>`}).join('')}</table></div>`;return}
- app.innerHTML=`<h1>Minhas aulas</h1><p class="sub">Tudo que você baixou, organizado por curso. Os arquivos ficam nas pastas do seu computador.</p>
+ app.innerHTML=`<h1>Minhas aulas</h1>
  <div class="grid">${A.map((c,i)=>{const v=c.arqs.filter(a=>/\.mp4$/i.test(a.n)),f=v.filter(a=>S.aulaOk[c.pasta+'/'+a.n]).length,p=c.arqs.length-v.length;return`<div class="card" style="cursor:pointer" onclick="AC=${i};AQ='';render()"><b>${esc(c.nome)}</b><div class="sub" style="margin:6px 0">${v.length} vídeos · ${p} outros arquivos</div><div class="sub" style="margin:0">${f}/${v.length} assistidos</div></div>`}).join('')}</div>`}
 function tocar(i,n){const c=D.aulas[i];document.getElementById('ply').innerHTML=`<div class="card" style="margin-top:10px"><b>${esc(n)}</b><video controls autoplay data-vk="${esc(c.pasta+'/'+n)}" style="width:100%;margin-top:8px;max-height:70vh" src="${aUrl(c.pasta,n)}"></video></div>`;window.scrollTo(0,0)}
 /* ---------- provas e backup ---------- */
@@ -551,7 +549,7 @@ function eCard(q,modo){
  const sc=q.s||1,dw=q.w?Math.round(q.w/sc):0,dh=q.h?Math.round(q.h/sc):0,clic=v==='txt'&&q.altok,cls=v==='txt'?'txt':(dw>600?'wide':'');
  let main;
  if(v==='img')main=`<img class="eq-img" src="${IMG(q)}" ${dw?`width="${dw}" height="${dh}"`:''} alt="${esc(nome(q))}, ${ref(q)}" loading="lazy" title="Clique para ampliar" onclick="eZoom(this.src,${sc})">`;
- else main=`<div class="eq-txt">${esc(q.t)}</div>`+(q.altok?`<div class="eq-alts">${LETS(q).map(l=>`<button class="eq-alt ${est(q,l,r,mostra)}" ${dis?'disabled':''} onclick="eResp('${q.id}','${l}')"><span class="l">${l}</span><span>${esc(q.alt[l])}</span></button>`).join('')}</div>`:`<div class="fb nul" style="margin:12px 0">As alternativas desta questão só aparecem direito na imagem. Use o botão 🖼️ Ver imagem.</div>`)+`<div class="eq-nota">Texto extraído automaticamente da prova. Se algo parecer estranho (fórmulas, símbolos), confira na imagem.</div>`;
+ else main=`<div class="eq-txt">${esc(q.t)}</div>`+(q.altok?`<div class="eq-alts">${LETS(q).map(l=>`<button class="eq-alt ${est(q,l,r,mostra)}" ${dis?'disabled':''} onclick="eResp('${q.id}','${l}')"><span class="l">${l}</span><span>${esc(q.alt[l])}</span></button>`).join('')}</div>`:`<div class="fb nul" style="margin:12px 0">As alternativas desta questão só aparecem direito na imagem. Use o botão 🖼️ Ver imagem.</div>`)+``;
  const letras=clic?'':`<div class="eq-lbl">${modo==='banco'&&!r?'Responda':'Sua resposta'}</div><div class="eq-letras">${LETS(q).map(l=>`<button class="${est(q,l,r,mostra)}" ${dis?'disabled':''} aria-label="Alternativa ${l}" onclick="eResp('${q.id}','${l}')">${l}</button>`).join('')}</div>`;
  const limpa=r&&!dis?`<button class="eq-link" onclick="eLimpa('${q.id}')">↺ Limpar resposta</button>`:'';
  const side=letras||limpa||mostra?`<div class="eq-side">${letras}${limpa}${mostra?eFb(q,r):''}</div>`:'';
@@ -618,7 +616,7 @@ window.eVai=id=>{const el=document.getElementById('eq'+id),st=document.querySele
 function eRun(){clearInterval(ETICK);const T=S.esim;
  app.innerHTML=`<div class="stick eq-stick"><div class="bar" style="margin:0"><span class="timer" id="etm"></span><div class="meter" style="width:150px"><i id="emet"></i></div><span id="ecnt" class="sub" style="margin:0"></span><span style="flex:1"></span><button class="b" onclick="eMapa()">🗺️ Questões</button><button class="b" onclick="if(confirm('Descartar este teste?'))eDescarta()">Descartar</button><button class="b p" onclick="if(confirm('Entregar o teste agora?'))eEnd()">Entregar</button></div>
  <div id="emapa" class="eq-mapa ${EMAPA?'on':''}">${T.ids.map((id,i)=>`<button data-id="${id}" class="${T.r[id]?'on':''}" title="${eById[id].area}" onclick="eVai('${id}')">${eById[id].prova==='Encceja'?i+1:eById[id].n}</button>`).join('')}</div></div>
- <h1 style="margin-top:10px">${esc(T.tipo)}</h1><p class="sub">${T.ids.length} questões · o gabarito e as explicações aparecem depois de entregar.</p>${T.ids.map(id=>eCard(eById[id],'teste')).join('')}
+ <h1 style="margin-top:10px">${esc(T.tipo)}</h1><p class="sub">${T.ids.length} questões</p>${T.ids.map(id=>eCard(eById[id],'teste')).join('')}
  <div class="bar" style="justify-content:center;margin-top:20px"><button class="b p" onclick="if(confirm('Entregar o teste agora?'))eEnd()">Entregar teste</button></div>`;
  const t=()=>{if(!document.getElementById('etm'))return clearInterval(ETICK);const s=Math.round((Date.now()-T.ini)/1000),r=T.lim?T.lim-s:s;if(T.lim&&r<=0){alert('Tempo esgotado!');return eEnd()}
   const h=Math.floor(r/3600),m=Math.floor(r%3600/60),se=r%60;etm.textContent=(T.lim?'⏳ ':'⏱️ ')+[h,m,se].map(x=>String(x).padStart(2,'0')).join(':')};t();eCont();ETICK=setInterval(t,1000)}
@@ -633,7 +631,7 @@ window.eEnd=function(){clearInterval(ETICK);const T=S.esim;if(!T)return enemTest
  window.EREV=Object.assign({},T.r);const ids=T.ids;S.esim=null;save();
  app.innerHTML=`<h1>Resultado do teste</h1><p class="sub">${esc(T.tipo)}</p><div class="grid"><div class="card kpi"><small>Nota (0 a 10)</small><b>${fmt(nota10)}</b><small>${nota10>=5?'acima':'abaixo'} da média 5,0 da CPA</small></div>
  <div class="card kpi"><small>Acertos</small><b style="color:var(--ok)">${c}</b><small>de ${n} válidas · ${pct(c/Math.max(1,n))}</small></div><div class="card kpi"><small>Erros</small><b style="color:var(--bad)">${e}</b></div><div class="card kpi"><small>Em branco</small><b>${b}</b>${anul?`<small>${anul} anulada(s) fora da conta</small>`:''}</div></div>
- ${T.tipo.startsWith('Encceja')?'<p class="sub" style="margin-top:14px">No Encceja oficial, para passar é preciso 100 pontos em cada área e 5,0 na redação. A nota daqui é só a proporção de acertos, para treino.</p>':''}<h2>Por área</h2><table><tr><th>Área</th><th>Acertos</th><th>Erros</th><th>Branco</th><th>Nota (0–10)</th></tr>${Object.entries(pa).map(([a,v])=>`<tr><td>${a}</td><td>${v.c}</td><td>${v.e}</td><td>${v.b}</td><td><b>${fmt(v.n?v.c/v.n*10:0)}</b></td></tr>`).join('')}</table>
+ <h2>Por área</h2><table><tr><th>Área</th><th>Acertos</th><th>Erros</th><th>Branco</th><th>Nota (0–10)</th></tr>${Object.entries(pa).map(([a,v])=>`<tr><td>${a}</td><td>${v.c}</td><td>${v.e}</td><td>${v.b}</td><td><b>${fmt(v.n?v.c/v.n*10:0)}</b></td></tr>`).join('')}</table>
  <h2>Correção</h2>${ids.map(id=>eCard(eById[id],'rev')).join('')}<div class="bar" style="justify-content:center;margin-top:20px"><button class="b p" onclick="enemTeste()">Novo teste</button></div>`};
 window.enemEscolher=function(pv){EF.pv=pv||'';EF.area='';EF.st='';EF.pg=0};
 window.EXTRA=Object.assign(window.EXTRA||{},{enem:window.enemBanco,teste:window.enemTeste});
@@ -654,7 +652,7 @@ const sec=(ic,tit,sub,corpo)=>`<div class="card" style="margin-bottom:16px"><h2 
 const hub=function(){const ok=window.fonteOk;
  const en=cont('Enem'),ec=cont('Encceja');
  const nEn=en.reduce((a,[,n])=>a+n,0),nEc=ec.reduce((a,[,n])=>a+n,0);
- app.innerHTML=`<h1>Simulados do CPA Bahia</h1><p class="sub">Simulados oficiais do AVA da Bahia. Abrem em outra aba.</p>`
+ app.innerHTML=`<h1>Simulados do CPA Bahia</h1>`
 +(false?sec('🎯','CACD',`${Q.length} questões do Cebraspe`,chip('Banco de questões',"go('questoes')")+chip('Simulados',"go('simulado')")+chip('Caderno de erros',"go('erros')")+chip('Redação e discursivas',"go('discursivas')")):'')
 +(false?sec('📝','Enem',`${nEn} questões · escolha o ano`,chip('Todos os anos',"hubVai('')")+en.map(([a,n])=>chip(`${a} <small>(${n})</small>`,`hubVai('Enem|${a}')`)).join('')+chip('Teste de nota',"go('teste')")):'')
 +(false?sec('📘','Encceja',`${nEc} questões do ensino médio · escolha o ano`,ec.map(([a,n])=>chip(`${a} <small>(${n})</small>`,`hubVai('Encceja|${a}')`)).join('')):'')
@@ -989,9 +987,10 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
  const vt=k=>window.__vtGet?window.__vtGet(k):null,hm=window.__vtHm||(x=>x);
  const prog=(f,t)=>`<div class="aulas-prog"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${f}"><i style="width:${t?Math.round(f/t*100):0}%"></i></div><span>${f}/${t} vistas</span></div>`;
  const botGran=(u,sl)=>`<a class="b p" href="${esc(u)}"${sl?` onclick="setTimeout(()=>__salaIr(${sl[0]},${sl[1]}),80)"`:''} target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none" title="Abre no site do Gran, com a sua conta">▶️ Assistir no Gran</a>`;
- const linha=(n,tt,u,k,sl)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
+ const pdf=(c,n)=>window.__matTem&&__matTem(c.nome,n)?' <span class="tem-pdf">📄 PDF</span>':'';
+ const linha=(n,tt,u,k,sl,px)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
   const v=vistaK(k),r=vt(k);
-  return`<div class="aula${v?' vista':''}${oculta(k)?' oculta':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${esc(tt)}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
+  return`<div class="aula${v?' vista':''}${oculta(k)?' oculta':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${esc(tt)}${px||''}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
   <span class="aula-a">${!vid(u)&&gid(u)?botGran(u,sl):sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
  if(AC==='canal'){
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
@@ -1002,26 +1001,25 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
   const com=c.aulas.map((x,i)=>x.u&&(i===AV||!oculta(kaula(x.u)))?{x,i}:null).filter(Boolean),pos=com.findIndex(o=>o.i===AV),ant=com[pos-1],prox=com[pos+1],nv=com.filter(o=>vistaK(kaula(o.x.u))).length;
   app.innerHTML=`<div class="bar"><button class="b" type="button" onclick="__salaSai()">‹ ${esc(rotulo(c))}</button><button class="b sala-tg" type="button" id="salaTg" onclick="__salaLado()" title="Mostrar ou esconder a lista de aulas" aria-label="Mostrar ou esconder a lista de aulas" aria-expanded="${LADO?'false':'true'}">☰</button></div>
   <div class="sala${LADO?' fechada':''}"><div class="sala-main">
-   <div class="sala-v${id?'':' sala-fora'}">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<p>Esta aula abre no site do Gran.</p>${botGran(a.u)}`}</div>
+   <div class="sala-v${id?'':' sala-fora'}">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`${botGran(a.u)}`}</div>
    <h1 class="aulas-h sala-t">Aula ${a.n} · ${esc(a.t)}</h1>
    <div class="sala-bar"><label class="aula-v"><input type="checkbox" id="salaCk" ${vistaK(k)?'checked':''} onchange="__salaMarca('${cod(k)}',${AV},this.checked,this)"> marcar como vista</label>
     <span>${ant?`<button class="b" type="button" onclick="__salaVai(${ant.i})">‹ Anterior</button>`:''}${prox?`<button class="b p" type="button" onclick="__salaVai(${prox.i})">Próxima ›</button>`:''}</span>
     ${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">📺 Imagem em imagem</button>':''}${id?`<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a>`:''}</div>
-   <div class="card sala-mat" id="salaMat"><h2>Materiais complementares</h2><p class="sub">⏳ Carregando…</p></div>
+   <div class="card sala-mat" id="salaMat"><p class="sub">⏳ PDFs…</p></div>
   </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${c.aulas.map((x,i)=>{if(!x.u)return`<div class="sala-it fora"><span class="n">${x.n}</span><span class="t">${esc(x.t)}<small>Só no site do curso</small></span></div>`;
-    const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${esc(x.t)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('')}</div></div></div>`;
+    const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${esc(x.t)}${pdf(c,x.n)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('')}</div></div></div>`;
   const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
-  const nk=t=>String(t).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(),ck=t=>nk(t).replace(/[^a-z0-9]/g,'').slice(0,10),meu=AV;
+  const meu=AV;
   window.__matIdx&&__matIdx().then(ix=>{const el=document.getElementById('salaMat');if(!el||AV!==meu)return;
-   const L=[];ix.forEach((m,i)=>{if(ck(m[0])===ck(c.nome))L.push({i,m})});
-   const re=new RegExp('aula[\\s_]*0?'+a.n+'(?!\\d)','i'),d=L.filter(o=>re.test(nk(o.m[1]))),res=L.filter(o=>!d.includes(o));
-   const li=o=>`<li><a href="#" onclick="__matAbre(${o.i});return false">📄 ${esc(o.m[1])}</a> <span class="sub">${(o.m[3]/1048576).toFixed(1)} MB</span></li>`;
-   el.innerHTML=`<h2>Materiais complementares</h2>`+(L.length?`${d.length?`<p class="sub" style="margin:0 0 4px">Desta aula</p><ul class="sala-ul">${d.map(li).join('')}</ul>`:''}${res.length?`<details${d.length?'':' open'}><summary>${d.length?'Outros materiais do curso':'Materiais do curso'} (${res.length})</summary><ul class="sala-ul">${res.map(li).join('')}</ul></details>`:''}<div id="matM" class="sub"></div>`:'<p class="sub">Este curso não tem PDF guardado.</p>')}).catch(()=>{const el=document.getElementById('salaMat');if(el)el.innerHTML='<h2>Materiais complementares</h2><p class="sub">⚠️ Não consegui carregar os materiais agora.</p>'});
+   const{a:d,o:res}=__matDe(ix,c.nome,a.n);if(!d.length&&!res.length){el.remove();return}
+   const li=o=>`<li><a href="#" onclick="__matAbre(${o.i});return false">📄 ${esc(__matNome(o.m[1]))}</a> <span class="sub">${(o.m[3]/1048576).toFixed(1)} MB</span></li>`;
+   el.innerHTML=(d.length?`<h2>PDF desta aula</h2><div class="mat-bt">${d.map(o=>`<button type="button" class="b p" onclick="__matAbre(${o.i})">📄 ${esc(__matNome(o.m[1]))}</button>`).join('')}</div>`:'')+(res.length?`<details><summary>Outros PDFs do curso (${res.length})</summary><ul class="sala-ul">${res.map(li).join('')}</ul></details>`:'')+'<div id="matM" class="sub"></div>'}).catch(()=>{const el=document.getElementById('salaMat');if(el)el.innerHTML='<p class="sub">⚠️ Não consegui carregar os PDFs agora.</p>'});
   return}
  if(AC!==null&&AI[AC]){const c=AI[AC],com=c.aulas.filter(a=>a.u&&!oculta(kaula(a.u))),f=com.filter(a=>vistaK(kaula(a.u))).length,nO=c.aulas.filter(a=>a.u&&oculta(kaula(a.u))).length;guardaEsc(ehGran(c)?'gran':'inst');
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">${esc(ehGran(c)?matDe(c):c.nome)}</h1><p class="sub aulas-escola">${escola(c)}</p>${prog(f,com.length)}${busca('Buscar aula...')}
-  ${liga(()=>c.aulas.filter(a=>a.t.toLowerCase().includes(qq())&&(SHOWO||!a.u||!oculta(kaula(a.u)))).map(a=>linha(a.n,a.t,a.u,a.u?kaula(a.u):'',[AC,c.aulas.indexOf(a)])).join('')||'<p class="empty">Nenhuma aula com esse nome.</p>')}${nO?`<p class="aulas-oc"><button type="button" class="b" onclick="__ytMostraO()">${SHOWO?'Esconder':'Mostrar'} ocultas (${nO})</button></p>`:''}`;return}
+  ${liga(()=>c.aulas.filter(a=>a.t.toLowerCase().includes(qq())&&(SHOWO||!a.u||!oculta(kaula(a.u)))).map(a=>linha(a.n,a.t,a.u,a.u?kaula(a.u):'',[AC,c.aulas.indexOf(a)],pdf(c,a.n))).join('')||'<p class="empty">Nenhuma aula com esse nome.</p>')}${nO?`<p class="aulas-oc"><button type="button" class="b" onclick="__ytMostraO()">${SHOWO?'Esconder':'Mostrar'} ocultas (${nO})</button></p>`:''}`;return}
  /* cursos separados por escola, sem perder o índice de cada um em AULAS_INST */
  const ins=[],gra=[];AI.forEach((c,i)=>(ehGran(c)?gra:ins).push(i));
  const nVid=L=>L.reduce((n,i)=>n+AI[i].aulas.filter(a=>a.u).length,0),tI=nVid(ins),tG=nVid(gra);
@@ -1038,8 +1036,7 @@ window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AU
  const conta=i=>{const com=AI[i].aulas.filter(a=>a.u&&!oculta(kaula(a.u)));return[com.filter(a=>vistaK(kaula(a.u))).length,com.length,com.filter(a=>!vid(a.u)).length]};
  const blocoGran=g=>{const L=gra.filter(i=>grupoDe(AI[i])===g);if(!L.length)return'';const N=L.map(conta),f=N.reduce((s,x)=>s+x[0],0),t=N.reduce((s,x)=>s+x[1],0),fora=N.reduce((s,x)=>s+x[2],0);
   return`<section class="card gran-curso gran-${g.k}" aria-labelledby="gran-${g.k}"><header><h2 id="gran-${g.k}">${g.n}</h2><p>${[g.s,pl(L.length,...g.u),pl(t,'aula','aulas')].filter(Boolean).join(', ')}</p>${prog(f,t)}</header>
-  <div class="gran-mats">${L.map((i,j)=>{const[a,b]=N[j];return`<button type="button" class="gran-mat" onclick="__aulasAbre(${i})"><b>${esc(matDe(AI[i]))}</b>${prog(a,b)}<span class="gran-ir" aria-hidden="true">›</span></button>`}).join('')}</div>
-  ${fora?`<p class="gran-nota">${fora===t?'As aulas abrem':pl(fora,'aula abre','aulas abrem')} no site do Gran; ${fora===t?'':'as outras tocam aqui.'}${fora===t?'entre na sua conta para assistir.':''}</p>`:''}</section>`};
+  <div class="gran-mats">${L.map((i,j)=>{const[a,b]=N[j];return`<button type="button" class="gran-mat" onclick="__aulasAbre(${i})"><b>${esc(matDe(AI[i]))}</b>${prog(a,b)}<span class="gran-ir" aria-hidden="true">›</span></button>`}).join('')}</div></section>`};
  app.innerHTML=`<h1>Minhas aulas</h1>${abas}${blocoCont}
  ${E==='inst'?grupo('aulas-inst','Instituto Diplomacia',`${pl(ins.length,'curso','cursos')} · ${pl(tI,'vídeo','vídeos')}`,ins.map(cartao).join('')+`<button type="button" class="card aulas-curso" onclick="__aulasAbre('canal')"><b>Canal do Instituto Diplomacia</b><span class="sub">${CN.length} vídeos públicos</span></button>`)
   :`<div class="gran-lista">${GRUPOS.map(blocoGran).join('')}</div>`}`};
@@ -1264,7 +1261,6 @@ function cartao(){const x=R.L[R.i];
   <div class="meta"><span class="tag">${esc(x.m)}</span><span>${esc(x.meta)}</span></div>
   ${x.txt?`<details class="dz-texto"${R.abre?' open':''} ontoggle="__dzTexto(this.open)"><summary>📖 Texto da questão</summary><div class="dz-ler dz-base">${esc(x.txt)}</div></details>`:''}
   <div class="dz-ler dz-item">${esc(x.t)}</div>
-  <p class="dz-dica">Toque no texto para mudar o tamanho da letra.</p>
  </article>
  <div class="dz-rodape">${fonte()}
   <div class="dz-acoes"><button type="button" class="b dz-bt dz-bt-e" onclick="__dzResp('E')">✗ Errado</button>
@@ -1280,7 +1276,6 @@ function retorno(){const x=R.L[R.i],u=R.res[R.res.length-1];
   ${x.rv?'<p class="dz-aviso">⚠️ O gabarito desta matéria está em revisão. Confie mais na explicação.</p>':''}
   <div class="dz-ler dz-item dz-mini">${esc(x.t)}</div>
   ${x.ex?`<div class="dz-ex"><b>Explicação</b><div class="dz-ler">${esc(x.ex)}</div></div>`:'<p class="sub">Esta questão ainda não tem explicação escrita.</p>'}
-  <p class="dz-dica">Arraste para qualquer lado ou toque em Próxima.</p>
  </article>
  <div class="dz-rodape">${fonte()}<div class="dz-acoes dz-acoes2"><button type="button" class="b" onclick="__dzDesfaz()">↩ Desfazer</button>
  <button type="button" class="b p dz-prox" onclick="__dzProx()">${R.i+1<R.L.length?'Próxima ›':'Ver resultado ›'}</button></div></div></div>`;
@@ -1480,6 +1475,29 @@ window.__matAbre=async(i,el)=>{const it=idx[i];const w=window.open('','_blank');
   const u=URL.createObjectURL(new Blob([pt],{type:'application/pdf'}));
   if(w)w.location=u;else location.href=u;if(m)m.textContent=''}
  catch(e){if(w)w.close();if(m)m.textContent='⚠️ Não consegui abrir esse PDF agora. Confira a internet.'}};
+/* qual PDF é de qual aula: curso (10 primeiras letras) → código do material → números das aulas.
+   Ligado pela data e pelo tema; o que não tem aula certa fica só na lista do curso */
+const LIG={cacdpilula:{'01':[1],'02':[1]},
+ linguaingl:{'01':[2],'02':[2],'03':[4],'05':[6],'06':[8],'07':[10],'08':[11],'11':[13]},
+ linguafran:{'01':[1],'02':[1],'03':[1],'04':[2],'05':[3],'06':[1],'07':[4],'08':[5],'09':[5],'10':[6],'11':[7],'12':[8],'13':[9],'14':[10],'15':[11],'16':[12],'17':[12],'18':[13],'19':[14]},
+ linguaespa:{'02':[1],'04':[2],'06':[5],'09':[9],'10':[10],'11':[11]},
+ capacitaca:{'01':[1],'05':[9],'07':[10],'15':[17,19],'16':[17,19],'17':[17,19],'26':[10],'28':[10],'29':[10],'31':[10],'34':[18],'39':[21],'40':[23],'42':[22],'47':[18,24],'48':[24],'50':[24]},
+ geografia:{'01':[1,5],'02':[3],'06':[14],'07':[13]},
+ economia:{'01':[2,3],'02':[5],'07':[6]},
+ linguaport:{'01':[2],'02':[2],'03':[4],'04':[6],'05':[8,10],'06':[9],'08':[11],'09':[12],'11':[14]},
+ aulasmagna:{'02':[5]},
+ historiado:{'01':[1],'02':[3],'04':[5],'06':[7],'07':[8],'09':[9],'11':[10],'12':[11],'13':[12]},
+ direitoint:{'01':[2,3],'02':[2,3],'04':[5],'06':[20,22],'07':[8],'08':[14],'09':[17],'10':[13],'12':[24],'13':[26],'DIP 01':[2,3],'DIP 03':[9],'DIP 05':[11,12]},
+ politicain:{'PEB 01':[2],'PEB 02':[5],'PEB 03':[8],'PEB 04':[11],'PEB 06':[14],'PEB 07':[17],'PEB 08':[19],'PEB 09':[21],'PEB 10':[23],'PEB 11':[25],'PEB 12':[27],'PI 01':[3],'PI 02':[3],'PI 03':[6],'PI 05':[9],'PI 06':[15],'PI 08':[20],'PI 09':[20],'PI 10':[22],'PI 11':[26],'PI 12':[28]},
+ historiamu:{'01':[1],'03':[3],'04':[5],'05':[7],'07':[9],'08':[10],'09':[8],'12':[11],'13':[12],'14':[13]},
+ granslmbli:{'01':[1]}};
+const ck=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10);
+const codM=n=>(/Material ((?:DIP |PEB |PI )?\d+)/.exec(n)||[])[1]||'';
+/* a aula n do curso tem PDF? (sem precisar baixar a lista) */
+window.__matTem=(curso,n)=>{const L=LIG[ck(curso)];return!!L&&Object.keys(L).some(c=>L[c].includes(+n))};
+/* PDFs do curso, separados: os desta aula e os outros */
+window.__matDe=(ix,curso,n)=>{const c=ck(curso),L=LIG[c]||{},a=[],o=[];ix.forEach((m,i)=>{const mc=/^gran/i.test(m[0])?ck(m[0]+String(m[1]).split('/')[0]):ck(m[0]);if(mc!==c)return;((L[codM(m[1])]||[]).includes(+n)?a:o).push({i,m})});return{a,o}};
+window.__matNome=n=>String(n).split(' / ').pop().replace(/^Material (?:DIP |PEB |PI )?\d+ - /,'').replace(/_/g,' ').trim();
 window.__matIdx=()=>idx?Promise.resolve(idx):(carr=carr||carrega()).then(()=>{carr=null;return idx},e=>{carr=null;throw e});
 window.__matFiltro=v=>{filtro=v;lista();const i=document.getElementById('matQ');if(i){i.focus();i.setSelectionRange(v.length,v.length)}};
 function lista(){const q=filtro.trim().toLowerCase();const g={};
@@ -1542,7 +1560,7 @@ async function abre(senha){const r=await fetch(__arq('privado.dat'));if(!r.ok)th
 const redesenha=()=>{const f=document.activeElement;if(window.__arranque||!(TIT[page]||page==='inicio'||page==='horas')||document.querySelector('#salaFr,#ytPlayer')||(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox'&&f.id!=='pvS'))return;const y=scrollY;render();if(Math.abs(scrollY-y)>1)scrollTo(0,y)};
 const X=window.EXTRA=window.EXTRA||{},orig={ssol:X.ssol,aulas:X.aulas,inst:X.inst,aovivo:X.aovivo,materiais:X.materiais},TIT={ssol:'Simulado Solidário',aulas:'Minhas aulas',inst:'Questões do Instituto',aovivo:'Aulas ao vivo',materiais:'Materiais em PDF'};
 function tranca(k){app.innerHTML=`<h1>${TIT[k]}</h1><div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:10px">
- <div>🔒 Este conteúdo fica protegido por senha, porque o site é público.</div>
+ <div>🔒 Protegido por senha</div>
  <input id="pvS" type="password" placeholder="Senha" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter')__pvAbre()">
  <button class="b p" id="pvB" onclick="__pvAbre()">Abrir</button><div id="pvM" class="sub" style="margin:0"></div></div>`;
  if(carregando){document.getElementById('pvM').textContent='⏳ Abrindo…'}}
@@ -1691,19 +1709,15 @@ const pinta=()=>{const a=window.__ytAtual;const lugar=document.querySelector('.s
  if(!p){p=document.createElement('div');p.id='vtInfo';p.className='vt-info';lugar.insertAdjacentElement('afterend',p)}
  const r=rec(a.k)||{},d=a.d||r.d||0,pc=pct(Object.assign({},r,{d})),longe=d?Math.min(100,(r.m||0)/d*100):0;
  const ses=(r.l||[]).slice(-6).reverse().map(s=>`<li>${dia(s.i)}: de ${hm(s.de)} até ${hm(s.ate)} <small>(${s.dev})</small></li>`).join('');
- const conexao=a.ok&&!a.sem?'🟢 Player conectado: o minuto é guardado a cada 5 segundos.':(a.sem?'🟡 O player não está avisando o minuto.':'⏳ Conectando ao player…');
  const det=p.querySelector('details'),aberto=det?det.open:false;
- const html=`<div class="vt-top"><div class="vt-bar" title="Faixas verdes: trechos que você assistiu. Risco amarelo: ponto mais longe.">${faixas(r,d)}${r.m?`<b style="left:${longe.toFixed(2)}%"></b>`:''}</div><button type="button" class="b vt-ap-b" onclick="__vtApAbre(this)">🗑 Apagar</button></div><details class="vt-det"${aberto?' open':''}><summary>
-  <span class="vt-txt">${r.t>=5||r.m>=5?`Parou em <b>${hm(r.t||0)}</b>`:'Ainda não começou'}${d?` <span class="vt-de">de ${hm(d)}</span>`:''}<span class="vt-pc"> · <b>${pc}%</b> assistido</span></span>
+ const html=`<div class="vt-top"><div class="vt-bar">${faixas(r,d)}${r.m?`<b style="left:${longe.toFixed(2)}%"></b>`:''}</div><button type="button" class="b vt-ap-b" onclick="__vtApAbre(this)">🗑 Apagar</button></div><details class="vt-det"${aberto?' open':''}><summary>
+  <span class="vt-txt">${r.t>=5||r.m>=5?`Parou em ${a.sem?'≈ ':''}<b>${hm(r.t||0)}</b>`:'Ainda não começou'}${d?` <span class="vt-de">de ${hm(d)}</span>`:''}<span class="vt-pc"> · <b>${pc}%</b> assistido</span></span>
   <span class="vt-mais">Detalhes</span></summary>
   <div class="vt-corpo">
-   <div class="vt-l3"><button class="b" type="button" onclick="__vtIr(${r.t||0})">⏪ Voltar para onde parei (${hm(r.t||0)})</button><button class="b" type="button" onclick="__vtIr(${r.m||0})">⏩ Ir para o ponto mais longe (${hm(r.m||0)})</button></div>
+   <div class="vt-l3"><button class="b" type="button" onclick="__vtIr(${r.t||0})">⏪ Onde parei (${hm(r.t||0)})</button><button class="b" type="button" onclick="__vtIr(${r.m||0})">⏩ Mais longe (${hm(r.m||0)})</button></div>
    <div class="vt-l3"><label for="vtMan">Parei em</label><input id="vtMan" placeholder="1:05:30" inputmode="numeric" size="8"><button class="b p" type="button" onclick="__vtAqui()">📌 Guardar</button><span id="vtMsg" role="status"></span></div>
-   <p class="vt-nota">Deixe em branco e toque em Guardar para salvar o minuto atual do vídeo.</p>
-   <p class="vt-nota">${conexao}${r.man?` · Última marcação manual: ${dia(r.man)}`:''}${r.e?` · Estimativa pelo tempo de tela: ${hm(r.e)}`:''}</p>
    ${ses?`<div><b class="vt-sub">Últimas vezes que você assistiu</b><ul>${ses}</ul></div>`:''}
-  </div></details>
-  ${a.sem?`<div class="vt-aviso">🟡 O player não está avisando o minuto. Estou guardando uma estimativa pelo tempo de tela. Para ter certeza, abra Detalhes e marque "Parei em".</div>`:''}`;
+  </div></details>`;
  const foco=document.activeElement&&p.contains(document.activeElement);
  const chave=html.replace(/<details class="vt-det"( open)?>/,'');
  if(!foco&&p.dataset.h!==chave){p.innerHTML=html;p.dataset.h=chave}};
@@ -1891,7 +1905,7 @@ const baixa=async(id,bar)=>{
  const ct=new AbortController();BAIXANDO[id]=ct;
  try{if(f)await guarda(id,bar,f.url,f.nome,ct);
   else if(!await peloPC(id,bar,ct)){delete BAIXANDO[id];
-   return pinta(bar,id,'erro',ios?'No iPhone ainda não dá para baixar: ele precisa alcançar o PC (falta ligar esse acesso).':'O PC não respondeu. Ele precisa estar ligado, com os programas das aulas rodando.')}
+   return pinta(bar,id,'erro',ios?'No iPhone ainda não dá para baixar.':'O PC não respondeu.')}
   delete BAIXANDO[id];pinta(bar,id,'ok')}
  catch(e){delete BAIXANDO[id];const c=await ab();if(c)await c.delete(chave(id));pinta(bar,id,'erro',e.name==='AbortError'?'Download cancelado.':'Não deu para baixar: '+(e.message||e))}};
 const salva=async(id,bar)=>{const r=await pega(id);if(!r)return pinta(bar,id,'nada');const nome=nomeDe(r);
@@ -1904,11 +1918,11 @@ const salva=async(id,bar)=>{const r=await pega(id);if(!r)return pinta(bar,id,'na
 const alertBar=(bar,t)=>{const s=bar.querySelector('.bx-st');if(s)s.textContent=t};
 const apaga=async(id,bar)=>{const c=await ab();if(c)await c.delete(chave(id));if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}pinta(bar,id,'nada')};
 const pinta=(bar,id,st,x)=>{if(!bar.isConnected)return;let h='';
- if(st==='nada')h=`<span class="bx-st">Assistir sem internet</span><button class="b" type="button" data-a="baixa">⬇️ Baixar</button>`;
+ if(st==='nada')h=`<button class="b" type="button" data-a="baixa">⬇️ Baixar</button>`;
  else if(st==='busca')h=`<span class="bx-st">Procurando a aula…</span>`;
  else if(st==='pc'){const p=Math.floor(x.pct||0),fs={comecando:'O PC está começando a baixar do YouTube…',atualizando:'O PC está atualizando o baixador…',juntando:'O PC está juntando vídeo e áudio…'};h=`<span class="bx-st">${fs[x.fase]||'O PC está baixando do YouTube…'} <b>${x.fase==='baixando'?p+'%':''}</b></span><progress max="100" value="${p}"></progress><button class="b" type="button" data-a="cancela">Cancelar</button>`}
  else if(st==='baixando'){const p=x.tot?Math.floor(x.n/x.tot*100):0;h=`<span class="bx-st">${x.txt||'Baixando…'} <b>${x.tot?p+'%':mb(x.n)}</b>${x.tot?' ('+mb(x.n)+' de '+mb(x.tot)+')':''}</span><progress max="100" value="${p}"></progress><button class="b" type="button" data-a="cancela">Cancelar</button>`}
- else if(st==='ok')h=`<span class="bx-st">✅ <b>Baixada.</b> Sem internet, ela toca daqui.</span><button class="b" type="button" data-a="salva">💾 Salvar como</button><button class="b" type="button" data-a="apaga">🗑️ Apagar</button>`;
+ else if(st==='ok')h=`<span class="bx-st">✅ <b>Baixada</b></span><button class="b" type="button" data-a="salva">💾 Salvar como</button><button class="b" type="button" data-a="apaga">🗑️ Apagar</button>`;
  else h=`<span class="bx-st">${x}</span><button class="b" type="button" data-a="baixa">Tentar de novo</button>`;
  bar.innerHTML=h};
 const estado=async(bar,id)=>{if(BAIXANDO[id])return;const r=await pega(id);pinta(bar,id,r?'ok':'nada')};
@@ -2100,10 +2114,9 @@ function painel(msg){tira();pn=document.createElement('div');
  h('h3','☁️ Progresso online','margin:0');
  if(msg)h('div',msg,'padding:10px 12px;border-radius:10px;background:var(--acc2);color:var(--ink)');
  if(tok&&gid&&!parado){
-  h('div','✅ Conectado. A sincronização é automática: o que você faz aqui sobe em poucos segundos, e o que fizer em outro aparelho aparece aqui em até 20 segundos, ou na hora em que você volta para esta tela. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
+  h('div','✅ Conectado. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
   const cel=bt('📲 Entrar no celular sem digitar','g',async()=>{cel.remove();
    const lk=(location.protocol==='file:'?SITE:location.origin+location.pathname)+'#entrar='+btoa(JSON.stringify({k:tok,p:ls.get('itinerario_priv')||undefined})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-   h('div','Aponte a câmera do celular para o código. Ele abre o site já conectado e com os simulados liberados.');
    const qd=h('div','⏳','display:flex;justify-content:center;background:#fff;padding:12px;border-radius:12px;max-width:260px;margin:0 auto;width:100%');
    try{await qrLib();const q=qrcode(0,'M');q.addData(lk);q.make();qd.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});const sv=qd.querySelector('svg');if(sv){sv.style.width='100%';sv.style.height='auto'}}
    catch(e){qd.textContent='Não consegui gerar o código. Use o botão Copiar link.'}
@@ -2112,8 +2125,6 @@ function painel(msg){tira();pn=document.createElement('div');
   bx.appendChild(cel);
   const l=linha();l.append(bt('Desconectar este aparelho','',()=>{tok='';gid='';ls.set(TK,'');ls.set(GK,'');fixaBase('');pronto=true;pendente=false;clearTimeout(tm);st('☁️ Ativar salvamento online');painel('Este aparelho saiu. O progresso continua salvo nele e no online.')}),bt('Fechar','',fecha));
   return}
- h('div','Você faz isso uma vez só. Depois tudo salva sozinho, e o celular entra por um código, sem digitar.');
- h('div','A chave é necessária porque o site é público: ela garante que só você salva no seu progresso. Ela só dá acesso aos gists da sua conta.','font-size:13px;color:var(--mut)');
  const a=h('a','Criar chave no GitHub');a.href=CRIAR;a.target='_blank';a.rel='noopener';a.className='b';a.style.cssText='text-align:center;text-decoration:none;display:block';
  const inp=h('input');inp.type='password';inp.placeholder='Cole a chave aqui (começa com ghp_)';inp.autocomplete='off';inp.style.width='100%';
  const l=linha();const ir=bt('Conectar','p',async()=>{const v=inp.value.trim();if(!v){inp.focus();return}ir.disabled=true;ir.textContent='Conectando…';
@@ -2133,7 +2144,7 @@ function junta(a,b){const o=JSON.parse(JSON.stringify(b));
 function escolhe(c){painel();const bx=pn.firstChild;bx.innerHTML='';
  const h=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;bx.appendChild(el);return el};
  h('h3','☁️ Qual progresso manter?').style.margin='0';
- h('div','Já existe progresso online e também neste aparelho. O que você escolher vai para os dois.');
+ h('div','Já existe progresso online e também neste aparelho.');
  const b1=document.createElement('button');b1.type='button';b1.className='b p';b1.textContent='Usar o online: '+rs(c.nR)+', alterado em '+quando(c.escolha.t);
  const b2=document.createElement('button');b2.type='button';b2.className='b';b2.textContent='Usar o deste aparelho: '+rs(c.nL)+', alterado em '+quando(S._t);
  const fixa=()=>{decidindo=false;ls.set(TK,tok);ls.set(GK,gid)};
@@ -2810,11 +2821,10 @@ function cartaoRep(){const L=repL().filter(([,r])=>+r.s>=30).sort((a,b)=>b[1].d.
  for(const[,r]of L)if(d30.includes(r.d)){const m=MN[r.m]?r.m:'GR';M[m]=(M[m]||0)+(+r.s)}
  const mt=Object.entries(M).sort((a,b)=>b[1]-a[1]);
  return`<div class="card hr-rep" id="hrRep"><div class="hr-topo"><b>🌍 Repertório</b><button type="button" class="b" onclick="__hrRepNovo()">Lançar repertório</button></div>
-  <p class="sub hr-rep-s">Vídeos, podcasts e leituras que ajudam na prova, mas não são aula. Não entra na meta.</p>
   <div class="hr-mini"><div><small>Hoje</small><b>${hk(repDe([hoje()]))}</b></div><div><small>7 dias</small><b>${hk(repDe(ultDias(7)))}</b></div><div><small>30 dias</small><b>${hk(repDe(d30))}</b></div></div>
   ${mt.length?`<ul class="hr-leg hr-leg14m">${mt.map(([c,s])=>`<li><i style="background:${MC[c]}"></i><span>${MN[c]}</span><b>${hm(s)}</b></li>`).join('')}</ul>`:''}
   ${L.length?(repTodos?L:L.slice(0,5)).map(([k,r])=>`<div class="hr-r"><i class="hr-sw" style="background:${MC[MN[r.m]?r.m:'GR']}"></i><div class="hr-r-t"><b>${E(r.n||'Repertório')}</b><small>${rotDia(r.d)} · ${hm(r.s)}${MN[r.m]?' · '+E(MN[r.m]):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este repertório" onclick="__hrDel('${E(k)}')">🗑</button></div>`).join('')+(!repTodos&&L.length>5?`<button type="button" class="b hr-mais" onclick="__hrRepTodos()">Mostrar todos os ${L.length}</button>`:'')
-   :'<p class="sub" style="margin:0">Nada lançado ainda. Abra um vídeo ou podcast e toque em Contar como repertório, ou lance à mão.</p>'}</div>`}
+   :'<p class="sub" style="margin:0">Nada lançado ainda.</p>'}</div>`}
 const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${n}</option>`).join('')}`;
 
 /* ---------- total até o CACD: 6.000 h líquidas (estimativa), prova em meados do ano ---------- */
@@ -2831,7 +2841,7 @@ function cartaoPlano(I){const p=contaPlano(I),hj=hoje(),fx=PL.f.findIndex(f=>hj<
  return`<div class="card hr-plano" id="hrPlano"><div class="hr-topo"><b>🎯 Total até o CACD</b><div class="chips hr-per" role="group" aria-label="Ano da prova">${[2029,2030].map(a=>`<button type="button" class="chip${p.ano===a?' on':''}" aria-pressed="${p.ano===a}" onclick="__hrPlano(${a})">${a}</button>`).join('')}</div></div>
   <div class="hr-big">${n0(p.falta)} h <span>faltam</span></div>
   <div class="hr-meta-bar" role="img" aria-label="${n0(p.feito)} de ${n0(PL.tot)} horas"><i style="flex-grow:${pct};background:var(--acc)"></i><i class="falta" style="flex-grow:${100-pct}"></i></div>
-  <div class="hr-mini hr-pl-m"><div><small>Total</small><b>${n0(PL.tot)} h</b><small>estimativa</small></div><div><small>Já fez</small><b>${n0(p.feito)} h</b><small>${pct.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</small></div><div><small>Precisa por dia</small><b>${hk(p.pd*3600)}</b><small>até jul/${p.ano}</small></div></div>
+  <div class="hr-mini hr-pl-m"><div><small>Total</small><b>${n0(PL.tot)} h</b><small></small></div><div><small>Já fez</small><b>${n0(p.feito)} h</b><small>${pct.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</small></div><div><small>Precisa por dia</small><b>${hk(p.pd*3600)}</b><small>até jul/${p.ano}</small></div></div>
   ${p.ano===2029?`<ul class="hr-pl-f">${PL.f.map((f,i)=>`<li class="${i===fx?'on':''}"><span>${i===fx?'▶ ':''}${f[1]}</span><b>${fh(f[2])} por dia</b></li>`).join('')}</ul>`:''}
   <div class="hr-mrs">${PL.g.map(([n,cs,t])=>{const v=cs.reduce((a,c)=>a+(p.M[c]||0),0)/3600,w=Math.min(100,v/t*100);return`<div class="hr-pl-g"><span>${n}</span><b>faltam ${n0(Math.max(0,t-v))} h</b><div class="hr-pl-b" role="img" aria-label="${n}: ${n0(v)} de ${n0(t)} horas"><i style="width:${w.toFixed(1)}%"></i></div><small>${hk(v*3600)} de ${n0(t)} h</small></div>`}).join('')}</div></div>`}
 
@@ -2893,7 +2903,7 @@ window.__hrLanca=()=>{const v=id=>(document.getElementById(id)||{}).value||'';co
  if(!CR[c])return;if(s<60){alert('Coloque quanto tempo você estudou.');return}if(s>16*3600){alert('No máximo 16 horas por lançamento.');return}
  if(!/^\d{4}-\d{2}-\d{2}$/.test(d)||d>hoje()){alert('Escolha um dia até hoje.');return}
  const k='m_'+Date.now()+'_'+DEV,r={d,c,s,b:s,rf:s,o:'man',t:Date.now()};if(MN[mt])r.m=mt;if(n)r.n=n.slice(0,120);H()[k]=r;
- aviso='';save();render();const el=document.getElementById('hrLanca');if(el){el.open=true;(el.querySelector('summary')||el).insertAdjacentHTML('afterend',`<p class="hr-aviso" role="status">✓ Lançado: ${E(CR[c].n)}${MN[mt]?' de '+E(MN[mt]):''}, ${hm(s)} (${rotDia(d).toLowerCase()})${c==='rep'?'. Fica fora da meta':''}.</p>`);el.scrollIntoView({block:'nearest'})}};
+ aviso='';save();render();const el=document.getElementById('hrLanca');if(el){el.open=true;(el.querySelector('summary')||el).insertAdjacentHTML('afterend',`<p class="hr-aviso" role="status">✓ Lançado: ${E(CR[c].n)}${MN[mt]?' de '+E(MN[mt]):''}, ${hm(s)} (${rotDia(d).toLowerCase()}).</p>`);el.scrollIntoView({block:'nearest'})}};
 window.__hrDel=k=>{const r=H()[k];if(!r)return;if(!confirm(`Apagar ${CR[r.c]?CR[r.c].n:'registro'}, ${hm(r.s)} (${rotDia(r.d).toLowerCase()})? Ele deixa de contar, mas fica guardado.`))return;if(r.o==='rep'&&r.k&&window.__rxRep){window.__rxRep(r.k,0);render();return}H()[k]=Object.assign({},r,{x:1,t:Date.now()});save();render()};
 
 /* horas líquidas de vários dias, para o Painel */
@@ -2907,7 +2917,7 @@ function painelHoras(){if(document.getElementById('painelHoras'))return;const he
   <div class="hr-p-n"><b>${hm(o.tot)}</b><span class="sub">líquidas de ${fh(meta())}</span></div>${barraMeta(o,m)}
   ${o.totB>=60?`<p class="sub hr-p-it">Bruto ${hk(o.totB)}${refi(o,'refinado ')} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}</p>`:''}
   ${(()=>{const p=contaPlano(I);return`<p class="sub hr-p-it">🎯 CACD: faltam <b>${n0(p.falta)} h</b> de ${n0(PL.tot)} · ${hk(p.pd*3600)} por dia até jul/${p.ano}</p>`})()}
-  ${repDe([hj])>=60?`<p class="sub hr-p-it">🌍 Repertório ${hk(repDe([hj]))}, fora da meta</p>`:''}
+  ${repDe([hj])>=60?`<p class="sub hr-p-it">🌍 Repertório ${hk(repDe([hj]))}</p>`:''}
   ${c?`<div class="hr-p-cr"><span>⏱️ ${E(CR[c.c].n)} · <b class="hr-crono-t">${rel(tempos(c).liq)}</b>${c.pz?' (pausado)':''}</span><span class="hr-p-bt"><button type="button" class="b" onclick="__hrPausa()" aria-label="${c.pz?'Continuar':'Pausar'}">${c.pz?'▶':'⏸'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar</button></span></div>`
    :`<button type="button" class="b hr-p-go" onclick="go('horas');setTimeout(()=>{const e=document.getElementById('hrCrono');e&&e.scrollIntoView({block:'center'})},60)">▶ Cronômetro</button>`}</div>`)}
 const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);try{if(page==='inicio')painelHoras()}catch(e){console.error(e)}return o};
@@ -3694,7 +3704,7 @@ function mistura(L,s){let a=(s||semente())>>>0;const r=()=>{a=(a+0x6D2B79F5)>>>0
  return L.map((x,i)=>[i/L.length*.9+r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
 const espera=t=>`<p class="rx-aviso">${t}</p>`;
 const tempoHoje=()=>{let n=0;const d=dstr(new Date());for(const k in S.leve||{})if(k.startsWith(d))n+=+S.leve[k].s||0;return n};
-const linhaTempo=()=>{const n=tempoHoje();return n>=60?`Hoje você passou ${falado(n)} aqui. Esse tempo é de lazer e não entra na meta.`:'O tempo aqui é de lazer e não entra na meta. Se um vídeo ajudar na prova, conte como repertório.'};
+const linhaTempo=()=>{const n=tempoHoje();return n>=60?`Hoje: ${falado(n)}`:''};
 function soma(s){const k=dstr(new Date())+'_'+DEV;S.leve=S.leve||{};const r=S.leve[k]||{s:0};S.leve[k]={s:Math.round((+r.s||0)+s),t:Date.now()}}
 /* repertório: cada vídeo ou episódio só conta quando o Guilber lança. O tempo dele sai do descanso e vai para as horas, na conta de repertório (fora da meta) */
 let IT={};try{IT=JSON.parse(localStorage.getItem('rx_it')||'{}')||{}}catch(e){}
@@ -3752,7 +3762,7 @@ function chipsV(){const mats=Object.keys(MT).filter(m=>VID.some(x=>x.m===m)&&m);
 let OBS=null;
 function maisV(){const g=document.getElementById('rvGrade');if(!g)return;const L=LISTA.slice(vN,vN+24);g.insertAdjacentHTML('beforeend',L.map(cartV).join(''));vN+=L.length;const f=document.getElementById('rvFim');if(f&&vN>=LISTA.length)f.remove()}
 function gradeV(){LISTA=filtraV();vN=0;const el=document.getElementById('rvLista');if(!el)return;
- const vazio=vB?'Nenhum vídeo com essas palavras. Tente um tema, como "Vargas" ou "Guerra Fria".':vM==='salvos'?'Nada salvo ainda. Toque na fitinha de um vídeo para guardar aqui.':vM==='hist'?'Os vídeos que você abrir aparecem aqui.':'Você já viu tudo deste tema.';
+ const vazio=vB?'Nenhum vídeo com essas palavras.':vM==='salvos'?'Nada salvo ainda.':vM==='hist'?'Nenhum vídeo visto ainda.':'Você já viu tudo deste tema.';
  const c=!vM&&!vB&&!vC?VID.map(x=>[x,reg(x.id)]).filter(x=>x[1]&&x[1].t>=30&&!visto(x[0].id)).sort((a,b)=>b[1].ts-a[1].ts).slice(0,4).map(x=>x[0]):[];
  el.innerHTML=(vC?`<div class="rv-canal">${av(LISTA[0]||{c:vC})}<div><h2>${E(vC)}</h2><small>${LISTA.length} ${LISTA.length===1?'vídeo escolhido':'vídeos escolhidos'}</small></div><button type="button" class="b" data-c="">Fechar canal</button></div>`:'')
   +(c.length?`<h2 class="rx-h">Continuar assistindo</h2><div class="rv-grade">${c.map(cartV).join('')}</div><h2 class="rx-h">Para você hoje</h2>`:'')
@@ -3794,10 +3804,10 @@ const linhaE=(p,e,i,cp)=>{const k=chp(p,e),r=rp(k),at=TOCA&&TOCA.k===k,to=at&&!A
 const todosE=()=>{const o=[];POD.forEach(p=>p.e.forEach((e,i)=>o.push([p,e,i])));return o};
 function corpoP(){
  if(pB){const w=sem(pB).split(/\s+/).filter(Boolean),P=POD.filter(p=>w.every(x=>p.b.includes(x))),L=todosE().filter(([p,e])=>{const b=sem(e[0]+' '+p.n);return w.every(x=>b.includes(x))}).slice(0,60);FILA=L;
-  return (P.length?`<h2 class="rx-h">Programas</h2><div class="rp-gr">${P.map(cartP).join('')}</div>`:'')+(L.length?`<h2 class="rx-h">Episódios</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:'')+(!P.length&&!L.length?espera('Nada com essas palavras. Tente um tema, como "Império" ou "Oriente Médio".'):'')}
+  return (P.length?`<h2 class="rx-h">Programas</h2><div class="rp-gr">${P.map(cartP).join('')}</div>`:'')+(L.length?`<h2 class="rx-h">Episódios</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:'')+(!P.length&&!L.length?espera('Nada com essas palavras.'):'')}
  if(pP!==null){const p=POD[pP];FILA=p.e.map((e,i)=>[p,e,i]);return`<header class="rp-cab" style="--h:${cor(p.n)}">${capaP(p)}<div><small>Podcast · ${E(MT[p.m])}</small><h1>${E(p.n)}</h1><p>${E(p.d)}</p><small>${E(p.a)} · ${p.e.length} episódios</small></div></header>
   <div class="rp-ac"><button type="button" class="rp-gde" data-pt="${p.x}" aria-label="Tocar">${ICO.play}</button><button type="button" class="b" data-volta>‹ Todos os podcasts</button></div><div class="rp-lst">${p.e.slice(0,pN).map((e,i)=>linhaE(p,e,i)).join('')}</div>${p.e.length>pN?'<button type="button" class="b rp-mais" data-mais>Mostrar mais episódios</button>':''}`}
- if(pM==='salvos'){const L=todosE().filter(([p,e])=>salvo('rxp',chp(p,e)));FILA=L;return L.length?`<h2 class="rx-h">Episódios salvos</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:espera('Nada salvo ainda. Toque na fitinha de um episódio para guardar aqui.')}
+ if(pM==='salvos'){const L=todosE().filter(([p,e])=>salvo('rxp',chp(p,e)));FILA=L;return L.length?`<h2 class="rx-h">Episódios salvos</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:espera('Nada salvo ainda.')}
  const and=todosE().map(x=>[x,rp(chp(x[0],x[1]))]).filter(x=>x[1]&&!x[1].ok&&x[1].p>30).sort((a,b)=>b[1].t-a[1].t).slice(0,5).map(x=>x[0]);
  if(pM){const P=POD.filter(p=>p.m===pM),N=P.flatMap(p=>p.e.slice(0,30).map((e,i)=>[p,e,i])).sort((a,b)=>b[1][1].localeCompare(a[1][1])).slice(0,30);FILA=N;
   return`<h2 class="rx-h">${E(MT[pM])}</h2><div class="rp-gr">${P.map(cartP).join('')}</div><h2 class="rx-h">Mais recentes</h2><div class="rp-lst">${N.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`}

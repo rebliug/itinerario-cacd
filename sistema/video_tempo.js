@@ -109,19 +109,15 @@ const pinta=()=>{const a=window.__ytAtual;const lugar=document.querySelector('.s
  if(!p){p=document.createElement('div');p.id='vtInfo';p.className='vt-info';lugar.insertAdjacentElement('afterend',p)}
  const r=rec(a.k)||{},d=a.d||r.d||0,pc=pct(Object.assign({},r,{d})),longe=d?Math.min(100,(r.m||0)/d*100):0;
  const ses=(r.l||[]).slice(-6).reverse().map(s=>`<li>${dia(s.i)}: de ${hm(s.de)} até ${hm(s.ate)} <small>(${s.dev})</small></li>`).join('');
- const conexao=a.ok&&!a.sem?'🟢 Player conectado: o minuto é guardado a cada 5 segundos.':(a.sem?'🟡 O player não está avisando o minuto.':'⏳ Conectando ao player…');
  const det=p.querySelector('details'),aberto=det?det.open:false;
- const html=`<div class="vt-top"><div class="vt-bar" title="Faixas verdes: trechos que você assistiu. Risco amarelo: ponto mais longe.">${faixas(r,d)}${r.m?`<b style="left:${longe.toFixed(2)}%"></b>`:''}</div><button type="button" class="b vt-ap-b" onclick="__vtApAbre(this)">🗑 Apagar</button></div><details class="vt-det"${aberto?' open':''}><summary>
-  <span class="vt-txt">${r.t>=5||r.m>=5?`Parou em <b>${hm(r.t||0)}</b>`:'Ainda não começou'}${d?` <span class="vt-de">de ${hm(d)}</span>`:''}<span class="vt-pc"> · <b>${pc}%</b> assistido</span></span>
+ const html=`<div class="vt-top"><div class="vt-bar">${faixas(r,d)}${r.m?`<b style="left:${longe.toFixed(2)}%"></b>`:''}</div><button type="button" class="b vt-ap-b" onclick="__vtApAbre(this)">🗑 Apagar</button></div><details class="vt-det"${aberto?' open':''}><summary>
+  <span class="vt-txt">${r.t>=5||r.m>=5?`Parou em ${a.sem?'≈ ':''}<b>${hm(r.t||0)}</b>`:'Ainda não começou'}${d?` <span class="vt-de">de ${hm(d)}</span>`:''}<span class="vt-pc"> · <b>${pc}%</b> assistido</span></span>
   <span class="vt-mais">Detalhes</span></summary>
   <div class="vt-corpo">
-   <div class="vt-l3"><button class="b" type="button" onclick="__vtIr(${r.t||0})">⏪ Voltar para onde parei (${hm(r.t||0)})</button><button class="b" type="button" onclick="__vtIr(${r.m||0})">⏩ Ir para o ponto mais longe (${hm(r.m||0)})</button></div>
+   <div class="vt-l3"><button class="b" type="button" onclick="__vtIr(${r.t||0})">⏪ Onde parei (${hm(r.t||0)})</button><button class="b" type="button" onclick="__vtIr(${r.m||0})">⏩ Mais longe (${hm(r.m||0)})</button></div>
    <div class="vt-l3"><label for="vtMan">Parei em</label><input id="vtMan" placeholder="1:05:30" inputmode="numeric" size="8"><button class="b p" type="button" onclick="__vtAqui()">📌 Guardar</button><span id="vtMsg" role="status"></span></div>
-   <p class="vt-nota">Deixe em branco e toque em Guardar para salvar o minuto atual do vídeo.</p>
-   <p class="vt-nota">${conexao}${r.man?` · Última marcação manual: ${dia(r.man)}`:''}${r.e?` · Estimativa pelo tempo de tela: ${hm(r.e)}`:''}</p>
    ${ses?`<div><b class="vt-sub">Últimas vezes que você assistiu</b><ul>${ses}</ul></div>`:''}
-  </div></details>
-  ${a.sem?`<div class="vt-aviso">🟡 O player não está avisando o minuto. Estou guardando uma estimativa pelo tempo de tela. Para ter certeza, abra Detalhes e marque "Parei em".</div>`:''}`;
+  </div></details>`;
  const foco=document.activeElement&&p.contains(document.activeElement);
  const chave=html.replace(/<details class="vt-det"( open)?>/,'');
  if(!foco&&p.dataset.h!==chave){p.innerHTML=html;p.dataset.h=chave}};

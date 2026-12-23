@@ -343,6 +343,8 @@ h1.sala-t{font-size:22px;margin:14px 0 6px;line-height:1.3}
 .sala-mat{margin-top:16px}.sala-mat h2{margin:0 0 8px;font-size:17px}
 .sala-ul{list-style:none;margin:0 0 10px;padding:0}.sala-ul li{padding:8px 0;border-bottom:1px solid var(--line);line-height:1.4}.sala-ul li:last-child{border-bottom:0}
 .sala-mat summary{cursor:pointer;font-weight:600;padding:6px 0}
+.mat-bt{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0 0 10px}.mat-bt .b{white-space:normal;text-align:left;max-width:100%}.sala-mat #matM:empty{display:none}
+.tem-pdf{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:99px;background:var(--acc2);color:var(--ink);font-size:11.5px;font-weight:650;white-space:nowrap;vertical-align:1px}
 .sala-lat{position:sticky;top:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding-top:12px;max-height:calc(100vh - 24px);display:flex;flex-direction:column;overflow:hidden}
 .sala-lat h2{margin:0 14px 6px;font-size:16px}.sala-lat .aulas-prog{margin:0 14px 8px}
 .sala-lista{overflow:auto;border-top:1px solid var(--line);position:relative}

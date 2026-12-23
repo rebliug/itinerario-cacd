@@ -162,10 +162,9 @@ function painel(msg){tira();pn=document.createElement('div');
  h('h3','☁️ Progresso online','margin:0');
  if(msg)h('div',msg,'padding:10px 12px;border-radius:10px;background:var(--acc2);color:var(--ink)');
  if(tok&&gid&&!parado){
-  h('div','✅ Conectado. A sincronização é automática: o que você faz aqui sobe em poucos segundos, e o que fizer em outro aparelho aparece aqui em até 20 segundos, ou na hora em que você volta para esta tela. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
+  h('div','✅ Conectado. '+(ultSync?'Última sincronização: '+quando(ultSync)+'.':''));
   const cel=bt('📲 Entrar no celular sem digitar','g',async()=>{cel.remove();
    const lk=(location.protocol==='file:'?SITE:location.origin+location.pathname)+'#entrar='+btoa(JSON.stringify({k:tok,p:ls.get('itinerario_priv')||undefined})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-   h('div','Aponte a câmera do celular para o código. Ele abre o site já conectado e com os simulados liberados.');
    const qd=h('div','⏳','display:flex;justify-content:center;background:#fff;padding:12px;border-radius:12px;max-width:260px;margin:0 auto;width:100%');
    try{await qrLib();const q=qrcode(0,'M');q.addData(lk);q.make();qd.innerHTML=q.createSvgTag({cellSize:5,margin:2,scalable:true});const sv=qd.querySelector('svg');if(sv){sv.style.width='100%';sv.style.height='auto'}}
    catch(e){qd.textContent='Não consegui gerar o código. Use o botão Copiar link.'}
@@ -174,8 +173,6 @@ function painel(msg){tira();pn=document.createElement('div');
   bx.appendChild(cel);
   const l=linha();l.append(bt('Desconectar este aparelho','',()=>{tok='';gid='';ls.set(TK,'');ls.set(GK,'');fixaBase('');pronto=true;pendente=false;clearTimeout(tm);st('☁️ Ativar salvamento online');painel('Este aparelho saiu. O progresso continua salvo nele e no online.')}),bt('Fechar','',fecha));
   return}
- h('div','Você faz isso uma vez só. Depois tudo salva sozinho, e o celular entra por um código, sem digitar.');
- h('div','A chave é necessária porque o site é público: ela garante que só você salva no seu progresso. Ela só dá acesso aos gists da sua conta.','font-size:13px;color:var(--mut)');
  const a=h('a','Criar chave no GitHub');a.href=CRIAR;a.target='_blank';a.rel='noopener';a.className='b';a.style.cssText='text-align:center;text-decoration:none;display:block';
  const inp=h('input');inp.type='password';inp.placeholder='Cole a chave aqui (começa com ghp_)';inp.autocomplete='off';inp.style.width='100%';
  const l=linha();const ir=bt('Conectar','p',async()=>{const v=inp.value.trim();if(!v){inp.focus();return}ir.disabled=true;ir.textContent='Conectando…';
@@ -195,7 +192,7 @@ function junta(a,b){const o=JSON.parse(JSON.stringify(b));
 function escolhe(c){painel();const bx=pn.firstChild;bx.innerHTML='';
  const h=(tag,txt)=>{const el=document.createElement(tag);el.textContent=txt;bx.appendChild(el);return el};
  h('h3','☁️ Qual progresso manter?').style.margin='0';
- h('div','Já existe progresso online e também neste aparelho. O que você escolher vai para os dois.');
+ h('div','Já existe progresso online e também neste aparelho.');
  const b1=document.createElement('button');b1.type='button';b1.className='b p';b1.textContent='Usar o online: '+rs(c.nR)+', alterado em '+quando(c.escolha.t);
  const b2=document.createElement('button');b2.type='button';b2.className='b';b2.textContent='Usar o deste aparelho: '+rs(c.nL)+', alterado em '+quando(S._t);
  const fixa=()=>{decidindo=false;ls.set(TK,tok);ls.set(GK,gid)};

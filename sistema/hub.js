@@ -11,7 +11,7 @@ const sec=(ic,tit,sub,corpo)=>`<div class="card" style="margin-bottom:16px"><h2 
 const hub=function(){const ok=window.fonteOk;
  const en=cont('Enem'),ec=cont('Encceja');
  const nEn=en.reduce((a,[,n])=>a+n,0),nEc=ec.reduce((a,[,n])=>a+n,0);
- app.innerHTML=`<h1>Simulados do CPA Bahia</h1><p class="sub">Simulados oficiais do AVA da Bahia. Abrem em outra aba.</p>`
+ app.innerHTML=`<h1>Simulados do CPA Bahia</h1>`
 +(false?sec('🎯','CACD',`${Q.length} questões do Cebraspe`,chip('Banco de questões',"go('questoes')")+chip('Simulados',"go('simulado')")+chip('Caderno de erros',"go('erros')")+chip('Redação e discursivas',"go('discursivas')")):'')
 +(false?sec('📝','Enem',`${nEn} questões · escolha o ano`,chip('Todos os anos',"hubVai('')")+en.map(([a,n])=>chip(`${a} <small>(${n})</small>`,`hubVai('Enem|${a}')`)).join('')+chip('Teste de nota',"go('teste')")):'')
 +(false?sec('📘','Encceja',`${nEc} questões do ensino médio · escolha o ano`,ec.map(([a,n])=>chip(`${a} <small>(${n})</small>`,`hubVai('Encceja|${a}')`)).join('')):'')

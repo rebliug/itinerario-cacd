@@ -55,7 +55,6 @@ function cartao(){const x=R.L[R.i];
   <div class="meta"><span class="tag">${esc(x.m)}</span><span>${esc(x.meta)}</span></div>
   ${x.txt?`<details class="dz-texto"${R.abre?' open':''} ontoggle="__dzTexto(this.open)"><summary>📖 Texto da questão</summary><div class="dz-ler dz-base">${esc(x.txt)}</div></details>`:''}
   <div class="dz-ler dz-item">${esc(x.t)}</div>
-  <p class="dz-dica">Toque no texto para mudar o tamanho da letra.</p>
  </article>
  <div class="dz-rodape">${fonte()}
   <div class="dz-acoes"><button type="button" class="b dz-bt dz-bt-e" onclick="__dzResp('E')">✗ Errado</button>
@@ -71,7 +70,6 @@ function retorno(){const x=R.L[R.i],u=R.res[R.res.length-1];
   ${x.rv?'<p class="dz-aviso">⚠️ O gabarito desta matéria está em revisão. Confie mais na explicação.</p>':''}
   <div class="dz-ler dz-item dz-mini">${esc(x.t)}</div>
   ${x.ex?`<div class="dz-ex"><b>Explicação</b><div class="dz-ler">${esc(x.ex)}</div></div>`:'<p class="sub">Esta questão ainda não tem explicação escrita.</p>'}
-  <p class="dz-dica">Arraste para qualquer lado ou toque em Próxima.</p>
  </article>
  <div class="dz-rodape">${fonte()}<div class="dz-acoes dz-acoes2"><button type="button" class="b" onclick="__dzDesfaz()">↩ Desfazer</button>
  <button type="button" class="b p dz-prox" onclick="__dzProx()">${R.i+1<R.L.length?'Próxima ›':'Ver resultado ›'}</button></div></div></div>`;

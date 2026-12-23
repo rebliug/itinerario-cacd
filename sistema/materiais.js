@@ -20,6 +20,29 @@ window.__matAbre=async(i,el)=>{const it=idx[i];const w=window.open('','_blank');
   const u=URL.createObjectURL(new Blob([pt],{type:'application/pdf'}));
   if(w)w.location=u;else location.href=u;if(m)m.textContent=''}
  catch(e){if(w)w.close();if(m)m.textContent='⚠️ Não consegui abrir esse PDF agora. Confira a internet.'}};
+/* qual PDF é de qual aula: curso (10 primeiras letras) → código do material → números das aulas.
+   Ligado pela data e pelo tema; o que não tem aula certa fica só na lista do curso */
+const LIG={cacdpilula:{'01':[1],'02':[1]},
+ linguaingl:{'01':[2],'02':[2],'03':[4],'05':[6],'06':[8],'07':[10],'08':[11],'11':[13]},
+ linguafran:{'01':[1],'02':[1],'03':[1],'04':[2],'05':[3],'06':[1],'07':[4],'08':[5],'09':[5],'10':[6],'11':[7],'12':[8],'13':[9],'14':[10],'15':[11],'16':[12],'17':[12],'18':[13],'19':[14]},
+ linguaespa:{'02':[1],'04':[2],'06':[5],'09':[9],'10':[10],'11':[11]},
+ capacitaca:{'01':[1],'05':[9],'07':[10],'15':[17,19],'16':[17,19],'17':[17,19],'26':[10],'28':[10],'29':[10],'31':[10],'34':[18],'39':[21],'40':[23],'42':[22],'47':[18,24],'48':[24],'50':[24]},
+ geografia:{'01':[1,5],'02':[3],'06':[14],'07':[13]},
+ economia:{'01':[2,3],'02':[5],'07':[6]},
+ linguaport:{'01':[2],'02':[2],'03':[4],'04':[6],'05':[8,10],'06':[9],'08':[11],'09':[12],'11':[14]},
+ aulasmagna:{'02':[5]},
+ historiado:{'01':[1],'02':[3],'04':[5],'06':[7],'07':[8],'09':[9],'11':[10],'12':[11],'13':[12]},
+ direitoint:{'01':[2,3],'02':[2,3],'04':[5],'06':[20,22],'07':[8],'08':[14],'09':[17],'10':[13],'12':[24],'13':[26],'DIP 01':[2,3],'DIP 03':[9],'DIP 05':[11,12]},
+ politicain:{'PEB 01':[2],'PEB 02':[5],'PEB 03':[8],'PEB 04':[11],'PEB 06':[14],'PEB 07':[17],'PEB 08':[19],'PEB 09':[21],'PEB 10':[23],'PEB 11':[25],'PEB 12':[27],'PI 01':[3],'PI 02':[3],'PI 03':[6],'PI 05':[9],'PI 06':[15],'PI 08':[20],'PI 09':[20],'PI 10':[22],'PI 11':[26],'PI 12':[28]},
+ historiamu:{'01':[1],'03':[3],'04':[5],'05':[7],'07':[9],'08':[10],'09':[8],'12':[11],'13':[12],'14':[13]},
+ granslmbli:{'01':[1]}};
+const ck=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,10);
+const codM=n=>(/Material ((?:DIP |PEB |PI )?\d+)/.exec(n)||[])[1]||'';
+/* a aula n do curso tem PDF? (sem precisar baixar a lista) */
+window.__matTem=(curso,n)=>{const L=LIG[ck(curso)];return!!L&&Object.keys(L).some(c=>L[c].includes(+n))};
+/* PDFs do curso, separados: os desta aula e os outros */
+window.__matDe=(ix,curso,n)=>{const c=ck(curso),L=LIG[c]||{},a=[],o=[];ix.forEach((m,i)=>{const mc=/^gran/i.test(m[0])?ck(m[0]+String(m[1]).split('/')[0]):ck(m[0]);if(mc!==c)return;((L[codM(m[1])]||[]).includes(+n)?a:o).push({i,m})});return{a,o}};
+window.__matNome=n=>String(n).split(' / ').pop().replace(/^Material (?:DIP |PEB |PI )?\d+ - /,'').replace(/_/g,' ').trim();
 window.__matIdx=()=>idx?Promise.resolve(idx):(carr=carr||carrega()).then(()=>{carr=null;return idx},e=>{carr=null;throw e});
 window.__matFiltro=v=>{filtro=v;lista();const i=document.getElementById('matQ');if(i){i.focus();i.setSelectionRange(v.length,v.length)}};
 function lista(){const q=filtro.trim().toLowerCase();const g={};
