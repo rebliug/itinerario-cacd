@@ -63,7 +63,10 @@ function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=
 
 /* minuto dos vídeos: em cada vídeo vale o registro mais recente, venha do aparelho que vier */
 function juntaVT(a,b){const o={},Bt=window.__vtBits;for(const s of [b||{},a||{}])for(const k in s){const v=s[k];if(!v||typeof v!=='object')continue;const c=o[k];
- if(!c){o[k]=v;continue}const n=(v.ts||0)>(c.ts||0)?Object.assign({},v):Object.assign({},c),x=n===v?c:v;
+ if(!c){o[k]=v;continue}
+ /* progresso apagado num aparelho: vale o registro com a limpeza mais recente, para as faixas não voltarem */
+ if((v.z||0)!==(c.z||0)){o[k]=(v.z||0)>(c.z||0)?v:c;continue}
+ const n=(v.ts||0)>(c.ts||0)?Object.assign({},v):Object.assign({},c),x=n===v?c:v;
  n.m=Math.max(v.m||0,c.m||0);if(Bt)n.c=Bt.or(v.c,c.c);if(v.ok||c.ok)n.ok=1;
  const l={};for(const it of [...(c.l||[]),...(v.l||[])])if(it&&it.i)l[it.i+'|'+it.dev]=it;n.l=Object.values(l).sort((p,q)=>p.i-q.i).slice(-20);
  o[k]=n}return o}

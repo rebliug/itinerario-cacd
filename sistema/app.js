@@ -1611,6 +1611,7 @@ window.__vtSet=(k,t,d,lento,o)=>{try{o=o||{};if(!S.vt)S.vt={};t=Math.floor(t||0)
  if(o.de!=null&&d){for(let i=Math.floor(o.de/B);i<=Math.floor(t/B);i++)c=bits.set(c,i)}
  const fimReal=d>60&&t>=d-15,cob=d?bits.conta(c)/Math.ceil(d/B):0,fim=fimReal||cob>=0.9;
  const r={t:fimReal?0:t,d,ts:Date.now(),m:Math.max(p.m||0,t),c,l:(p.l||[]).slice(-19)};
+ if(p.z)r.z=p.z;
  if(o.manual)r.man=Date.now();else if(p.man)r.man=p.man;
  if(o.est)r.e=t;else if(p.e&&!o.manual)r.e=p.e;
  const s=ses[k];if(s){const ult=r.l[r.l.length-1];const it={i:s.i,de:s.de,ate:t,dev:(navigator.userAgent.match(/Android|iPhone|iPad|Windows|Mac/)||['?'])[0]};
@@ -1620,7 +1621,8 @@ window.__vtSet=(k,t,d,lento,o)=>{try{o=o||{};if(!S.vt)S.vt={};t=Math.floor(t||0)
  grava(lento&&!fim)}catch(e){}};
 /* durante o vídeo: grava a cada 5 s; ao pausar, fechar ou sair: na hora */
 const ult={};
-window.__vtTick=(k,t,d,forca)=>{if(!k)return;const agora=Date.now(),u=ult[k]||(ult[k]={l:0,t:-1,w:0,de:null});
+const trava={}; /* logo depois de apagar, ignora os avisos atrasados do player */
+window.__vtTick=(k,t,d,forca)=>{if(!k)return;const agora=Date.now();if(trava[k]>agora)return;const u=ult[k]||(ult[k]={l:0,t:-1,w:0,de:null});
  if(!ses[k])ses[k]={i:agora,de:Math.floor(t||0)};
  /* trecho contínuo desde o último aviso: conta como assistido */
  let de=null;if(u.t>=0&&t>u.t&&t-u.t<=((agora-u.w)/1000)*2.2+3)de=u.de!=null?u.de:u.t;
@@ -1691,7 +1693,7 @@ const pinta=()=>{const a=window.__ytAtual;const lugar=document.querySelector('.s
  const ses=(r.l||[]).slice(-6).reverse().map(s=>`<li>${dia(s.i)}: de ${hm(s.de)} até ${hm(s.ate)} <small>(${s.dev})</small></li>`).join('');
  const conexao=a.ok&&!a.sem?'🟢 Player conectado: o minuto é guardado a cada 5 segundos.':(a.sem?'🟡 O player não está avisando o minuto.':'⏳ Conectando ao player…');
  const det=p.querySelector('details'),aberto=det?det.open:false;
- const html=`<div class="vt-bar" title="Faixas verdes: trechos que você assistiu. Risco amarelo: ponto mais longe.">${faixas(r,d)}${r.m?`<b style="left:${longe.toFixed(2)}%"></b>`:''}</div><details class="vt-det"${aberto?' open':''}><summary>
+ const html=`<div class="vt-top"><div class="vt-bar" title="Faixas verdes: trechos que você assistiu. Risco amarelo: ponto mais longe.">${faixas(r,d)}${r.m?`<b style="left:${longe.toFixed(2)}%"></b>`:''}</div><button type="button" class="b vt-ap-b" onclick="__vtApAbre(this)">🗑 Apagar</button></div><details class="vt-det"${aberto?' open':''}><summary>
   <span class="vt-txt">${r.t>=5||r.m>=5?`Parou em <b>${hm(r.t||0)}</b>`:'Ainda não começou'}${d?` <span class="vt-de">de ${hm(d)}</span>`:''}<span class="vt-pc"> · <b>${pc}%</b> assistido</span></span>
   <span class="vt-mais">Detalhes</span></summary>
   <div class="vt-corpo">
@@ -1705,6 +1707,45 @@ const pinta=()=>{const a=window.__ytAtual;const lugar=document.querySelector('.s
  const foco=document.activeElement&&p.contains(document.activeElement);
  const chave=html.replace(/<details class="vt-det"( open)?>/,'');
  if(!foco&&p.dataset.h!==chave){p.innerHTML=html;p.dataset.h=chave}};
+/* ---------- apagar o progresso: tudo ou só uma faixa ---------- */
+/* z = hora da última limpeza: na junção com outro aparelho, vale quem apagou por último (senão as faixas voltariam) */
+let desf=null;
+const regrava=(k,n)=>{const g=Date.now();n=Object.assign(n,{z:g,ts:g});if(!S.vt)S.vt={};for(const x of ks(k))S.vt[x]=n;delete ses[k];delete ult[k];trava[k]=g+2500;grava(false)};
+const cobre=(c,d)=>d?bits.conta(c)/Math.ceil(d/B):0;
+window.__vtApaga=(k,de,ate)=>{const r=rec(k);if(!r)return false;desf={k,r:JSON.parse(JSON.stringify(r))};const n=JSON.parse(JSON.stringify(r)),a=window.__ytAtual;
+ if(de==null){n.t=0;n.m=0;n.c='';n.l=[];delete n.ok;delete n.man;delete n.e;regrava(k,n);
+  if(a&&a.k===k){a.t=0;a.t0=0;a.estT=0;a.tocou=false;if(a.ifr){yt(a.ifr,'pauseVideo');yt(a.ifr,'seekTo',[0,true])}}return true}
+ const i0=Math.floor(de/B),i1=Math.ceil(ate/B),h=(n.c||'').split('');
+ for(let i=i0;i<i1;i++)if(h[i>>2])h[i>>2]=(parseInt(h[i>>2],16)&~(1<<(i&3))).toString(16);
+ n.c=h.join('');let u=0;for(let i=0;i<n.c.length*4;i++)if(bits.get(n.c,i))u=i+1;
+ const ini=i0*B,fim=i1*B;if((n.m||0)>ini&&n.m<=fim)n.m=Math.min(u*B,n.d||1e9);if((n.t||0)>ini&&n.t<=fim)n.t=ini;
+ if(cobre(n.c,n.d)<.9)delete n.ok;regrava(k,n);return true};
+window.__vtDesfaz=()=>{if(!desf)return;regrava(desf.k,desf.r);desf=null;pinta();painelAp('↩️ Voltou como estava.')};
+let AP=null;
+const faixaEm=(r,d,t)=>{const n=Math.ceil(d/B);let i=Math.min(n-1,Math.floor(t/B));if(!r.c||!bits.get(r.c,i))return null;let x=i,y=i+1;while(x>0&&bits.get(r.c,x-1))x--;while(y<n&&bits.get(r.c,y))y++;return[x*B,Math.min(d,y*B)]};
+function painelAp(msg){const a=window.__ytAtual,vi=document.getElementById('vtInfo');let p=document.getElementById('vtApaga');if(!a||!vi){if(p)p.remove();AP=null;return}
+ const r=rec(a.k)||{},d=Math.floor(a.d||r.d||0),tem=(r.c&&bits.conta(r.c)>0)||r.t||r.m;
+ if(!AP||AP.k!==a.k){const f=d&&r.c?faixaEm(r,d,[...Array(Math.ceil(d/B)).keys()].find(i=>bits.get(r.c,i))*B||0):null;AP={k:a.k,de:f?f[0]:0,ate:f?f[1]:d}}
+ if(!p){p=document.createElement('div');p.id='vtApaga';p.className='vt-info vt-ap';vi.insertAdjacentElement('afterend',p)}
+ p.innerHTML=`<div class="vt-ap-h"><b>Apagar progresso</b><button type="button" class="b" onclick="__vtApFecha()">Fechar</button></div>
+  ${msg?`<p class="vt-ap-m" role="status">${msg}${desf&&desf.k===a.k?' <button type="button" class="b" onclick="__vtDesfaz()">Desfazer</button>':''}</p>`:''}
+  ${tem?`${d?`<div class="vt-bar vt-bar2" onclick="__vtApToca(event)">${faixas(r,d)}<u id="vtSel"></u></div>
+   ${[['de','De'],['ate','Até']].map(([c,n])=>`<div class="vt-ap-l"><label for="vtA_${c}">${n}</label><input id="vtA_${c}" inputmode="numeric" onchange="__vtApTxt('${c}',this.value)"><input type="range" aria-label="${n}" id="vtR_${c}" min="0" max="${d}" step="${B}" oninput="__vtApSet('${c}',+this.value)"></div>`).join('')}
+   <button type="button" class="b p" id="vtApF" onclick="__vtApVai()"></button>`:''}
+   <button type="button" class="b vt-ap-t" onclick="__vtApVai(1)">🗑 Apagar tudo</button>`:'<p class="vt-nota">Nada marcado neste vídeo.</p>'}`;
+ if(tem&&d)apPinta(d)}
+const apPinta=d=>{const e=i=>document.getElementById(i);if(!e('vtSel'))return;
+ for(const c of['de','ate']){e('vtA_'+c).value=hm(AP[c]);e('vtR_'+c).value=AP[c]>=d-B&&c==='ate'?d:AP[c]}
+ e('vtSel').style.cssText=`left:${AP.de/d*100}%;width:${Math.max(.6,(AP.ate-AP.de)/d*100)}%`;const f=e('vtApF');f.textContent=`Apagar de ${hm(AP.de)} até ${hm(AP.ate)}`;f.disabled=AP.ate<=AP.de};
+const apD=()=>{const a=window.__ytAtual;return a?Math.floor(a.d||(rec(a.k)||{}).d||0):0};
+window.__vtApSet=(c,v)=>{const d=apD();if(!AP||!d)return;v=Math.max(0,Math.min(d,v));if(d-v<B&&c==='ate')v=d;AP[c]=v;if(AP.ate<AP.de)AP[c==='de'?'ate':'de']=v;apPinta(d)};
+window.__vtApTxt=(c,v)=>{const t=lerHM(v);if(t!=null)window.__vtApSet(c,t);else apPinta(apD())};
+window.__vtApToca=e=>{const a=window.__ytAtual,d=apD();if(!a||!d||!AP)return;const q=e.currentTarget.getBoundingClientRect(),f=faixaEm(rec(a.k)||{},d,Math.max(0,(e.clientX-q.left)/q.width*d));if(f){AP.de=f[0];AP.ate=f[1];apPinta(d)}};
+window.__vtApVai=tudo=>{const a=window.__ytAtual;if(!a||!AP)return;if(tudo&&!confirm('Apagar todo o progresso deste vídeo?'))return;
+ const x=AP.de,y=AP.ate;if(!tudo&&y<=x)return;if(!window.__vtApaga(a.k,tudo?null:x,y))return;AP=null;pinta();painelAp(tudo?'✓ Progresso apagado.':`✓ Apagado de ${hm(x)} até ${hm(y)}.`)};
+window.__vtApFecha=()=>{const p=document.getElementById('vtApaga');if(p)p.remove();AP=null};
+window.__vtApAbre=b=>{if(b)b.blur();if(document.getElementById('vtApaga'))window.__vtApFecha();else painelAp()};
+setInterval(()=>{const p=document.getElementById('vtApaga');if(p&&(!AP||!window.__ytAtual||window.__ytAtual.k!==AP.k||!document.getElementById('vtInfo')))window.__vtApFecha()},1000);
 setInterval(pinta,2000);
 const css=document.createElement('style');css.textContent=`.vt-info{margin:12px 0 4px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px;font-size:14px;line-height:1.45}
 .vt-info summary{display:flex;align-items:center;gap:10px;cursor:pointer;list-style:none;min-height:28px}
@@ -1716,6 +1757,13 @@ const css=document.createElement('style');css.textContent=`.vt-info{margin:12px 
 .vt-bar{position:relative;height:8px;border-radius:99px;background:var(--line);margin:4px 0 10px}
 .vt-bar i{position:absolute;top:0;bottom:0;min-width:2px;background:var(--ok,#1f7a45);border-radius:99px}
 .vt-bar b{position:absolute;top:-4px;width:3px;height:16px;margin-left:-1px;background:var(--gold,#c9973a);border-radius:2px}
+.vt-top{display:flex;align-items:center;gap:14px;margin-bottom:6px}.vt-top .vt-bar{flex:1;margin:0}:root .vt-ap-b{flex:none;min-height:36px;padding:0 12px;font-size:13px}
+.vt-ap{display:flex;flex-direction:column;gap:12px}.vt-ap-h{display:flex;align-items:center;justify-content:space-between}
+.vt-ap-m{margin:0;font-weight:600;color:var(--ok)}.vt-ap-m .b{margin-left:8px}
+.vt-bar2{height:22px;border-radius:7px;margin:4px 0;cursor:pointer;overflow:hidden}.vt-bar2 i{border-radius:0}
+.vt-bar2 u{position:absolute;top:0;bottom:0;background:rgba(214,48,49,.5);border:2px solid #d63031;box-sizing:border-box;pointer-events:none}
+.vt-ap-l{display:grid;grid-template-columns:2.2em 6em minmax(0,1fr);gap:10px;align-items:center}.vt-ap-l label{font-weight:600}.vt-info .vt-ap-l input{width:100%;min-width:0;box-sizing:border-box}.vt-info .vt-ap-l input[type=range]{padding:0;border:0;min-height:36px;accent-color:#d63031}
+:root .vt-ap .vt-ap-t{color:#c62828}:root[data-tema=escuro] .vt-ap .vt-ap-t{color:#ff8a80}
 .vt-corpo{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .vt-l3{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .vt-l3 label{font-weight:600}
@@ -1953,7 +2001,10 @@ function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=
 
 /* minuto dos vídeos: em cada vídeo vale o registro mais recente, venha do aparelho que vier */
 function juntaVT(a,b){const o={},Bt=window.__vtBits;for(const s of [b||{},a||{}])for(const k in s){const v=s[k];if(!v||typeof v!=='object')continue;const c=o[k];
- if(!c){o[k]=v;continue}const n=(v.ts||0)>(c.ts||0)?Object.assign({},v):Object.assign({},c),x=n===v?c:v;
+ if(!c){o[k]=v;continue}
+ /* progresso apagado num aparelho: vale o registro com a limpeza mais recente, para as faixas não voltarem */
+ if((v.z||0)!==(c.z||0)){o[k]=(v.z||0)>(c.z||0)?v:c;continue}
+ const n=(v.ts||0)>(c.ts||0)?Object.assign({},v):Object.assign({},c),x=n===v?c:v;
  n.m=Math.max(v.m||0,c.m||0);if(Bt)n.c=Bt.or(v.c,c.c);if(v.ok||c.ok)n.ok=1;
  const l={};for(const it of [...(c.l||[]),...(v.l||[])])if(it&&it.i)l[it.i+'|'+it.dev]=it;n.l=Object.values(l).sort((p,q)=>p.i-q.i).slice(-20);
  o[k]=n}return o}
