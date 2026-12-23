@@ -265,7 +265,6 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
    <span class="hr-meta">Meta por dia <button type="button" class="b hr-mm" onclick="__hrMeta(-.5)" aria-label="Diminuir a meta">−</button><b>${fh(meta())}</b><button type="button" class="b hr-mm" onclick="__hrMeta(.5)" aria-label="Aumentar a meta">+</button></span></div>
   <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
   <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)}`}</p>${mini(o)}${legenda(o)}</div>
- ${cartaoPlano(I)}
  <div class="card hr-crono${c?' on':''}" id="hrCrono">${c?`<span class="hr-lab">⏱️ Cronômetro ${c.pz?'pausado':'ligado'} · ${E(CR[c.c].n)}${c.m&&MN[c.m]?' · '+E(MN[c.m]):''}</span>
    <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Bruto <b class="hr-crono-b">${rel(T0.bru)}</b> · começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}</p>
    <div class="bar" style="margin:0"><button type="button" class="b" onclick="__hrPausa()">${c.pz?'▶ Continuar':'⏸ Pausar'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar e lançar</button><button type="button" class="b" onclick="if(confirm('Descartar o tempo deste cronômetro?'))__hrPara(1)">Descartar</button></div>`
@@ -301,7 +300,8 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
  <h2>Diário</h2><div class="card hr-tab">
   <div class="sem-cartao"><table><tr><th>Dia</th><th>Líquido</th><th>Bruto</th><th>Ativas</th><th>Passivas</th></tr>${vis.map(d=>{const x=T[d]||dia(d,I);
    return`<tr class="${x.tot>=60?'':'hr-dz'}"><td>${rotDiaAno(d)}</td><td><b>${hk(x.tot)}</b></td><td>${hk(x.totB)}</td><td>${hk(x.at)}</td><td>${hk(x.pa)}</td></tr>`}).join('')}</table></div>
-  ${tdias.length>vis.length?`<button type="button" class="b hr-mais" onclick="__hrMais()">Mostrar mais dias (${tdias.length-vis.length} antes)</button>`:''}</div>`}
+  ${tdias.length>vis.length?`<button type="button" class="b hr-mais" onclick="__hrMais()">Mostrar mais dias (${tdias.length-vis.length} antes)</button>`:''}</div>
+ ${cartaoPlano(I)}`}
 window.__hrRap=(h,m)=>{const a=document.getElementById('hrH'),b=document.getElementById('hrM');if(a)a.value=h;if(b)b.value=m};
 const lancaAb=()=>{try{return localStorage.getItem('hr_lanca_aberto')==='1'}catch(e){return false}};
 window.__hrLancaAb=v=>{try{localStorage.setItem('hr_lanca_aberto',v?'1':'0')}catch(e){}};
