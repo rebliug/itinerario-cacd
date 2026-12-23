@@ -1,12 +1,40 @@
 /* Monta o site: node ferramentas/monta.mjs
-   1. junta os módulos (na ordem abaixo) em sistema/app.js, cada um isolado: se um falhar, os outros continuam;
-   2. põe em cada arquivo do index.html a impressão digital do conteúdo (?h=), que é o que o sw.js usa para saber o que mudou;
-   3. grava a versão do conjunto em <meta name="versao">.
+   1. separa os bancos de questões em índice leve (dados_idx.js, carregado ao abrir) e textos (cacd.json, enem.json, cpa.json, docs.json, carregados depois),
+      e confere que índice + textos dão exatamente os dados originais;
+   2. junta os módulos (na ordem abaixo) em sistema/app.js, cada um isolado: se um falhar, os outros continuam;
+   3. põe em cada arquivo do index.html a impressão digital do conteúdo (?h=), que é o que o sw.js usa para saber o que mudou;
+   4. grava a versão do conjunto em <meta name="versao">.
    Rodar sempre depois de mexer em qualquer arquivo de sistema/ ou no index.html.
    links.dat e podcasts.js ficam de fora: o computador do Guilber publica esses dois sozinho. */
-import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import vm from 'node:vm';import{fileURLToPath}from'node:url';
+import fs from 'node:fs';import path from 'node:path';import crypto from 'node:crypto';import vm from 'node:vm';import assert from 'node:assert';import{fileURLToPath}from'node:url';
 const R=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..')+'/',le=f=>fs.readFileSync(R+f,'utf8'),hash=b=>crypto.createHash('sha256').update(b).digest('hex').slice(0,12);
-const ORDEM='nucleo enem_app hub cpa_app videos_cpa ssol_app aulas_pg inst_app foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync simples documentos redacoes horas visual pomodoro pip home relax atualiza menu_grupos partida'.split(' ');
+const grava=(f,t)=>{if(!fs.existsSync(R+f)||le(f)!==t)fs.writeFileSync(R+f,t)},kb=t=>Math.round(Buffer.byteLength(t)/1024)+' KB';
+const novo=()=>{const c={console};c.window=c;return vm.createContext(c)},roda=(c,...L)=>{for(const f of L)vm.runInContext(le('sistema/'+f+'.js'),c,{filename:f+'.js'});return c};
+
+/* ---------- 1. dados ---------- */
+{const O=roda(novo(),'dados','enem','enem_expl','cpa','cpa_gab','docs_dados'),D=O.DADOS,E=O.ENEM.q,C=O.CPA.q,G=O.CPA_G;
+ const fx=novo();roda(fx,'foco');const assunto=t=>JSON.parse(JSON.stringify(fx.__humanas0(t)));
+ const col=(L,ks)=>Object.fromEntries(ks.map(k=>[k,L.map(q=>q[k]===undefined?null:q[k])]));
+ const resto=(L,ks)=>[...new Set(L.flatMap(q=>Object.keys(q)))].filter(k=>!ks.includes(k)),sig=L=>hash(L.map(q=>q.id).join());
+ const KQ=['id','ano','turno','materia','b','ref','g'],KE=['id','ano','dia','n','lang','area','g','prova','na'],KC=['id','nivel','area','n','cod'],KD=['ano','materia','tipo','titulo','prova'];
+ const hE=E.map(q=>q.area==='Ciências Humanas'?assunto(q.t||''):null),hC=C.map(q=>/^(HI|FH)$/.test(String(q.cod||'').slice(4,6))?assunto((q.t||'')+' '+(q.ap||'')+' '+(q.p||'')):null);
+ const I={sq:sig(D.q),se:sig(E),sc:sig(C),q:col(D.q,KQ),dq:col(D.dq,KD),provas:D.provas,disc:D.disc,e:{...col(E,KE),hu:hE},c:{...col(C,KC),hu:hC},g:Object.fromEntries(Object.entries(G).map(([k,v])=>[k,v.g]))};
+ const idx=`/* gerado por ferramentas/monta.mjs: índice leve das questões; os textos vêm depois (textos.js) */
+(function(){const I=${JSON.stringify(I)};
+const abre=c=>{const ks=Object.keys(c),n=c[ks[0]].length,L=[];for(let i=0;i<n;i++){const o={};for(const k of ks){const v=c[k][i];if(v!==null)o[k]=v}L.push(o)}return L};
+window.DADOS={sig:I.sq,q:abre(I.q),blocos:{},dq:abre(I.dq),provas:I.provas,disc:I.disc};window.ENEM={sig:I.se,q:abre(I.e)};window.ENEM_C={};window.CPA={sig:I.sc,q:abre(I.c)};window.CPA_G={};for(const k in I.g)window.CPA_G[k]={g:I.g[k]};window.DOCS=[]})();
+`;
+ const T={cacd:{sig:sig(D.q),q:col(D.q,resto(D.q,KQ)),blocos:D.blocos,dq:col(D.dq,resto(D.dq,KD))},enem:{sig:sig(E),q:col(E,resto(E,KE)),c:O.ENEM_C},cpa:{sig:sig(C),q:col(C,resto(C,KC)),e:Object.fromEntries(Object.entries(G).map(([k,v])=>[k,v.e]))},docs:O.DOCS};
+ /* confere: índice + textos = originais */
+ const V=novo();V.document={querySelector:()=>null};vm.runInContext(idx,V);vm.runInContext(le('sistema/textos.js'),V);
+ for(const k in T)V.__enche[k](JSON.parse(JSON.stringify(T[k])));
+ const igual=(a,b,o)=>assert.deepStrictEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)),o),semHu=L=>L.map(({hu,...q})=>q),ord=L=>L.map(q=>Object.fromEntries(Object.entries(q).filter(([,v])=>v!==null).sort(([a],[b])=>a<b?-1:1)));
+ igual(ord(V.DADOS.q),ord(D.q),'CACD');igual(V.DADOS.blocos,D.blocos,'textos de apoio');igual(ord(V.DADOS.dq),ord(D.dq),'discursivas');igual(ord(semHu(V.ENEM.q)),ord(E),'Enem');igual(V.ENEM_C,O.ENEM_C,'explicações Enem');igual(ord(semHu(V.CPA.q)),ord(C),'CPA');igual(V.CPA_G,G,'gabarito CPA');igual(V.DOCS,O.DOCS,'documentos');
+ grava('sistema/dados_idx.js',idx);for(const k in T)grava(`sistema/${k}.json`,JSON.stringify(T[k]));
+ console.log('dados conferidos: índice',kb(idx),'| textos',Object.keys(T).map(k=>k+' '+kb(JSON.stringify(T[k]))).join(', '))}
+
+/* ---------- 2. código ---------- */
+const ORDEM='textos nucleo enem_app hub cpa_app videos_cpa ssol_app aulas_pg inst_app foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync simples documentos redacoes horas visual pomodoro pip home relax atualiza menu_grupos partida'.split(' ');
 let app=`/* gerado por ferramentas/monta.mjs: não editar aqui, editar os módulos em sistema/ */
 /* os estilos de cada módulo entram antes do tema, que sempre dá a palavra final */
 {const H=document.head,T=H.querySelector('link[href*="tema.css"]'),a=H.appendChild;if(T)H.appendChild=function(n){return n&&n.tagName==='STYLE'&&T.parentNode===H?H.insertBefore(n,T):a.call(H,n)}}
@@ -14,11 +42,14 @@ function __falha(m,e){console.error(m,e);window.__erroGuarda&&__erroGuarda('mód
 `;
 for(const m of ORDEM){const c=le(`sistema/${m}.js`).trim();new vm.Script(c,{filename:m+'.js'});
  app+=m==='nucleo'?`\n${c}\n`:`\ntry{\n${c}\n}catch(e){__falha('${m}',e)}\n`}
-new vm.Script(app,{filename:'app.js'});fs.writeFileSync(R+'sistema/app.js',app);
+new vm.Script(app,{filename:'app.js'});grava('sistema/app.js',app);
+
+/* ---------- 3 e 4. página ---------- */
 let h=le('index.html');const falta=[];
+/* pip.html e fontes têm nome fixo (quando mudam, mudam de nome) */
 h=h.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^"?]+)(\?[^"]*)?(")/g,(t,a,u,q,b)=>{if(/^([a-z]+:|\/\/|#)/i.test(u))return t;if(!fs.existsSync(R+u)){falta.push(u);return t}
- return a+u+(/pip\.html$/.test(u)?'':'?h='+hash(fs.readFileSync(R+u)))+b});
+ return a+u+(/pip\.html$|\.woff2$/.test(u)?'':'?h='+hash(fs.readFileSync(R+u)))+b});
 if(falta.length){console.error('não achei:',falta);process.exit(1)}
 h=h.replace(/(<meta name="versao" content=")[^"]*/,'$1');h=h.replace(/(<meta name="versao" content=")/,'$1'+hash(h));
-fs.writeFileSync(R+'index.html',h);
-console.log('app.js',Math.round(app.length/1024)+' KB','versão',(h.match(/name="versao" content="(\w+)/)||[])[1]);
+grava('index.html',h);
+console.log('app.js',kb(app),'versão',(h.match(/name="versao" content="(\w+)/)||[])[1]);

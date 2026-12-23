@@ -18,6 +18,9 @@ async function baixa(u){const h=marca(u);
   if([...d].map(n=>n.toString(16).padStart(2,'0')).join('').startsWith(h))return k}
  throw new Error('versão trocada '+u)}
 async function traz(u,c){if(marca(u)&&await c.match(u))return;await c.put(u,await baixa(u))}
+/* apaga a versão antiga de um arquivo só quando a nova já está guardada (sem internet, a antiga ainda serve) */
+async function limpa(c,L){const nova=new Map([...L.base,...L.extra].map(u=>[limpo(u),u]));
+ for(const q of await c.keys()){const n=nova.get(limpo(q.url));if(n&&n!==q.url&&marca(q.url)&&await c.match(n))await c.delete(q)}}
 let andamento=null,quando=0,baixando=false,espera=[];
 /* compara a página guardada com a da internet; se mudou, junta os arquivos novos e só então troca */
 function confere(){return andamento||(andamento=(async()=>{
@@ -27,12 +30,10 @@ function confere(){return andamento||(andamento=(async()=>{
  baixando=true;for(const f of espera)f();
  await Promise.all(L.base.map(u=>traz(u,c)));
  await c.put(PAG,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}));
- /* apaga as versões antigas dos mesmos arquivos */
- const vale=new Set([...L.base,...L.extra]),donos=new Set([...vale].map(limpo));
- for(const q of await c.keys())if(marca(q.url)&&!vale.has(q.url)&&donos.has(limpo(q.url)))await c.delete(q);
+ await limpa(c,L);
 })().finally(()=>{andamento=null;baixando=false;espera=[]}))}
 const guardada=async()=>{const m=await(await caches.open(V)).match(PAG);return m?lista(await m.text()):null};
-async function extras(){const L=await guardada();if(!L)return;const c=await caches.open(V);for(const u of L.extra)try{await traz(u,c)}catch(e){}}
+async function extras(){const L=await guardada();if(!L)return;const c=await caches.open(V);for(const u of L.extra)try{await traz(u,c)}catch(e){}await limpa(c,L)}
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(confere())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{

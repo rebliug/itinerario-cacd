@@ -13,7 +13,9 @@ function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__ar
  try{side()}catch(e){console.error(e);window.__erroGuarda&&__erroGuarda('partida, menu',e)}
  render();const q=document.getElementById('esq');if(q)q.remove();
  try{history.replaceState({p:page,F:JSON.parse(JSON.stringify(F))},'')}catch(e){}
- if(volta&&volta.y)requestAnimationFrame(()=>scrollTo(0,volta.y))}
+ if(volta&&volta.y)requestAnimationFrame(()=>scrollTo(0,volta.y));
+ /* com a tela pronta: primeiro as aulas (já pedidas), depois os textos das questões do CACD, sem atrapalhar */
+ Promise.resolve(window.__privCarga).catch(()=>{}).then(()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>__traz('cacd').catch(()=>{}),{timeout:1500}))}
 /* nada tocando, nada sendo escrito, nenhuma rodada, simulado ou janela aberta */
 const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')return false;

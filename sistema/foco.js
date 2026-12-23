@@ -22,10 +22,11 @@ const RX={ge:/\b(clima|relevo|solo|bacia|hidrograf|urbaniz|metropol|populac|demo
  di:/\b(constituic|constitucional|direitos humanos|juridic|estado de direito|codigo civil|tribunal)/g};
 const conta=(t,r)=>(t.match(r)||[]).length;
 /* questão de História: Brasil ou Mundial; se o texto não disser, divide entre as duas */
-const soHist=(txt,id)=>{const h=humanas(txt,id).filter(([m])=>m===HB||m===HM);return h.length?h:[[HB,.5],[HM,.5]]};
+const soHist=(txt,id,pronto)=>{const h=humanas(txt,id,pronto).filter(([m])=>m===HB||m===HM);return h.length?h:[[HB,.5],[HM,.5]]};
 /* o assunto de cada questão sai do texto dela, que não muda: descobre uma vez só */
 const memoH=new Map();
-function humanas(txt,id){if(!id)return humanas0(txt);let v=memoH.get(id);if(!v){v=humanas0(txt);memoH.set(id,v)}return v}
+window.__humanas0=t=>humanas0(t);
+function humanas(txt,id,pronto){if(pronto)return pronto;if(!id)return humanas0(txt);let v=memoH.get(id);if(!v){v=humanas0(txt);memoH.set(id,v)}return v}
 function humanas0(txt){const t=sem(txt),g=conta(t,RX.ge),h=conta(t,RX.hi),b=conta(t,RX.br),p=conta(t,RX.pi),d=conta(t,RX.di);
  if(p>=2&&p>=g&&p>=h)return[[PI,1]];if(d>=2&&d>=g&&d>=h)return[[DI,1]];
  if(g>h)return[[GE,1]];if(h>0)return b>0?[[HB,1]]:[[HM,1]];
@@ -52,14 +53,14 @@ function conta0(){
  /* Enem e Encceja */
  const re=S.er||{};for(const x of lista(window.ENEM)){const r=re[x.id];if(!r||r.ok==null)continue;const f=/^x/.test(x.id)||/encceja/i.test(x.prova||'')?'encceja':'enem',ok=r.ok?1:0;
   if(x.area==='Linguagens'){if(x.lang==='en')soma(LI,f,ok,1,r.t);else if(x.lang!=='es')soma(LP,f,ok,1,r.t)}
-  else if(x.area==='Ciências Humanas')for(const[m,k]of humanas(x.t||'','e'+x.id))soma(m,f,ok,k,r.t);
+  else if(x.area==='Ciências Humanas')for(const[m,k]of humanas(x.t||'','e'+x.id,x.hu))soma(m,f,ok,k,r.t);
   else if(x.area==='Matemática')soma(EC,f,ok,.3,r.t)}
  /* CPA Bahia */
  const rc=S.cpa||{},G=window.CPA_G||{};for(const x of lista(window.CPA)){const a=rc[x.id],g=(G[x.id]||{}).g||x.g;if(a==null||!g)continue;
-  const f=x.nivel==='ef'?'cpaef':'cpa',ok=a===g?1:0,d=String(x.cod||'').slice(4,6),txt=d==='HI'||d==='FH'?(x.t||'')+' '+(x.ap||'')+' '+(x.p||''):'';
+  const f=x.nivel==='ef'?'cpaef':'cpa',ok=a===g?1:0,d=String(x.cod||'').slice(4,6),txt=(d==='HI'||d==='FH')&&!x.hu?(x.t||'')+' '+(x.ap||'')+' '+(x.p||''):'';
   if(d==='LP')soma(LP,f,ok,1,0);else if(d==='LI')soma(LI,f,ok,1,0);else if(d==='GE')soma(GE,f,ok,1,0);
-  else if(d==='HI')for(const[m,k]of soHist(txt,'c'+x.id))soma(m,f,ok,k,0);
-  else if(d==='FH')for(const[m,k]of humanas(txt,'c'+x.id))soma(m,f,ok,k,0);
+  else if(d==='HI')for(const[m,k]of soHist(txt,'c'+x.id,x.hu))soma(m,f,ok,k,0);
+  else if(d==='FH')for(const[m,k]of humanas(txt,'c'+x.id,x.hu))soma(m,f,ok,k,0);
   else if(x.area==='Matemática')soma(EC,f,ok,.3,0)}
  /* Simulado Solidário */
  const rs=S.ssol||{};for(const x of lista(window.SSOL)){const a=rs[x.id];if(a==null||x.c==null)continue;const ok=a===x.c?1:0,mm=sem(x.m);

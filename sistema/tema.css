@@ -1,7 +1,7 @@
 /* ===== Itinerário CACD — visual 4: Palácio do Itamaraty =====
    concreto claro, espelho d'água (petróleo), ipê-amarelo de Brasília e os arcos do palácio */
-@font-face{font-family:"Archivo IC";src:url(fontes/archivo.woff2) format("woff2-variations"),url(fontes/archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-style:normal;font-display:swap}
-@font-face{font-family:"Literata IC";src:url(fontes/literata.woff2) format("woff2-variations"),url(fontes/literata.woff2) format("woff2");font-weight:200 900;font-style:normal;font-display:swap}
+@font-face{font-family:"Archivo IC";src:url(fontes/archivo2.woff2) format("woff2");font-weight:400 800;font-stretch:100% 125%;font-style:normal;font-display:swap}
+@font-face{font-family:"Literata IC";src:url(fontes/literata2.woff2) format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
 
 :root{
  --bg:#eceeed;--card:#fff;--ink:#13232a;--mut:#56676e;--line:#d6dddf;--th:#f4f6f6;--hov:#f1f6f7;
@@ -631,3 +631,7 @@ button.lin:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
  .esq-p{margin:0;padding:calc(80px + env(safe-area-inset-top)) 14px 0}
  .esq-b{display:block;position:absolute;left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px));height:62px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
 }
+/* carregando os textos das questões (só na primeira vez, com internet lenta) */
+.espera i{display:block;height:170px;margin:0 0 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
+.espera i:first-child{height:64px}
+.espera p{margin:18px 0;text-align:center;color:var(--mut)}

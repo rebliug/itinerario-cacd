@@ -6,8 +6,6 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const DEF={resp:{},hist:[],fav:{},nota:{},sims:[],dias:[],fc:{},fcp:[],agenda:{},disc:{},cor:[],ia:{prov:'',url:'http://localhost:11434',modelo:'qwen2.5:3b',chave:'',cmodelo:'claude-sonnet-5-5',ajuda:true,cpl:70},expl:{},aulaOk:{}};for(const k in DEF)if(S[k]==null)S[k]=DEF[k];
 window.__okMarca=(v,el)=>{if(navigator.webdriver||!confirm(v?'Marcar esta aula como assistida?':'Desmarcar esta aula como assistida?')){if(el)el.checked=!v;return false}return true};
 window.__rev=0;
-/* endereço, com a versão, dos arquivos que só são baixados quando precisa */
-window.__arq=n=>{const l=document.querySelector('link[data-arq="'+n+'"]');return l?l.getAttribute('href'):'sistema/'+n};
 const save=()=>{window.__rev++;window.__ghSync&&window.__ghSync();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){window.__erroGuarda&&__erroGuarda('salvar',e);if(!window.__semEspaco){window.__semEspaco=1;(window.__avisoErro||alert)('⚠️ Não consegui salvar o progresso neste aparelho (a memória do navegador pode estar cheia). Se a sincronização estiver ligada, ele continua indo para o online.')}}};
 const dstr=d=>{const z=new Date(d);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
 const hoje=()=>dstr(Date.now());
@@ -25,7 +23,12 @@ window.__arranque=true;
 function side(){if(window.__arranque)return;const nE=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false).length,nF=fcDue().length;
  document.getElementById('side').innerHTML=`<div class="logo">Itinerário <i>CACD</i></div>`+MENU.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(([k,ic,t])=>`<button class="${k==page?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span>${t}${k=='erros'&&nE?`<span class="badge">${nE}</span>`:''}${k=='flash'&&nF?`<span class="badge">${nF}</span>`:''}</button>`).join('')).join('')}
 function go(p,f){if(TICK&&page==='simulado'&&SIM&&!SIM.fim&&p!=='simulado'&&!confirm('Sair do simulado em andamento? Ele continua salvo e você pode voltar.'))return;page=p;if(f)F=Object.assign({ano:'',mat:'',turno:'',st:'',busca:'',pg:0},f);side();render();scrollTo(0,0)}
-function render(){if(window.__arranque)return;const X=window.EXTRA||{},P={inicio,questoes,salvas,flash,discursivas,simulado,erros,agenda,trilha,desempenho,mapa,provas,backup,ia,aulas};let f=X[page]||P[page];
+/* a tela precisa dos textos das questões e eles ainda não chegaram: avisa que está carregando e desenha assim que chegarem */
+let esperando='';
+function espera(p,falta){app.innerHTML='<div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(esperando===p)return;esperando=p;
+ Promise.all(falta.map(__traz)).then(()=>{if(esperando===p)esperando='';if(page===p)render()},e=>{if(esperando===p)esperando='';window.__erroGuarda&&__erroGuarda('textos',e);
+  if(page===p)app.innerHTML='<div class="card" role="alert"><b>Não consegui carregar as questões</b><p class="sub">Elas ainda não foram baixadas neste aparelho. Confira a internet.</p><button type="button" class="b p" onclick="render()">Tentar de novo</button></div>'})}
+function render(){if(window.__arranque)return;const falta=(window.__PRECISA[page]||[]).filter(k=>!__tem(k));if(falta.length)return espera(page,falta);const X=window.EXTRA||{},P={inicio,questoes,salvas,flash,discursivas,simulado,erros,agenda,trilha,desempenho,mapa,provas,backup,ia,aulas};let f=X[page]||P[page];
  /* página que não existe mais (link antigo, versão antiga salva): volta ao Painel em vez de quebrar */
  if(typeof f!=='function'){window.__erroGuarda&&__erroGuarda('página desconhecida','página "'+page+'"');page='inicio';f=X.inicio||P.inicio}
  try{f()}catch(e){console.error(e);if(window.__telaErro)__telaErro(e,page);else throw e}}
