@@ -2630,7 +2630,7 @@ const codDe=nome=>{if(!nome)return'';const t=String(nome).normalize('NFC');
  if(/racioc[ií]nio l[oó]gico/i.test(t))return'RL';if(/inform[aá]tica/i.test(t))return'IN';if(/intelig[eê]ncia emocional/i.test(t))return'IE';if(/^(gran — slmb · )?legisla[cç][aã]o/i.test(t))return'LG';
  const e=MATS.find(x=>x[1]===t);if(e)return e[0];
  const n=window.__materiaChave?window.__materiaChave(nome):t,e2=MATS.find(x=>x[1]===n);if(e2)return e2[0];
- if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';if(/matem[aá]tica/i.test(t))return/econom|p[ií]lula/i.test(t)?'EC':'MA';
+ if(/portug/i.test(t))return'LP';if(/franc[eê]s|francesa/i.test(t))return'LF';if(/espanh/i.test(t))return'LE';if(/matem[aá]tica/i.test(t))return/econom|p[ií]lula/i.test(t)?'EC':'MA';
  if(/ci[eê]ncias da natureza/i.test(t))return'CN';if(/^linguagens/i.test(t))return'LP';
  if(/atua[cç][aã]o internacional|paradiplomacia|miss[aã]o goi[aá]s|\bPEB\b|expedi[cç][aã]o nacional/i.test(t))return'PI';
  if(/geopol[ií]tica|terras raras|minerais/i.test(t))return'GE';
@@ -2738,16 +2738,19 @@ function matSim(s){const key=s.d+'|'+(s.tipo||'');if(memoSim.has(key))return mem
   if(mo&&typeof Q!=='undefined'){for(const q of Q)if(String(q.ano)===mo[1]&&q.turno===mo[2]){const c=codDe(q.materia);if(c)o[c]=(o[c]||0)+1}}
   else for(const part of t.split(/,\s*/)){const c=codDe(part);if(c)o[c]=1}}
  memoSim.set(key,o);return o}
-/* confere a matéria de cada registro pelo módulo e pelo título da aula (v6: acabou "Geral e outras") */
+/* confere a matéria de cada registro pelo módulo e pelo título da aula (v7: acabou "Geral e outras") */
 function migra(){const h=H(),L=Object.keys(h).filter(k=>k[0]!=='_'&&h[k]&&typeof h[k]==='object');
- if(h._mig&&h._mig.v>=6&&!L.some(k=>h[k].m==='GR'))return;let n=0;const poe=(r,m)=>{if(m&&r.m!==m){r.m=m;r.t=Date.now();n++}};
+ if(h._mig&&h._mig.v>=7&&!L.some(k=>h[k].m==='GR'))return;
+ const AI=window.AULAS_INST||[];if(!AI.length&&L.some(k=>/ · aula /.test(h[k].n||'')))return; /* espera a lista de aulas, porque o nome guardado é cortado */
+ const inteiro=(c,t)=>{const x=AI.find(y=>y.nome===c),a=t&&x&&x.aulas.find(y=>String(y.t).startsWith(t));return a?a.t:t};
+ let n=0;const poe=(r,m)=>{if(m&&r.m!==m){r.m=m;r.t=Date.now();n++}};
  for(const k of L){const r=h[k];if(r.c==='rep'){if(r.m==='GR')poe(r,'CU');continue}if(r.o==='man'&&r.m&&r.m!=='GR')continue;
-  const p=/^(.*?) · aula [^·]+(?: · (.*))?$/.exec(r.n||'');if(p)poe(r,matAula(p[1],p[2]||''));else if(r.n)poe(r,codDe(r.n));if(r.m==='GR')r.m=''}
+  const p=/^(.*?) · aula [^·]+(?: · (.*))?$/.exec(r.n||'');if(p)poe(r,matAula(p[1],inteiro(p[1],p[2]||'')));else if(r.n)poe(r,codDe(r.n));if(r.m==='GR')r.m=''}
  /* tempo de tela sem nome: fica na matéria estudada mais perto, no mesmo dia ou no dia mais próximo */
  for(const k of L){const r=h[k];if(r.m||r.x||!(r.c==='aula'||r.o==='tela'||r.o==='auto'))continue;if(r.c==='red'){poe(r,'RD');continue}let b='',bd=1e18;
   for(const j of L){const q=h[j];if(j!==k&&q.c!=='rep'&&MN[q.m]&&!q.x){const dd=Math.abs((q.i||q.t||0)-(r.i||r.t||0))+(q.d===r.d?0:1e12);if(dd<bd){bd=dd;b=q.m}}}
   poe(r,b||'OE')}
- h._mig={v:6,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
+ h._mig={v:7,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
  window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}
 function indice(){migra();const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
  for(const h of S.hist||[]){if(!h||!h[0])continue;const d=dstr(h[0]);(I.hist[d]=I.hist[d]||[]).push(h);pr(d)}
