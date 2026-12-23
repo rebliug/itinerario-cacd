@@ -2761,6 +2761,24 @@ function cartaoRep(){const L=repL().filter(([,r])=>+r.s>=30).sort((a,b)=>b[1].d.
    :'<p class="sub" style="margin:0">Nada lançado ainda. Abra um vídeo ou podcast e toque em Contar como repertório, ou lance à mão.</p>'}</div>`}
 const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${n}</option>`).join('')}`;
 
+/* ---------- total até o CACD: 6.000 h líquidas (estimativa), prova em meados do ano ---------- */
+const PL={tot:6000,g:[['História do Brasil e Mundial',['HB','HM'],1400],['Economia e Direito',['EC','DI'],1300],['Política Internacional e Geografia',['PI','GE'],1200],['Português e Redação',['LP','RD'],1100],['Inglês, Espanhol e Francês',['LI','LE','LF'],1000]],
+ f:[['2027-03-31','até mar/2027',4],['2027-06-30','abr a jun/2027',5.5],['9999','de jul/2027 até a prova',7]]};
+const planoAno=()=>{const p=H()._plano;return p&&+p.a===2030?2030:2029};
+window.__hrPlano=a=>{H()._plano={a:a===2030?2030:2029,t:Date.now()};save();render()};
+const n0=v=>Math.round(v).toLocaleString('pt-BR');
+/* "Geral e outras" (informática, inteligência emocional…) não cai no CACD e fica fora da soma */
+function contaPlano(I){let s=0;const M={};for(const d of(I.ini?diasDesde(I.ini):[hoje()])){const x=dia(d,I);s+=x.tot-(x.M.GR||0);for(const c in x.M)M[c]=(M[c]||0)+x.M[c]}
+ const feito=Math.max(0,s)/3600,falta=Math.max(0,PL.tot-feito),ano=planoAno(),dias=Math.max(1,Math.round((new Date(ano,6,1,12)-dataDe(hoje()))/864e5));
+ return{feito,falta,ano,dias,pd:falta/dias,M}}
+function cartaoPlano(I){const p=contaPlano(I),hj=hoje(),fx=PL.f.findIndex(f=>hj<=f[0]),pct=Math.min(100,p.feito/PL.tot*100);
+ return`<div class="card hr-plano" id="hrPlano"><div class="hr-topo"><b>🎯 Total até o CACD</b><div class="chips hr-per" role="group" aria-label="Ano da prova">${[2029,2030].map(a=>`<button type="button" class="chip${p.ano===a?' on':''}" aria-pressed="${p.ano===a}" onclick="__hrPlano(${a})">${a}</button>`).join('')}</div></div>
+  <div class="hr-big">${n0(p.falta)} h <span>faltam</span></div>
+  <div class="hr-meta-bar" role="img" aria-label="${n0(p.feito)} de ${n0(PL.tot)} horas"><i style="flex-grow:${pct};background:var(--acc)"></i><i class="falta" style="flex-grow:${100-pct}"></i></div>
+  <div class="hr-mini hr-pl-m"><div><small>Total</small><b>${n0(PL.tot)} h</b><small>estimativa</small></div><div><small>Já fez</small><b>${n0(p.feito)} h</b><small>${pct.toLocaleString('pt-BR',{maximumFractionDigits:1})}%</small></div><div><small>Precisa por dia</small><b>${hk(p.pd*3600)}</b><small>até jul/${p.ano}</small></div></div>
+  ${p.ano===2029?`<ul class="hr-pl-f">${PL.f.map((f,i)=>`<li class="${i===fx?'on':''}"><span>${i===fx?'▶ ':''}${f[1]}</span><b>${fh(f[2])} por dia</b></li>`).join('')}</ul>`:''}
+  <div class="hr-mrs">${PL.g.map(([n,cs,t])=>{const v=cs.reduce((a,c)=>a+(p.M[c]||0),0)/3600,w=Math.min(100,v/t*100);return`<div class="hr-pl-g"><span>${n}</span><b>faltam ${n0(Math.max(0,t-v))} h</b><div class="hr-pl-b" role="img" aria-label="${n}: ${n0(v)} de ${n0(t)} horas"><i style="width:${w.toFixed(1)}%"></i></div><small>${hk(v*3600)} de ${n0(t)} h</small></div>`}).join('')}</div></div>`}
+
 function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of dias)T[d]=dia(d,I);
  const hj=hoje(),o=T[hj],m=meta()*3600,c=crono();
  const d7=dias.slice(-7),a7=dias.slice(-14,-7),soma=(L,f)=>L.reduce((s,d)=>s+T[d][f],0),s7=soma(d7,'tot'),sA=soma(a7,'tot'),dif=s7-sA,at7=soma(d7,'at');
@@ -2775,6 +2793,7 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
    <span class="hr-meta">Meta por dia <button type="button" class="b hr-mm" onclick="__hrMeta(-.5)" aria-label="Diminuir a meta">−</button><b>${fh(meta())}</b><button type="button" class="b hr-mm" onclick="__hrMeta(.5)" aria-label="Aumentar a meta">+</button></span></div>
   <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
   <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)}`}</p>${mini(o)}${legenda(o)}</div>
+ ${cartaoPlano(I)}
  <div class="card hr-crono${c?' on':''}" id="hrCrono">${c?`<span class="hr-lab">⏱️ Cronômetro ${c.pz?'pausado':'ligado'} · ${E(CR[c.c].n)}${c.m&&MN[c.m]?' · '+E(MN[c.m]):''}</span>
    <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Bruto <b class="hr-crono-b">${rel(T0.bru)}</b> · começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}</p>
    <div class="bar" style="margin:0"><button type="button" class="b" onclick="__hrPausa()">${c.pz?'▶ Continuar':'⏸ Pausar'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar e lançar</button><button type="button" class="b" onclick="if(confirm('Descartar o tempo deste cronômetro?'))__hrPara(1)">Descartar</button></div>`
@@ -2831,6 +2850,7 @@ function painelHoras(){if(document.getElementById('painelHoras'))return;const he
   <div class="hr-topo"><span class="hr-lab">⏳ Horas de estudo hoje</span><button type="button" class="b" onclick="go('horas')">Ver tudo</button></div>
   <div class="hr-p-n"><b>${hm(o.tot)}</b><span class="sub">líquidas de ${fh(meta())}</span></div>${barraMeta(o,m)}
   ${o.totB>=60?`<p class="sub hr-p-it">Bruto ${hk(o.totB)} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}</p>`:''}
+  ${(()=>{const p=contaPlano(I);return`<p class="sub hr-p-it">🎯 CACD: faltam <b>${n0(p.falta)} h</b> de ${n0(PL.tot)} · ${hk(p.pd*3600)} por dia até jul/${p.ano}</p>`})()}
   ${repDe([hj])>=60?`<p class="sub hr-p-it">🌍 Repertório ${hk(repDe([hj]))}, fora da meta</p>`:''}
   ${c?`<div class="hr-p-cr"><span>⏱️ ${E(CR[c.c].n)} · <b class="hr-crono-t">${rel(tempos(c).liq)}</b>${c.pz?' (pausado)':''}</span><span class="hr-p-bt"><button type="button" class="b" onclick="__hrPausa()" aria-label="${c.pz?'Continuar':'Pausar'}">${c.pz?'▶':'⏸'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar</button></span></div>`
    :`<button type="button" class="b hr-p-go" onclick="go('horas');setTimeout(()=>{const e=document.getElementById('hrCrono');e&&e.scrollIntoView({block:'center'})},60)">▶ Cronômetro</button>`}</div>`)}
@@ -2865,6 +2885,10 @@ const st=document.createElement('style');st.textContent=`
 .hr-leg li.zero{color:var(--mut)}.hr-leg li.zero b{font-weight:500}
 .hr-leg .hr-lg-h{display:block;grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--mut);margin-top:4px}
 .hr-hoje .hr-leg{grid-template-columns:1fr}
+.hr-plano{margin-top:14px}.hr-pl-m{margin-top:14px}
+.hr-pl-f{list-style:none;margin:0 0 16px;padding:0;font-size:14px}.hr-pl-f li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;color:var(--mut)}.hr-pl-f li.on{background:var(--acc2);color:var(--ink)}
+.hr-pl-g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}.hr-pl-g b{white-space:nowrap}.hr-pl-g small{color:var(--mut);font-size:12.5px}
+.hr-pl-b{grid-column:1/-1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}.hr-pl-b i{display:block;height:100%;min-width:2px;background:var(--acc)}
 .hr-crono{margin-top:14px}.hr-crono .hr-big{margin:4px 0 2px}.hr-crono.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
 .hr-crono-s{margin:0 0 12px}.hr-crono-b{font-variant-numeric:tabular-nums}
 .hr-cats{margin:4px 0 10px}.hr-go{min-width:140px}
