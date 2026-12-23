@@ -2739,8 +2739,9 @@ function matSim(s){const key=s.d+'|'+(s.tipo||'');if(memoSim.has(key))return mem
   else for(const part of t.split(/,\s*/)){const c=codDe(part);if(c)o[c]=1}}
  memoSim.set(key,o);return o}
 /* confere a matéria de cada registro pelo módulo e pelo título da aula (v7: acabou "Geral e outras") */
-function migra(){const h=H(),L=Object.keys(h).filter(k=>k[0]!=='_'&&h[k]&&typeof h[k]==='object');
- if(h._mig&&h._mig.v>=7&&!L.some(k=>h[k].m==='GR'))return;
+/* confere uma vez a cada vez que o site abre: outro aparelho com o site antigo aberto ainda pode gravar a matéria errada */
+let conferiu=false;
+function migra(){if(conferiu&&!Object.values(H()).some(r=>r&&r.m==='GR'))return;const h=H(),L=Object.keys(h).filter(k=>k[0]!=='_'&&h[k]&&typeof h[k]==='object');
  const AI=window.AULAS_INST||[];if(!AI.length&&L.some(k=>/ · aula /.test(h[k].n||'')))return; /* espera a lista de aulas, porque o nome guardado é cortado */
  const inteiro=(c,t)=>{const x=AI.find(y=>y.nome===c),a=t&&x&&x.aulas.find(y=>String(y.t).startsWith(t));return a?a.t:t};
  let n=0;const poe=(r,m)=>{if(m&&r.m!==m){r.m=m;r.t=Date.now();n++}};
@@ -2750,7 +2751,7 @@ function migra(){const h=H(),L=Object.keys(h).filter(k=>k[0]!=='_'&&h[k]&&typeof
  for(const k of L){const r=h[k];if(r.m||r.x||!(r.c==='aula'||r.o==='tela'||r.o==='auto'))continue;if(r.c==='red'){poe(r,'RD');continue}let b='',bd=1e18;
   for(const j of L){const q=h[j];if(j!==k&&q.c!=='rep'&&MN[q.m]&&!q.x){const dd=Math.abs((q.i||q.t||0)-(r.i||r.t||0))+(q.d===r.d?0:1e12);if(dd<bd){bd=dd;b=q.m}}}
   poe(r,b||'OE')}
- h._mig={v:7,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
+ conferiu=true;if(!n&&h._mig&&h._mig.v>=7)return;h._mig={v:7,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
  window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}
 function indice(){migra();const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
  for(const h of S.hist||[]){if(!h||!h[0])continue;const d=dstr(h[0]);(I.hist[d]=I.hist[d]||[]).push(h);pr(d)}
