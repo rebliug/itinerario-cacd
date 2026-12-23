@@ -114,7 +114,7 @@ window.fonteTodas=()=>{S.fontes={};faplica()};
 window.fonteSo=k=>{S.fontes={};FT.forEach(([x])=>{S.fontes[x]=x===k});faplica()};
 btn.onclick=e=>{e.stopPropagation();box.classList.toggle('on')};
 document.addEventListener('click',e=>{if(!box.contains(e.target)&&e.target!==btn)box.classList.remove('on')});
-fdraw();menuFiltra();try{side();render()}catch(e){}tema();
+fdraw();menuFiltra();tema();
 
 /* ---------- voltar / avançar com as setas do navegador ---------- */
 {let volta=false;const g0=window.go;

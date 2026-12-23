@@ -16,15 +16,24 @@ async function atualiza(){if(!chaveLinks||lendo||!window.__privOk||document.hidd
   const f=document.activeElement;if((page==='aulas'||page==='inicio')&&!document.querySelector('#salaFr,#ytPlayer')&&!(f&&f.tagName==='INPUT'&&f.type!=='checkbox')){const y=scrollY;render();scrollTo(0,y)}
  }catch(e){}finally{lendo=false}}
 window.__linksAtualiza=atualiza;setInterval(atualiza,60000);document.addEventListener('visibilitychange',atualiza);
-async function abre(senha){const r=await fetch('sistema/privado.dat',{cache:'no-cache'});if(!r.ok)throw new Error('arquivo');
+/* a chave tirada da senha fica guardada neste aparelho (não dá para copiar nem ler), para não refazer a conta pesada a cada abertura */
+const banco=()=>new Promise((ok,no)=>{const r=indexedDB.open('itin-chave',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const kPega=async id=>{try{const d=await banco();return await new Promise(ok=>{const q=d.transaction('k').objectStore('k').get(id);q.onsuccess=()=>{ok(q.result||null);d.close()};q.onerror=()=>{ok(null);d.close()}})}catch(e){return null}};
+const kPoe=async(id,k)=>{try{const d=await banco(),t=d.transaction('k','readwrite'),o=t.objectStore('k');o.clear();o.put(k,id);t.oncomplete=()=>d.close()}catch(e){}};
+async function abre(senha){const r=await fetch(__arq('privado.dat'));if(!r.ok)throw new Error('arquivo');
  const b=new Uint8Array(await r.arrayBuffer());if(String.fromCharCode(...b.slice(0,4))!=='ICP1')throw new Error('formato');
  const salt=b.slice(4,20),iv=b.slice(20,32),ct=b.slice(32);
- const km=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm(senha)),'PBKDF2',false,['deriveKey']);
- const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
- let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct)}catch(e){const er=new Error('senha');er.senha=true;throw er}
+ const sb=new TextEncoder().encode(norm(senha)),id=[...new Uint8Array(await crypto.subtle.digest('SHA-256',new Uint8Array([...salt,...sb])))].join('.');
+ let pt=null;const kg=await kPega(id);if(kg)try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},kg,ct)}catch(e){}
+ if(!pt){const km=await crypto.subtle.importKey('raw',sb,'PBKDF2',false,['deriveKey']);
+  const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['decrypt']);
+  try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct)}catch(e){const er=new Error('senha');er.senha=true;throw er}
+  kPoe(id,k)}
  const txt=await new Response(new Response(pt).body.pipeThrough(new DecompressionStream('gzip'))).text();const o=JSON.parse(txt);
  window.SSOL=o.ssol||[];window.INST=o.inst||{};window.__instRecarrega&&window.__instRecarrega();window.YT=o.yt||{};window.YT_EXTRA=o.ytx||{};window.AULAS_INST=o.ai||[];window.YT_CANAL=o.canal||[];window.AGENDA_INST=o.ag||null;window.__privOk=true;chaveLinks=o.lk||'';ultimo='';setTimeout(atualiza,300);
  window.__ssolRecarrega&&window.__ssolRecarrega()}
+/* telas que mudam quando as aulas ficam disponíveis; não redesenha em cima de quem está digitando ou vendo aula */
+const redesenha=()=>{const f=document.activeElement;if(window.__arranque||!(TIT[page]||page==='inicio'||page==='horas')||document.querySelector('#salaFr,#ytPlayer')||(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox'&&f.id!=='pvS'))return;const y=scrollY;render();if(Math.abs(scrollY-y)>1)scrollTo(0,y)};
 const X=window.EXTRA=window.EXTRA||{},orig={ssol:X.ssol,aulas:X.aulas,inst:X.inst,aovivo:X.aovivo,materiais:X.materiais},TIT={ssol:'Simulado Solidário',aulas:'Minhas aulas',inst:'Questões do Instituto',aovivo:'Aulas ao vivo',materiais:'Materiais em PDF'};
 function tranca(k){app.innerHTML=`<h1>${TIT[k]}</h1><div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:10px">
  <div>🔒 Este conteúdo fica protegido por senha, porque o site é público.</div>
@@ -34,7 +43,7 @@ function tranca(k){app.innerHTML=`<h1>${TIT[k]}</h1><div class="card" style="max
 const lembra=v=>{ls.set(PK,v);try{if(S._pv!==v){S._pv=v;save()}}catch(e){}};
 function tenta(){const sv=ls.get(PK)||(typeof S!=='undefined'&&S&&S._pv)||'';if(!sv||carregando||window.__privOk||sv===ruim)return;
  carregando=abre(sv).then(()=>lembra(sv)).catch(e=>{if(e&&e.senha){ruim=sv;if(ls.get(PK)===sv)ls.set(PK,'')}})
-  .finally(()=>{carregando=null;if(TIT[page])render()})}
+  .finally(()=>{carregando=null;redesenha()});window.__privCarga=carregando}
 for(const k of ['ssol','aulas','inst','aovivo','materiais'])if(orig[k])X[k]=function(){if(window.__privOk)return orig[k].apply(this,arguments);tenta();tranca(k)};
 window.__pvAbre=async()=>{const i=document.getElementById('pvS'),m=document.getElementById('pvM'),bt=document.getElementById('pvB');const v=i&&i.value;if(!norm(v)){i&&i.focus();return}
  bt.disabled=true;m.textContent='⏳ Abrindo…';

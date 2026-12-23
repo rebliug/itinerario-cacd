@@ -42,8 +42,15 @@ function abas(){const app=document.getElementById('app'),at=app.querySelector(':
  n.innerHTML=L.map(([k,t])=>`<button type="button" data-k="${k}"${k===page?' aria-current="page"':''}>${t}${NUM[k]?`<i>${NUM[k]}</i>`:''}</button>`).join('');
  n.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==page)go(b.dataset.k)};
  app.prepend(n);const c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-n.clientWidth/2+c.offsetWidth/2)}
-const s0=window.side;window.side=function(){const r=s0.apply(this,arguments);try{agrupa()}catch(e){console.error(e)}return r};
+/* trocar de página não refaz o menu: só muda qual item fica aceso. Ele é refeito quando os números ou as provas escolhidas mudam */
+let sigM='',sigP='';const s0=window.side;
+const assina=()=>{let e=0;for(const id in S.resp){const r=S.resp[id];if(r&&r.ok===false&&byId[id])e++}return e+'|'+fcDue().length+'|'+JSON.stringify(S.fontes||{})};
+function acende(){const sd=document.getElementById('side');sd.querySelectorAll('button.on,button.on-grupo').forEach(b=>{b.classList.remove('on','on-grupo');b.removeAttribute('aria-current')});
+ const b=TEM[page];if(b)b.classList.add('on');for(const g of GR){const L=g.p.filter(([k])=>TEM[k]);if(L.length>1&&L.some(([k])=>k===page)){const c=TEM[L[0][0]];c.classList.add('on-grupo');c.setAttribute('aria-current','page')}}
+ window.__visPag&&__visPag()}
+window.side=function(){if(window.__arranque)return;const sg=assina(),sd=document.getElementById('side');
+ if(sg===sigM&&sd.firstElementChild&&TEM.inicio&&TEM.inicio.isConnected){if(page!==sigP){sigP=page;acende()}return}
+ const r=s0.apply(this,arguments);try{agrupa()}catch(e){console.error(e)}sigM=sg;sigP=page;return r};
 /* várias telas redesenham a página por conta própria: as abas voltam sozinhas */
 new MutationObserver(()=>{try{abas()}catch(e){}}).observe(document.getElementById('app'),{childList:true});
-try{side();abas()}catch(e){console.error(e)}
 })();

@@ -4,7 +4,7 @@
 const LK='itinerario_erros',MAX=30;
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lista=()=>{try{const L=JSON.parse(localStorage.getItem(LK)||'[]');return Array.isArray(L)?L:[]}catch(e){return[]}};
-const versao=()=>{try{const s=document.querySelector('script[src*="sistema/erros.js"]');return(s&&s.src.split('v=')[1])||''}catch(e){return''}};
+const versao=()=>{try{return(document.querySelector('meta[name=versao]')||{}).content||''}catch(e){return''}};
 const texto=e=>{if(e==null)return'erro desconhecido';if(typeof e==='string')return e;return String(e.message||(e.reason&&e.reason.message)||e)};
 function guarda(onde,e){try{const msg=texto(e).slice(0,300),pilha=String((e&&e.stack)||'').split('\n').slice(0,5).join('\n').slice(0,700),L=lista(),u=L[L.length-1];
  if(u&&u.msg===msg&&u.onde===onde&&Date.now()-u.t<5000)return u;

@@ -5,7 +5,7 @@ const s1=window.side;
 /* tira essas páginas também do MENU, para não aparecerem nas Ferramentas do painel */
 const tira=()=>{if(window.MENU)for(const g of MENU)g[1]=g[1].filter(x=>!SO_PC.has(x[0]))};
 window.side=function(){s1.apply(this,arguments);tira();document.querySelectorAll('#side button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('(\w+)'/);if(m&&SO_PC.has(m[1]))b.remove()})};
-try{window.side();if(typeof page!=='undefined'&&page==='inicio')render()}catch(e){}
+tira();
 const falta=(el,txt)=>{if(!el||el.dataset.wFalta)return;el.dataset.wFalta=1;const d=document.createElement('div');d.textContent=txt;
  d.style.cssText='padding:14px;border:1px dashed #8a9a90;border-radius:10px;margin:8px 0;font-size:15px';el.replaceWith(d)};
 document.addEventListener('error',e=>{const el=e.target;if(!el||!el.tagName)return;

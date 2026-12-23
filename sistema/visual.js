@@ -87,7 +87,8 @@ const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',doc
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 /* a cor da barra do iPhone (acima do site) acompanha a barra de cima, em qualquer tema ou prova */
 const metaCor=document.querySelector('meta[name=theme-color]');let corAnt='';
-function corBarra(){if(!metaCor)return;const c=getComputedStyle(R).getPropertyValue('--side').trim();if(c&&c!==corAnt){corAnt=c;metaCor.setAttribute('content',c)}}
+let corK='';const MQE=matchMedia('(prefers-color-scheme:dark)');
+function corBarra(){if(!metaCor)return;const k=R.className+'|'+(R.getAttribute('data-tema')||'')+'|'+MQE.matches;if(k===corK)return;corK=k;const c=getComputedStyle(R).getPropertyValue('--side').trim();if(c&&c!==corAnt){corAnt=c;metaCor.setAttribute('content',c)}}
 function titulo(){corBarra();const on=document.querySelector('#side button.on');let t='Itinerário CACD';
  if(on){const c=on.cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());t=c.textContent.trim()||t}
  document.getElementById('topoT').textContent=(typeof page!=='undefined'&&TOPO_CURTO[page])||t;
@@ -109,8 +110,7 @@ const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-
 /* faixa que esmaece o texto da página atrás e embaixo da cápsula, para não aparecer letra cortada junto da barra */
 const abasFundo=document.createElement('div');abasFundo.id='abasFundo';abasFundo.setAttribute('aria-hidden','true');document.body.appendChild(abasFundo);document.body.appendChild(abas);
 let abasK='';
-function desenhaAbas(){const nomes={};
- document.querySelectorAll('#side button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('(\w+)'/);if(!m)return;const c=b.cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());nomes[m[1]]=c.textContent.trim()});
+function desenhaAbas(){if(window.__arranque)return;const nomes={},fora=window.__soPC;for(const g of MENU)for(const[k,,t]of g[1])if(!(fora&&fora.has(k)))nomes[k]=t;
  const tem=Object.keys(nomes);let L=PREF.filter(k=>k in nomes);for(const k of tem){if(L.length>=5)break;if(!L.includes(k))L.push(k)}
  const chave=L.join(',')+'|'+page;if(chave===abasK)return;abasK=chave;
  abas.innerHTML=L.map(id=>`<button type="button" data-p="${id}" class="${id===page?'on':''}" ${id===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${SVG[id]||SVG.outro}</svg><span class="rot">${CURTO[id]||nomes[id]}</span></button>`).join('')
@@ -140,7 +140,8 @@ function realinha(forca){if(!VV||!MQ.matches)return;
  const off2=Math.round(VV.offsetTop),fundo2=Math.round(VV.offsetTop+VV.height-innerHeight);
  abas.style.transform=fundo2>1?`translateY(${fundo2}px)`:'';if(topoEl)topoEl.style.transform=off2>1?`translateY(${off2}px)`:''}
 if(VV){let tv=null;const v=()=>{clearTimeout(tv);tv=setTimeout(()=>realinha(true),120)};VV.addEventListener('resize',v);VV.addEventListener('scroll',v);addEventListener('scroll',()=>realinha(false),{passive:true})}
-titulo();encaixa();desenhaAbas();try{matchMedia('(prefers-color-scheme:dark)').addEventListener('change',corBarra)}catch(e){}addEventListener('load',corBarra);
+window.__visPag=()=>{titulo();desenhaAbas()};
+titulo();encaixa();desenhaAbas();try{MQE.addEventListener('change',corBarra)}catch(e){}addEventListener('load',corBarra);
 })();
 
 /* tabelas largas: embrulha cada uma numa caixa que rola de lado, para a página não ficar mais larga que a tela */

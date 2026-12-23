@@ -5,7 +5,9 @@
 const sem=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
 const HB='História do Brasil',HM='História Mundial',GE='Geografia',PI='Política Internacional',EC='Economia',DI='Direito',LP='Língua Portuguesa',LI='Língua Inglesa';
 /* o mesmo assunto tem nomes diferentes no banco, no Instituto e nas aulas */
-const chave=nome=>{const s=sem(nome);
+const memoC=new Map();
+const chave=nome=>{const k=String(nome||'');let v=memoC.get(k);if(v===undefined){v=chave0(k);if(memoC.size<4000)memoC.set(k,v)}return v};
+const chave0=nome=>{const s=sem(nome);
  if(/matem/.test(s))return'';
  if(/portugu/.test(s))return LP;if(/ingl/.test(s))return LI;
  if(/histor/.test(s)&&/brasil/.test(s))return HB;if(/histor/.test(s)&&/mund/.test(s))return HM;
@@ -20,8 +22,11 @@ const RX={ge:/\b(clima|relevo|solo|bacia|hidrograf|urbaniz|metropol|populac|demo
  di:/\b(constituic|constitucional|direitos humanos|juridic|estado de direito|codigo civil|tribunal)/g};
 const conta=(t,r)=>(t.match(r)||[]).length;
 /* questão de História: Brasil ou Mundial; se o texto não disser, divide entre as duas */
-const soHist=txt=>{const h=humanas(txt).filter(([m])=>m===HB||m===HM);return h.length?h:[[HB,.5],[HM,.5]]};
-function humanas(txt){const t=sem(txt),g=conta(t,RX.ge),h=conta(t,RX.hi),b=conta(t,RX.br),p=conta(t,RX.pi),d=conta(t,RX.di);
+const soHist=(txt,id)=>{const h=humanas(txt,id).filter(([m])=>m===HB||m===HM);return h.length?h:[[HB,.5],[HM,.5]]};
+/* o assunto de cada questão sai do texto dela, que não muda: descobre uma vez só */
+const memoH=new Map();
+function humanas(txt,id){if(!id)return humanas0(txt);let v=memoH.get(id);if(!v){v=humanas0(txt);memoH.set(id,v)}return v}
+function humanas0(txt){const t=sem(txt),g=conta(t,RX.ge),h=conta(t,RX.hi),b=conta(t,RX.br),p=conta(t,RX.pi),d=conta(t,RX.di);
  if(p>=2&&p>=g&&p>=h)return[[PI,1]];if(d>=2&&d>=g&&d>=h)return[[DI,1]];
  if(g>h)return[[GE,1]];if(h>0)return b>0?[[HB,1]]:[[HM,1]];
  return[[HB,.3],[HM,.3],[GE,.3],[PI,.1]]}
@@ -30,8 +35,13 @@ const PROVA={cacd:{p:.65,w:1,n:'no CACD'},inst:{p:.65,w:.9,n:'no Instituto'},ene
 const lista=v=>Array.isArray(v)?v:(v&&Array.isArray(v.q)?v.q:[]);
 const pc=x=>Math.round(x*100)+'%';
 const hmF=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.round(s%3600/60);return h?h+'h'+(m?String(m).padStart(2,'0'):''):m+'min'};
+/* a conta só é refeita quando o progresso ou as aulas mudam (ou a cada 5 minutos, por causa das datas) */
+let memoF=null,memoK='';
 window.__fraca=function(){
  if(typeof Q==='undefined'||typeof MAT==='undefined'||typeof S==='undefined')return null;
+ const AI=window.AULAS_INST,k=[window.__rev,S._t,window.__privOk?1:0,AI?AI.length:0,window.__aulasV||0,(window.ENEM&&window.ENEM.q||[]).length,Math.floor(Date.now()/3e5)].join('|');
+ if(k===memoK)return memoF;const r=conta0();memoF=r;memoK=k;return r};
+function conta0(){
  const M={};for(const m of MAT)M[m]={num:0,w:0,ult:0,fontes:{}};
  const soma=(m,f,ok,peso,t)=>{const x=M[m];if(!x)return;const P=PROVA[f],w=P.w*peso;x.num+=w*(ok-P.p);x.w+=w;if(t&&t>x.ult)x.ult=t;
   const z=x.fontes[f]||(x.fontes[f]={c:0,n:0});z.n+=peso;z.c+=ok*peso};
@@ -42,18 +52,18 @@ window.__fraca=function(){
  /* Enem e Encceja */
  const re=S.er||{};for(const x of lista(window.ENEM)){const r=re[x.id];if(!r||r.ok==null)continue;const f=/^x/.test(x.id)||/encceja/i.test(x.prova||'')?'encceja':'enem',ok=r.ok?1:0;
   if(x.area==='Linguagens'){if(x.lang==='en')soma(LI,f,ok,1,r.t);else if(x.lang!=='es')soma(LP,f,ok,1,r.t)}
-  else if(x.area==='Ciências Humanas')for(const[m,k]of humanas(x.t||''))soma(m,f,ok,k,r.t);
+  else if(x.area==='Ciências Humanas')for(const[m,k]of humanas(x.t||'','e'+x.id))soma(m,f,ok,k,r.t);
   else if(x.area==='Matemática')soma(EC,f,ok,.3,r.t)}
  /* CPA Bahia */
  const rc=S.cpa||{},G=window.CPA_G||{};for(const x of lista(window.CPA)){const a=rc[x.id],g=(G[x.id]||{}).g||x.g;if(a==null||!g)continue;
-  const f=x.nivel==='ef'?'cpaef':'cpa',ok=a===g?1:0,d=String(x.cod||'').slice(4,6),txt=(x.t||'')+' '+(x.ap||'')+' '+(x.p||'');
+  const f=x.nivel==='ef'?'cpaef':'cpa',ok=a===g?1:0,d=String(x.cod||'').slice(4,6),txt=d==='HI'||d==='FH'?(x.t||'')+' '+(x.ap||'')+' '+(x.p||''):'';
   if(d==='LP')soma(LP,f,ok,1,0);else if(d==='LI')soma(LI,f,ok,1,0);else if(d==='GE')soma(GE,f,ok,1,0);
-  else if(d==='HI')for(const[m,k]of soHist(txt))soma(m,f,ok,k,0);
-  else if(d==='FH')for(const[m,k]of humanas(txt))soma(m,f,ok,k,0);
+  else if(d==='HI')for(const[m,k]of soHist(txt,'c'+x.id))soma(m,f,ok,k,0);
+  else if(d==='FH')for(const[m,k]of humanas(txt,'c'+x.id))soma(m,f,ok,k,0);
   else if(x.area==='Matemática')soma(EC,f,ok,.3,0)}
  /* Simulado Solidário */
  const rs=S.ssol||{};for(const x of lista(window.SSOL)){const a=rs[x.id];if(a==null||x.c==null)continue;const ok=a===x.c?1:0,mm=sem(x.m);
-  if(/matem/.test(mm))soma(EC,'ssol',ok,.3,0);else if(/histor/.test(mm))for(const[m,k]of soHist(x.t||''))soma(m,'ssol',ok,k,0);
+  if(/matem/.test(mm))soma(EC,'ssol',ok,.3,0);else if(/histor/.test(mm))for(const[m,k]of soHist(x.t||'','s'+x.id))soma(m,'ssol',ok,k,0);
   else{const k=chave(x.m);if(k)soma(k,'ssol',ok,1,0)}}
  /* aulas assistidas de cada matéria */
  const V={};for(const c of(window.AULAS_INST||[])){if(/\bSLMB\b/.test(c.nome))continue; /* outro concurso: não entra no foco do CACD */ const k=chave(c.nome);if(!k||!M[k])continue;const v=V[k]||(V[k]={f:0,t:0});
@@ -83,7 +93,7 @@ window.__fraca=function(){
   ['hor',b.parte.hor,b.Hs!=null?`${hmF(b.Hm)} em 14 dias (${pc(b.Hs)} do seu tempo; vale ${pc(b.share)} da prova)`:'']].filter(x=>x[2]&&x[1]>0).sort((a,c)=>c[1]-a[1]).slice(0,2).map(x=>x[2]);
  b.motivo=motivos.join(' · ')||'precisa de mais atenção agora';
  b.porque=b.motivo.charAt(0).toUpperCase()+b.motivo.slice(1);
- return b};
+ return b}
 /* o Painel e o botão "Praticar" passam a usar o mesmo cálculo */
 window.focoDoDia=function(){const f=window.__fraca();return f?[f.mat,f.porque]:[MAT[0],'menos praticada']};
 

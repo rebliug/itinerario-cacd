@@ -56,7 +56,7 @@ async function cria(){if(!S._t)S._t=Date.now();const t0=S._t;const r=await api('
  const g=await r.json();gid=g.id;ls.set(GK,gid);fixaBase(t0);pendente=false;ultEnvio=ultSync=Date.now()}
 
 function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=true;
- try{S=o;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];S._t=t||S._t;if(ch&&S.ia)S.ia.chave=ch;
+ try{S=o;window.__rev++;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];S._t=t||S._t;if(ch&&S.ia)S.ia.chave=ch;
   try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}side();render();try{scrollTo(0,y)}catch(e){}}
  finally{aplicando=false}
  try{window.dispatchEvent(new Event('progresso-sync'))}catch(e){}}
@@ -143,7 +143,7 @@ async function conecta(chave){tok=chave.trim();parado=false;etag='';pronto=false
   return {erro:'Não consegui falar com o GitHub agora. Confira a internet e tente de novo.'}}}
 function cancela(){if(!decidindo)return;decidindo=false;tok=ls.get(TK);gid=ls.get(GK);pronto=true;st(tok&&gid?'☁️ Salvo online':'☁️ Ativar salvamento online')}
 
-function qrLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=DIR+'qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+function qrLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=window.__arq?__arq('qr.js'):DIR+'qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 /* painel */
 let pn=null;
 function fecha(){cancela();if(pn){pn.remove();pn=null}}

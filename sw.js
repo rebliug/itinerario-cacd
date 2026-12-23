@@ -1,13 +1,67 @@
-/* Deixa o site abrir sem internet: guarda cada arquivo do site e usa a cópia quando a rede falha */
-const V='itin-v1';
-self.addEventListener('install',e=>{e.waitUntil((async()=>{const c=await caches.open(V);
- try{const r=await fetch('./index.html',{cache:'reload'});await c.put('./index.html',r.clone());await c.put('./',r.clone());
-  const t=await r.text(),us=new Set((t.match(/(?:src|href)="([^"#]+)"/g)||[]).map(s=>s.slice(s.indexOf('"')+1,-1)).filter(u=>!/^(https?:|\/\/|data:|mailto:)/.test(u)));
-  await Promise.all([...us].map(u=>c.add(u).catch(()=>{})))}catch(x){}
- self.skipWaiting()})())});
-self.addEventListener('activate',e=>{e.waitUntil((async()=>{for(const k of await caches.keys())if(k!==V&&k!=='itin-aulas')await caches.delete(k);await self.clients.claim()})())});
-self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||new URL(q.url).origin!==location.origin)return;
- e.respondWith((async()=>{const c=await caches.open(V);
-  try{const r=await fetch(q);if(r&&r.ok)c.put(q,r.clone());return r}
-  catch(x){const m=await c.match(q,{ignoreSearch:false})||(q.mode==='navigate'?await c.match('./index.html'):null)||await c.match(q,{ignoreSearch:true});
-   return m||new Response('',{status:504})}})())});
+/* Abre o site na hora, direto do que já está guardado no aparelho (com ou sem internet), e confere por trás se saiu versão nova.
+   - a página e os arquivos dela têm a "impressão digital" no endereço (?h=): o que já está guardado não é baixado de novo;
+   - versão nova só entra quando todos os arquivos dela chegaram inteiros;
+   - links.dat e podcasts.js mudam sozinhos ao longo do dia: vêm da internet, e a cópia guardada é o plano B. */
+const V='itin-v2',AULAS='itin-aulas',RAIZ=self.registration.scope,PAG=RAIZ+'index.html',ARQS='/itinerario-cacd-arquivos/';
+const inteira=r=>!!r&&r.ok&&r.status===200&&r.type==='basic';
+const limpo=u=>{const x=new URL(u);x.search='';x.hash='';return x.href};
+const marca=u=>(u.match(/[?&]h=([0-9a-f]{10,})/)||[])[1]||'';
+/* o que a página carrega ao abrir (base) e o que só usa depois (extra) */
+function lista(t){const base=new Set(),extra=new Set();
+ for(const m of t.matchAll(/<(script|link)\b([^>]*)>/g)){const u=(m[2].match(/\b(?:src|href)="([^"]+)"/)||[])[1];if(!u||/^([a-z]+:|\/\/|#)/i.test(u))continue;
+  (/rel="itin-extra"/.test(m[2])?extra:base).add(new URL(u,RAIZ).href)}
+ return{base:[...base],extra:[...extra],v:(t.match(/<meta name="versao" content="([^"]+)"/)||[])[1]||''}}
+/* baixa e confere a impressão digital: cópia velha de servidor intermediário não entra */
+async function baixa(u){const h=marca(u);
+ for(const modo of h?['default','reload']:['no-cache']){const r=await fetch(u,{cache:modo});if(!inteira(r))throw new Error(r.status+' '+u);if(!h)return r;
+  const k=r.clone(),d=new Uint8Array(await crypto.subtle.digest('SHA-256',await r.arrayBuffer()));
+  if([...d].map(n=>n.toString(16).padStart(2,'0')).join('').startsWith(h))return k}
+ throw new Error('versão trocada '+u)}
+async function traz(u,c){if(marca(u)&&await c.match(u))return;await c.put(u,await baixa(u))}
+let andamento=null,quando=0;
+/* compara a página guardada com a da internet; se mudou, junta os arquivos novos e só então troca */
+function confere(){return andamento||(andamento=(async()=>{
+ const c=await caches.open(V),r=await fetch(PAG+'?t='+Date.now(),{cache:'no-store'});if(!inteira(r))throw new Error('página '+r.status);
+ const t=await r.text(),a=await c.match(PAG);quando=Date.now();if(a&&(await a.text())===t)return;
+ const L=lista(t);if(!L.base.length)throw new Error('página estranha');
+ await Promise.all(L.base.map(u=>traz(u,c)));
+ await c.put(PAG,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}));
+ /* apaga as versões antigas dos mesmos arquivos */
+ const vale=new Set([...L.base,...L.extra]),donos=new Set([...vale].map(limpo));
+ for(const q of await c.keys())if(marca(q.url)&&!vale.has(q.url)&&donos.has(limpo(q.url)))await c.delete(q);
+})().finally(()=>{andamento=null}))}
+const guardada=async()=>{const m=await(await caches.open(V)).match(PAG);return m?lista(await m.text()):null};
+async function extras(){const L=await guardada();if(!L)return;const c=await caches.open(V);for(const u of L.extra)try{await traz(u,c)}catch(e){}}
+
+self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(confere())});
+self.addEventListener('activate',e=>{e.waitUntil((async()=>{
+ for(const k of await caches.keys()){if(k===V||k===AULAS)continue;
+  /* os PDFs que já tinham sido abertos continuam guardados */
+  if(k==='itin-v1'){const a=await caches.open(k),b=await caches.open(V);for(const q of await a.keys())if(q.url.includes(ARQS)){const m=await a.match(q);if(m)await b.put(q,m)}}
+  await caches.delete(k)}
+ await self.clients.claim()})())});
+/* a página pergunta qual é a versão guardada (e pede para adiantar o que falta) */
+self.addEventListener('message',e=>{const d=e.data||{};if(d.itin!=='confere')return;e.waitUntil((async()=>{
+ if(andamento||Date.now()-quando>15000)try{await confere()}catch(x){}
+ const L=await guardada();if(L&&e.source)e.source.postMessage({itin:'versao',v:L.v});if(d.extras)await extras()})())});
+
+/* rede primeiro, com prazo: se demorar ou falhar, usa a cópia guardada */
+function redeOuCopia(e,chave,prazo){const p=(async()=>{const c=await caches.open(V),g=await c.match(chave);
+  const rede=fetch(e.request).then(async r=>{if(inteira(r))await c.put(chave,r.clone());return r});
+  if(!g)return rede;const viva=rede.then(r=>r.ok?r:g.clone(),()=>g.clone());e.waitUntil(viva.catch(()=>{}));
+  return Promise.race([viva,new Promise(k=>setTimeout(()=>k(g.clone()),prazo))])})();
+ e.respondWith(p.catch(()=>new Response('',{status:504})))}
+/* cópia primeiro: o que tem impressão digital não muda; o resto é renovado a cada versão nova */
+function copiaOuRede(e,chave){e.respondWith((async()=>{const c=await caches.open(V),g=await c.match(chave);if(g)return g;
+  try{const r=await fetch(e.request);if(inteira(r)){const k=r.clone();e.waitUntil((async()=>{
+     if(marca(chave)){const d=new Uint8Array(await crypto.subtle.digest('SHA-256',await k.clone().arrayBuffer()));if(![...d].map(n=>n.toString(16).padStart(2,'0')).join('').startsWith(marca(chave)))return}
+     await c.put(chave,k)})().catch(()=>{}))}return r}
+  catch(x){return await c.match(chave,{ignoreSearch:true})||new Response('',{status:504})}})())}
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||q.headers.has('range'))return;const u=new URL(q.url);if(u.origin!==location.origin)return;
+ const p=limpo(q.url);if(p===RAIZ+'sw.js')return;
+ if(q.mode==='navigate'&&(p===RAIZ||p===PAG)){e.respondWith((async()=>await(await caches.open(V)).match(PAG)||fetch(q))());e.waitUntil(confere().catch(()=>{}));return}
+ if(!p.startsWith(RAIZ)){if(p.includes(ARQS))redeOuCopia(e,p,6000);return}
+ if(p.endsWith('/sistema/links.dat')){redeOuCopia(e,p,8000);return}
+ if(p.endsWith('/sistema/podcasts.js')){redeOuCopia(e,p,2500);return}
+ if(p.endsWith('/sistema/pip.html')){copiaOuRede(e,p);return}
+ copiaOuRede(e,q.url)});

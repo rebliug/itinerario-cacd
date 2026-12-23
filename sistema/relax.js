@@ -2,7 +2,7 @@
    Só links: o vídeo toca no player do YouTube e o áudio vem do endereço oficial de cada podcast.
    O tempo daqui é contado à parte (S.leve) e não entra na meta de estudo. */
 (function(){
-const E=s=>esc(String(s==null?'':s)),V='202612230730';
+const E=s=>esc(String(s==null?'':s));
 const MT={HB:'História do Brasil',HM:'História Mundial',GE:'Geografia',PI:'Política Internacional',EC:'Economia',DI:'Direito',LP:'Português',LI:'Inglês',LE:'Espanhol',CU:'Ciência e cultura'};
 const DEV=(()=>{try{return localStorage.getItem('itinerario_dev')||'x'}catch(e){return 'x'}})();
 const lento=()=>{window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}};
@@ -42,7 +42,7 @@ const troca=(o,id)=>{S[o]=S[o]||{};S[o][id]={on:salvo(o,id)?0:1,t:Date.now()};sa
 /* ================= VÍDEOS ================= */
 let VID=null,POR={},vM='',vG='',vB='',vC='',vN=0,VER=null,LISTA=[];
 const chv=id=>'yt:'+id,visto=id=>window.__vtVisto&&__vtVisto(chv(id)),reg=id=>window.__vtRec?__vtRec(chv(id)):null;
-async function temVideos(){if(VID)return;await script('sistema/videos.js?v='+V);const D=window.VIDEOS;VID=[];
+async function temVideos(){if(VID)return;await script(__arq('videos.js'));const D=window.VIDEOS;VID=[];
  for(const m in D.m)for(const x of D.m[m]){const o={id:x[0],t:x[1],c:D.c[x[2]],f:(D.f||[])[x[2]]||'',d:x[3],v:x[4],g:D.g[x[5]],pv:x[7]||0,l:x[6]||(m==='LI'?'en':m==='LE'?'es':'pt'),m,b:''};o.b=sem(o.t+' '+o.c+' '+MT[m]+' '+o.g+(o.l==='en'?' ingles english':o.l==='es'?' espanhol espanol':''));VID.push(o);POR[o.id]=o}}
 /* Inglês e Espanhol têm as aulas do idioma e também história, geopolítica etc. falados nele */
 const IDI={LI:'en',LE:'es'},naAba=(x,m)=>x.m===m||(IDI[m]&&x.l===IDI[m]),temaDe=(x,m)=>x.m===m?x.g:MT[x.m];
