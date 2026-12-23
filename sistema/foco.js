@@ -102,6 +102,7 @@ function marca(){const f=window.__fraca();if(!f)return;const alvo=f.mat,app=docu
  app.querySelectorAll('.q .tag').forEach(t=>{if(chave(t.textContent)===alvo){t.classList.add('foco-tag');t.title='Sua matéria mais fraca'}});
  app.querySelectorAll('#chm .chip').forEach(c=>{if(chave(c.textContent)===alvo){c.classList.add('foco-mat');c.title='Sua matéria mais fraca'}});
  app.querySelectorAll('.card').forEach(c=>{const b=c.querySelector(':scope > b');if(b&&/^Foco de hoje/.test(b.textContent))c.classList.add('foco-mat')});
+ app.querySelectorAll('div.lin').forEach(l=>{const b=l.querySelector('b');if(b&&b.textContent.trim()===alvo){l.classList.add('foco-mat');l.title='Sua matéria mais fraca'}});
  app.querySelectorAll('table tr').forEach(tr=>{const td=tr.querySelector('td');if(td&&td.textContent.trim()===alvo){tr.classList.add('foco-mat');td.title='Sua matéria mais fraca'}})}
 const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);try{marca()}catch(e){}return o};
 })();

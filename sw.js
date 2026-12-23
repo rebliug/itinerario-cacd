@@ -18,18 +18,19 @@ async function baixa(u){const h=marca(u);
   if([...d].map(n=>n.toString(16).padStart(2,'0')).join('').startsWith(h))return k}
  throw new Error('versão trocada '+u)}
 async function traz(u,c){if(marca(u)&&await c.match(u))return;await c.put(u,await baixa(u))}
-let andamento=null,quando=0;
+let andamento=null,quando=0,baixando=false,espera=[];
 /* compara a página guardada com a da internet; se mudou, junta os arquivos novos e só então troca */
 function confere(){return andamento||(andamento=(async()=>{
  const c=await caches.open(V),r=await fetch(PAG+'?t='+Date.now(),{cache:'no-store'});if(!inteira(r))throw new Error('página '+r.status);
  const t=await r.text(),a=await c.match(PAG);quando=Date.now();if(a&&(await a.text())===t)return;
  const L=lista(t);if(!L.base.length)throw new Error('página estranha');
+ baixando=true;for(const f of espera)f();
  await Promise.all(L.base.map(u=>traz(u,c)));
  await c.put(PAG,new Response(t,{headers:{'content-type':'text/html; charset=utf-8'}}));
  /* apaga as versões antigas dos mesmos arquivos */
  const vale=new Set([...L.base,...L.extra]),donos=new Set([...vale].map(limpo));
  for(const q of await c.keys())if(marca(q.url)&&!vale.has(q.url)&&donos.has(limpo(q.url)))await c.delete(q);
-})().finally(()=>{andamento=null}))}
+})().finally(()=>{andamento=null;baixando=false;espera=[]}))}
 const guardada=async()=>{const m=await(await caches.open(V)).match(PAG);return m?lista(await m.text()):null};
 async function extras(){const L=await guardada();if(!L)return;const c=await caches.open(V);for(const u of L.extra)try{await traz(u,c)}catch(e){}}
 
@@ -40,10 +41,10 @@ self.addEventListener('activate',e=>{e.waitUntil((async()=>{
   if(k==='itin-v1'){const a=await caches.open(k),b=await caches.open(V);for(const q of await a.keys())if(q.url.includes(ARQS)){const m=await a.match(q);if(m)await b.put(q,m)}}
   await caches.delete(k)}
  await self.clients.claim()})())});
-/* a página pergunta qual é a versão guardada (e pede para adiantar o que falta) */
-self.addEventListener('message',e=>{const d=e.data||{};if(d.itin!=='confere')return;e.waitUntil((async()=>{
- if(andamento||Date.now()-quando>15000)try{await confere()}catch(x){}
- const L=await guardada();if(L&&e.source)e.source.postMessage({itin:'versao',v:L.v});if(d.extras)await extras()})())});
+/* a página pergunta, antes de mostrar a tela, se saiu versão nova; se saiu, é avisada de que está baixando e espera */
+self.addEventListener('message',e=>{const d=e.data||{};if(d.itin!=='confere')return;const diz=m=>e.source&&e.source.postMessage(m);e.waitUntil((async()=>{
+ if(andamento||Date.now()-quando>3000){const f=()=>diz({itin:'baixando'});if(baixando)f();else espera.push(f);try{await confere()}catch(x){}}
+ const L=await guardada();if(L)diz({itin:'versao',v:L.v});if(d.extras)await extras()})())});
 
 /* rede primeiro, com prazo: se demorar ou falhar, usa a cópia guardada */
 function redeOuCopia(e,chave,prazo){const p=(async()=>{const c=await caches.open(V),g=await c.match(chave);
@@ -59,7 +60,7 @@ function copiaOuRede(e,chave){e.respondWith((async()=>{const c=await caches.open
   catch(x){return await c.match(chave,{ignoreSearch:true})||new Response('',{status:504})}})())}
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||q.headers.has('range'))return;const u=new URL(q.url);if(u.origin!==location.origin)return;
  const p=limpo(q.url);if(p===RAIZ+'sw.js')return;
- if(q.mode==='navigate'&&(p===RAIZ||p===PAG)){e.respondWith((async()=>await(await caches.open(V)).match(PAG)||fetch(q))());e.waitUntil(confere().catch(()=>{}));return}
+ if(q.mode==='navigate'&&(p===RAIZ||p===PAG)){e.respondWith((async()=>await(await caches.open(V)).match(PAG)||fetch(q))());if(andamento||Date.now()-quando>3000)e.waitUntil(confere().catch(()=>{}));return}
  if(!p.startsWith(RAIZ)){if(p.includes(ARQS))redeOuCopia(e,p,6000);return}
  if(p.endsWith('/sistema/links.dat')){redeOuCopia(e,p,8000);return}
  if(p.endsWith('/sistema/podcasts.js')){redeOuCopia(e,p,2500);return}

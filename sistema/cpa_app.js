@@ -27,13 +27,13 @@ function pagina(){const L=cFiltra(),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR
  const o=(v,t,c)=>`<option value="${v}" ${v==c?'selected':''}>${t}</option>`;
  const B0=CQ.filter(q=>(!CF.niv||q.nivel===CF.niv)&&(!CF.area||q.area===CF.area)),R=q=>!!S.cpa[q.id],OK=q=>R(q)&&G()[q.id]&&S.cpa[q.id]===G()[q.id].g,ER=q=>R(q)&&G()[q.id]&&S.cpa[q.id]!==G()[q.id].g;
  const cnt={'':B0.length,nao:B0.filter(q=>!R(q)).length,fei:B0.filter(R).length,ok:B0.filter(OK).length,err:B0.filter(ER).length};
- const chips=[['','Todas'],['fei','✋ Marcadas'],['ok','✅ Certas'],['err','❌ Erradas'],['nao','Não respondidas']].map(([k,t])=>`<button class="b" style="${CF.st===k?'outline:2px solid var(--gold);font-weight:700':''}" onclick="cpaSet('st','${k}')">${t} (${cnt[k]})</button>`).join('');
+ const chips=[['','Todas'],['fei','✋ Marcadas'],['ok','✅ Certas'],['err','❌ Erradas'],['nao','Não respondidas']].map(([k,t])=>`<button type="button" class="chip${CF.st===k?' on':''}" ${CF.st===k?'aria-pressed="true"':''} onclick="cpaSet('st','${k}')">${t} <span class="chip-n">${cnt[k]}</span></button>`).join('');
  const temG=L.some(q=>G()[q.id]);
  app.innerHTML=`<h1>Questões do CPA Bahia</h1><p class="sub">${L.length} questões dos simulados do AVA · ${feitas} respondidas${corr?` · ${ac} certas de ${corr} corrigidas`:''}</p>
  <div class="card" style="margin-bottom:16px"><div class="bar" style="margin:0"><select onchange="cpaSet('niv',this.value)">${o('','Médio e Fundamental',CF.niv)}${o('em','Ensino Médio',CF.niv)}${o('ef','Ensino Fundamental',CF.niv)}</select>
  <select onchange="cpaSet('area',this.value)">${o('','Todas as áreas',CF.area)}${AREAS.map(a=>o(a,a,CF.area)).join('')}</select>
  </div>
- <div class="bar" style="margin:12px 0 0;flex-wrap:wrap">${chips}</div></div>
+ <div class="chips rolo">${chips}</div></div>
  ${temG?'':`<div class="fb nul" style="margin:0 0 14px">Gabarito e explicações ainda não cadastrados para estas questões. Você pode responder e a resposta fica salva.</div>`}
  ${L.slice(CF.pg*POR,CF.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhuma questão com esses filtros.</p>'}
  <div class="bar" style="justify-content:center;margin-top:14px"><button class="b" ${CF.pg?'':'disabled'} onclick="cpaPg(${CF.pg-1})">← Anterior</button><span style="align-self:center">Página ${CF.pg+1} de ${pgs}</span><button class="b" ${CF.pg<pgs-1?'':'disabled'} onclick="cpaPg(${CF.pg+1})">Próxima →</button></div>`}

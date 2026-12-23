@@ -146,26 +146,25 @@ tr:hover>td{background:var(--hov)}
  body{font-size:16px;flex-direction:column}
  #topo{width:100%;flex:none}
  main{flex:1 0 auto}
- main{padding:16px 14px calc(104px + env(safe-area-inset-bottom))}
+ main{padding:16px max(14px,env(safe-area-inset-right)) calc(104px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
  h1{font-size:26px}h2{font-size:18px}
  main>h1.dup{display:none}
  main>h1.dup+.sub{margin-top:2px}
  .card,.q{padding:16px;border-radius:16px}
  .q .txt,.txt{font-size:17px}
  /* barra de cima: título da página, ações e a arcada */
- #topo{display:flex;position:sticky;top:0;z-index:70;align-items:center;gap:6px;height:auto;min-height:56px;padding:6px 10px 16px 16px;background:var(--side);color:#fff;box-shadow:none}
+ #topo{display:flex;position:sticky;top:0;z-index:70;align-items:center;gap:8px;height:auto;min-height:calc(64px + env(safe-area-inset-top));padding:calc(6px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 16px max(16px,env(safe-area-inset-left));background:var(--side);color:#fff;box-shadow:none}
  #topo::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;
   background:radial-gradient(circle at 50% 100%,transparent 5.2px,var(--arco) 5.8px,var(--arco) 6.8px,transparent 7.4px) 0 0/14px 7px repeat-x,
   linear-gradient(90deg,var(--arco) 1px,transparent 1px) 0 7px/14px 5px repeat-x;opacity:.9}
  #menuBtn{display:none}
  #topoT{flex:1;min-width:0;font-family:var(--ui);font-stretch:118%;font-size:19px;font-weight:720;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #topo .temaBtn,#topo #ghSelo,#topo #fonteBtn{width:36px;height:36px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none}
- #topo #fonteBtn{width:auto;padding:0 10px;border-radius:18px}
+ #topo #ghSelo{width:36px;height:36px;background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.16)!important;box-shadow:none}
  /* menu completo: gaveta */
- aside{position:fixed;top:0;left:0;bottom:0;width:min(86vw,330px);height:100%;padding:0 12px calc(28px + env(safe-area-inset-bottom));z-index:90}
+ aside{position:fixed;top:0;left:0;bottom:0;width:min(86vw,330px);height:100%;padding:env(safe-area-inset-top) 12px calc(28px + env(safe-area-inset-bottom));z-index:90;overscroll-behavior:contain}
  aside button{min-height:46px;font-size:15.5px}
  /* abas de baixo: cápsula flutuante, solta das bordas (como as barras do iOS 26); rolando para baixo ela desce e sai da frente */
- #abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:80;height:62px;padding:5px;border-radius:24px;
+ #abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px));z-index:80;height:62px;padding:5px;border-radius:24px;
   background:var(--card);background:color-mix(in srgb,var(--card) 96%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
   border:1px solid var(--line);box-shadow:0 10px 28px rgba(8,30,38,.2),0 2px 6px rgba(8,30,38,.08);transition:translate .26s ease,opacity .2s ease}
  body.abas-off #abas{translate:0 calc(100% + 18px + env(safe-area-inset-bottom));opacity:0;pointer-events:none}
@@ -189,29 +188,28 @@ tr:hover>td{background:var(--hov)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 /* ---------- questões: filtros, situações e respostas ---------- */
-.filtros{margin-bottom:10px}.filtros-bt{display:none}
+.filtros{display:flex;flex-direction:column;gap:12px;margin-bottom:16px}.filtros .bar{margin:0}.filtros .chips.rolo{margin-bottom:0}
 .filtros-n{display:inline-grid;place-items:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--acc);color:var(--onacc);font-size:12px;font-weight:700}
 .chips.rolo{margin-bottom:16px}
 .chip{font-family:var(--ui);font-weight:600;color:var(--ink);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .chip-n{font-weight:500;color:var(--mut);font-size:12.5px}
 :root .chip.on .chip-n{color:inherit;opacity:.85}
-.meta .star{margin-left:auto}
+
 :root .ans .b.sel.acerto{background:var(--okb)!important;border-color:var(--ok)!important;color:var(--ok)!important;box-shadow:inset 0 0 0 1px var(--ok)}
 :root .ans .b.sel.erro{background:var(--badb)!important;border-color:var(--bad)!important;color:var(--bad)!important;box-shadow:inset 0 0 0 1px var(--bad)}
 .ans .b.gab{border:1.5px dashed var(--ok);color:var(--ok)}
 .ans .b.sel.acerto::before{content:"✓"}.ans .b.sel.erro::before{content:"✗"}.ans .b.gab::after{content:"gabarito";font-size:11.5px;font-weight:600;opacity:.85;margin-left:2px}
 .ans label{font-size:13.5px;color:var(--mut);display:inline-flex;gap:6px;align-items:center}
 @media(max-width:760px){
- .filtros{display:flex;flex-direction:column;gap:8px}
- .filtros-bt{display:inline-flex;align-self:flex-start;gap:8px}
+ .filtros{gap:4px;margin-bottom:12px}
+ .filtros .chips.rolo{order:-1;margin-bottom:0}
  .filtros:not(.on) .filtros-c{display:none}
- .filtros-c{margin:0}
+ .filtros.on .filtros-c{padding-bottom:6px}
  .chips.rolo{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 14px;padding:2px 14px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
  .chips.rolo::-webkit-scrollbar{display:none}
  .chip{min-height:38px;padding:6px 14px;font-size:14px}
  .card .bar>.b.p,.card .bar>.b.g{flex:1 1 100%}
- #topo{min-height:68px}
- :root .stick{top:68px;margin:0 -14px;padding:8px 14px;z-index:60}
+ :root .stick{top:calc(64px + env(safe-area-inset-top));margin:0 -14px;padding:8px 14px;z-index:60}
 }
 
 .fb .eq-lbl,.eq-fb .eq-lbl{font-family:var(--ui);font-size:12.5px;font-weight:600}
@@ -362,13 +360,12 @@ h1.sala-t{font-size:22px;margin:14px 0 6px;line-height:1.3}
 
 /* ===== ajustes dez/2026: menu lateral com os controles, gráficos legíveis, tabelas em cartões no celular ===== */
 /* ---------- computador: Provas, tema e salvamento ficam no menu lateral, sem cobrir a página ---------- */
-#sideCtl,#sideFoot{display:none}
-@media(min-width:761px){
- #acoes{display:none}
- #sideCtl{display:flex;gap:8px;align-items:center;margin:0 0 6px}
+#sideFoot,#acoes{display:none}
+#sideCtl{display:flex;gap:8px;align-items:center;margin:0 0 6px}
  #sideCtl #fonteBtn{position:static;display:block;flex:1;min-width:0;height:38px;padding:0 12px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;box-shadow:none;font:600 13.5px/36px var(--ui);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #sideCtl .temaBtn{flex:none;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);box-shadow:none;font-size:16px}
  #sideCtl #fonteBtn:hover,#sideCtl .temaBtn:hover{background:rgba(255,255,255,.13);border-color:rgba(255,255,255,.26)}
+@media(min-width:761px){
  #sideFoot{display:block;position:sticky;bottom:-24px;margin:18px -12px -24px;padding:10px 12px 14px;background:var(--side);border-top:1px solid rgba(255,255,255,.08);z-index:2}
  #sideFoot #ghSelo{position:static!important;display:block;width:100%;text-align:left;background:rgba(255,255,255,.06)!important;color:var(--sidet)!important;border-radius:10px!important;padding:9px 12px!important;font:600 13px/1.3 var(--ui)!important;box-shadow:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  #sideFoot #ghSelo:hover{background:rgba(255,255,255,.12)!important;color:#fff!important}
@@ -427,8 +424,10 @@ h1.sala-t{font-size:22px;margin:14px 0 6px;line-height:1.3}
  .tool.kpi small{display:block;font-size:12.5px;line-height:1.35;color:var(--mut)}
 }
 /* o botão "Filtros" só existe no celular (no computador os filtros ficam sempre abertos) */
-#app button.b.filtros-bt{display:none}
-@media(max-width:760px){#app button.b.filtros-bt{display:inline-flex}}
+#app .filtros-bt{display:none}
+@media(max-width:760px){#app .filtros-bt{display:inline-flex}
+ .filtros-bt svg{width:18px;height:18px;margin-left:-3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+ .filtros.on .filtros-bt{border-color:var(--acc);color:var(--acc);background:var(--acc2)}}
 /* ---------- celular: agenda em lista (um dia por linha, dias livres ocupam pouco) ---------- */
 @media(max-width:760px){
  .so-pc{display:none}
@@ -538,4 +537,97 @@ h1.sala-t{font-size:22px;margin:14px 0 6px;line-height:1.3}
  .aula-a{grid-column:auto;justify-content:flex-end;gap:2px}
  .aula-a .b{min-height:40px}
  .aula-x{margin-left:0}
+}
+
+/* ===== dez/2026: celular mais limpo e listas compactas ===== */
+/* links com cara de botão (Entrar na sala, Abrir, Assistir no Gran) */
+a.b{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:600 14.5px/1.2 var(--ui);text-decoration:none;cursor:pointer}
+a.b:hover{border-color:var(--acc);color:var(--acc);background:var(--acc2)}
+a.b.p{background:var(--acc);border-color:var(--acc);color:var(--onacc)}a.b.p:hover{background:var(--accd);border-color:var(--accd);color:var(--onacc)}
+
+/* cartão de questão: estrela no canto, "chute" ao lado das respostas */
+.q{position:relative}
+.q>.meta{padding-right:36px}
+.q>.meta .star{position:absolute;top:9px;right:9px;width:44px;height:44px;display:grid;place-items:center;border-radius:50%;line-height:1}
+.q>.meta .star:hover{background:var(--hov)}
+.ans label.chute{gap:7px}
+.ans label.chute input{margin:0}
+
+/* questões de alternativas (CPA, Solidário): letra de interface nos rótulos e largura igual à dos filtros */
+.q.eq.txt{max-width:none;font-family:var(--ui);font-size:inherit;line-height:inherit}
+.q.eq .eq-txt{max-width:70ch}
+
+/* listas compactas dentro de um cartão (flashcards, discursivas) */
+.card.linhas{padding:4px 0;overflow:hidden}
+.lin{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 18px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:left}
+.lin:first-child,.lin-h+.lin{border-top:0}
+button.lin{cursor:pointer}button.lin:hover{background:var(--hov)}
+button.lin:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.lin-t{flex:1;min-width:0}.lin-t b{display:block;font-weight:650;font-size:15.5px;line-height:1.3}
+.lin-t small{display:block;margin-top:2px;font-size:13.5px;line-height:1.4;color:var(--mut)}.lin-t strong{color:var(--ink);font-weight:650}
+.lin>i{font-style:normal;font-size:22px;line-height:1;color:var(--mut)}
+.lin .b{flex:none}
+.lin.foco-mat{border-color:var(--line)!important;box-shadow:inset 4px 0 0 var(--foco)!important}
+.card>.av-l:first-child{border-top:0;padding-top:2px}
+.lin-h{margin:0;padding:12px 18px 6px;background:var(--th);border-top:1px solid var(--line);border-bottom:1px solid var(--line);font:650 13px/1.2 var(--ui);color:var(--mut)}
+.lin-h:first-child{border-top:0;margin-top:-4px;padding-top:14px}
+
+/* caderno de erros: os três números são as abas */
+.er-abas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 14px;padding:4px;border:1px solid var(--line);border-radius:var(--r);background:var(--card)}
+.er-abas button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px;padding:10px 6px;border:0;border-radius:14px;background:none;color:var(--mut);font:600 13px/1.25 var(--ui);text-align:center;cursor:pointer}
+.er-abas button:hover{background:var(--hov)}
+.er-abas button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.er-abas b{font-size:24px;line-height:1.05;font-weight:720;font-stretch:112%;letter-spacing:-.02em;color:var(--ink)}
+.er-abas .er-conv b{color:var(--bad)}.er-abas .er-rec b{color:var(--ok)}
+.er-abas button.on{background:var(--acc2);color:var(--ink)}
+
+/* chips de situação dentro do cartão de filtros (Enem, CPA, Solidário) */
+.card>.chips.rolo{margin:12px 0 0}
+
+@media(max-width:760px){
+ a.b{min-height:44px}
+ /* respostas: Certo, Errado e chute na mesma linha */
+ .ans:has(>label.chute){grid-template-columns:1fr 1fr 58px}
+ .ans>label.chute{grid-column:auto;order:2;flex-direction:column;justify-content:center;gap:5px;min-height:52px;font-size:12.5px;line-height:1}
+ .ans>button:nth-of-type(3){order:3;grid-column:1/-1;min-height:44px;font-size:14.5px}
+ .q>.meta{min-height:28px}
+ .q>.meta .star{top:5px;right:5px}
+ button.txtbtn{min-height:36px}
+ .card>.chips.rolo{margin:10px -16px -4px;padding:2px 16px 6px}
+ .card.linhas{padding:2px 0}.lin{padding:10px 14px}.lin-h{padding-left:14px;padding-right:14px}
+ .er-abas{margin-bottom:12px}
+ .bar #pf{flex:1 1 100%!important}
+ /* continuar: cartões lado a lado, para os cursos aparecerem logo */
+ .aulas-cont{display:flex;gap:10px;margin:0 -14px;padding:0 14px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-left:14px;scrollbar-width:none}
+ .aulas-cont::-webkit-scrollbar{display:none}
+ .aulas-cont>.aula-cont{flex:0 0 min(78%,320px);scroll-snap-align:start}
+ .aulas-cont>.aula-cont:only-child{flex-basis:100%}
+ .aula-cont .sub{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+ .aula-cont .meter{margin-top:auto}
+ /* painel: os botões cabem numa linha só */
+ .hm-bt .b{flex:1 1 auto;white-space:nowrap}
+ /* podcasts: fundo escuro até as bordas */
+ body.pg-pod{background:#10252c}
+ body.pg-pod main#app{padding-top:0}
+ body.pg-pod #abasFundo{background:linear-gradient(to bottom,transparent 0,#10252c 58%)}
+ #abasFundo{height:calc(88px + env(safe-area-inset-bottom))}
+}
+@media(max-width:380px){#abas button{font-size:10px;letter-spacing:-.02em}}
+/* celular deitado: o conteúdo não entra embaixo do recorte da câmera */
+@media(min-width:761px){main#app{padding-left:max(40px,env(safe-area-inset-left));padding-right:max(40px,env(safe-area-inset-right))}}
+
+/* ---------- esqueleto: aparece na hora, enquanto confere se tem versão nova ---------- */
+#esq{position:fixed;inset:0;z-index:60;background:var(--bg);overflow:hidden}
+.esq-m{position:absolute;left:0;top:0;bottom:0;width:244px;background:var(--side)}
+.esq-p{max-width:1040px;margin:30px auto 0;padding-left:0}
+@media(min-width:761px){.esq-p{position:absolute;left:284px;right:40px}}
+.esq-p i{display:block;height:130px;margin:0 0 14px;border-radius:var(--r);background:var(--card)}
+.esq-p i.a{height:200px;background:var(--side);opacity:.92}
+.esq-b{display:none}
+#esq p{display:none;position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;color:var(--mut);font-size:15px}
+#esq.nova p{display:block}#esq.nova .esq-p{display:none}
+@media(max-width:760px){
+ .esq-m{right:0;bottom:auto;width:auto;height:calc(64px + env(safe-area-inset-top))}
+ .esq-p{margin:0;padding:calc(80px + env(safe-area-inset-top)) 14px 0}
+ .esq-b{display:block;position:absolute;left:10px;right:10px;bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px));height:62px;border-radius:24px;background:var(--card);border:1px solid var(--line)}
 }

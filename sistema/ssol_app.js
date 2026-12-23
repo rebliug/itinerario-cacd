@@ -20,16 +20,15 @@ function pagina(){const L=fil(),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F
  const feitas=L.filter(q=>S.ssol[q.id]!=null).length,corr=L.filter(q=>cert(q)&&S.ssol[q.id]!=null),ac=corr.filter(q=>S.ssol[q.id]===q.c).length;
  const B0=Q.filter(q=>(!F.n||q.n===F.n)&&(!F.m||q.m===F.m)&&(!F.p||q.p===F.p));const R=q=>S.ssol[q.id]!=null,OK=q=>R(q)&&cert(q)&&S.ssol[q.id]===q.c,ER=q=>R(q)&&cert(q)&&S.ssol[q.id]!==q.c;
  const cnt={'':B0.length,nao:B0.filter(q=>!R(q)).length,fei:B0.filter(R).length,ok:B0.filter(OK).length,err:B0.filter(ER).length};
- const chips=[['','Todas'],['fei','✋ Marcadas'],['ok','✅ Certas'],['err','❌ Erradas'],['nao','Não respondidas']].map(([k,t])=>`<button class="b${F.st===k?' on':''}" style="${F.st===k?'outline:2px solid var(--gold);font-weight:700':''}" onclick="ssSet('st','${k}')">${t} (${cnt[k]})</button>`).join('');
+ const chips=[['','Todas'],['fei','✋ Marcadas'],['ok','✅ Certas'],['err','❌ Erradas'],['nao','Não respondidas']].map(([k,t])=>`<button type="button" class="chip${F.st===k?' on':''}" ${F.st===k?'aria-pressed="true"':''} onclick="ssSet('st','${k}')">${t} <span class="chip-n">${cnt[k]}</span></button>`).join('');
  const o=(v,t,c)=>`<option value="${v}" ${v==c?'selected':''}>${t}</option>`;
  const base=Q.filter(q=>!F.n||q.n===F.n);const ms=[...new Set(base.map(q=>q.m))],ps=[...new Set(Q.map(q=>q.p))];
- app.innerHTML=`<h1>Simulado Solidário</h1><p class="sub">${L.length} questões · ${feitas} respondidas${corr.length?` · ${ac} certas de ${corr.length} corrigidas`:''}</p>
- <div class="fb nul" style="margin:0 0 14px">Questões escritas pelo próprio site Simulado Solidário, no estilo Encceja. Não são provas oficiais. Gabarito e explicação vêm do site.</div>
+ app.innerHTML=`<h1>Simulado Solidário</h1><p class="sub">${L.length} questões não oficiais, no estilo Encceja · ${feitas} respondidas${corr.length?` · ${ac} certas de ${corr.length} corrigidas`:''}</p>
  <div class="card" style="margin-bottom:16px"><div class="bar" style="margin:0"><select onchange="ssSet('n',this.value)">${o('','Médio e Fundamental',F.n)}${o('em','Ensino Médio',F.n)}${o('ef','Ensino Fundamental',F.n)}</select>
  <select onchange="ssSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(a=>o(a,a,F.m)).join('')}</select>
  <select onchange="ssSet('p',this.value)">${o('','Todas as provas',F.p)}${ps.map(a=>o(a,a,F.p)).join('')}</select>
  </div>
- <div class="bar" style="margin:12px 0 0;flex-wrap:wrap">${chips}</div></div>
+ <div class="chips rolo">${chips}</div></div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhuma questão com esses filtros.</p>'}
  <div class="bar" style="justify-content:center;margin-top:14px"><button class="b" ${F.pg?'':'disabled'} onclick="ssPg(${F.pg-1})">← Anterior</button><span style="align-self:center">Página ${F.pg+1} de ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="ssPg(${F.pg+1})">Próxima →</button></div>`}
 function videos(){const V=window.VCPA||[];

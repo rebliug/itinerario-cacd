@@ -198,7 +198,7 @@ setInterval(()=>{const a=window.__ytAtual,v=a&&a.leve&&a.st===1,p=TOCA&&!AU.paus
  if(dorme&&Date.now()>dorme){dorme=0;iS=0;AU.pause()}
  if(a&&a.leve&&a.st===0&&a.tocou&&fimDe!==a.k){fimDe=a.k;if(page==='videos'&&autoLe()&&PROX)abreV(PROX)}},5000);
 window.EXTRA=window.EXTRA||{};EXTRA.videos=paginaV;EXTRA.podcasts=paginaP;
-const r0=window.render;window.render=function(){if(page!=='videos'){const a=window.__ytAtual;if(a&&a.leve){window.__ytFecha&&__ytFecha()}VER=null}if(page!=='videos'&&page!=='podcasts')document.body.classList.remove('pg-rx');return r0.apply(this,arguments)};
+const r0=window.render;window.render=function(){if(page!=='videos'){const a=window.__ytAtual;if(a&&a.leve){window.__ytFecha&&__ytFecha()}VER=null}document.body.classList.toggle('pg-pod',page==='podcasts');if(page!=='videos'&&page!=='podcasts')document.body.classList.remove('pg-rx');return r0.apply(this,arguments)};
 /* tocar no item do menu ou na aba volta para o começo */
 const g0=window.go;window.go=function(p){if(p==='videos'&&page==='videos')VER=null;return g0.apply(this,arguments)};
 

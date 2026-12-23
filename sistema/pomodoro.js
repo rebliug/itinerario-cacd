@@ -115,6 +115,8 @@ function alerta(f,nx){toca(f);try{const ua=navigator.userActivation;if(navigator
 /* ---------- arrastar (dedo ou mouse) para qualquer lugar da tela ---------- */
 let U={};try{U=JSON.parse(localStorage.getItem(KU)||'{}')||{}}catch(e){U={}}
 const guardaU=()=>{try{localStorage.setItem(KU,JSON.stringify(U))}catch(e){}};
+/* o lugar antigo do ícone no celular cobria o texto: começa preso na barra de cima (dá para arrastar para onde quiser) */
+if(U.v!==2){U.v=2;if(MQ.matches)delete U.b;guardaU()}
 const M=8;
 /* coloca o elemento no lugar guardado (ou no lugar padrão), sem sair da tela */
 function poe(el,pos,padrao){if(!el||!el.isConnected)return;const w=el.offsetWidth,h=el.offsetHeight;
@@ -127,7 +129,7 @@ function arrastavel(el,alca,solta){
  alca.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;if(e.pointerType==='mouse')e.preventDefault();
   const r=el.getBoundingClientRect(),s={id:e.pointerId,x0:e.clientX,y0:e.clientY,l:r.left,t:r.top,mov:false};
   const mv=ev=>{if(ev.pointerId!==s.id)return;const dx=ev.clientX-s.x0,dy=ev.clientY-s.y0;
-   if(!s.mov){if(Math.hypot(dx,dy)<6)return;s.mov=true;el.classList.add('pm-arrasta')}
+   if(!s.mov){if(Math.hypot(dx,dy)<6)return;s.mov=true;if(el===BL&&presa)solta0();el.classList.add('pm-arrasta')}
    ev.preventDefault();const w=el.offsetWidth,h=el.offsetHeight;
    el.style.left=Math.round(Math.min(Math.max(4,s.l+dx),innerWidth-w-4))+'px';el.style.top=Math.round(Math.min(Math.max(4,s.t+dy),innerHeight-h-4))+'px'};
   const up=ev=>{if(ev.pointerId!==s.id)return;removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
@@ -138,17 +140,22 @@ function arrastavel(el,alca,solta){
 
 /* ---------- ícone flutuante ---------- */
 const BL=document.createElement('button');BL.type='button';BL.id='pomoBolha';BL.title='Pomodoro (arraste para mudar de lugar)';BL.setAttribute('aria-haspopup','dialog');
-document.body.appendChild(BL);
+/* preso na barra de cima (celular, enquanto não for arrastado) ou flutuando */
+let presa=false;
+function lugarBL(){const t=document.getElementById('topo'),q=!!(MQ.matches&&t&&!U.b);if(q!==presa||!BL.isConnected){presa=q;BL.classList.toggle('presa',q);BL.style.left=BL.style.top='';
+  if(q)t.insertBefore(BL,t.querySelector('#ghSelo'));else document.body.appendChild(BL)}else if(q&&BL.nextElementSibling===null&&t.querySelector('#ghSelo')&&t.lastElementChild===BL)t.insertBefore(BL,t.querySelector('#ghSelo'));
+ if(!presa)poe(BL,U.b,padraoBolha)}
+function solta0(){const r=BL.getBoundingClientRect();presa=false;BL.classList.remove('presa');document.body.appendChild(BL);BL.style.left=r.left+'px';BL.style.top=r.top+'px'}
 /* lugar padrão: no celular, no canto de baixo à esquerda, acima das abas; no computador, à direita */
 const padraoBolha=(w,h)=>MQ.matches?{x:14,y:innerHeight-h-100}:{x:innerWidth-w-24,y:innerHeight-h-84};
-BL.addEventListener('click',()=>abre('cheio'));
-arrastavel(BL,BL,p=>{U.b=p;guardaU()});
+BL.addEventListener('click',()=>U.aberto?fecha():abre('cheio'));
+arrastavel(BL,BL,p=>{const t=document.getElementById('topo');if(MQ.matches&&t&&p.y<t.getBoundingClientRect().bottom-20)delete U.b;else U.b=p;guardaU();lugarBL()});
 let ultH='';
 const base=()=>document.title.replace(/^(🍅|☕) \d+:\d\d · /,'');
 function atualiza(){const r=resta(),f=FASE[P.f],oc=ocioso(),t=mmss(r),pr=P.tot?Math.min(1,Math.max(0,1-r/P.tot)):0;
  BL.classList.toggle('ativo',!oc);BL.classList.toggle('roda',P.run);BL.classList.toggle('pausa',P.f!=='foco');BL.style.setProperty('--p',pr.toFixed(4));
  const h=oc?'<span class="pm-ic" aria-hidden="true">🍅</span>':`<span class="pm-ic" aria-hidden="true">${f.ic}</span><span class="pm-t">${t}</span>`;
- if(h!==ultH){const larg=BL.offsetWidth;BL.innerHTML=h;ultH=h;if(!BL.hidden&&BL.offsetWidth!==larg)poe(BL,{x:parseFloat(BL.style.left)||0,y:parseFloat(BL.style.top)||0},padraoBolha)}
+ if(h!==ultH){const larg=BL.offsetWidth;BL.innerHTML=h;ultH=h;if(!presa&&!BL.hidden&&BL.offsetWidth!==larg)poe(BL,{x:parseFloat(BL.style.left)||0,y:parseFloat(BL.style.top)||0},padraoBolha)}
  BL.setAttribute('aria-label',oc?'Abrir o pomodoro':`Abrir o pomodoro: ${f.n}${P.run?'':', parado'}, faltam ${t}`);
  const tb=base();document.title=P.run?`${f.ic} ${t} · ${tb}`:tb;
  if(box)atualizaBox(r,pr)}
@@ -190,8 +197,8 @@ function monta(){box=document.createElement('div');box.id='pomoBox';box.setAttri
  const solta=p=>{U.p=p;guardaU()};arrastavel(box,box.querySelector('.pm-topo'),solta);arrastavel(box,box.querySelector('.pm-mini'),solta)}
 function preencheCfg(){if(!box)return;box.querySelectorAll('[data-c]').forEach(i=>{if(document.activeElement!==i)i.value=P.cfg[i.dataset.c]});box.querySelectorAll('[data-k]').forEach(i=>{i.checked=!!P.cfg[i.dataset.k]})}
 /* mostra o que estava aberto: o painel (cheio ou pequeno) ou só o ícone */
-function mostra(){if(U.aberto){if(!box)monta();box.classList.toggle('mini',U.modo==='mini');BL.hidden=true;atualiza();poe(box,U.p,padraoPainel)}
- else{if(box){box.remove();box=null}BL.hidden=false;atualiza();poe(BL,U.b,padraoBolha)}}
+function mostra(){if(U.aberto){if(!box)monta();box.classList.toggle('mini',U.modo==='mini');lugarBL();BL.hidden=!presa;atualiza();poe(box,U.p,padraoPainel)}
+ else{if(box){box.remove();box=null}BL.hidden=false;atualiza();lugarBL()}}
 function abre(m){refBolha=BL.hidden?null:BL.getBoundingClientRect();fechaAviso();U.aberto=true;U.modo=m||'cheio';guardaU();mostra();
  const g=box&&box.querySelector(U.modo==='mini'?'#pmMG':'#pmGo');if(g)g.focus({preventScroll:true})}
 function fecha(){U.aberto=false;guardaU();mostra();BL.focus({preventScroll:true})}
@@ -240,6 +247,8 @@ const st=document.createElement('style');st.id='pomoCss';st.textContent=`
  border:1px solid rgba(255,255,255,.2);color:#fff;font:700 16px/1 var(--ui);font-variant-numeric:tabular-nums;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
  background:linear-gradient(90deg,var(--pm-c) calc(var(--p,0)*100%),transparent 0),var(--side);box-shadow:0 8px 22px rgba(0,0,0,.28),0 2px 6px rgba(0,0,0,.14);--pm-c:rgba(245,196,49,.34)}
 #pomoBolha[hidden]{display:none}
+#pomoBolha.presa{position:static;height:36px;min-width:36px;border-radius:18px;gap:5px;font-size:14px;box-shadow:none;cursor:pointer;background:linear-gradient(90deg,var(--pm-c) calc(var(--p,0)*100%),transparent 0),rgba(255,255,255,.08)}
+#pomoBolha.presa .pm-ic{font-size:17px}#pomoBolha.presa.ativo{padding:0 11px 0 9px}#pomoBolha.presa.ativo .pm-ic{font-size:15px}
 #pomoBolha.pausa{--pm-c:rgba(90,207,140,.32)}
 #pomoBolha.ativo{padding:0 16px 0 13px}
 #pomoBolha .pm-ic{font-size:23px;line-height:1}
@@ -302,7 +311,7 @@ P=le();
 /* primeira vez com o relógio sincronizado: o que este aparelho tem vai para o progresso */
 {const s0=doS();if(!s0||(!s0.st&&P.st)||(!s0.c&&JSON.stringify(P.cfg)!==JSON.stringify(limpa({}))))publica()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&box&&U.modo!=='mini'&&box.contains(document.activeElement))fecha()});
-addEventListener('resize',()=>{if(box)poe(box,U.p,padraoPainel);if(!BL.hidden)poe(BL,U.b,padraoBolha);posAviso()});
+addEventListener('resize',()=>{if(box)poe(box,U.p,padraoPainel);if(!BL.hidden||presa)lugarBL();posAviso()});
 /* o progresso pode ter chegado de outro aparelho (salvamento online): confere as opções */
 const r0=window.render;if(typeof r0==='function')window.render=function(){const x=r0.apply(this,arguments);try{puxa()}catch(e){}return x};
 /* outra aba mexeu no pomodoro */

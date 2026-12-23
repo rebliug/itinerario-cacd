@@ -18,7 +18,11 @@ aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650
 .sub-abas button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .sub-abas i{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--ipe);color:#2a1f00}
 .sub-abas ~ #dzAtalho,.sub-abas ~ * #dzAtalho{display:none}
-@media(max-width:760px){.sub-abas{margin:0 -14px 14px;padding:0 8px}}`;document.head.appendChild(st);
+@media(max-width:760px){.sub-abas{margin:-6px -14px 14px;padding:0 6px}.sub-abas button{min-height:44px;padding:8px 11px;font-size:14.5px}}
+/* a aba já diz onde você está: o título repetido some da tela (continua lá para leitor de tela) */
+#app:has(>.sub-abas)>h1:not(.sala-t),#app:has(>.sub-abas) .dz>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;document.head.appendChild(st);
+/* página principal do grupo de cada página (para a aba de baixo) */
+window.__grupoDe=p=>{const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
 const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
 let TEM={},NUM={};
 function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};

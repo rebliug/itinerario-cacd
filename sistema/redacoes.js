@@ -226,7 +226,7 @@ window.__redCopia=function(b){const ok=()=>{b.textContent='✔ Prompt copiado';s
 window.EXTRA=Object.assign(window.EXTRA||{},{discursivas:function(){
  if(RS!=null){const r=R.find(x=>x.id===RS);if(r)return detalhe(r);RS=null}
  discursivas();if(DI!=null)return;css();
- const s=app.querySelector('h1 + .sub');if(s)s.insertAdjacentHTML('afterend',secao());else app.insertAdjacentHTML('afterbegin',secao())}});
+ const s=app.querySelector('h1');if(s)s.insertAdjacentHTML('afterend',secao());else app.insertAdjacentHTML('afterbegin',secao())}});
 
 /* clicar no menu sai da correção aberta */
 const _go=window.go;if(typeof _go==='function'&&!_go.__red){const g=function(){RS=null;return _go.apply(this,arguments)};g.__red=1;window.go=g}

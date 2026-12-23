@@ -11,7 +11,7 @@ window.__avNv=n=>{NV=n;render()};
 function pagina(){const A=window.AGENDA_INST;
  if(!A){app.innerHTML='<h1>Aulas ao vivo</h1><div class="card">Sem dados.</div>';return}
  const L=A.niveis[NV]||[];
- let h=`<h1>Aulas ao vivo</h1><div class="sub">Grade do Instituto · aulas desde ${E(A.inicio)} · atualizada em ${E(A.atualizado)}. Toque em “Entrar na sala” na hora da aula.</div>
+ let h=`<h1>Aulas ao vivo</h1><div class="sub">Grade do Instituto · atualizada em ${E(A.atualizado)}</div>
  <div class="av-n">${Object.keys(A.niveis).map(n=>`<button class="b ${n==NV?'p':''}" onclick="__avNv('${n}')">${n}</button>`).join('')}</div><div class="card">`;
  for(const d of DIAS){const it=L.filter(x=>x[0]===d);if(!it.length)continue;
   h+=`<div class="av-d">${NOMES[d]}</div>`+it.map(x=>`<div class="av-l"><div class="t"><b>${E(x[2])}</b><div class="h">${E(x[1])} · ${E(x[3])}</div></div>${x[4]?`<a class="b p" href="${E(x[4])}" target="_blank" rel="noopener">Entrar na sala</a>`:'<span class="av-sem">link ainda não publicado</span>'}</div>`).join('')}

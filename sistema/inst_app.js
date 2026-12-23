@@ -15,7 +15,7 @@ window.instResp=(id,r)=>{window.PIN.add(id);const x=I.find(i=>i.id===id);
 const css=document.createElement('style');css.textContent='.inst-q .txt{white-space:pre-wrap}.inst-q details{margin:4px 0 10px}.inst-q summary{cursor:pointer;font-weight:600;color:var(--acc);padding:6px 0}.inst-q details .txt{max-height:60vh;overflow:auto;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-top:6px}';document.head.appendChild(css);
 function card(x){const r=S.inst[x.id];
  const tx=x.x!=null?`<details><summary>📖 Ler o texto</summary><div class="txt">${esc(P[x.x]||'')}</div></details>`:'';
- const meta=`<div class="meta"><span class="tag">${esc(x.m)}</span><span>Instituto Diplomacia · questão ${x.n}${x.d?' · discursiva':''}</span>${x.rv?'<span class="tag" style="background:#fef3c7;color:#92400e" title="O gabarito desta questão veio com erro no arquivo e será conferido no site do Instituto">⚠️ gabarito em revisão</span>':''}</div>`;
+ const meta=`<div class="meta"><span class="tag">${esc(x.m)}</span><span>Instituto · questão ${x.n}${x.d?' · discursiva':''}</span>${x.rv?'<span class="tag" style="background:#fef3c7;color:#92400e" title="O gabarito desta questão veio com erro no arquivo e será conferido no site do Instituto">⚠️ gabarito em revisão</span>':''}</div>`;
  if(x.d)return`<div class="q inst-q">${meta}${tx}<div class="txt">${esc(x.t)}</div></div>`;
  const fb=r?`<div class="fb ${r===x.g?'ok':'bad'}"><b>${r===x.g?'✔ Você acertou.':'✘ Você errou.'} Gabarito: ${LT[x.g]}.</b>${x.rv?'<div class="eq-lbl" style="margin:6px 0 2px;color:#b45309">⚠️ Gabarito em revisão: o gabarito desta matéria veio embaralhado no arquivo. Até a conferência no site do Instituto, confie mais na explicação abaixo.</div>':''}${x.e?(x.ec?(NOTA(x)?`<div class="eq-lbl" style="margin:6px 0 2px">📝 Nota do Claude (não oficial): eu marcaria ${LT[x.ev]}</div>`:'<div class="eq-lbl" style="margin:6px 0 2px">Explicação feita por Claude (não oficial)</div>'):'')+esc(x.e):''}</div>`:'';
  return`<div class="q inst-q" id="i${x.id}">${meta}${tx}<div class="txt">${esc(x.t)}</div>
@@ -26,10 +26,10 @@ function pagina(){const L=fil(),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F
  const o=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`;
  const chips=[['','Todos'],['fei','✋ Marcados'],['ok','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['nota','📝 Com nota do Claude']].map(([k,t])=>`<button type="button" class="chip${F.st===k?' on':''}" ${F.st===k?'aria-pressed="true"':''} onclick="instSet('st','${k}')">${t} <span class="chip-n">${cnt[k]}</span></button>`).join('');
  app.innerHTML=`<h1>Questões do Instituto</h1><p class="sub">${L.length} itens · ${cnt.fei} respondidos${ce.length?` · ${ac} certos de ${ce.length}`:''}</p>
- <div class="filtros${window.__filtOn?' on':''}"><button class="b filtros-bt" type="button" aria-expanded="${window.__filtOn?'true':'false'}" onclick="const f=this.parentNode;f.classList.toggle('on');window.__filtOn=f.classList.contains('on');this.setAttribute('aria-expanded',window.__filtOn)">Filtros${(()=>{const n=[F.m,F.b].filter(Boolean).length;return n?` <span class="filtros-n">${n}</span>`:''})()}</button>
+ <div class="filtros${window.__filtOn?' on':''}">
  <div class="bar filtros-c"><select onchange="instSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,m,F.m)).join('')}</select>
- <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="instSet('b',this.value)" style="flex:1;min-width:160px"></div></div>
- <div class="chips rolo">${chips}</div>
+ <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="instSet('b',this.value)" style="flex:1;min-width:160px"></div>
+ <div class="chips rolo">${btFiltros([F.m,F.b].filter(Boolean).length)}${chips}</div></div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhum item com esses filtros.</p>'}
  <div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="instPg(${F.pg-1})">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="instPg(${F.pg+1})">Próxima ›</button></div>`}
 window.EXTRA=Object.assign(window.EXTRA||{},{inst:pagina});

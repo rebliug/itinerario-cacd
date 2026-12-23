@@ -64,7 +64,7 @@ function menuFiltra(){const vale=k=>{const d=DONO[k];if(!d)return true;if(d==='i
  novo.forEach(g=>{if(g[0]==='Provas do Inep'){g[1].forEach(x=>{if(x[0]==='enem')x[2]=inep||'Enem e Encceja'})}});
  if(typeof DESC!=='undefined')DESC.enem=inep&&inep.indexOf(' e ')<0?`Questões oficiais do ${inep}, com gabarito.`:'Questões oficiais do Enem e do Encceja, com gabarito.';
  if(typeof DESC!=='undefined'){const nm=[fonteOk('cacd')&&'CACD',fonteOk('enem')&&'Enem',fonteOk('encceja')&&'Encceja'].filter(Boolean);DESC.teste=nm.length?`Faça uma prova do ${nm.join(', ').replace(/, ([^,]+)$/,' ou $1')} e veja sua nota.`:DESC.teste}
- {const gg=[];if(fonteOk('cpa'))gg.push(['hub','🏫','Questões do CPA']);if(fonteOk('cpa')||fonteOk('encceja'))gg.push(['ssol','🤝','Simulado Solidário']);if(fonteOk('cpa'))gg.push(['vcpa','🎬','Videoaulas do CPA']);if(gg.length)novo.splice(1,0,[fonteOk('cpa')?'CPA Bahia':'Simulado Solidário',gg])}
+ {const gg=[];if(fonteOk('cpa'))gg.push(['hub','🏫','Questões do CPA']);if(fonteOk('cpa')||fonteOk('encceja'))gg.push(['ssol','🤝','Simulado Solidário']);if(fonteOk('cpa'))gg.push(['vcpa','🎬','Videoaulas do CPA']);if(gg.length)novo.splice(novo.length-1,0,[fonteOk('cpa')?'CPA Bahia':'Simulado Solidário',gg])}
  MENU.length=0;novo.filter(g=>g[1].length).forEach(g=>MENU.push(g));
  if(typeof page!=='undefined'&&page!=='inicio'&&!MENU.some(g=>g[1].some(x=>x[0]===page)))page='inicio'}
 

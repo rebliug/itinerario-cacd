@@ -19,9 +19,7 @@ const css=document.createElement('style');css.id='visualcss';css.textContent=`
  #topo{display:flex;position:sticky;top:0;z-index:70;align-items:center;gap:6px;height:56px;padding:0 8px 0 4px;background:var(--side);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25)}
  #menuBtn{flex:none;width:44px;height:44px;border:0;background:none;color:#fff;font-size:24px;line-height:1;border-radius:10px;cursor:pointer}
  #topoT{flex:1;min-width:0;font-family:var(--serif,Georgia,serif);font-size:18px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
- #topo #fonteBtn{position:static;flex:none;font-size:0;padding:0 12px;height:38px;border-radius:19px;box-shadow:none}
- #topo #fonteBtn::before{content:"🎓 ▾";font-size:15px}
- #topo .temaBtn,#topo #ghSelo{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none}
+ #topo #ghSelo{background:rgba(255,255,255,.08)!important;border:1px solid rgba(255,255,255,.18)!important;box-shadow:none}
  #topo #ghSelo{position:static!important;flex:none;font-size:0!important;width:38px;height:38px;padding:0!important;border-radius:50%!important;display:inline-flex;align-items:center;justify-content:center}
  #topo #ghSelo::before{content:attr(data-ic);font-size:17px;line-height:1}
  #fonteBox{top:62px;left:10px;right:10px;width:auto;z-index:95}
@@ -72,12 +70,11 @@ document.getElementById('side').addEventListener('click',e=>{if(e.target.closest
 /* guarda os elementos: quando o menu lateral é redesenhado eles saem do documento e o getElementById não os acha mais */
 let EF=null,EG=null,EC=null,EFT=null;
 function encaixa(){const f=EF=EF||document.getElementById('fonteBtn'),g=EG=EG||document.getElementById('ghSelo'),sd=document.getElementById('side');
- if(MQ.matches){if(f)topo.appendChild(f);if(g)topo.appendChild(g);topo.appendChild(tb);return}
- /* computador: Provas e tema no alto do menu lateral; salvamento online no rodapé dele (nada flutua por cima da página) */
+ /* Provas e tema no alto do menu lateral, no computador e no celular; o salvamento online fica no rodapé dele (computador) ou na barra de cima (celular) */
  if(!EC){EC=document.createElement('div');EC.id='sideCtl'}if(!EFT){EFT=document.createElement('div');EFT.id='sideFoot'}const c=EC,ft=EFT;
- if(f&&f.parentNode!==c)c.appendChild(f);if(tb.parentNode!==c)c.appendChild(tb);if(g&&g.parentNode!==ft)ft.appendChild(g);
+ if(f&&f.parentNode!==c)c.appendChild(f);if(tb.parentNode!==c)c.appendChild(tb);if(MQ.matches){if(g&&g.parentNode!==topo)topo.appendChild(g)}else if(g&&g.parentNode!==ft)ft.appendChild(g);
  if(sd){const lg=sd.querySelector('.logo');if(c.parentNode!==sd||c.previousElementSibling!==lg){lg?lg.after(c):sd.prepend(c)}if(ft.parentNode!==sd||sd.lastElementChild!==ft)sd.appendChild(ft)}
- fechaGaveta()}
+ if(!MQ.matches)fechaGaveta()}
 /* a caixa "Quais provas mostrar" abre ao lado do botão quando ele está no menu lateral */
 (function(){const f=document.getElementById('fonteBtn'),bx=document.getElementById('fonteBox');if(!f||!bx)return;
  f.addEventListener('click',()=>{if(MQ.matches){bx.style.left=bx.style.top=bx.style.right='';return}
@@ -94,7 +91,7 @@ function titulo(){corBarra();const on=document.querySelector('#side button.on');
  document.getElementById('topoT').textContent=(typeof page!=='undefined'&&TOPO_CURTO[page])||t;
  /* no celular o título já está na barra de cima: some o h1 que repete o mesmo nome */
  const h=document.querySelector('main h1');if(h){const a=nrm(h.textContent),b=nrm(t);h.classList.toggle('dup',!!a&&!!b&&(a===b||a.startsWith(b+' ')||b.startsWith(a+' ')))}}
-const s0=window.side;window.side=function(){const r=s0.apply(this,arguments);titulo();if(!MQ.matches)encaixa();return r};
+const s0=window.side;window.side=function(){const r=s0.apply(this,arguments);titulo();encaixa();return r};
 const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);titulo();return r};
 /* abas de baixo (celular): as páginas mais usadas e o menu completo */
 const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
@@ -112,9 +109,9 @@ const abasFundo=document.createElement('div');abasFundo.id='abasFundo';abasFundo
 let abasK='';
 function desenhaAbas(){if(window.__arranque)return;const nomes={},fora=window.__soPC;for(const g of MENU)for(const[k,,t]of g[1])if(!(fora&&fora.has(k)))nomes[k]=t;
  const tem=Object.keys(nomes);let L=PREF.filter(k=>k in nomes);for(const k of tem){if(L.length>=5)break;if(!L.includes(k))L.push(k)}
- const chave=L.join(',')+'|'+page;if(chave===abasK)return;abasK=chave;
- abas.innerHTML=L.map(id=>`<button type="button" data-p="${id}" class="${id===page?'on':''}" ${id===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${SVG[id]||SVG.outro}</svg><span class="rot">${CURTO[id]||nomes[id]}</span></button>`).join('')
-  +`<button type="button" data-menu="1" class="${L.includes(page)?'':'on'}" aria-label="Abrir o menu completo"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG.menu}</svg><span class="rot">Menu</span></button>`}
+ const pg=L.includes(page)?page:(window.__grupoDe&&__grupoDe(page))||page,chave=L.join(',')+'|'+pg+'|'+page;if(chave===abasK)return;abasK=chave;
+ abas.innerHTML=L.map(id=>`<button type="button" data-p="${id}" class="${id===pg?'on':''}" ${id===page?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${SVG[id]||SVG.outro}</svg><span class="rot">${CURTO[id]||nomes[id]}</span></button>`).join('')
+  +`<button type="button" data-menu="1" class="${L.includes(pg)?'':'on'}" aria-label="Abrir o menu completo"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG.menu}</svg><span class="rot">Menu</span></button>`}
 abas.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.menu){abreGaveta();return}fechaGaveta();go(b.dataset.p)};
 /* rolando para baixo, as abas descem e saem da frente do texto; rolando para cima, no começo ou no fim da página, voltam */
 let yAnt=Math.max(0,window.scrollY||0),acum=0;const mostraAbas=()=>{acum=0;document.body.classList.remove('abas-off')};window.__mostraAbas=mostraAbas;

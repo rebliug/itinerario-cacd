@@ -15,9 +15,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
 const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros'],['salvas','⭐','Questões salvas'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
+ ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Descanso',[['videos','📺','Vídeos'],['podcasts','🎧','Podcasts']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
- ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Ajustes',[['backup','💾','Backup do progresso']]]];
 let page='inicio',F={ano:'',mat:'',turno:'',st:'',busca:'',pg:0};
 /* enquanto os módulos carregam ninguém desenha: menu e tela são montados uma vez só, no fim (partida.js) */
@@ -67,13 +67,13 @@ function fechaTexto(){document.getElementById('lt').classList.remove('on')}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaTexto()});
 /* ---------- cartão de item ---------- */
 function qCard(q,modo){const r=S.resp[q.id];
- return `<div class="q" id="q${q.id}"><div class="meta"><span class="tag">${q.materia}</span><span>CACD ${q.ano} · 1ª fase (${q.turno}) · ${q.ref}</span>${r&&modo!=='sim'?`<span class="pill">${r.n}× respondido</span>`:''}
- <button class="star ${S.fav[q.id]?'on':''}" title="Salvar" onclick="fav('${q.id}')">★</button></div>
- ${BL[q.b]?`<button class="b txtbtn" onclick="abreTexto('${q.id}')">📖 Ler o texto desta questão</button>`:''}
+ return `<div class="q" id="q${q.id}"><div class="meta"><span class="tag">${q.materia}</span><span>CACD ${q.ano} · ${q.turno} · ${q.ref}</span>${r&&modo!=='sim'&&r.chute?'<span class="pill">chute</span>':''}${r&&modo!=='sim'&&r.n>1?`<span class="pill">${r.n}× respondida</span>`:''}
+ <button type="button" class="star ${S.fav[q.id]?'on':''}" title="Salvar" aria-label="Salvar questão" aria-pressed="${S.fav[q.id]?'true':'false'}" onclick="fav('${q.id}')">★</button></div>
+ ${BL[q.b]?`<button class="b txtbtn" onclick="abreTexto('${q.id}')">📖 Ler o texto</button>`:''}
  <div class="txt">${esc(q.t)}</div>
  <div class="ans"><button class="b ${modo==='sim'?(SIM.r[q.id]==='C'?'sel':''):(r&&r.r==='C'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='C'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','C','${modo}')">Certo</button><button class="b ${modo==='sim'?(SIM.r[q.id]==='E'?'sel':''):(r&&r.r==='E'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='E'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','E','${modo}')">Errado</button>
  ${modo==='sim'&&SIM.r[q.id]?`<button class="b" onclick="limpa('${q.id}')">Deixar em branco</button>`:''}
- <label><input type="checkbox" id="ch${q.id}" ${(modo==='sim'?SIM.ch[q.id]:r&&r.chute)?'checked':''}> foi chute</label></div>
+ ${modo==='sim'||!r?`<label class="chute"><input type="checkbox" id="ch${q.id}" ${modo==='sim'&&SIM.ch[q.id]?'checked':''}> <span>chute</span></label>`:''}</div>
  ${modo!=='sim'&&r?fb(q,r):''}</div>`}
 function fb(q,r){const note=`<textarea class="note" placeholder="Sua anotação sobre este item" onchange="S.nota['${q.id}']=this.value;if(!this.value)delete S.nota['${q.id}'];save()">${esc(S.nota[q.id]||'')}</textarea>`;
  if(q.g==='X')return`<div class="fb nul"><b>Item anulado pela banca (não conta ponto).</b>${esc(q.c)}${note}</div>`;
@@ -82,21 +82,24 @@ function desmarca(id){const a=S.resp[id];if(!a)return;const i=S.hist.findIndex(h
 function resp(id,r,modo){const ch=document.getElementById('ch'+id);if(modo==='sim'){if(SIM.r[id]===r){delete SIM.r[id];delete SIM.ch[id]}else{SIM.r[id]=r;SIM.ch[id]=ch&&ch.checked}saveSim()}else if(S.resp[id]&&S.resp[id].r===r)desmarca(id);else marca(id,r,ch&&ch.checked);
  document.getElementById('q'+id).outerHTML=qCard(byId[id],modo);side()}
 function limpa(id){delete SIM.r[id];saveSim();document.getElementById('q'+id).outerHTML=qCard(byId[id],'sim')}
-function fav(id){S.fav[id]?delete S.fav[id]:S.fav[id]=1;save();const el=document.getElementById('q'+id);if(el)el.querySelector('.star').classList.toggle('on')}
+function fav(id){S.fav[id]?delete S.fav[id]:S.fav[id]=1;save();const el=document.getElementById('q'+id);if(el){const b=el.querySelector('.star');b.classList.toggle('on');b.setAttribute('aria-pressed',b.classList.contains('on')?'true':'false')}}
+/* botão "Filtros" (celular): fica na mesma fileira das situações e abre os campos embaixo */
+window.__filtTg=b=>{const f=b.closest('.filtros');f.classList.toggle('on');window.__filtOn=f.classList.contains('on');b.setAttribute('aria-expanded',window.__filtOn)};
+const btFiltros=n=>`<button type="button" class="chip filtros-bt" aria-expanded="${window.__filtOn?'true':'false'}" onclick="__filtTg(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filtros${n?` <span class="filtros-n">${n}</span>`:''}</button>`;
 
 /* ---------- banco ---------- */
 function filtra(){const b=F.busca.toLowerCase();return Q.filter(q=>(!F.ano||q.ano==F.ano)&&(!F.mat||q.materia===F.mat)&&(!F.turno||q.turno===F.turno)&&(!b||(q.t+' '+(BL[q.b]||'')).toLowerCase().includes(b))&&(
  !F.st||window.PIN.has(q.id)||(F.st==='fei'&&S.resp[q.id])||(F.st==='nao'&&!S.resp[q.id])||(F.st==='err'&&S.resp[q.id]&&S.resp[q.id].ok===false)||(F.st==='cert'&&S.resp[q.id]&&S.resp[q.id].ok)||(F.st==='fav'&&S.fav[q.id])||(F.st==='anul'&&q.g==='X')))}
 const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
 function questoes(){const L=filtra(),POR=15,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);const s=stats(L);
- app.innerHTML=`<h1>Banco de questões</h1><p class="sub">${L.length} itens com esses filtros · você acertou ${s.c} e errou ${s.e} deles</p>
- <div class="filtros${window.__filtOn?' on':''}"><button class="b filtros-bt" type="button" aria-expanded="${window.__filtOn?'true':'false'}" onclick="const f=this.parentNode;f.classList.toggle('on');window.__filtOn=f.classList.contains('on');this.setAttribute('aria-expanded',window.__filtOn)">Filtros${(()=>{const n=[F.ano,F.mat,F.turno,F.busca].filter(Boolean).length;return n?` <span class="filtros-n">${n}</span>`:''})()}</button>
+ app.innerHTML=`<h1>Banco de questões</h1><p class="sub">${fmt(L.length)} ${L.length===1?'item':'itens'}${s.tot?` · ${fmt(s.c)} certos · ${fmt(s.e)} errados`:''}</p>
+ <div class="filtros${window.__filtOn?' on':''}">
  <div class="bar filtros-c"><select onchange="PIN.clear();F.ano=this.value;F.pg=0;render()">${opt('','Todos os anos',F.ano)}${ANOS.map(a=>opt(a,a,F.ano)).join('')}</select>
  <select onchange="PIN.clear();F.mat=this.value;F.pg=0;render()">${opt('','Todas as matérias',F.mat)}${MAT.map(m=>opt(m,m,F.mat)).join('')}</select>
  <select onchange="PIN.clear();F.turno=this.value;F.pg=0;render()">${opt('','Manhã e tarde',F.turno)}${opt('manhã','Manhã',F.turno)}${opt('tarde','Tarde',F.turno)}</select>
 
- <input placeholder="Buscar palavra (enunciado ou texto)" value="${esc(F.busca)}" onchange="F.busca=this.value;F.pg=0;render()" style="flex:1;min-width:200px"></div></div>
- <div class="chips rolo">${(()=>{const sv=F.st;F.st='';const B=filtra();F.st=sv;const R=q=>S.resp[q.id],cn={'':B.length,fei:B.filter(R).length,cert:B.filter(q=>R(q)&&R(q).ok).length,err:B.filter(q=>R(q)&&R(q).ok===false).length,nao:B.filter(q=>!R(q)).length,fav:B.filter(q=>S.fav[q.id]).length,anul:B.filter(q=>q.g==='X').length};return [['','Todos'],['fei','✋ Marcados'],['cert','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['fav','⭐ Salvos'],['anul','Anulados']].map(([v,t])=>`<button type="button" class="chip${F.st===v?' on':''}" ${F.st===v?'aria-pressed="true"':''} onclick="PIN.clear();F.st='${v}';F.pg=0;render()">${t} <span class="chip-n">${cn[v]}</span></button>`).join('')})()}</div>
+ <input placeholder="Buscar palavra (enunciado ou texto)" value="${esc(F.busca)}" onchange="F.busca=this.value;F.pg=0;render()" style="flex:1;min-width:200px"></div>
+ <div class="chips rolo">${btFiltros([F.ano,F.mat,F.turno,F.busca].filter(Boolean).length)}${(()=>{const sv=F.st;F.st='';const B=filtra();F.st=sv;const R=q=>S.resp[q.id],cn={'':B.length,fei:B.filter(R).length,cert:B.filter(q=>R(q)&&R(q).ok).length,err:B.filter(q=>R(q)&&R(q).ok===false).length,nao:B.filter(q=>!R(q)).length,fav:B.filter(q=>S.fav[q.id]).length,anul:B.filter(q=>q.g==='X').length};return [['','Todos'],['fei','✋ Marcados'],['cert','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['fav','⭐ Salvos'],['anul','Anulados']].map(([v,t])=>`<button type="button" class="chip${F.st===v?' on':''}" ${F.st===v?'aria-pressed="true"':''} onclick="PIN.clear();F.st='${v}';F.pg=0;render()">${t} <span class="chip-n">${cn[v]}</span></button>`).join('')})()}</div></div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(q=>qCard(q,'q')).join('')||'<div class="empty">Nenhum item com esses filtros.</div>'}${pager(pgs)}`}
 function pager(pgs){return `<div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="F.pg--;render();scrollTo(0,0)">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="F.pg++;render();scrollTo(0,0)">Próxima ›</button></div>`}
 /* listas compridas (salvas e erros): 15 por página, cada uma lembra a sua */
@@ -161,11 +164,9 @@ function simEnd(){clearInterval(TICK);TICK=null;let c=0,e=0;for(const id of SIM.
 function erros(){const E=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false),conv=E.filter(q=>!S.resp[q.id].chute),ch=E.filter(q=>S.resp[q.id].chute),rec=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok&&S.resp[q.id].errou);
  const tab=['conv','ch','rec'].includes(F.et)?F.et:'conv',L={conv,ch,rec}[tab];
  app.innerHTML=`<h1>Caderno de erros</h1>
- <div class="grid"><div class="card kpi tool" onclick="F.et='conv';render()"><small>Erros de convicção</small><b style="color:var(--bad)">${conv.length}</b></div>
- <div class="card kpi tool" onclick="F.et='ch';render()"><small>Chutes errados</small><b>${ch.length}</b></div>
- <div class="card kpi tool" onclick="F.et='rec';render()"><small>Já recuperados</small><b style="color:var(--ok)">${rec.length}</b></div></div>
- <div class="bar" style="margin-top:16px"><button class="b g" onclick="go('simulado');setTimeout(simErros,0)">Simulado só com os erros</button></div>
- <h2>${{conv:'Erros de convicção',ch:'Chutes errados',rec:'Já recuperados'}[tab]}</h2>${L.length?fatia('erros-'+tab,L):'<div class="empty">Nada aqui.</div>'}`}
+ <div class="er-abas" role="group" aria-label="Tipo de erro">${[['conv','Errei com certeza',conv.length],['ch','Chutei e errei',ch.length],['rec','Já recuperei',rec.length]].map(([k,t,n])=>`<button type="button" class="er-${k}${tab===k?' on':''}" aria-pressed="${tab===k}" onclick="F.et='${k}';render()"><b>${fmt(n)}</b><span>${t}</span></button>`).join('')}</div>
+ ${E.length?`<div class="bar"><button class="b g" onclick="go('simulado');setTimeout(simErros,0)">Simulado só com os erros</button></div>`:''}
+ ${L.length?fatia('erros-'+tab,L):'<div class="empty">Nada aqui.</div>'}`}
 
 /* ---------- flashcards (repetição espaçada) ---------- */
 let FCI=null,FCV=false,FCD='';
@@ -182,8 +183,8 @@ function fcNovo(deck){return fcAll().filter(c=>(!deck||c.deck===deck)&&!S.fc[c.i
 function flash(){if(FCI)return fcShow();const decks=['Meu deck',...MAT],TT={},DU={},NV={};
  for(const c of fcAll()){TT[c.deck]=(TT[c.deck]||0)+1;if(!S.fc[c.id])NV[c.deck]=(NV[c.deck]||0)+1}for(const c of fcDue())DU[c.deck]=(DU[c.deck]||0)+1;
  app.innerHTML=`<h1>Flashcards</h1>
- <table><tr><th>Baralho</th><th>Cartões</th><th>Para revisar hoje</th><th>Novos</th><th></th></tr>${decks.map(d=>{const t=TT[d]||0,du=DU[d]||0,nv=NV[d]||0;
-  return `<tr><td>${d}</td><td>${t}</td><td><b>${du}</b></td><td>${nv}</td><td>${t?`<button class="b p" onclick="fcStart('${d}')">Estudar</button>`:''}</td></tr>`}).join('')}</table>
+ <div class="card linhas">${decks.map(d=>{const t=TT[d]||0,du=DU[d]||0,nv=NV[d]||0;
+  return t?`<div class="lin"><div class="lin-t"><b>${d}</b><small>${du?`<strong>${du} para hoje</strong> · `:''}${nv} ${nv===1?'novo':'novos'} de ${t}</small></div><button class="b${du?' p':''}" onclick="fcStart('${d}')">Estudar</button></div>`:''}).join('')}</div>
  <h2>Criar cartão pessoal</h2><div class="card"><div class="bar"><input id="pf" placeholder="Frente (pergunta)" style="flex:1"><select id="pm"><option value="">Matéria</option>${MAT.map(m=>`<option>${m}</option>`).join('')}</select></div>
  <textarea id="pv" placeholder="Verso (resposta)" style="width:100%;min-height:70px"></textarea><div class="bar" style="margin-top:8px"><button class="b p" onclick="if(pf.value&&pv.value){S.fcp.push({f:pf.value,v:pv.value,m:pm.value});save();render()}">Salvar cartão</button></div></div>
  ${S.fcp.length?`<h2>Meus cartões</h2>${S.fcp.map((p,i)=>`<div class="q"><b>${esc(p.f)}</b><div class="sub" style="margin:4px 0">${esc(p.v)}</div><button class="b" onclick="S.fcp.splice(${i},1);save();render()">Apagar</button></div>`).join('')}`:''}`}
@@ -298,10 +299,18 @@ const TIPOS={
  q40:{nome:'Questão de até 40 linhas',max:20,lmax:40,cont:20}};
 const DQ=D.dq||[];let DI=null,DNOVA=null;
 function linhas(t){return t?t.split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(S.ia.cpl||70))),0):0}
+let DMAT='',DTUDO=false;window.__dqMat=m=>{DMAT=m;render()};window.__dqTudo=()=>{DTUDO=true;render()};
+/* título todo em maiúsculas vira texto normal */
+const tituloDq=t=>{t=String(t||'');return t===t.toUpperCase()&&/[A-ZÀ-Ü]{4}/.test(t)?t.charAt(0)+t.slice(1).toLowerCase():t};
 function discursivas(){if(DI!=null)return discEdit();
- const mats=[...new Set(DQ.map(d=>d.materia))];
+ const nm={};DQ.forEach(d=>{nm[d.materia]=(nm[d.materia]||0)+1});if(DMAT&&!nm[DMAT])DMAT='';
+ const L=DQ.map((d,i)=>[d,i]).filter(([d])=>!DMAT||d.materia===DMAT),V=DTUDO||DMAT?L:L.slice(0,24);let ano='';
  app.innerHTML=`<h1>Redação e discursivas</h1>
- <h2>Questões oficiais</h2><table><tr><th>Matéria</th><th>Questão</th><th>Ano</th><th>Valor</th><th>Sua resposta</th></tr>${DQ.map((d,i)=>{const r=S.disc['o'+i],c=S.cor.filter(x=>x.k==='o'+i).pop();return `<tr><td>${d.materia}</td><td>${esc(d.titulo)}</td><td>${d.ano}</td><td>${TIPOS[d.tipo].max} pts</td><td><button class="b ${r?'':'p'}" onclick="DI='o${i}';render()">${r?'Continuar':'Responder'}</button>${c?` <span class="pill">nota ${fmt(c.total)}</span>`:''}</td></tr>`}).join('')||'<tr><td colspan=5 class="empty">Ainda sem questões extraídas.</td></tr>'}</table>
+ <h2>Questões oficiais</h2>
+ <div class="chips rolo">${[['','Todas',DQ.length],...Object.entries(nm).map(([m,n])=>[m,m,n])].map(([v,t,n])=>`<button type="button" class="chip${DMAT===v?' on':''}" ${DMAT===v?'aria-pressed="true"':''} onclick="__dqMat('${v}')">${t} <span class="chip-n">${n}</span></button>`).join('')}</div>
+ ${V.length?`<div class="card linhas">${V.map(([d,i])=>{const r=S.disc['o'+i],c=S.cor.filter(x=>x.k==='o'+i).pop(),cab=d.ano!==ano?`<h3 class="lin-h">CACD ${ano=d.ano}</h3>`:'';
+  return cab+`<button type="button" class="lin" onclick="DI='o${i}';render()"><span class="lin-t"><b>${DMAT?esc(tituloDq(d.titulo)):d.materia}</b><small>${DMAT?'':esc(tituloDq(d.titulo))+' · '}${TIPOS[d.tipo].max} pontos</small></span>${c&&!isNaN(c.total)?`<span class="pill">nota ${fmt(c.total)}</span>`:r?'<span class="pill">rascunho</span>':''}<i aria-hidden="true">›</i></button>`}).join('')}</div>`:'<div class="empty">Ainda sem questões extraídas.</div>'}
+ ${V.length<L.length?`<div class="bar" style="justify-content:center;margin-top:14px"><button type="button" class="b" onclick="__dqTudo()">Mostrar as ${L.length} questões</button></div>`:''}
  ${S.cor.length?`<h2>Correções anteriores</h2><table><tr><th>Data</th><th>Questão</th><th>Nota</th><th>IA</th></tr>${S.cor.slice().reverse().slice(0,20).map(c=>`<tr><td>${new Date(c.d).toLocaleDateString('pt-BR')}</td><td>${esc(c.titulo)}</td><td><b>${fmt(c.total)}</b> / ${c.max}</td><td>${esc(c.ia)}</td></tr>`).join('')}</table>`:''}`}
 async function gera(b){const m=nm.value,tp=nt.value,T=TIPOS[tp];b.disabled=true;b.textContent='Criando... (pode demorar)';
  const ex=DQ.filter(d=>d.materia===m).map(d=>`[${d.ano}] ${d.enunciado}`).join('\n\n---\n\n').slice(0,S.ia.prov==='ollama'?6000:60000);
@@ -314,7 +323,7 @@ function discEdit(){const d=qAtual(),T=TIPOS[d.tipo],t=S.disc[DI]||'';
  app.innerHTML=`<div class="bar"><button class="b" onclick="DI=null;render()">‹ Voltar</button><b>${esc(d.materia)} · ${d.ano} · ${esc(d.titulo)}</b><span class="pill">${T.max} pontos${T.lmax?' · '+(T.lmin?T.lmin+' a ':'até ')+T.lmax+' linhas':''}</span>${d.prova?`<a href="${encodeURI(d.prova)}" target="_blank">Prova em PDF</a>`:''}</div>
  <div class="g2"><div class="card"><textarea class="rasc" id="ra" placeholder="Escreva sua resposta aqui. Salva sozinho." oninput="S.disc[DI]=this.value;save();conta()">${esc(t)}</textarea>
  <div class="bar" style="margin-top:8px"><span id="ct" class="sub" style="margin:0;flex:1"></span><button class="b p" onclick="promptRed(false)">📋 Gerar texto p/ colar na IA</button><button class="b" onclick="promptRed(true)">📋 Só ortografia</button></div>
- <p class="sub" style="margin:6px 0 0">Sem precisar de chave: clique em <b>Gerar texto p/ colar na IA</b>, copie e cole no ChatGPT, Gemini ou Claude que você já usa no navegador.</p><div class="card" style="margin-top:12px;border:1px solid var(--gold)"><b>📥 Nota que a IA me deu</b><p class="sub" style="margin:4px 0 8px">Cole aqui o bloco <b>#NOTA-CACD … #FIM</b> do final da resposta da IA (ou a resposta inteira). Se preferir, digite só a nota.</p><textarea id="nc" class="rasc" style="height:110px" placeholder="#NOTA-CACD&#10;NOTA: 41,5&#10;MAXIMO: 70&#10;..."></textarea><div class="bar" style="margin-top:8px"><button class="b p" onclick="salvaNotaColada()">💾 Salvar nota</button><span id="ncm" class="sub" style="margin:0"></span></div></div><div id="res"></div></div>
+ <div class="card" style="margin-top:12px;border:1px solid var(--gold)"><b>📥 Nota que a IA me deu</b><p class="sub" style="margin:4px 0 8px">Cole a resposta da IA (com o bloco #NOTA-CACD) ou digite só a nota.</p><textarea id="nc" class="rasc" style="height:110px" placeholder="#NOTA-CACD&#10;NOTA: 41,5&#10;MAXIMO: 70&#10;..."></textarea><div class="bar" style="margin-top:8px"><button class="b p" onclick="salvaNotaColada()">💾 Salvar nota</button><span id="ncm" class="sub" style="margin:0"></span></div></div><div id="res"></div></div>
  <div><div class="card"><b>Enunciado</b><div style="white-space:pre-wrap;font-size:14px;max-height:420px;overflow:auto;margin-top:6px">${esc(d.enunciado)}</div></div>
  <details class="card" style="margin-top:12px"><summary style="cursor:pointer"><b>Padrão de resposta</b> (abra só depois de escrever)</summary><div style="white-space:pre-wrap;font-size:14px;margin-top:8px">${esc(d.padrao||'—')}</div></details></div></div>`;conta();
  const c=S.cor.filter(x=>x.k===DI).pop();if(c)mostra(c)}
