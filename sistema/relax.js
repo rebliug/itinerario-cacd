@@ -2,7 +2,7 @@
    Só links: o vídeo toca no player do YouTube e o áudio vem do endereço oficial de cada podcast.
    O tempo daqui é contado à parte (S.leve) e não entra na meta de estudo. */
 (function(){
-const E=s=>esc(String(s==null?'':s)),V='202612221910';
+const E=s=>esc(String(s==null?'':s)),V='202612230730';
 const MT={HB:'História do Brasil',HM:'História Mundial',GE:'Geografia',PI:'Política Internacional',EC:'Economia',DI:'Direito',LP:'Português',LI:'Inglês',LE:'Espanhol',CU:'Ciência e cultura'};
 const DEV=(()=>{try{return localStorage.getItem('itinerario_dev')||'x'}catch(e){return 'x'}})();
 const lento=()=>{window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}};
@@ -19,8 +19,22 @@ function mistura(L,s){let a=(s||semente())>>>0;const r=()=>{a=(a+0x6D2B79F5)>>>0
  return L.map((x,i)=>[i/L.length*.9+r(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1])}
 const espera=t=>`<p class="rx-aviso">${t}</p>`;
 const tempoHoje=()=>{let n=0;const d=dstr(new Date());for(const k in S.leve||{})if(k.startsWith(d))n+=+S.leve[k].s||0;return n};
-const linhaTempo=()=>{const n=tempoHoje();return n>=60?`Hoje você passou ${falado(n)} aqui. Esse tempo não entra na meta de estudo.`:'O tempo aqui é de descanso: não entra na meta de estudo.'};
+const linhaTempo=()=>{const n=tempoHoje();return n>=60?`Hoje você passou ${falado(n)} aqui. Esse tempo é de lazer e não entra na meta.`:'O tempo aqui é de lazer e não entra na meta. Se um vídeo ajudar na prova, conte como repertório.'};
 function soma(s){const k=dstr(new Date())+'_'+DEV;S.leve=S.leve||{};const r=S.leve[k]||{s:0};S.leve[k]={s:Math.round((+r.s||0)+s),t:Date.now()}}
+/* repertório: cada vídeo ou episódio só conta quando o Guilber lança. O tempo dele sai do descanso e vai para as horas, na conta de repertório (fora da meta) */
+let IT={};try{IT=JSON.parse(localStorage.getItem('rx_it')||'{}')||{}}catch(e){}
+const hx=s=>{let h=5381;for(let i=0;i<s.length;i++)h=(h*33+s.charCodeAt(i))>>>0;return h.toString(36)};
+const repOn=k=>!!(S.rep&&S.rep[k]&&S.rep[k].on);
+const guardaIT=()=>{const L=dstr(new Date(Date.now()-14*864e5));for(const k in IT){for(const d in IT[k])if(d<L)delete IT[k][d];if(!Object.keys(IT[k]).length)delete IT[k]}try{localStorage.setItem('rx_it',JSON.stringify(IT))}catch(e){}};
+function moveLeve(d,s){const k=d+'_'+DEV;S.leve=S.leve||{};S.leve[k]={s:Math.max(0,Math.round((+(S.leve[k]||{}).s||0)+s)),t:Date.now()}}
+function poeRep(k,d,s,inf){if(!S.horas||typeof S.horas!=='object')S.horas={};S.horas['rp_'+d+'_'+hx(k)+'_'+DEV]={d,c:'rep',o:'rep',k,s:Math.round(s),b:Math.round(s),m:MT[inf.m]&&inf.m!=='CU'?inf.m:'GR',n:String(inf.n).slice(0,120),t:Date.now()}}
+function infoIt(k){if(k.startsWith('yt:')){const x=POR[k.slice(3)];return x?{m:x.m,n:x.t+' · '+x.c}:null}return TOCA&&TOCA.k===k?{m:TOCA.p.m,n:TOCA.e[0]+' · '+TOCA.p.n}:null}
+window.__rxRep=(k,on)=>{const inf=infoIt(k);if(on&&!inf)return;S.rep=S.rep||{};S.rep[k]={on:on?1:0,t:Date.now()};
+ if(on)for(const d in IT[k]||{}){poeRep(k,d,IT[k][d],inf);moveLeve(d,-IT[k][d])}
+ else for(const q in S.horas||{}){const r=S.horas[q];if(r&&r.c==='rep'&&r.k===k&&!r.x){r.x=1;r.t=Date.now();moveLeve(r.d,+r.s||0)}}
+ save()};
+function contaIt(k,s){const d=dstr(new Date()),o=IT[k]=IT[k]||{};o[d]=(+o[d]||0)+s;guardaIT();const inf=repOn(k)&&infoIt(k);if(inf)poeRep(k,d,o[d],inf);else soma(s)}
+const txRep=k=>repOn(k)?'✓ No repertório':'Contar como repertório';
 const cor=s=>{let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h};
 const salvo=(o,id)=>!!(S[o]&&S[o][id]&&S[o][id].on);
 const troca=(o,id)=>{S[o]=S[o]||{};S[o][id]={on:salvo(o,id)?0:1,t:Date.now()};save()};
@@ -78,7 +92,7 @@ function telaVer(){const x=POR[VER];if(!x){VER=null;return paginaV()}
  app.innerHTML=`<div class="rx rv rv-ver"><div class="rv-esq"><button type="button" class="b rv-volta" data-volta>‹ Voltar aos vídeos</button>
   <div class="rv-play"><iframe id="rvFr" data-id="${x.id}" src="https://www.youtube-nocookie.com/embed/${x.id}?autoplay=1&rel=0&playsinline=1&enablejsapi=1${t0?'&start='+t0:''}&origin=${encodeURIComponent(location.origin)}" title="${E(x.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <p class="rv-onde" id="rvOnde" role="status">${ondeTx(x)}</p><h1>${E(x.t)}</h1><div class="rv-dono">${av(x)}<div><button type="button" class="rv-cn" data-c="${E(x.c)}">${E(x.c)}</button><small>${[nv(x.v),MT[x.m],x.g!==x.c?x.g:''].filter(Boolean).map(E).join(' · ')}</small></div>
-  <div class="rv-acoes"><button type="button" class="b" data-visto="${x.id}" aria-pressed="${visto(x.id)}">${visto(x.id)?'✓ Visto':'Marcar como visto'}</button><button type="button" class="b${salvo('rxv',x.id)?' p':''}" data-s="${x.id}" data-txt="1">${salvo('rxv',x.id)?'Salvo':'Salvar'}</button><a class="b" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">Abrir no YouTube</a></div></div></div>
+  <div class="rv-acoes"><button type="button" class="b" data-visto="${x.id}" aria-pressed="${visto(x.id)}">${visto(x.id)?'✓ Visto':'Marcar como visto'}</button><button type="button" class="b${repOn(chv(x.id))?' p':''}" data-rep="${chv(x.id)}" aria-pressed="${repOn(chv(x.id))}">${txRep(chv(x.id))}</button><button type="button" class="b${salvo('rxv',x.id)?' p':''}" data-s="${x.id}" data-txt="1">${salvo('rxv',x.id)?'Salvo':'Salvar'}</button><a class="b" href="https://www.youtube.com/watch?v=${x.id}" target="_blank" rel="noopener">Abrir no YouTube</a></div></div></div>
   <section class="rv-dir"><div class="rv-seg"><h2>A seguir</h2><label><input type="checkbox" id="rvAuto"${autoLe()?' checked':''}> Tocar em sequência</label></div>${sg.map(y=>`<button type="button" class="rv-l" data-v="${y.id}">${capaV(y,'p')}<span><b>${E(y.t)}</b><small>${E(y.c)}</small><small>${nv(y.v)}</small>${parou(y)}</span></button>`).join('')}</section></div>`;
  window.__ytAtual={k:chv(x.id),t:t0,d:x.d,leve:1};if(window.__ytOuvir)__ytOuvir(document.getElementById('rvFr'))}
 let PROX=null;
@@ -127,7 +141,7 @@ const bar=document.createElement('section');bar.id='rpBarra';bar.hidden=true;bar
 bar.innerHTML=`<button type="button" class="rb-q" data-b="abre"><img alt=""><span><b></b><small></small></span></button>
 <div class="rb-c"><div class="rb-bt"><button type="button" data-b="ant" aria-label="Episódio anterior">${ICO.ant}</button><button type="button" data-b="-15" aria-label="Voltar 15 segundos">−15</button><button type="button" class="rb-p" data-b="play" aria-label="Tocar ou pausar">${ICO.play}</button><button type="button" data-b="30" aria-label="Avançar 30 segundos">+30</button><button type="button" data-b="prox" aria-label="Próximo episódio">${ICO.prox}</button></div>
 <div class="rb-l"><span class="rb-t">0:00</span><input type="range" min="0" max="1000" value="0" aria-label="Ponto do episódio"><span class="rb-d">0:00</span></div></div>
-<div class="rb-o"><button type="button" data-b="vel" aria-label="Velocidade">1x</button><button type="button" data-b="sono" aria-label="Desligar sozinho">Timer</button><button type="button" data-b="fecha" aria-label="Fechar o tocador">${ICO.x}</button></div><p class="rb-er" role="status"></p>`;
+<div class="rb-o"><button type="button" data-b="rep" aria-pressed="false" title="Contar este episódio como repertório">Repertório</button><button type="button" data-b="vel" aria-label="Velocidade">1x</button><button type="button" data-b="sono" aria-label="Desligar sozinho">Timer</button><button type="button" data-b="fecha" aria-label="Fechar o tocador">${ICO.x}</button></div><p class="rb-er" role="status"></p>`;
 document.body.appendChild(bar);
 const $=q=>bar.querySelector(q),rng=$('input');let arr=false;
 let vel=1;try{vel=+localStorage.getItem('rx_vel')||1}catch(e){}
@@ -136,7 +150,7 @@ function livraBolha(){for(const id of ['pomoBolha','pomoBox']){const p=document.
 setInterval(()=>{if(TOCA)livraBolha()},1500);
 function pintaB(){const on=!!TOCA;if(bar.hidden===on)setTimeout(livraBolha,30);bar.hidden=!on;document.body.classList.toggle('pod-on',on);if(!on)return;const d=isFinite(AU.duration)&&AU.duration||TOCA.e[2]||0;
  $('.rb-p').innerHTML=AU.paused?ICO.play:ICO.pausa;$('.rb-t').textContent=hms(AU.currentTime);$('.rb-d').textContent=hms(d);if(!arr){rng.value=d?AU.currentTime/d*1000:0;rng.style.setProperty('--p',(d?AU.currentTime/d*100:0)+'%')}
- $('[data-b=vel]').textContent=String(vel).replace('.',',')+'x';$('[data-b=sono]').textContent=dorme?Math.max(1,Math.ceil((dorme-Date.now())/60000))+' min':'Timer'}
+ {const b=$('[data-b=rep]'),on=repOn(TOCA.k);b.textContent=on?'✓ Repertório':'Repertório';b.setAttribute('aria-pressed',on)}$('[data-b=vel]').textContent=String(vel).replace('.',',')+'x';$('[data-b=sono]').textContent=dorme?Math.max(1,Math.ceil((dorme-Date.now())/60000))+' min':'Timer'}
 function toca(p,e,i,lista){const k=chp(p,e);if(TOCA&&TOCA.k===k){AU.paused?AU.play().catch(erroP):AU.pause();return}
  guarda();if(page==='videos'&&VER){}const a=window.__ytAtual;if(a&&a.ifr)try{a.ifr.contentWindow.postMessage(JSON.stringify({event:'command',func:'pauseVideo',args:[]}),'*')}catch(x){}
  TOCA={k,p,e,i,l:lista&&lista.length?lista.slice():p.e.map((y,j)=>[p,y,j])};$('.rb-er').textContent='';
@@ -154,7 +168,7 @@ addEventListener('pagehide',()=>{if(TOCA&&!AU.paused)guarda()});
 rng.oninput=()=>{arr=true;const d=isFinite(AU.duration)&&AU.duration||0;rng.style.setProperty('--p',rng.value/10+'%');$('.rb-t').textContent=hms(d*rng.value/1000)};
 rng.onchange=()=>{const d=isFinite(AU.duration)&&AU.duration||0;if(d)AU.currentTime=d*rng.value/1000;arr=false};
 const VEL=[1,1.25,1.5,1.75,2,.8],SONO=[0,15,30,60];let iS=0;
-const ACT={play:()=>AU.paused?AU.play().catch(erroP):AU.pause(),'-15':()=>{AU.currentTime=Math.max(0,AU.currentTime-15)},'30':()=>{AU.currentTime=Math.min(AU.duration||1e9,AU.currentTime+30)},ant:()=>pula(-1),prox:()=>pula(1),
+const ACT={rep:()=>__rxRep(TOCA.k,!repOn(TOCA.k)),play:()=>AU.paused?AU.play().catch(erroP):AU.pause(),'-15':()=>{AU.currentTime=Math.max(0,AU.currentTime-15)},'30':()=>{AU.currentTime=Math.min(AU.duration||1e9,AU.currentTime+30)},ant:()=>pula(-1),prox:()=>pula(1),
  vel:()=>{vel=VEL[(VEL.indexOf(vel)+1)%VEL.length];AU.playbackRate=AU.defaultPlaybackRate=vel;try{localStorage.setItem('rx_vel',vel)}catch(e){}},sono:()=>{iS=(iS+1)%SONO.length;dorme=SONO[iS]?Date.now()+SONO[iS]*60000:0},
  fecha:()=>{guarda();AU.pause();TOCA=null;AU.removeAttribute('src');AU.load();dorme=0;iS=0;refazP()},abre:()=>{pP=TOCA.p.x;pM='';pB='';pN=60;go('podcasts')}};
 bar.onclick=e=>{const b=e.target.closest('[data-b]');if(b&&TOCA){ACT[b.dataset.b]();pintaB()}};
@@ -165,6 +179,7 @@ document.getElementById('app').addEventListener('click',e=>{if(page!=='videos'&&
  if(b=q('[data-s]')){troca('rxv',b.dataset.s);const on=salvo('rxv',b.dataset.s);if(b.dataset.txt){b.textContent=on?'Salvo':'Salvar';b.classList.toggle('p',on)}else{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)}return}
  if(b=q('[data-sp]')){troca('rxp',b.dataset.sp);const on=salvo('rxp',b.dataset.sp);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);return}
  if(b=q('[data-visto]')){const id=b.dataset.visto,k=chv(id),on=!visto(id);S.aulaOk=S.aulaOk||{};if(on)S.aulaOk[k]=true;else{delete S.aulaOk[k];if(S.vt&&S.vt[k])S.vt[k]=Object.assign({},S.vt[k],{ok:0,ts:Date.now()})}save();b.textContent=on?'✓ Visto':'Marcar como visto';b.setAttribute('aria-pressed',on);const o=document.getElementById('rvOnde');if(o)o.textContent=ondeTx(POR[id]);return}
+ if(b=q('[data-rep]')){const k=b.dataset.rep,on=!repOn(k);__rxRep(k,on);b.textContent=txRep(k);b.classList.toggle('p',on);b.setAttribute('aria-pressed',on);return}
  if(b=q('[data-v]'))return abreV(b.dataset.v);
  if(b=q('[data-c]')){vC=b.dataset.c;vB='';VER=null;render();scrollTo(0,0);return}
  if(b=q('[data-m]')){vM=b.dataset.m;vG='';vB='';vC='';render();return}
@@ -178,7 +193,7 @@ document.getElementById('app').addEventListener('click',e=>{if(page!=='videos'&&
 let tq=null;document.getElementById('app').addEventListener('input',e=>{const t=e.target;if(t.id==='rvQ'||t.id==='rpQ'){clearTimeout(tq);tq=setTimeout(()=>{if(t.id==='rvQ'){vB=t.value.trim();if(vB){vC='';vM='';vG=''}document.getElementById('rvChips').innerHTML=chipsV();gradeV()}else{pB=t.value.trim();if(pB)pP=null;document.getElementById('rpChips').innerHTML=chipsP();refazP()}},220)}});
 document.getElementById('app').addEventListener('change',e=>{if(e.target.id==='rvAuto')try{localStorage.setItem('rx_auto',e.target.checked?'1':'0')}catch(x){}});
 let fimDe='';
-setInterval(()=>{const a=window.__ytAtual,v=a&&a.leve&&a.st===1,p=TOCA&&!AU.paused;if(v||p)soma(5);
+setInterval(()=>{const a=window.__ytAtual,v=a&&a.leve&&a.st===1,p=TOCA&&!AU.paused;if(v)contaIt(a.k,5);else if(p)contaIt(TOCA.k,5);
  if(v&&page==='videos'&&VER&&visto(VER)){const b=document.querySelector('[data-visto]');if(b&&b.getAttribute('aria-pressed')!=='true'){b.textContent='✓ Visto';b.setAttribute('aria-pressed','true');const o=document.getElementById('rvOnde');if(o)o.textContent=ondeTx(POR[VER])}}
  if(dorme&&Date.now()>dorme){dorme=0;iS=0;AU.pause()}
  if(a&&a.leve&&a.st===0&&a.tocou&&fimDe!==a.k){fimDe=a.k;if(page==='videos'&&autoLe()&&PROX)abreV(PROX)}},5000);
