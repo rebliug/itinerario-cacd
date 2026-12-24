@@ -2940,7 +2940,7 @@ const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<o
    Quanto menor o intervalo, mais pontos e mais suave a linha */
 let hdDia='',hdN=[7,14,30].includes(+ls.get('itinerario_hr_hn'))?+ls.get('itinerario_hr_hn'):14,hdG=[10,15,30,60].includes(+ls.get('itinerario_hr_gap'))?+ls.get('itinerario_hr_gap'):10;
 const hrPinta=()=>{const e=document.getElementById('hrHora');if(e)e.outerHTML=cartaoHora(indice())};
-window.__hrHd=d=>{hdDia=d>=hoje()?'':d;hrPinta()};
+window.__hrHd=d=>{SELH.d=null;hdDia=d>=hoje()?'':d;hrPinta()};
 window.__hrHn=n=>{hdN=n;ls.set('itinerario_hr_hn',String(n));hrPinta()};
 window.__hrGap=n=>{hdG=n;ls.set('itinerario_hr_gap',String(n));hrPinta()};
 const hx=m=>{m%=1440;const q=m%60;return Math.floor(m/60)+'h'+(q?String(q).padStart(2,'0'):'')},faixaH=m=>`${hx(m)} às ${hx(m+60)}`,mi=s=>{const m=Math.round(s/60);return m>=60?hk(s):m+' min'};
@@ -2954,28 +2954,47 @@ function curva(P){const n=P.length,D=[],m=[];for(let i=0;i<n-1;i++)D.push((P[i+1
  for(let i=0;i<n;i++){const a=D[i-1],b=D[i];m.push(i===0||i===n-1||a*b<=0?0:2*a*b/(a+b))}
  const f=x=>x.toFixed(1);let s=`M${f(P[0][0])} ${f(P[0][1])}`;for(let i=0;i<n-1;i++){const[x,y]=P[i],[X,Y]=P[i+1],d=(X-x)/3;s+=`C${f(x+d)} ${f(y+m[i]*d)} ${f(X-d)} ${f(Y-m[i+1]*d)} ${f(X)} ${f(Y)}`}return s}
 let GH={};
-function graficoH(id,L,a,b,rot,fixo){const mx=Math.max(...L.map(x=>x[2])),topo=fixo?3600:Math.max(600,Math.ceil(mx/600)*600),tk=[topo/2,topo],tot=(b-a+1)*60,X=m=>(m+30-a*60)/tot*1000,Y=v=>100-v/topo*100,cv=curva(L.map(([m,,y])=>[X(m),Y(y)]));
- GH[id]={L,topo,a,tot,i:-1};const hs=[];for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)hs.push(h);
+/* trecho escolhido com o dedo (segurar e arrastar): SELH[gráfico] = [minuto inicial, minuto final], de 5 em 5 min */
+const SELH={d:null,m:null};
+const somaSel=(h,[a,b])=>{let v=0;for(let k=a/5;k<b/5;k++)v+=h[k]||0;return v};
+const textoSel=(id,h)=>{const q=SELH[id],v=somaSel(h,q),f=q[1]%1440?hx(q[1]):'24h';return`${hx(q[0])} às ${f}: ${v>=30?(id==='m'?'média de ':'')+mi(v):'nada'}`};
+function graficoH(id,L,a,b,rot,fixo,h){const mx=Math.max(...L.map(x=>x[2])),topo=fixo?3600:Math.max(600,Math.ceil(mx/600)*600),tk=[topo/2,topo],tot=(b-a+1)*60,X=m=>(m+30-a*60)/tot*1000,Y=v=>100-v/topo*100,cv=curva(L.map(([m,,y])=>[X(m),Y(y)]));
+ GH[id]={L,topo,a,tot,i:-1,h};const q=SELH[id],pc=m=>((m-a*60)/tot*100).toFixed(2)+'%',sl=q?` style="left:${pc(q[0])};right:${(100-(q[1]-a*60)/tot*100).toFixed(2)}%"`:' hidden';const hs=[];for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)hs.push(h);
  return`<div class="hh-g"><div class="hh-y" aria-hidden="true">${tk.map(v=>`<span style="bottom:${v/topo*100}%">${Math.round(v/60)}${v===topo?' min':''}</span>`).join('')}</div>
-  <div class="hh-p" tabindex="0" role="img" aria-label="${E(rot)}: ${L.filter(x=>x[0]%60===0&&x[1]>=60).map(x=>faixaH(x[0])+', '+mi(x[1])).join('; ')||'nada'}" onpointermove="__hrHm(event,this,'${id}')" onpointerdown="__hrHm(event,this,'${id}')" onkeydown="__hrHk(event,this,'${id}')">${tk.map(v=>`<i class="hr-gl" style="bottom:${v/topo*100}%"></i>`).join('')}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="hh-ar" d="${cv}L${X(b*60)} 100L${X(a*60)} 100Z"/><path class="hh-li" d="${cv}"/></svg><u class="hh-cu" hidden></u><b class="hh-pt" hidden></b></div>
+  <div class="hh-p" tabindex="0" role="img" aria-label="${E(rot)}: ${L.filter(x=>x[0]%60===0&&x[1]>=60).map(x=>faixaH(x[0])+', '+mi(x[1])).join('; ')||'nada'}" onpointermove="__hrHm(event,this,'${id}')" onpointerdown="__hrHd0(event,this,'${id}')" onpointerup="__hrHs(event,this,'${id}')" onpointercancel="__hrHs(event,this,'${id}')" oncontextmenu="event.preventDefault()" onkeydown="__hrHk(event,this,'${id}')">${tk.map(v=>`<i class="hr-gl" style="bottom:${v/topo*100}%"></i>`).join('')}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="hh-ar" d="${cv}L${X(b*60)} 100L${X(a*60)} 100Z"/><path class="hh-li" d="${cv}"/></svg><div class="hh-se"${sl}></div><u class="hh-cu" hidden></u><b class="hh-pt" hidden></b></div>
   <div class="hh-x" aria-hidden="true">${hs.map(h=>`<span style="left:${(h-a)/(b-a+1)*100}%">${h%24}h</span>`).join('')}</div></div>`}
 function marcaH(el,id,i){const g=GH[id];if(!g)return;i=Math.max(0,Math.min(g.L.length-1,i));if(g.i===i)return;g.i=i;const[m,v,y]=g.L[i],x=(m+30-g.a*60)/g.tot*100+'%',c=el.querySelector('.hh-cu'),p=el.querySelector('.hh-pt');
  c.hidden=p.hidden=false;c.style.left=p.style.left=x;p.style.bottom=y/g.topo*100+'%';const t=el.closest('.hh-g').nextElementSibling;if(t)t.textContent=`${faixaH(m)}: ${v>=30?mi(v):'nada'}`}
-window.__hrHm=(e,el,id)=>{const g=GH[id],q=el.getBoundingClientRect();if(g&&q.width)marcaH(el,id,Math.round(((e.clientX-q.left)/q.width*g.tot-30)/hdG))};
-window.__hrHk=(e,el,id)=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,g=GH[id];if(!d||!g)return;e.preventDefault();marcaH(el,id,g.i<0?0:g.i+d)};
+/* tocar mostra a hora daquele ponto; segurar e arrastar escolhe um trecho; pegar numa ponta do trecho ajusta só ela */
+let ARR=null;
+const minEm=(e,el,g)=>{const q=el.getBoundingClientRect();return Math.max(0,Math.min(g.tot,(e.clientX-q.left)/q.width*g.tot))+g.a*60};
+const linhaH=el=>el.closest('.hh-g').nextElementSibling;
+function pintaSel(el,id){const g=GH[id],q=SELH[id],b=el.querySelector('.hh-se');if(!q){b.hidden=true;return}
+ b.hidden=false;b.style.left=(q[0]-g.a*60)/g.tot*100+'%';b.style.right=100-(q[1]-g.a*60)/g.tot*100+'%';el.querySelector('.hh-cu').hidden=el.querySelector('.hh-pt').hidden=true;g.i=-1;const t=linhaH(el);if(t)t.textContent=textoSel(id,g.h)}
+window.__hrHd0=(e,el,id)=>{const g=GH[id];if(!g||(e.pointerType==='mouse'&&e.button))return;const m=minEm(e,el,g),q=SELH[id],px=g.tot/el.getBoundingClientRect().width,perto=(e.pointerType==='mouse'?8:20)*px;let fixo=m,ajuste=false;
+ if(q){const d0=Math.abs(m-q[0]),d1=Math.abs(m-q[1]);if(Math.min(d0,d1)<=perto){fixo=d0<d1?q[1]:q[0];ajuste=true}}
+ ARR={id,el,x:e.clientX,fixo,ajuste,andou:false,p:e.pointerId};try{el.setPointerCapture(e.pointerId)}catch(x){}};
+window.__hrHm=(e,el,id)=>{const g=GH[id];if(!g)return;
+ if(ARR&&ARR.id===id&&ARR.p===e.pointerId){if(!ARR.andou&&Math.abs(e.clientX-ARR.x)<6)return;ARR.andou=true;const m=minEm(e,el,g),pg=Math.min(8,2.5*g.tot/el.getBoundingClientRect().width),c=v=>{const w=Math.round(v/30)*30;return Math.abs(v-w)<=pg?w:Math.round(v/5)*5};let a=c(Math.min(m,ARR.fixo)),b=c(Math.max(m,ARR.fixo));if(b-a<5){if(b+5<=g.a*60+g.tot)b=a+5;else a=b-5}SELH[id]=[a,b];pintaSel(el,id);return}
+ if(e.pointerType==='mouse'&&!SELH[id])marcaH(el,id,Math.round((minEm(e,el,g)-g.a*60-30)/hdG))};
+window.__hrHs=(e,el,id)=>{const g=GH[id],A=ARR;ARR=null;if(!A||!g||A.id!==id||A.andou||e.type==='pointercancel')return;SELH[id]=null;pintaSel(el,id);g.i=-1;marcaH(el,id,Math.round((minEm(e,el,g)-g.a*60-30)/hdG))};
+window.__hrHk=(e,el,id)=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0,g=GH[id];if(!d||!g)return;e.preventDefault();
+ if(e.shiftKey){const q=SELH[id]||[g.a*60+(g.i<0?0:g.L[g.i][0]-g.a*60),g.a*60+(g.i<0?0:g.L[g.i][0]-g.a*60)+(d>0?0:5)];SELH[id]=[q[0],Math.max(q[0]+5,Math.min(g.a*60+g.tot,q[1]+d*5))];pintaSel(el,id);return}
+ SELH[id]=null;pintaSel(el,id);marcaH(el,id,g.i<0?0:g.i+d)};
 function cartaoHora(I){const D30=ultDias(30),T={};for(const d of D30)T[d]=dia(d,I);const ds=hdDia||hoje();if(!T[ds])T[ds]=dia(ds,I);
  let a=6,b=22;for(const d in T)T[d].H.h.forEach((v,k)=>{if(v>=60){a=Math.min(a,Math.floor(k/12));b=Math.max(b,Math.floor(k/12))}});
  const H=T[ds].H,som=H.h.reduce((x,y)=>x+y,0),mais=(d,n)=>{const x=dataDe(d);x.setDate(x.getDate()+n);return dstr(x)};
  const com=ultDias(hdN).filter(d=>T[d].H.h.reduce((x,y)=>x+y,0)>=60),med=Array.from({length:N5},(_,k)=>com.length?com.reduce((s,d)=>s+T[d].H.h[k],0)/com.length:0);
+ for(const k in SELH)if(SELH[k]){a=Math.min(a,Math.floor(SELH[k][0]/60));b=Math.max(b,Math.ceil(SELH[k][1]/60)-1)}
  const J=janelas(H.h,a,b),M=janelas(med,a,b),pj=picoJ(J),pm=picoJ(M);
  const obs=[H.ap?'horário aproximado':'',H.sem>=60?mi(H.sem)+' sem horário':''].filter(Boolean).join(' · ');
  return`<div class="card hh" id="hrHora"><div class="hr-topo"><b>Hora por hora</b><div class="hh-nav"><button type="button" class="b" aria-label="Dia anterior" onclick="__hrHd('${mais(ds,-1)}')">‹</button><span>${rotDia(ds)}</span><button type="button" class="b" aria-label="Dia seguinte"${ds===hoje()?' disabled':''} onclick="__hrHd('${mais(ds,1)}')">›</button></div></div>
   <div class="hh-gap"><span>Intervalo</span><div class="chips hr-per" role="group" aria-label="Intervalo da linha">${[10,15,30,60].map(n=>`<button type="button" class="chip${n===hdG?' on':''}" aria-pressed="${n===hdG}" onclick="__hrGap(${n})">${n===60?'1 h':n+' min'}</button>`).join('')}</div></div>
-  ${graficoH('d',J,a,b,'Minutos líquidos por hora, '+rotDia(ds),true)}
-  <p class="hh-d" aria-live="polite">${som>=60?`${hm(som)} · mais das ${faixaH(pj[0])} (${mi(pj[1])})`:'Nada com horário neste dia'}</p>${obs?`<p class="sub hh-o">${obs}</p>`:''}
+  ${graficoH('d',J,a,b,'Minutos líquidos por hora, '+rotDia(ds),true,H.h)}
+  <p class="hh-d" aria-live="polite">${SELH.d?textoSel('d',H.h):som>=60?`${hm(som)} · mais das ${faixaH(pj[0])} (${mi(pj[1])})`:'Nada com horário neste dia'}</p>${obs?`<p class="sub hh-o">${obs}</p>`:''}
   <div class="hr-topo hh-t"><b>Média por hora</b><div class="chips hr-per" role="group" aria-label="Período da média">${[7,14,30].map(n=>`<button type="button" class="chip${n===hdN?' on':''}" aria-pressed="${n===hdN}" onclick="__hrHn(${n})">${n} dias</button>`).join('')}</div></div>
-  ${graficoH('m',M,a,b,'Média de minutos líquidos por hora',false)}
-  <p class="hh-d" aria-live="polite">${com.length?`Pico das ${faixaH(pm[0])}: média de ${mi(pm[1])}`:'Nada com horário nesse período'}</p>${com.length?`<p class="sub hh-o">média de ${com.length} dia${com.length>1?'s':''} com estudo</p>`:''}</div>`}
+  ${graficoH('m',M,a,b,'Média de minutos líquidos por hora',false,med)}
+  <p class="hh-d" aria-live="polite">${SELH.m?textoSel('m',med):com.length?`Pico das ${faixaH(pm[0])}: média de ${mi(pm[1])}`:'Nada com horário nesse período'}</p>${com.length?`<p class="sub hh-o">média de ${com.length} dia${com.length>1?'s':''} com estudo</p>`:''}</div>`}
 
 /* ---------- total até o CACD: 6.000 h líquidas (estimativa), prova em meados do ano ---------- */
 const PL={tot:6000,g:[['História do Brasil e Mundial',['HB','HM'],1400],['Economia e Direito',['EC','DI','LG'],1300],['Política Internacional e Geografia',['PI','GE'],1200],['Português e Redação',['LP','RD'],1100],['Inglês, Espanhol e Francês',['LI','LE','LF'],1000]],
@@ -3106,7 +3125,8 @@ const st=document.createElement('style');st.textContent=`
 .hh{margin-bottom:14px}.hh-nav{display:flex;align-items:center;gap:6px}.hh-nav span{min-width:7.2em;text-align:center;font-weight:650;font-size:14px}:root .hh-nav .b{min-width:40px;min-height:40px;padding:0;font-size:20px;line-height:1}.hh-nav .b:disabled{opacity:.35}
 .hh-g{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:130px auto;column-gap:8px;margin-top:16px}
 .hh-y{position:relative;min-width:36px;white-space:nowrap;font-size:11.5px;color:var(--mut)}.hh-y span{position:absolute;right:0;transform:translateY(50%);line-height:1}
-.hh-p{position:relative;border-bottom:1px solid var(--mut);cursor:crosshair;touch-action:pan-y}.hh-p:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+.hh-p{position:relative;border-bottom:1px solid var(--mut);cursor:crosshair;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.hh-se{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--acc) 20%,transparent);border:solid var(--acc);border-width:0 2px;pointer-events:none}.hh-se[hidden]{display:none}.hh-se::before,.hh-se::after{content:'';position:absolute;top:50%;width:8px;height:26px;margin-top:-13px;border-radius:5px;background:var(--acc)}.hh-se::before{left:-5px}.hh-se::after{right:-5px}.hh-p:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
 .hh-cu{position:absolute;top:0;bottom:0;width:1px;background:var(--mut);pointer-events:none}.hh-pt{position:absolute;width:12px;height:12px;margin:0 0 -6px -6px;box-sizing:border-box;border-radius:50%;background:var(--acc);border:2px solid var(--card);pointer-events:none}.hh-cu[hidden],.hh-pt[hidden]{display:none}
 .hh-gap{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.hh-gap>span{font-size:13.5px;font-weight:600;color:var(--mut)}.hh-gap .chip{padding-left:11px;padding-right:11px}
 .hh-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.hh-li{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.hh-ar{fill:var(--acc);opacity:.12}
