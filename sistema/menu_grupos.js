@@ -2,7 +2,7 @@
    Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
 (function(){
 const GR=[
- {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['deslizar','Modo deslizar'],['erros','Meus erros'],['salvas','Salvas']]},
+ {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['deslizar','Modo deslizar'],['erros','Meus erros'],['salvas','Salvas']]},
  {t:'Simulados e redação',ic:'✍️',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'🗓️',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
  {t:'Desempenho',ic:'📈',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},

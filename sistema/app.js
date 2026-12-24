@@ -40,7 +40,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros'],['salvas','⭐','Questões salvas'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
+const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','❌','Caderno de erros'],['salvas','⭐','Questões salvas'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
  ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Descanso',[['videos','📺','Vídeos'],['podcasts','🎧','Podcasts']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
@@ -1099,6 +1099,52 @@ if(typeof DESC!=='undefined')DESC.inst='Itens Certo/Errado do banco de questões
 }catch(e){__falha('inst_app',e)}
 
 try{
+/* Provas anteriores da Prefeitura de São Luís de Montes Belos (ITAME): dados protegidos, em sistema/slmb.dat */
+(function(){
+let D=null,indo=null,falhou=false;S.slmb=S.slmb||{};
+const F={c:'',m:'',st:'',b:'',pg:0},LET=['A','B','C','D','E'],MEU='Fiscal de Tributos Municipais';
+const R=q=>S.slmb[q.id]!=null,OK=q=>R(q)&&S.slmb[q.id]===q.g,ER=q=>R(q)&&S.slmb[q.id]!==q.g,TESTE={fei:R,ok:OK,err:ER,nao:q=>!R(q)};
+const COD={'Legislação do Município':'LG','Direito Tributário':'DI','Direito Administrativo':'DI','Direito Constitucional':'DI','Direito Urbanístico':'DI','Contabilidade Pública':'EC','Raciocínio Lógico':'RL','Matemática':'MA','Informática':'IN','Língua Portuguesa':'LP','Língua Inglesa':'LI','Redação Oficial':'RD','Geografia':'GE','História':'HB','Biologia':'CN','Medicina':'CN','Saúde Pública':'CN','Enfermagem':'CN','Odontologia':'CN','Farmácia':'CN','Fisioterapia':'CN','Fonoaudiologia':'CN','Nutrição':'CN'};
+const puro=h=>h.replace(/<[^>]+>/g,' ').toLowerCase();
+const base=()=>{const b=F.b.trim().toLowerCase();return D.q.filter(q=>(!F.c||q.c.includes(F.c))&&(!F.m||q.m===F.m)&&(!b||puro(q.t+' '+q.a.join(' ')+' '+(q.x?D.p[q.x]:'')).includes(b)))};
+const mesmo=()=>{const y=scrollY;render();scrollTo(0,y)};
+window.slSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k==='c'&&F.m&&!D.q.some(q=>q.m===F.m&&(!v||q.c.includes(v))))F.m='';F.pg=0;render()};
+window.slPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
+window.slResp=(id,i)=>{const q=D.q.find(x=>x.id===id);if(!q||R(q))return;window.PIN.add(id);S.slmb[id]=i;
+ S.hist.push([Date.now(),i===q.g?1:0,COD[q.m]||'CU']);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();mesmo()};
+window.slLimpa=id=>{window.PIN.add(id);delete S.slmb[id];save();mesmo()};
+const css=document.createElement('style');css.textContent=`.sl-q .eq-txt p{margin:0 0 .7em}.sl-q .eq-txt p.dir{text-align:right;font-size:.88em;color:var(--mut)}
+.sl-q img{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;background:#fff}.sl-q .eq-alt img{margin:2px 0}
+.sl-q .tab{overflow-x:auto;margin:0 0 12px}.sl-q table{border-collapse:collapse}.sl-q td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}.sl-q td p{margin:0}
+.sl-q details{margin:0 0 14px}.sl-q summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:44px;display:flex;align-items:center}
+.fra{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.25;margin:0 .15em}.fra i{font-style:normal;padding:0 .2em}.fra i+i{border-top:1px solid currentColor}`;document.head.appendChild(css);
+const pinta=h=>h.replace(/<img data-i="(\d+)">/g,(t,n)=>{const i=D.i[+n];return i?`<img src="${i[0]}" width="${i[1]}" height="${i[2]}" loading="lazy" alt="Figura da questão">`:''}).replace(/<table>/g,'<div class="tab"><table>').replace(/<\/table>/g,'</table></div>');
+function card(q){const r=S.slmb[q.id],f=r!=null,st=i=>!f?'':i===q.g?'ok':i===r?'bad':'';
+ const alts=q.a.map((a,i)=>`<button class="eq-alt ${st(i)}" onclick="slResp('${q.id}',${i})"><span class="l">${LET[i]}</span><span class="tx">${pinta(a)}</span><span class="eq-cut" role="button" title="Riscar esta alternativa" onclick="event.stopPropagation();cpaCut(this)">✂️</span></button>`).join('');
+ const side=f?`<div class="eq-side"><div class="eq-fb ${r===q.g?'ok':'bad'}"><div class="res">${r===q.g?'Você acertou! ✅':`Você marcou ${LET[r]}. A correta é ${LET[q.g]}. ❌`}</div></div><button class="eq-link" onclick="slLimpa('${q.id}')">↺ Limpar resposta</button></div>`:'';
+ const cg=F.c||(q.c.includes(MEU)?MEU:q.c[0]);
+ return `<div class="q eq txt sl-q" id="eq${q.id}"><div class="eq-hd"><span class="tag">${esc(q.m)}</span><span>ITAME ${q.y} · ${esc(cg)}</span></div><div class="eq-body"><div class="eq-main">${q.x?`<details open><summary>Texto da questão</summary><div class="eq-txt">${pinta(D.p[q.x])}</div></details>`:''}<div class="eq-txt" style="font-weight:600">${pinta(q.t)}</div><div class="eq-alts">${alts}</div></div>${side}</div></div>`}
+function pagina(){
+ if(!D){app.innerHTML=`<h1>São Luís de Montes Belos</h1><p class="sub">${falhou?'Não consegui abrir as questões. Confira a internet.':'Abrindo as questões…'}</p>${falhou?'<button class="b p" onclick="slDenovo()">Tentar de novo</button>':''}`;if(!falhou)traz();return}
+ const B=base(),L=B.filter(q=>!F.st||window.PIN.has(q.id)||TESTE[F.st](q)),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);
+ const fe=B.filter(R).length,ac=B.filter(OK).length,o=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`,n=(k,v)=>D.q.filter(q=>k==='c'?q.c.includes(v):q.m===v&&(!F.c||q.c.includes(F.c))).length;
+ const cs=[...new Set(D.q.flatMap(q=>q.c))].sort((a,b)=>(b===MEU)-(a===MEU)||a.localeCompare(b,'pt')),ms=[...new Set(D.q.filter(q=>!F.c||q.c.includes(F.c)).map(q=>q.m))];
+ const chips=[['','Todas',B.length],['fei','✋ Marcadas',fe],['ok','✅ Certas',ac],['err','❌ Erradas',fe-ac],['nao','Não respondidas',B.length-fe]].map(([k,t,c])=>`<button type="button" class="chip${F.st===k?' on':''}" ${F.st===k?'aria-pressed="true"':''} onclick="slSet('st','${k}')">${t} <span class="chip-n">${c}</span></button>`).join('');
+ app.innerHTML=`<h1>São Luís de Montes Belos</h1><p class="sub">${L.length} questões · ${fe} respondidas${fe?` · ${ac} certas`:''}</p>
+ <div class="filtros${window.__filtOn?' on':''}"><div class="bar filtros-c"><select aria-label="Cargo" onchange="slSet('c',this.value)">${o('','Todos os cargos',F.c)}${cs.map(c=>o(c,`${c} (${n('c',c)})`,F.c)).join('')}</select>
+ <select aria-label="Matéria" onchange="slSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,`${m} (${n('m',m)})`,F.m)).join('')}</select>
+ <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="slSet('b',this.value)" style="flex:1;min-width:160px"></div>
+ <div class="chips rolo">${btFiltros([F.c,F.m,F.b].filter(Boolean).length)}${chips}</div></div>
+ ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhuma questão com esses filtros.</p>'}
+ <div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="slPg(${F.pg-1})">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="slPg(${F.pg+1})">Próxima ›</button></div>`}
+function traz(){if(indo||D)return;indo=window.__privTraz('slmb.dat').then(o=>{D=o}).catch(()=>{falhou=true}).finally(()=>{indo=null;if(page==='slmb')render()})}
+window.slDenovo=()=>{falhou=false;render()};
+window.EXTRA=Object.assign(window.EXTRA||{},{slmb:pagina});
+if(typeof DESC!=='undefined')DESC.slmb='Provas anteriores do concurso da prefeitura, com gabarito.';
+})();
+}catch(e){__falha('slmb_q',e)}
+
+try{
 /* Matéria mais fraca: junta tudo o que você já fez no site, pesando a dificuldade de cada prova
    (CACD > Instituto > Enem > Encceja e CPA) e as horas de estudo de cada matéria,
    e destaca a matéria com borda laranja onde ela aparece */
@@ -1546,7 +1592,11 @@ async function atualiza(){if(!chaveLinks||lendo||!window.__privOk||document.hidd
   /* não redesenha em cima de um vídeo tocando nem de quem está digitando */
   const f=document.activeElement;if((page==='aulas'||page==='inicio')&&!document.querySelector('#salaFr,#ytPlayer')&&!(f&&f.tagName==='INPUT'&&f.type!=='checkbox')){const y=scrollY;render();scrollTo(0,y)}
  }catch(e){}finally{lendo=false}}
-window.__linksAtualiza=atualiza;setInterval(atualiza,60000);document.addEventListener('visibilitychange',atualiza);
+window.__linksAtualiza=atualiza;
+/* outros arquivos protegidos com a mesma chave (questões de São Luís) */
+window.__privTraz=async n=>{const r=await fetch(__arq(n));if(!r.ok)throw new Error(n);const b=new Uint8Array(await r.arrayBuffer());if(!chaveLinks||String.fromCharCode(...b.slice(0,4))!=='ICL1')throw new Error('chave');
+ const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chaveLinks),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
+ const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(4,16)},k,b.slice(16));return JSON.parse(await new Response(new Response(pt).body.pipeThrough(new DecompressionStream('gzip'))).text())};setInterval(atualiza,60000);document.addEventListener('visibilitychange',atualiza);
 /* a chave tirada da senha fica guardada neste aparelho (não dá para copiar nem ler), para não refazer a conta pesada a cada abertura */
 const banco=()=>new Promise((ok,no)=>{const r=indexedDB.open('itin-chave',1);r.onupgradeneeded=()=>r.result.createObjectStore('k');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
 const kPega=async id=>{try{const d=await banco();return await new Promise(ok=>{const q=d.transaction('k').objectStore('k').get(id);q.onsuccess=()=>{ok(q.result||null);d.close()};q.onerror=()=>{ok(null);d.close()}})}catch(e){return null}};
@@ -1565,7 +1615,7 @@ async function abre(senha){const r=await fetch(__arq('privado.dat'));if(!r.ok)th
  window.__ssolRecarrega&&window.__ssolRecarrega()}
 /* telas que mudam quando as aulas ficam disponíveis; não redesenha em cima de quem está digitando ou vendo aula */
 const redesenha=()=>{const f=document.activeElement;if(window.__arranque||!(TIT[page]||page==='inicio'||page==='horas')||document.querySelector('#salaFr,#ytPlayer')||(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox'&&f.id!=='pvS'))return;const y=scrollY;render();if(Math.abs(scrollY-y)>1)scrollTo(0,y)};
-const X=window.EXTRA=window.EXTRA||{},orig={ssol:X.ssol,aulas:X.aulas,inst:X.inst,aovivo:X.aovivo,materiais:X.materiais},TIT={ssol:'Simulado Solidário',aulas:'Minhas aulas',inst:'Questões do Instituto',aovivo:'Aulas ao vivo',materiais:'Materiais em PDF'};
+const X=window.EXTRA=window.EXTRA||{},orig={ssol:X.ssol,aulas:X.aulas,inst:X.inst,aovivo:X.aovivo,materiais:X.materiais,slmb:X.slmb},TIT={ssol:'Simulado Solidário',aulas:'Minhas aulas',inst:'Questões do Instituto',aovivo:'Aulas ao vivo',materiais:'Materiais em PDF',slmb:'São Luís de Montes Belos'};
 function tranca(k){app.innerHTML=`<h1>${TIT[k]}</h1><div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:10px">
  <div>🔒 Protegido por senha</div>
  <input id="pvS" type="password" placeholder="Senha" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter')__pvAbre()">
@@ -1575,7 +1625,7 @@ const lembra=v=>{ls.set(PK,v);try{if(S._pv!==v){S._pv=v;save()}}catch(e){}};
 function tenta(){const sv=ls.get(PK)||(typeof S!=='undefined'&&S&&S._pv)||'';if(!sv||carregando||window.__privOk||sv===ruim)return;
  carregando=abre(sv).then(()=>lembra(sv)).catch(e=>{if(e&&e.senha){ruim=sv;if(ls.get(PK)===sv)ls.set(PK,'')}})
   .finally(()=>{carregando=null;redesenha()});window.__privCarga=carregando}
-for(const k of ['ssol','aulas','inst','aovivo','materiais'])if(orig[k])X[k]=function(){if(window.__privOk)return orig[k].apply(this,arguments);tenta();tranca(k)};
+for(const k of ['ssol','aulas','inst','aovivo','materiais','slmb'])if(orig[k])X[k]=function(){if(window.__privOk)return orig[k].apply(this,arguments);tenta();tranca(k)};
 window.__pvAbre=async()=>{const i=document.getElementById('pvS'),m=document.getElementById('pvM'),bt=document.getElementById('pvB');const v=i&&i.value;if(!norm(v)){i&&i.focus();return}
  bt.disabled=true;m.textContent='⏳ Abrindo…';
  try{await abre(v);lembra(norm(v));render()}
@@ -2285,7 +2335,7 @@ const sala=()=>{const na=!!document.querySelector('#app .sala');document.body.cl
  const tg=document.getElementById('salaTg');if(tg&&!tg.dataset.txt){tg.dataset.txt='1';tg.textContent='☰ Aulas'}};
 /* nomes de curso sem o prefixo longo ("2026-2027 · INICIANTES - ") em todas as telas */
 const PREF=/\b20\d\d-20\d\d\s*·\s*INICIANTES\s*-\s*|CACD Pílulas\s*·\s*/g;
-const COMNOME=new Set(['inicio','aulas','aovivo','materiais','horas','inst','lista']);let ultNo=null,ultN=-1;
+const COMNOME=new Set(['inicio','aulas','aovivo','materiais','horas','inst','slmb','lista']);let ultNo=null,ultN=-1;
 const limpaNomes=()=>{const app=document.getElementById('app');if(!app||typeof page==='undefined'||!COMNOME.has(page))return;
  if(app.lastElementChild===ultNo&&app.childElementCount===ultN)return;ultNo=app.lastElementChild;ultN=app.childElementCount;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;
  while((n=w.nextNode())){if(PREF.test(n.nodeValue)){PREF.lastIndex=0;n.nodeValue=n.nodeValue.replace(PREF,'')}PREF.lastIndex=0}};
@@ -2697,7 +2747,7 @@ const PARADO=60;let ultMov=Date.now(),mx0=-1,my0=-1;
 addEventListener('mousemove',e=>{if(e.screenX!==mx0||e.screenY!==my0){mx0=e.screenX;my0=e.screenY;ultMov=Date.now()}},{passive:true,capture:true});
 ['pointerdown','touchstart','keydown','wheel','scroll','input'].forEach(n=>addEventListener(n,()=>{ultAt=Date.now()},{passive:true,capture:true}));
 addEventListener('message',e=>{const a=window.__ytAtual;if(a&&a.ifr&&e.source===a.ifr.contentWindow)ultMsg=Date.now()});
-const PAG={questoes:'quest',deslizar:'quest',inst:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit'};
+const PAG={questoes:'quest',deslizar:'quest',inst:'quest',slmb:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit'};
 const LIQ_TELA={leit:1,red:1,rev:1};
 function videoAgora(){const a=window.__ytAtual;
  if(a&&a.leve)return null; /* vídeo de descanso: contado à parte, no relax.js */
@@ -3233,7 +3283,7 @@ function encaixa(){const f=EF=EF||document.getElementById('fonteBtn'),g=EG=EG||d
  f.addEventListener('click',()=>{if(MQ.matches){bx.style.left=bx.style.top=bx.style.right='';return}
   const r=f.getBoundingClientRect(),sd=document.getElementById('side'),x=sd?sd.getBoundingClientRect().right:r.right;bx.style.right='auto';bx.style.left=Math.round(x+10)+'px';bx.style.top=Math.round(Math.max(8,Math.min(r.top,innerHeight-bx.offsetHeight-8)))+'px'})})();
 MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
-const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',documentos:'Documentos'};
+const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos'};
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 /* a cor da barra do iPhone (acima do site) acompanha a barra de cima, em qualquer tema ou prova */
 const metaCor=document.querySelector('meta[name=theme-color]');let corAnt='';
@@ -3253,7 +3303,7 @@ const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><pa
  deslizar:'<rect x="6.5" y="4" width="11" height="15" rx="2.5"/><path d="M3 9l-1 2 1 2M21 9l1 2-1 2"/>',aulas:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.3 9.4v5.2l4.5-2.6z"/>',
  simulado:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.8h5M12 2.8V6M18.3 6.9l1.5-1.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',outro:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/>'};
-const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Erros'};
+const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'São Luís',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Erros'};
 /* uma aba para cada coisa: painel, questões, deslizar, simulados e aulas (o banco do Instituto fica no menu e no modo deslizar) */
 const PREF=['inicio','questoes','deslizar','simulado','aulas'];
 const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');
@@ -4090,7 +4140,7 @@ try{
    Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
 (function(){
 const GR=[
- {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['deslizar','Modo deslizar'],['erros','Meus erros'],['salvas','Salvas']]},
+ {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['deslizar','Modo deslizar'],['erros','Meus erros'],['salvas','Salvas']]},
  {t:'Simulados e redação',ic:'✍️',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'🗓️',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
  {t:'Desempenho',ic:'📈',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},

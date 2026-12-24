@@ -1,0 +1,43 @@
+/* Provas anteriores da Prefeitura de São Luís de Montes Belos (ITAME): dados protegidos, em sistema/slmb.dat */
+(function(){
+let D=null,indo=null,falhou=false;S.slmb=S.slmb||{};
+const F={c:'',m:'',st:'',b:'',pg:0},LET=['A','B','C','D','E'],MEU='Fiscal de Tributos Municipais';
+const R=q=>S.slmb[q.id]!=null,OK=q=>R(q)&&S.slmb[q.id]===q.g,ER=q=>R(q)&&S.slmb[q.id]!==q.g,TESTE={fei:R,ok:OK,err:ER,nao:q=>!R(q)};
+const COD={'Legislação do Município':'LG','Direito Tributário':'DI','Direito Administrativo':'DI','Direito Constitucional':'DI','Direito Urbanístico':'DI','Contabilidade Pública':'EC','Raciocínio Lógico':'RL','Matemática':'MA','Informática':'IN','Língua Portuguesa':'LP','Língua Inglesa':'LI','Redação Oficial':'RD','Geografia':'GE','História':'HB','Biologia':'CN','Medicina':'CN','Saúde Pública':'CN','Enfermagem':'CN','Odontologia':'CN','Farmácia':'CN','Fisioterapia':'CN','Fonoaudiologia':'CN','Nutrição':'CN'};
+const puro=h=>h.replace(/<[^>]+>/g,' ').toLowerCase();
+const base=()=>{const b=F.b.trim().toLowerCase();return D.q.filter(q=>(!F.c||q.c.includes(F.c))&&(!F.m||q.m===F.m)&&(!b||puro(q.t+' '+q.a.join(' ')+' '+(q.x?D.p[q.x]:'')).includes(b)))};
+const mesmo=()=>{const y=scrollY;render();scrollTo(0,y)};
+window.slSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k==='c'&&F.m&&!D.q.some(q=>q.m===F.m&&(!v||q.c.includes(v))))F.m='';F.pg=0;render()};
+window.slPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
+window.slResp=(id,i)=>{const q=D.q.find(x=>x.id===id);if(!q||R(q))return;window.PIN.add(id);S.slmb[id]=i;
+ S.hist.push([Date.now(),i===q.g?1:0,COD[q.m]||'CU']);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();mesmo()};
+window.slLimpa=id=>{window.PIN.add(id);delete S.slmb[id];save();mesmo()};
+const css=document.createElement('style');css.textContent=`.sl-q .eq-txt p{margin:0 0 .7em}.sl-q .eq-txt p.dir{text-align:right;font-size:.88em;color:var(--mut)}
+.sl-q img{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;background:#fff}.sl-q .eq-alt img{margin:2px 0}
+.sl-q .tab{overflow-x:auto;margin:0 0 12px}.sl-q table{border-collapse:collapse}.sl-q td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}.sl-q td p{margin:0}
+.sl-q details{margin:0 0 14px}.sl-q summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:44px;display:flex;align-items:center}
+.fra{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.25;margin:0 .15em}.fra i{font-style:normal;padding:0 .2em}.fra i+i{border-top:1px solid currentColor}`;document.head.appendChild(css);
+const pinta=h=>h.replace(/<img data-i="(\d+)">/g,(t,n)=>{const i=D.i[+n];return i?`<img src="${i[0]}" width="${i[1]}" height="${i[2]}" loading="lazy" alt="Figura da questão">`:''}).replace(/<table>/g,'<div class="tab"><table>').replace(/<\/table>/g,'</table></div>');
+function card(q){const r=S.slmb[q.id],f=r!=null,st=i=>!f?'':i===q.g?'ok':i===r?'bad':'';
+ const alts=q.a.map((a,i)=>`<button class="eq-alt ${st(i)}" onclick="slResp('${q.id}',${i})"><span class="l">${LET[i]}</span><span class="tx">${pinta(a)}</span><span class="eq-cut" role="button" title="Riscar esta alternativa" onclick="event.stopPropagation();cpaCut(this)">✂️</span></button>`).join('');
+ const side=f?`<div class="eq-side"><div class="eq-fb ${r===q.g?'ok':'bad'}"><div class="res">${r===q.g?'Você acertou! ✅':`Você marcou ${LET[r]}. A correta é ${LET[q.g]}. ❌`}</div></div><button class="eq-link" onclick="slLimpa('${q.id}')">↺ Limpar resposta</button></div>`:'';
+ const cg=F.c||(q.c.includes(MEU)?MEU:q.c[0]);
+ return `<div class="q eq txt sl-q" id="eq${q.id}"><div class="eq-hd"><span class="tag">${esc(q.m)}</span><span>ITAME ${q.y} · ${esc(cg)}</span></div><div class="eq-body"><div class="eq-main">${q.x?`<details open><summary>Texto da questão</summary><div class="eq-txt">${pinta(D.p[q.x])}</div></details>`:''}<div class="eq-txt" style="font-weight:600">${pinta(q.t)}</div><div class="eq-alts">${alts}</div></div>${side}</div></div>`}
+function pagina(){
+ if(!D){app.innerHTML=`<h1>São Luís de Montes Belos</h1><p class="sub">${falhou?'Não consegui abrir as questões. Confira a internet.':'Abrindo as questões…'}</p>${falhou?'<button class="b p" onclick="slDenovo()">Tentar de novo</button>':''}`;if(!falhou)traz();return}
+ const B=base(),L=B.filter(q=>!F.st||window.PIN.has(q.id)||TESTE[F.st](q)),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);
+ const fe=B.filter(R).length,ac=B.filter(OK).length,o=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`,n=(k,v)=>D.q.filter(q=>k==='c'?q.c.includes(v):q.m===v&&(!F.c||q.c.includes(F.c))).length;
+ const cs=[...new Set(D.q.flatMap(q=>q.c))].sort((a,b)=>(b===MEU)-(a===MEU)||a.localeCompare(b,'pt')),ms=[...new Set(D.q.filter(q=>!F.c||q.c.includes(F.c)).map(q=>q.m))];
+ const chips=[['','Todas',B.length],['fei','✋ Marcadas',fe],['ok','✅ Certas',ac],['err','❌ Erradas',fe-ac],['nao','Não respondidas',B.length-fe]].map(([k,t,c])=>`<button type="button" class="chip${F.st===k?' on':''}" ${F.st===k?'aria-pressed="true"':''} onclick="slSet('st','${k}')">${t} <span class="chip-n">${c}</span></button>`).join('');
+ app.innerHTML=`<h1>São Luís de Montes Belos</h1><p class="sub">${L.length} questões · ${fe} respondidas${fe?` · ${ac} certas`:''}</p>
+ <div class="filtros${window.__filtOn?' on':''}"><div class="bar filtros-c"><select aria-label="Cargo" onchange="slSet('c',this.value)">${o('','Todos os cargos',F.c)}${cs.map(c=>o(c,`${c} (${n('c',c)})`,F.c)).join('')}</select>
+ <select aria-label="Matéria" onchange="slSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,`${m} (${n('m',m)})`,F.m)).join('')}</select>
+ <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="slSet('b',this.value)" style="flex:1;min-width:160px"></div>
+ <div class="chips rolo">${btFiltros([F.c,F.m,F.b].filter(Boolean).length)}${chips}</div></div>
+ ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhuma questão com esses filtros.</p>'}
+ <div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="slPg(${F.pg-1})">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="slPg(${F.pg+1})">Próxima ›</button></div>`}
+function traz(){if(indo||D)return;indo=window.__privTraz('slmb.dat').then(o=>{D=o}).catch(()=>{falhou=true}).finally(()=>{indo=null;if(page==='slmb')render()})}
+window.slDenovo=()=>{falhou=false;render()};
+window.EXTRA=Object.assign(window.EXTRA||{},{slmb:pagina});
+if(typeof DESC!=='undefined')DESC.slmb='Provas anteriores do concurso da prefeitura, com gabarito.';
+})();

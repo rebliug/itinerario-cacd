@@ -98,7 +98,7 @@ const sala=()=>{const na=!!document.querySelector('#app .sala');document.body.cl
  const tg=document.getElementById('salaTg');if(tg&&!tg.dataset.txt){tg.dataset.txt='1';tg.textContent='☰ Aulas'}};
 /* nomes de curso sem o prefixo longo ("2026-2027 · INICIANTES - ") em todas as telas */
 const PREF=/\b20\d\d-20\d\d\s*·\s*INICIANTES\s*-\s*|CACD Pílulas\s*·\s*/g;
-const COMNOME=new Set(['inicio','aulas','aovivo','materiais','horas','inst','lista']);let ultNo=null,ultN=-1;
+const COMNOME=new Set(['inicio','aulas','aovivo','materiais','horas','inst','slmb','lista']);let ultNo=null,ultN=-1;
 const limpaNomes=()=>{const app=document.getElementById('app');if(!app||typeof page==='undefined'||!COMNOME.has(page))return;
  if(app.lastElementChild===ultNo&&app.childElementCount===ultN)return;ultNo=app.lastElementChild;ultN=app.childElementCount;const w=document.createTreeWalker(app,NodeFilter.SHOW_TEXT);let n;
  while((n=w.nextNode())){if(PREF.test(n.nodeValue)){PREF.lastIndex=0;n.nodeValue=n.nodeValue.replace(PREF,'')}PREF.lastIndex=0}};
