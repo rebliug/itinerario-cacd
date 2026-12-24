@@ -357,6 +357,39 @@ function cartaoPlano(I){const p=contaPlano(I),hj=hoje(),fx=PL.f.findIndex(f=>hj<
   ${p.ano===2029?`<ul class="hr-pl-f">${PL.f.map((f,i)=>`<li class="${i===fx?'on':''}"><span>${i===fx?'▶ ':''}${f[1]}</span><b>${fh(f[2])} por dia</b></li>`).join('')}</ul>`:''}
   <div class="hr-mrs">${PL.g.map(([n,cs,t])=>{const v=cs.reduce((a,c)=>a+(p.M[c]||0),0)/3600,w=Math.min(100,v/t*100);return`<div class="hr-pl-g"><span>${n}</span><b>faltam ${n0(Math.max(0,t-v))} h</b><div class="hr-pl-b" role="img" aria-label="${n}: ${n0(v)} de ${n0(t)} horas"><i style="width:${w.toFixed(1)}%"></i></div><small>${hk(v*3600)} de ${n0(t)} h</small></div>`}).join('')}</div></div>`}
 
+/* ---------- horas acumuladas, com a linha da meta (dá para tirar) ----------
+   cada ponto: [posição de 0 a 1, segundos acumulados, rótulo, segundos da meta até ali] */
+let acP=['hoje','7','30','tudo','prova'].includes(ls.get('itinerario_hr_ac'))?ls.get('itinerario_hr_ac'):'hoje',acM=ls.get('itinerario_hr_acm')!=='0',GA=null;
+const acPinta=()=>{const e=document.getElementById('hrAcum');if(e)e.outerHTML=cartaoAcum(indice())};
+window.__hrAcP=p=>{acP=p;ls.set('itinerario_hr_ac',p);acPinta()};
+window.__hrAcM=()=>{acM=!acM;ls.set('itinerario_hr_acm',acM?'1':'0');acPinta()};
+const hz=v=>v<30?'0h':v>=36e5?n0(v/3600)+' h':hk(v);
+/* a meta até a prova segue as fases do plano (4 h, 5h30, 7 h por dia), ajustadas para fechar nas 6.000 h */
+function linhaPlano(ini,ano){const L=[0],x=dataDe(ini),f=new Date(ano,6,1,12);let t=0;while(x<f){const d=dstr(x);t+=ano===2029?PL.f.find(q=>d<=q[0])[2]:1;L.push(t);x.setDate(x.getDate()+1)}return L.map(v=>v/t*PL.tot*3600)}
+/* o dia dele vai das 8h (acorda) às 22h (dorme): a meta de hoje sobe por igual nesse período */
+const ACORDA=8,DORME=22,metaAte=(k,m)=>Math.max(0,Math.min(1,(k/12-ACORDA)/(DORME-ACORDA)))*m;
+function dadosAcum(I){const hj=hoje(),m=meta()*3600,P=[],MT=[],X=[];let fim;
+ if(acP==='hoje'){const H=dia(hj,I).H,ag=new Date(),kn=Math.ceil((ag.getHours()*60+ag.getMinutes())/5);let a=6,b=22;H.h.forEach((v,k)=>{if(v>=1){a=Math.min(a,Math.floor(k/12));b=Math.max(b,Math.floor(k/12))}});b=Math.max(b,Math.min(23,Math.floor(kn/12)));
+  const N=(b+1-a)*12;let v=0;P.push([0,0,a+'h',metaAte(a*12,m)]);for(let k=a*12;k<Math.min(kn,(b+1)*12);k++){v+=H.h[k];P.push([(k+1-a*12)/N,v,hx((k+1)*5)==='0h'?'24h':hx((k+1)*5),metaAte(k+1,m)])}
+  if(H.sem)P[P.length-1][1]+=H.sem;const xh=h=>(h-a)/(b+1-a);MT.push([xh(ACORDA),0],[xh(DORME),m]);if(b+1>DORME)MT.push([1,m]);for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)X.push([(h-a)/(b+1-a),h+'h']);fim=m;return{P,MT,X,fim}}
+ const pr=acP==='prova',ds=acP==='tudo'||pr?(I.ini?diasDesde(I.ini):[hj]):ultDias(+acP).filter(d=>d===hj||(I.ini&&d>=I.ini)),ln=pr?linhaPlano(ds[0],planoAno()):null,N=pr?ln.length-1:ds.length;let v=0;P.push([0,0,'Início',0]);
+ ds.forEach((d,i)=>{const o=dia(d,I);if(pr){for(const c in o.M)if(NOPL.has(c))v+=o.M[c]}else v+=o.tot;P.push([(i+1)/N,v,rotDiaAno(d),pr?ln[i+1]:m*(i+1)])});
+ if(pr){for(let i=0;i<=N;i+=30)MT.push([i/N,ln[i]]);if(N%30)MT.push([1,ln[N]]);const x=dataDe(ds[0]);for(let y=x.getFullYear()+1;y<=planoAno();y++){const q=Math.round((new Date(y,0,1,12)-x)/864e5)/N;if(q>.04&&q<.97)X.push([q,String(y)])}}
+ else{MT.push([0,0],[1,m*N]);const e=Math.max(1,Math.ceil(N/6));for(let i=N-1;i>=0;i-=e)X.unshift([(i+1)/N,dataDe(ds[i]).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})])}
+ return{P,MT,X,fim:pr?ln[N]:m*N}}
+const textoAcum=p=>{const d=p[1]-p[3];return`${p[2]}: ${hz(p[1])}${acM?` · meta até aqui ${hz(p[3])} (${Math.abs(d)<30?'em dia':hz(Math.abs(d))+(d>0?' à frente':' atrás')})`:''}`};
+function cartaoAcum(I){const D=dadosAcum(I),u=D.P[D.P.length-1],mx=Math.max(u[1],acM?D.fim:0,1800)/3600,topo=[.5,1,2,3,4,6,8,10,12,16,20,24,30,40,50,60,80,100,120,160,200,240,300,400,500,600,800,1000,1200,1600,2000,3000,4000,5000,6000,8000,10000].find(v=>v>=mx)||Math.ceil(mx),yh=v=>100-v/3600/topo*100,XY=L=>L.map(([x,v])=>[x*1000,yh(v)]);
+ GA={P:D.P,topo,i:-1};const cv=D.P.length>1?curva(XY(D.P)):'',rt=v=>v<1?v*60+' min':v%1?fh(v):n0(v)+' h';
+ return`<div class="card hh" id="hrAcum"><div class="hr-topo"><b>Horas acumuladas</b><button type="button" class="chip ha-bt${acM?' on':''}" aria-pressed="${acM}" onclick="__hrAcM()"><i></i>Linha da meta</button></div>
+  <div class="chips hr-per ha-per" role="group" aria-label="Período">${[['hoje','Hoje'],['7','7 dias'],['30','30 dias'],['tudo','Tudo'],['prova','Prova']].map(([v,t])=>`<button type="button" class="chip${acP===v?' on':''}" aria-pressed="${acP===v}" onclick="__hrAcP('${v}')">${t}</button>`).join('')}</div>
+  <div class="hh-g"><div class="hh-y" aria-hidden="true">${[topo/2,topo].map(v=>`<span style="bottom:${v/topo*100}%">${rt(v)}</span>`).join('')}</div>
+  <div class="hh-p" tabindex="0" role="img" aria-label="${E(textoAcum(u))}" onpointermove="__hrAc(event,this)" onpointerdown="__hrAc(event,this)" onkeydown="__hrAcK(event,this)">${[50,100].map(v=>`<i class="hr-gl" style="bottom:${v}%"></i>`).join('')}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${acM?`<path class="ha-mt" d="M${XY(D.MT).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(2)).join('L')}"/>`:''}<path class="hh-ar" d="${cv}L${u[0]*1000} 100L0 100Z"/><path class="hh-li" d="${cv}"/></svg><u class="hh-cu" hidden></u><b class="hh-pt" style="left:${u[0]*100}%;bottom:${u[1]/3600/topo*100}%"></b></div>
+  <div class="hh-x" aria-hidden="true">${D.X.map(([x,t])=>`<span style="left:${(x*100).toFixed(2)}%">${t}</span>`).join('')}</div></div>
+  <p class="hh-d" aria-live="polite">${textoAcum(u)}</p></div>`}
+function marcaA(el,i){if(!GA)return;i=Math.max(0,Math.min(GA.P.length-1,i));if(GA.i===i)return;GA.i=i;const q=GA.P[i],c=el.querySelector('.hh-cu'),p=el.querySelector('.hh-pt');c.hidden=false;c.style.left=p.style.left=q[0]*100+'%';p.style.bottom=q[1]/3600/GA.topo*100+'%';const t=el.closest('.hh-g').nextElementSibling;if(t)t.textContent=textoAcum(q)}
+window.__hrAc=(e,el)=>{const q=el.getBoundingClientRect();if(!GA||!q.width)return;const x=(e.clientX-q.left)/q.width;let b=0;GA.P.forEach((p,i)=>{if(Math.abs(p[0]-x)<Math.abs(GA.P[b][0]-x))b=i});marcaA(el,b)};
+window.__hrAcK=(e,el)=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:0;if(!d||!GA)return;e.preventDefault();marcaA(el,(GA.i<0?GA.P.length-1:GA.i)+d)};
+
 function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of dias)T[d]=dia(d,I);
  const hj=hoje(),o=T[hj],m=meta()*3600,c=crono();
  const d7=dias.slice(-7),a7=dias.slice(-14,-7),soma=(L,f)=>L.reduce((s,d)=>s+T[d][f],0),s7=soma(d7,'tot'),sA=soma(a7,'tot'),dif=s7-sA,at7=soma(d7,'at');
@@ -389,6 +422,7 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
   ${vis14==='mat'?leg14M(d14,T):''}${vis14!=='mat'&&CAT.some(k=>t14[k.k]>=30)?`<ul class="hr-leg hr-leg14">${CAT.filter(k=>t14[k.k]>=30).map(k=>`<li><i style="background:${cor(k.k)}"></i><span>${k.n}</span><b>${hm(t14[k.k])}</b><em>${k.at?'ativa':'passiva'}</em></li>`).join('')}</ul>`:''}
   ${T[melhor].tot>=30?`<p class="sub" style="margin:6px 0 0;font-size:13px">Melhor dia em 30 dias: ${hm(T[melhor].tot)} (${rotDia(melhor).toLowerCase()})</p>`:''}</div>
  ${cartaoHora(I)}
+ ${cartaoAcum(I)}
  ${porMateria(I)}
  ${cartaoRep()}
  <details class="card hr-lanca" id="hrLanca"${lancaAb()?' open':''} ontoggle="__hrLancaAb(this.open)"><summary><b>Lançar tempo à mão</b></summary><div style="height:10px"></div>
@@ -474,6 +508,7 @@ const st=document.createElement('style');st.textContent=`
 .hh-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.hh-li{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.hh-ar{fill:var(--acc);opacity:.12}
 .hh-x{grid-column:2;position:relative;height:16px;margin-top:5px;font-size:11px;color:var(--mut)}.hh-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .hh-d{margin:10px 0 0;font-size:14.5px;font-weight:600}.hh-o{margin:2px 0 0;font-size:13px}.hh-t{display:flex;margin-top:22px}
+.chips.ha-per{margin-top:14px}.chips.ha-per{gap:6px}.ha-per .chip{padding-left:9px;padding-right:9px}.ha-bt{display:inline-flex;align-items:center;gap:8px}.ha-bt i{width:18px;border-top:2.5px dashed currentColor}.ha-mt{fill:none;stroke:var(--ink);opacity:.6;stroke-width:2;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
 .hr-plano{margin-top:14px}.hr-pl-m{margin-top:14px}
 .hr-pl-f{list-style:none;margin:0 0 16px;padding:0;font-size:14px}.hr-pl-f li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;color:var(--mut)}.hr-pl-f li.on{background:var(--acc2);color:var(--ink)}
 .hr-pl-g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}.hr-pl-g b{white-space:nowrap}.hr-pl-g small{color:var(--mut);font-size:12.5px}
