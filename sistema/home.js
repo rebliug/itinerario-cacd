@@ -38,7 +38,7 @@ function pagina(){
  <section class="card hm-cacd"><div><h2>Treino do CACD: ${E(foco)}</h2><p class="sub">${E(porq)}</p></div>
   <div class="hm-bt"><button type="button" class="b p" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar</button><button type="button" class="b" onclick="go('simulado')">Fazer simulado</button>${er?`<button type="button" class="b" onclick="go('erros')">Rever ${pl(er,'erro','erros')}</button>`:''}${fc?`<button type="button" class="b" onclick="go('flash')">Revisar ${pl(fc,'flashcard','flashcards')}</button>`:''}</div>
   ${D.outra?`<div class="hm-outra"><span>Aula parada: <b>${E(D.outra.a.t)}</b></span>${botao(D.outra,'')}</div>`:''}</section>
- <details class="mais"><summary>📊 Meus números e gráfico</summary><div class="grid">
+ <details class="mais" open><summary>📊 Meus números e gráfico</summary><div class="grid">
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
   <div class="card kpi"><small>Taxa de acerto</small><b>${st.tot?pct(st.taxa):'–'}</b><small>${st.c} certos · ${st.e} errados</small></div>
   <div class="card kpi"><small>Nota líquida (+1 / −0,25)</small><b>${fmt(st.nota)}</b><small>regra rigorosa (+1/−1): ${fmt(st.c-st.e)}</small></div>

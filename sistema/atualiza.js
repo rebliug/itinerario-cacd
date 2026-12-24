@@ -4,7 +4,7 @@ const PAGS=['inicio','horas','desempenho','mapa','salvas','erros'];
 /* __rev muda a cada gravação (e quando chega progresso de outro aparelho) */
 const marca=()=>page+'|'+(window.__rev||0);
 let vista='';
-const ocupado=()=>{const f=document.activeElement;return !!document.querySelector('#salaFr,#ytPlayer,#app details[open],#pomoAviso')||!!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')||String(getSelection()).length>0};
+const ocupado=()=>{const f=document.activeElement;return !!document.querySelector('#salaFr,#ytPlayer,#app details[open]:not(.mais),#pomoAviso')||!!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')||String(getSelection()).length>0};
 const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);vista=marca();return o};
 function confere(){if(document.hidden||!PAGS.includes(page)||ocupado())return;if(marca()===vista)return;const y=scrollY;render();scrollTo(0,y)}
 setInterval(confere,10000);

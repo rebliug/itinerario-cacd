@@ -108,7 +108,7 @@ const arruma=()=>{sala();pintaMenu();try{limpaNomes()}catch(e){}document.body.cl
  if(app.querySelector('details.mais'))return;
  const grid=app.querySelector(':scope > .grid'),g2=app.querySelector(':scope > .g2'),foco=g2&&g2.querySelector('.foco-mat');
  if(foco)hero.insertAdjacentElement('afterend',foco);
- const d=document.createElement('details');d.className='mais';d.innerHTML='<summary>📊 Meus números e gráfico</summary>';
+ const d=document.createElement('details');d.className='mais';d.open=true;d.innerHTML='<summary>📊 Meus números e gráfico</summary>';
  if(grid)d.appendChild(grid);if(g2)d.appendChild(g2);
  app.appendChild(d)};
 const r=window.render;if(typeof r==='function')window.render=function(){const x=r.apply(this,arguments);try{arruma()}catch(e){}return x};
