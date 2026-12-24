@@ -22,7 +22,7 @@ const botao=(x,cls)=>{const g=!/youtu\.?be/.test(x.a.u),c=x.r&&x.r.t>=60;return`
 function pagina(){
  const f=S.fontes||{},on=Object.keys(f).filter(k=>f[k]);
  if(on.length&&!(on.length===1&&on[0]==='cacd')&&on.length<Object.keys(f).length)return inicio(); /* outra prova escolhida no menu: painel dela */
- const D=dados(),x=D.prox,[foco,porq]=focoDoDia(),st=stats(Q),resp=Object.keys(S.resp).length,er=Object.values(S.resp).filter(r=>r&&r.ok===false).length,fc=fcDue().length,ag=S.agenda[new Date().getDay()]||[];
+ const D=dados(),x=D.prox,[foco,porq]=focoDoDia(),st=stats(Q),resp=Object.keys(S.resp).length,er=window.__errosN?__errosN():0,fc=fcDue().length,ag=S.agenda[new Date().getDay()]||[];
  const temP=D.mats.length>0,rest=D.tot-D.vistas,ritmo=temP&&rest?Math.ceil(rest/Math.max(1,D.dias)):0;
  const data=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),dp=PROVA.data.slice(8)+'/'+PROVA.data.slice(5,7);
  app.innerHTML=`<section class="hm-topo"><div class="hm-agora"><p class="hm-oi">Olá, Guilber! Hoje é ${data}.</p>

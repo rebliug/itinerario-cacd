@@ -2,7 +2,7 @@
    Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
 (function(){
 const GR=[
- {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['deslizar','Modo deslizar'],['erros','Meus erros'],['salvas','Salvas']]},
+ {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['deslizar','Modo deslizar'],['erros','Revisão'],['salvas','Salvas']]},
  {t:'Simulados e redação',ic:'✍️',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'🗓️',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
  {t:'Desempenho',ic:'📈',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
@@ -48,7 +48,7 @@ function abas(){const app=document.getElementById('app'),at=app.querySelector(':
  app.prepend(n);const c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-n.clientWidth/2+c.offsetWidth/2)}
 /* trocar de página não refaz o menu: só muda qual item fica aceso. Ele é refeito quando os números ou as provas escolhidas mudam */
 let sigM='',sigP='';const s0=window.side;
-const assina=()=>{let e=0;for(const id in S.resp){const r=S.resp[id];if(r&&r.ok===false&&byId[id])e++}return e+'|'+fcDue().length+'|'+JSON.stringify(S.fontes||{})};
+const assina=()=>{return(window.__errosN?__errosN():0)+'|'+fcDue().length+'|'+JSON.stringify(S.fontes||{})};
 function acende(){const sd=document.getElementById('side');sd.querySelectorAll('button.on,button.on-grupo').forEach(b=>{b.classList.remove('on','on-grupo');b.removeAttribute('aria-current')});
  const b=TEM[page];if(b)b.classList.add('on');for(const g of GR){const L=g.p.filter(([k])=>TEM[k]);if(L.length>1&&L.some(([k])=>k===page)){const c=TEM[L[0][0]];c.classList.add('on-grupo');c.setAttribute('aria-current','page')}}
  window.__visPag&&__visPag()}

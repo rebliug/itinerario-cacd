@@ -34,7 +34,7 @@ window.DADOS={sig:I.sq,q:abre(I.q),blocos:{},dq:abre(I.dq),provas:I.provas,disc:
  console.log('dados conferidos: índice',kb(idx),'| textos',Object.keys(T).map(k=>k+' '+kb(JSON.stringify(T[k]))).join(', '))}
 
 /* ---------- 2. código ---------- */
-const ORDEM='textos nucleo enem_app hub cpa_app videos_cpa ssol_app aulas_pg inst_app slmb_q foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync simples documentos redacoes horas visual pomodoro pip home relax atualiza menu_grupos partida'.split(' ');
+const ORDEM='textos nucleo enem_app hub cpa_app videos_cpa ssol_app aulas_pg inst_app slmb_q revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync simples documentos redacoes horas visual pomodoro pip home relax atualiza menu_grupos partida'.split(' ');
 let app=`/* gerado por ferramentas/monta.mjs: não editar aqui, editar os módulos em sistema/ */
 /* os estilos de cada módulo entram antes do tema, que sempre dá a palavra final */
 {const H=document.head,T=H.querySelector('link[href*="tema.css"]'),a=H.appendChild;if(T)H.appendChild=function(n){return n&&n.tagName==='STYLE'&&T.parentNode===H?H.insertBefore(n,T):a.call(H,n)}}

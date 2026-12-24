@@ -109,6 +109,9 @@ window.eZoom=(src,s)=>{let z=document.getElementById('ezoom');
  if(!z){z=document.createElement('div');z.id='ezoom';z.onclick=()=>z.classList.remove('on');document.body.appendChild(z);document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on')})}
  z.innerHTML=`<img src="${src}" alt="Questão ampliada" onload="this.style.width=Math.min(this.naturalWidth*${2/(s||1)},innerWidth*.96)+'px'"><span>Clique em qualquer lugar ou aperte Esc para fechar</span>`;z.classList.add('on')};
 
+/* a questão pronta para a página de revisão (imagem quando o texto não basta) */
+window.__eVer=q=>{const img=view(q)==='img'||!q.altok,ex=exTxt(q);return{t:img?`<img src="${IMG(q)}" alt="${esc(nome(q))}, ${ref(q)}" style="cursor:zoom-in" onclick="eZoom(this.src,${q.s||1})">`:`<div style="white-space:pre-wrap">${esc(q.t)}</div>`,al:LETS(q).map(l=>img?'Alternativa '+l:esc(q.alt[l])),ex:ex?`<div style="white-space:pre-wrap">${esc(ex)}</div>`:''}};
+
 /* ---------- banco ---------- */
 const NOMEP=()=>{const a=fonteOk('enem'),b=fonteOk('encceja');return a&&b?'Enem e Encceja':a?'Enem':'Encceja'};
 const NQ=()=>EQ.filter(q=>fonteOk((q.prova||'Enem').toLowerCase())).length;

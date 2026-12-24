@@ -16,5 +16,5 @@ const tem={},vez={};
 window.__tem=k=>!!tem[k];
 window.__traz=k=>tem[k]?Promise.resolve():vez[k]||(vez[k]=fetch(__arq(k+'.json')).then(r=>{if(!r.ok)throw new Error('texto '+k+' '+r.status);return r.json()}).then(o=>{ENCHE[k](o);tem[k]=true}).catch(e=>{delete vez[k];throw e}));
 /* de quais textos cada tela precisa */
-window.__PRECISA={questoes:['cacd'],salvas:['cacd'],erros:['cacd'],simulado:['cacd'],flash:['cacd'],mapa:['cacd'],discursivas:['cacd'],deslizar:['cacd'],enem:['enem'],teste:['enem','cacd'],hub:['cpa'],documentos:['docs']};
+window.__PRECISA={questoes:['cacd'],salvas:['cacd'],simulado:['cacd'],flash:['cacd'],mapa:['cacd'],discursivas:['cacd'],deslizar:['cacd'],enem:['enem'],teste:['enem','cacd'],hub:['cpa'],documentos:['docs']};
 })();

@@ -36,7 +36,10 @@ function pagina(){
  <div class="chips rolo">${btFiltros([F.c,F.m,F.b].filter(Boolean).length)}${chips}</div></div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhuma questão com esses filtros.</p>'}
  <div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="slPg(${F.pg-1})">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="slPg(${F.pg+1})">Próxima ›</button></div>`}
-function traz(){if(indo||D)return;indo=window.__privTraz('slmb.dat').then(o=>{D=o}).catch(()=>{falhou=true}).finally(()=>{indo=null;if(page==='slmb')render()})}
+const busca=()=>D?Promise.resolve():indo||(indo=Promise.resolve(window.__privCarga).then(()=>window.__privTraz('slmb.dat')).then(o=>{D=o}).finally(()=>{indo=null}));
+function traz(){if(indo||D)return;busca().catch(()=>{falhou=true}).finally(()=>{if(page==='slmb')render()})}
+/* a página de revisão usa as mesmas questões */
+window.__slmb={dados:()=>D,traz:busca,pinta,cod:m=>COD[m]||'CU'};
 window.slDenovo=()=>{falhou=false;render()};
 window.EXTRA=Object.assign(window.EXTRA||{},{slmb:pagina});
 if(typeof DESC!=='undefined')DESC.slmb='Provas anteriores do concurso da prefeitura, com gabarito.';
