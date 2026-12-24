@@ -58,7 +58,7 @@ async function cria(){if(!S._t)S._t=Date.now();const t0=S._t;const r=await api('
 /* chegou progresso de outro aparelho: com vídeo aberto ou texto sendo escrito, os dados entram mas a tela espera
    (redesenhar recriava o player e a aula voltava para o começo) */
 let devendo=false;
-const ocupada=()=>{const f=document.activeElement;return !!document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video')||!!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')};
+const ocupada=()=>{const f=document.activeElement;return !!document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rsc')||!!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')};
 setInterval(()=>{if(!devendo||document.hidden||ocupada())return;devendo=false;const y=scrollY;render();scrollTo(0,y)},3000);
 function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=true;
  try{S=o;window.__rev++;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];S._t=t||S._t;if(ch&&S.ia)S.ia.chave=ch;
@@ -184,9 +184,13 @@ function painel(msg){tira();pn=document.createElement('div');
   const r=await conecta(v);if(r.erro){painel(r.erro);return}if(r.ok){painel(r.ok);return}escolhe(r)});
  l.append(ir,bt('Fechar','',fecha));
 }
+/* respostas: a mesma resposta pode estar marcada (h[3]) num aparelho e no outro não; vale a marcada, sem repetir */
+function juntaHist(x,y){const g=new Map(),poe=(L,i)=>{for(const h of L){if(!h)continue;const k=h[0]+'|'+h[1]+'|'+(h[2]||'');let e=g.get(k);if(!e)g.set(k,e=[[],[]]);e[i].push(h)}};poe(x,0);poe(y,1);
+ const o=[];for(const[a,b]of g.values()){const n=Math.max(a.length,b.length);o.push(...[...a,...b].sort((p,q)=>(q[3]||0)-(p[3]||0)||q.length-p.length).slice(0,n))}return o.sort((p,q)=>p[0]-q[0])}
 function junta(a,b){const o=JSON.parse(JSON.stringify(b));
  for(const k in a){if(k==='_t')continue;const x=a[k],y=o[k];
   if(y==null){o[k]=x;continue}
+  if(k==='hist'&&Array.isArray(x)&&Array.isArray(y)){o[k]=juntaHist(x,y);continue}
   if(Array.isArray(x)&&Array.isArray(y)){const vi=new Set(y.map(v=>JSON.stringify(v)));for(const v of x){const j=JSON.stringify(v);if(!vi.has(j)){vi.add(j);y.push(v)}}
    if(k==='hist')y.sort((p,q)=>((p&&p[0])||0)-((q&&q[0])||0));else if(k==='dias')y.sort();continue}
   if(x&&typeof x==='object'&&y&&typeof y==='object'){for(const kk in x){const xv=x[kk],yv=y[kk];

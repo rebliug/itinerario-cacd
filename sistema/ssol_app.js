@@ -7,7 +7,7 @@ const cert=q=>q.c>=0;
 function fil(){return Q.filter(q=>(!F.n||q.n===F.n)&&(!F.m||q.m===F.m)&&(!F.p||q.p===F.p)&&(!F.st||window.PIN.has(q.id)||(F.st==='nao'?S.ssol[q.id]==null:F.st==='fei'?S.ssol[q.id]!=null:F.st==='err'?(S.ssol[q.id]!=null&&cert(q)&&S.ssol[q.id]!==q.c):(S.ssol[q.id]!=null&&cert(q)&&S.ssol[q.id]===q.c))))}
 window.ssSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k==='n'){F.m=''}F.pg=0;render()};
 window.ssPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
-window.ssResp=(id,i)=>{window.PIN.add(id);if(S.ssol[id]===i)delete S.ssol[id];else S.ssol[id]=i;save();const y=scrollY;render();scrollTo(0,y)};
+window.ssResp=(id,i)=>{window.PIN.add(id);const q=Q.find(x=>x.id===id);S.hist=S.hist.filter(h=>h[4]!=='o:'+id||Date.now()-h[0]>864e5);if(S.ssol[id]===i)delete S.ssol[id];else{S.ssol[id]=i;S.hist.push([Date.now(),q&&cert(q)?(q.c===i?1:0):2,window.__matCod&&q?__matCod(q.m):'',0,'o:'+id]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}save();const y=scrollY;render();scrollTo(0,y)};
 window.ssLimpa=id=>{delete S.ssol[id];save();const y=scrollY;render();scrollTo(0,y)};
 function fb(q,r){if(!cert(q))return `<div class="eq-fb nul"><div class="res">Resposta ${LET[r]} registrada.</div>Sem gabarito para esta questão.</div>`;
  const ok=r===q.c;return `<div class="eq-fb ${ok?'ok':'bad'}"><div class="res">${ok?'Você acertou! ✅':`Você marcou ${LET[r]}. A correta é ${LET[q.c]}. ❌`}</div>${q.e?`<div class="eq-lbl">${q.x?'Gabarito feito por Claude (não oficial)':'Explicação do site'}</div><div class="ex">${esc(q.e)}</div>`:''}</div>`}

@@ -11,7 +11,7 @@ function cFiltra(){return CQ.filter(q=>(!CF.niv||q.nivel===CF.niv)&&(!CF.area||q
 window.cpaSet=(k,v)=>{window.PIN.clear();CF[k]=v;CF.pg=0;render()};
 window.cpaPg=n=>{window.PIN.clear();CF.pg=n;render();scrollTo(0,0)};
 window.cpaVai=(niv,area)=>{CF.niv=niv||'';CF.area=area||'';CF.st='';CF.pg=0;go('hub')};
-window.cpaResp=(id,l)=>{window.PIN.add(id);if(S.cpa[id]===l)delete S.cpa[id];else S.cpa[id]=l;save();const y=scrollY;render();scrollTo(0,y)};
+window.cpaResp=(id,l)=>{window.PIN.add(id);const g=G()[id];S.hist=S.hist.filter(h=>h[4]!=='p:'+id||Date.now()-h[0]>864e5);if(S.cpa[id]===l)delete S.cpa[id];else{S.cpa[id]=l;S.hist.push([Date.now(),g?(g.g===l?1:0):2,window.__matCod?__matCod(cById[id].area):'',0,'p:'+id]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}save();const y=scrollY;render();scrollTo(0,y)};
 window.cpaLimpa=id=>{delete S.cpa[id];save();const y=scrollY;render();scrollTo(0,y)};
 function fb(q,r){const g=G()[q.id];
  if(!g)return `<div class="eq-fb nul"><div class="res">Resposta ${r} registrada.</div>O gabarito desta questão ainda não foi cadastrado, então não dá para corrigir. A prova da Bahia não divulga o gabarito dos simulados.</div>`;

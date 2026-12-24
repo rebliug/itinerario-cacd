@@ -72,7 +72,7 @@ function inicio(){const T=itens();if(F.pv&&!noFiltro(T,true).length&&!F.pv.start
 function rodada(){const x=R.f[0];if(!x)return fim();const B=BANCOS[x.b],v=B.ver(x.q),g=B.g(x.q),f=R.r!=null,ok=f&&R.r===g,rv=S.rv[x.k];
  const alts=v.al.map((a,i)=>`<button type="button" class="eq-alt ${f?(i===g?'ok':i===R.r?'bad':''):''}" ${f?'disabled':''} onclick="__rvResp(${i})"><span class="l">${v.ce?CEL[i]:LET[i]}</span><span class="tx">${a}</span></button>`).join('');
  app.innerHTML=`<div class="erz"><div class="dz-topo erz-topo"><button type="button" class="b" onclick="__rvSai()">‹ Sair</button><div class="meter"><i style="width:${Math.round(R.ok/(R.ok+R.f.length)*100)}%"></i></div><span class="dz-n">${R.f.length===1?'falta 1':'faltam '+R.f.length}</span></div>
- <div class="q eq txt ${v.cls||''}"><div class="eq-hd"><span class="tag">${esc(x.m)}</span><span>${esc(B.meta(x.q))}</span></div>
+ <div class="q eq txt ${v.cls||''}" data-mat="${esc(x.q.hu&&x.q.hu[0]?x.q.hu[0][0]:x.m)}"><div class="eq-hd"><span class="tag">${esc(x.m)}</span><span>${esc(B.meta(x.q))}</span></div>
  ${v.ap?`<details class="erz-ap"${R.ap===false?'':' open'} ontoggle="__rvAp(this.open)"><summary>Texto da questão</summary><div class="eq-txt">${v.ap}</div></details>`:''}
  <div class="eq-txt erz-en">${v.t}</div><div class="eq-alts${v.ce?' erz-ce':''}">${alts}</div>
  ${f?`<div class="eq-fb ${ok?'ok':'bad'}" aria-live="polite"><div class="res">${ok?'Você acertou! ✅':`Você marcou ${v.ce?CE[R.r]:LET[R.r]}. A correta é ${v.ce?CE[g]:LET[g]}. ❌`}</div>${v.ex?`<div class="ex">${v.ex}</div>`:''}</div>`:''}</div>

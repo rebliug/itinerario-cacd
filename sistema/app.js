@@ -40,7 +40,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
+const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['rascunho','✍️','Rascunho'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
  ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Descanso',[['videos','📺','Vídeos'],['podcasts','🎧','Podcasts']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
@@ -777,7 +777,7 @@ function cFiltra(){return CQ.filter(q=>(!CF.niv||q.nivel===CF.niv)&&(!CF.area||q
 window.cpaSet=(k,v)=>{window.PIN.clear();CF[k]=v;CF.pg=0;render()};
 window.cpaPg=n=>{window.PIN.clear();CF.pg=n;render();scrollTo(0,0)};
 window.cpaVai=(niv,area)=>{CF.niv=niv||'';CF.area=area||'';CF.st='';CF.pg=0;go('hub')};
-window.cpaResp=(id,l)=>{window.PIN.add(id);if(S.cpa[id]===l)delete S.cpa[id];else S.cpa[id]=l;save();const y=scrollY;render();scrollTo(0,y)};
+window.cpaResp=(id,l)=>{window.PIN.add(id);const g=G()[id];S.hist=S.hist.filter(h=>h[4]!=='p:'+id||Date.now()-h[0]>864e5);if(S.cpa[id]===l)delete S.cpa[id];else{S.cpa[id]=l;S.hist.push([Date.now(),g?(g.g===l?1:0):2,window.__matCod?__matCod(cById[id].area):'',0,'p:'+id]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}save();const y=scrollY;render();scrollTo(0,y)};
 window.cpaLimpa=id=>{delete S.cpa[id];save();const y=scrollY;render();scrollTo(0,y)};
 function fb(q,r){const g=G()[q.id];
  if(!g)return `<div class="eq-fb nul"><div class="res">Resposta ${r} registrada.</div>O gabarito desta questão ainda não foi cadastrado, então não dá para corrigir. A prova da Bahia não divulga o gabarito dos simulados.</div>`;
@@ -853,7 +853,7 @@ const cert=q=>q.c>=0;
 function fil(){return Q.filter(q=>(!F.n||q.n===F.n)&&(!F.m||q.m===F.m)&&(!F.p||q.p===F.p)&&(!F.st||window.PIN.has(q.id)||(F.st==='nao'?S.ssol[q.id]==null:F.st==='fei'?S.ssol[q.id]!=null:F.st==='err'?(S.ssol[q.id]!=null&&cert(q)&&S.ssol[q.id]!==q.c):(S.ssol[q.id]!=null&&cert(q)&&S.ssol[q.id]===q.c))))}
 window.ssSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k==='n'){F.m=''}F.pg=0;render()};
 window.ssPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
-window.ssResp=(id,i)=>{window.PIN.add(id);if(S.ssol[id]===i)delete S.ssol[id];else S.ssol[id]=i;save();const y=scrollY;render();scrollTo(0,y)};
+window.ssResp=(id,i)=>{window.PIN.add(id);const q=Q.find(x=>x.id===id);S.hist=S.hist.filter(h=>h[4]!=='o:'+id||Date.now()-h[0]>864e5);if(S.ssol[id]===i)delete S.ssol[id];else{S.ssol[id]=i;S.hist.push([Date.now(),q&&cert(q)?(q.c===i?1:0):2,window.__matCod&&q?__matCod(q.m):'',0,'o:'+id]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}save();const y=scrollY;render();scrollTo(0,y)};
 window.ssLimpa=id=>{delete S.ssol[id];save();const y=scrollY;render();scrollTo(0,y)};
 function fb(q,r){if(!cert(q))return `<div class="eq-fb nul"><div class="res">Resposta ${LET[r]} registrada.</div>Sem gabarito para esta questão.</div>`;
  const ok=r===q.c;return `<div class="eq-fb ${ok?'ok':'bad'}"><div class="res">${ok?'Você acertou! ✅':`Você marcou ${LET[r]}. A correta é ${LET[q.c]}. ❌`}</div>${q.e?`<div class="eq-lbl">${q.x?'Gabarito feito por Claude (não oficial)':'Explicação do site'}</div><div class="ex">${esc(q.e)}</div>`:''}</div>`}
@@ -1127,7 +1127,7 @@ function pagina(){
  const fe=B.filter(R).length,ac=B.filter(OK).length,o=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`,n=(k,v)=>D.q.filter(q=>k==='c'?q.c.includes(v):q.m===v&&(!F.c||q.c.includes(F.c))).length;
  const cs=[...new Set(D.q.flatMap(q=>q.c))].sort((a,b)=>(b===MEU)-(a===MEU)||a.localeCompare(b,'pt')),ms=[...new Set(D.q.filter(q=>!F.c||q.c.includes(F.c)).map(q=>q.m))];
  const chips=[['','Todas',B.length],['fei','✋ Marcadas',fe],['ok','✅ Certas',ac],['err','❌ Erradas',fe-ac],['nao','Não respondidas',B.length-fe]].map(([k,t,c])=>`<button type="button" class="chip${F.st===k?' on':''}" ${F.st===k?'aria-pressed="true"':''} onclick="slSet('st','${k}')">${t} <span class="chip-n">${c}</span></button>`).join('');
- app.innerHTML=`<h1>São Luís de Montes Belos</h1><p class="sub">${L.length} questões · ${fe} respondidas${fe?` · ${ac} certas`:''}</p>
+ app.innerHTML=`<h1>São Luís de Montes Belos</h1><p class="sub">${L.length} questões · ${fe} ${fe===1?'respondida':'respondidas'}${fe?` · ${ac} ${ac===1?'certa':'certas'}`:''}</p>
  <div class="filtros${window.__filtOn?' on':''}"><div class="bar filtros-c"><select aria-label="Cargo" onchange="slSet('c',this.value)">${o('','Todos os cargos',F.c)}${cs.map(c=>o(c,`${c} (${n('c',c)})`,F.c)).join('')}</select>
  <select aria-label="Matéria" onchange="slSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,`${m} (${n('m',m)})`,F.m)).join('')}</select>
  <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="slSet('b',this.value)" style="flex:1;min-width:160px"></div>
@@ -1137,7 +1137,7 @@ function pagina(){
 const busca=()=>D?Promise.resolve():indo||(indo=Promise.resolve(window.__privCarga).then(()=>window.__privTraz('slmb.dat')).then(o=>{D=o}).finally(()=>{indo=null}));
 function traz(){if(indo||D)return;busca().catch(()=>{falhou=true}).finally(()=>{if(page==='slmb')render()})}
 /* a página de revisão usa as mesmas questões */
-window.__slmb={dados:()=>D,traz:busca,pinta,cod:m=>COD[m]||'CU'};
+window.__slmb={dados:()=>D,traz:busca,pinta,cod:m=>COD[m]||'CU',cod0:m=>COD[m]||''};
 window.slDenovo=()=>{falhou=false;render()};
 window.EXTRA=Object.assign(window.EXTRA||{},{slmb:pagina});
 if(typeof DESC!=='undefined')DESC.slmb='Provas anteriores do concurso da prefeitura, com gabarito.';
@@ -1219,7 +1219,7 @@ function inicio(){const T=itens();if(F.pv&&!noFiltro(T,true).length&&!F.pv.start
 function rodada(){const x=R.f[0];if(!x)return fim();const B=BANCOS[x.b],v=B.ver(x.q),g=B.g(x.q),f=R.r!=null,ok=f&&R.r===g,rv=S.rv[x.k];
  const alts=v.al.map((a,i)=>`<button type="button" class="eq-alt ${f?(i===g?'ok':i===R.r?'bad':''):''}" ${f?'disabled':''} onclick="__rvResp(${i})"><span class="l">${v.ce?CEL[i]:LET[i]}</span><span class="tx">${a}</span></button>`).join('');
  app.innerHTML=`<div class="erz"><div class="dz-topo erz-topo"><button type="button" class="b" onclick="__rvSai()">‹ Sair</button><div class="meter"><i style="width:${Math.round(R.ok/(R.ok+R.f.length)*100)}%"></i></div><span class="dz-n">${R.f.length===1?'falta 1':'faltam '+R.f.length}</span></div>
- <div class="q eq txt ${v.cls||''}"><div class="eq-hd"><span class="tag">${esc(x.m)}</span><span>${esc(B.meta(x.q))}</span></div>
+ <div class="q eq txt ${v.cls||''}" data-mat="${esc(x.q.hu&&x.q.hu[0]?x.q.hu[0][0]:x.m)}"><div class="eq-hd"><span class="tag">${esc(x.m)}</span><span>${esc(B.meta(x.q))}</span></div>
  ${v.ap?`<details class="erz-ap"${R.ap===false?'':' open'} ontoggle="__rvAp(this.open)"><summary>Texto da questão</summary><div class="eq-txt">${v.ap}</div></details>`:''}
  <div class="eq-txt erz-en">${v.t}</div><div class="eq-alts${v.ce?' erz-ce':''}">${alts}</div>
  ${f?`<div class="eq-fb ${ok?'ok':'bad'}" aria-live="polite"><div class="res">${ok?'Você acertou! ✅':`Você marcou ${v.ce?CE[R.r]:LET[R.r]}. A correta é ${v.ce?CE[g]:LET[g]}. ❌`}</div>${v.ex?`<div class="ex">${v.ex}</div>`:''}</div>`:''}</div>
@@ -2199,7 +2199,7 @@ async function cria(){if(!S._t)S._t=Date.now();const t0=S._t;const r=await api('
 /* chegou progresso de outro aparelho: com vídeo aberto ou texto sendo escrito, os dados entram mas a tela espera
    (redesenhar recriava o player e a aula voltava para o começo) */
 let devendo=false;
-const ocupada=()=>{const f=document.activeElement;return !!document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video')||!!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')};
+const ocupada=()=>{const f=document.activeElement;return !!document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rsc')||!!(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')};
 setInterval(()=>{if(!devendo||document.hidden||ocupada())return;devendo=false;const y=scrollY;render();scrollTo(0,y)},3000);
 function aplica(o,t){const y=window.scrollY||0,ch=S&&S.ia&&S.ia.chave;aplicando=true;
  try{S=o;window.__rev++;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];S._t=t||S._t;if(ch&&S.ia)S.ia.chave=ch;
@@ -2325,9 +2325,13 @@ function painel(msg){tira();pn=document.createElement('div');
   const r=await conecta(v);if(r.erro){painel(r.erro);return}if(r.ok){painel(r.ok);return}escolhe(r)});
  l.append(ir,bt('Fechar','',fecha));
 }
+/* respostas: a mesma resposta pode estar marcada (h[3]) num aparelho e no outro não; vale a marcada, sem repetir */
+function juntaHist(x,y){const g=new Map(),poe=(L,i)=>{for(const h of L){if(!h)continue;const k=h[0]+'|'+h[1]+'|'+(h[2]||'');let e=g.get(k);if(!e)g.set(k,e=[[],[]]);e[i].push(h)}};poe(x,0);poe(y,1);
+ const o=[];for(const[a,b]of g.values()){const n=Math.max(a.length,b.length);o.push(...[...a,...b].sort((p,q)=>(q[3]||0)-(p[3]||0)||q.length-p.length).slice(0,n))}return o.sort((p,q)=>p[0]-q[0])}
 function junta(a,b){const o=JSON.parse(JSON.stringify(b));
  for(const k in a){if(k==='_t')continue;const x=a[k],y=o[k];
   if(y==null){o[k]=x;continue}
+  if(k==='hist'&&Array.isArray(x)&&Array.isArray(y)){o[k]=juntaHist(x,y);continue}
   if(Array.isArray(x)&&Array.isArray(y)){const vi=new Set(y.map(v=>JSON.stringify(v)));for(const v of x){const j=JSON.stringify(v);if(!vi.has(j)){vi.add(j);y.push(v)}}
    if(k==='hist')y.sort((p,q)=>((p&&p[0])||0)-((q&&q[0])||0));else if(k==='dias')y.sort();continue}
   if(x&&typeof x==='object'&&y&&typeof y==='object'){for(const kk in x){const xv=x[kk],yv=y[kk];
@@ -2865,8 +2869,11 @@ window.__hrMeta=d=>{const v=Math.max(.5,Math.min(14,Math.round((meta()+d)*2)/2))
 
 /* ---------- contagem automática ----------
    aula: líquido = tempo com o vídeo tocando, no máximo a duração da aula no dia; bruto = todo o tempo com a aula aberta (pausas até 5 min)
-   páginas de questões, flashcards, redação e documentos: bruto = tempo na tela (parado até 5 min);
-   flashcards, redação e documentos também dão o líquido (só enquanto você mexe: parado até 90 s) */
+   questões, revisão, flashcards, redação e documentos: medido na tela, de segundo em segundo, na matéria da questão que está à vista.
+   Parado até 2 min é leitura e conta. Mais que isso fica em espera: conta se você responder em até 10 min (15 nas matérias de conta) ou mexer
+   em até 5 min; se passar, o site pergunta se você estava estudando. Escrever no Rascunho do tablet vale como prova (r.c = 'pres').
+   aula: 60 min tocando sem nenhum sinal (mouse, toque, tecla, pausa, pulo) também vira pergunta
+   bruto = tempo na tela (parado até 5 min) */
 let ultAt=Date.now(),ultMsg=0,ultPlay=0;
 /* parado (idle): vídeo sem tocar e 1 minuto sem mexer o mouse, tocar na tela ou digitar. Esse tempo sai do bruto refinado */
 const PARADO=60;let ultMov=Date.now(),mx0=-1,my0=-1;
@@ -2874,7 +2881,33 @@ addEventListener('mousemove',e=>{if(e.screenX!==mx0||e.screenY!==my0){mx0=e.scre
 ['pointerdown','touchstart','keydown','wheel','scroll','input'].forEach(n=>addEventListener(n,()=>{ultAt=Date.now()},{passive:true,capture:true}));
 addEventListener('message',e=>{const a=window.__ytAtual;if(a&&a.ifr&&e.source===a.ifr.contentWindow)ultMsg=Date.now()});
 const PAG={questoes:'quest',deslizar:'quest',inst:'quest',slmb:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit'};
-const LIQ_TELA={leit:1,red:1,rev:1};
+/* matéria da questão que está no meio da tela */
+const HUM=new Map();
+function matTela(){const c=innerHeight/2;let b=null,bd=1e9;for(const e of document.querySelectorAll('#app .q,#app .dz-carta')){const r=e.getBoundingClientRect(),d=r.top>c?r.top-c:r.bottom<c?c-r.bottom:0;if(d<bd){bd=d;b=e}}
+ if(!b)return'';let t=b.dataset.mat||'';if(!t){const g=b.querySelector('.tag');t=g?g.textContent.trim():''}
+ if(t==='Ciências Humanas'){const id=b.id.replace(/^eq/,'');if(!HUM.size)for(const q of[...((window.ENEM||{}).q||[]),...((window.CPA||{}).q||[])])if(q.hu&&q.hu[0])HUM.set(q.id,q.hu[0][0]);t=HUM.get(id)||'História do Brasil'}
+ return t?(window.__slmb&&__slmb.cod0(t))||codDe(t)||'CU':''}
+const CONTA={MA:1,RL:1,EC:1,CN:1};
+/* tempo em dúvida: guardado como registro próprio (c:'duv') até você responder Sim ou Não */
+function duvida(e){if(!(e.s>=180&&e.s<=3600*4))return;const h=H(),k=e.id||'dv_'+Date.now().toString(36)+DEV.slice(0,3);h[k]={c:'duv',d:hoje(),t:Date.now(),tp:e.tp,m:e.m||'',s:Math.round(e.s),h:Object.fromEntries(Object.entries(e.h).map(([a,b])=>[a,Math.round(b)])),...(e.k?{k:e.k,n:e.n||'',dur:e.dur||0}:{})};return k}
+const duvidas=()=>{const lim=diaAtras(7);return Object.entries(H()).filter(([k,r])=>r&&r.c==='duv'&&!r.x&&r.d>=lim).sort((a,b)=>a[1].t-b[1].t)};
+const diaAtras=n=>{const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()-n);return dstr(x)};
+function credita(e){const h=H(),key=e.k?'av_'+e.d+'_'+hs(e.k)+'_'+DEV:'tl_'+e.d+'_'+e.tp+(e.m?'_'+e.m:'')+'_'+DEV;let r=h[key];if(!r||r.x)r=h[key]={d:e.d,c:e.k?'aula':e.tp,o:e.k?'auto':'tela',m:e.m||'OE',s:0,b:0,rf:0,...(e.k?{l:0,n:e.n,dur:e.dur}:{})};
+ if(e.k){r.l=(+r.l||0)+e.s;r.s=r.dur?Math.min(r.l,r.dur):r.l}else r.s=(+r.s||0)+e.s;r.b=Math.max(+r.b||0,r.s);r.rf=Math.max(+r.rf||0,r.s);r.h5=h5De(r)||{};for(const k in e.h)r.h5[k]=(+r.h5[k]||0)+e.h[k];r.t=Date.now()}
+window.__hrDuv=(k,sim)=>{const h=H(),e=h[k];if(e&&!e.x){if(sim)credita(e);h[k]={c:'duv',d:e.d,x:1,t:Date.now()};save()}const a=document.getElementById('hrDuv');if(a)a.remove();if(page==='horas'){const y=scrollY;render();scrollTo(0,y)}setTimeout(pergunta,400)};
+/* segundos escritos no tablet dentro do trecho em dúvida */
+const noTablet=e=>{let s=0;for(const k in H()){const r=H()[k];if(r&&r.c==='pres'&&r.d===e.d&&r.h5)for(const j in e.h)s+=Math.min(e.h[j],+r.h5[j]||0)}return s};
+function pergunta(){if(document.hidden||document.getElementById('hrDuv')||window.__arranque)return;for(const[k,e]of duvidas()){if(noTablet(e)>=e.s*.25){credita(e);H()[k]={c:'duv',d:e.d,x:1,t:Date.now()};save();continue}
+  if(page==='horas'||(e.k&&e.t>Date.now()-60000&&videoAgora()&&videoAgora().toc&&Date.now()-Math.max(ultAt,ultMov)>5000))return;
+  const a=document.createElement('div');a.id='hrDuv';a.setAttribute('role','alertdialog');a.setAttribute('aria-label','Tempo em dúvida');a.innerHTML=`<b>Estava estudando?</b><span>${hm(e.s)} sem sinal · ${E(MN[e.m]||CR[e.tp].n)}</span><div><button type="button" class="b p" onclick="__hrDuv('${E(k)}',1)">Sim, contar</button><button type="button" class="b" onclick="__hrDuv('${E(k)}',0)">Não</button></div>`;document.body.appendChild(a);return}}
+function cartaoDuv(){const L=duvidas().filter(([,e])=>noTablet(e)<e.s*.25);return L.length?`<div class="card hr-duv"><b>Estava estudando?</b>${L.map(([k,e])=>{const j=Object.keys(e.h).map(Number).sort((a,b)=>a-b);return`<div class="hr-r"><div class="hr-r-t"><b>${E(MN[e.m]||CR[e.tp].n)} · ${hm(e.s)}</b><small>${rotDia(e.d)}${j.length?`, ${hx(j[0]*5)} às ${hx((j[j.length-1]+1)*5)}`:''}${e.n?' · '+E(e.n):''}</small></div><button type="button" class="b p" onclick="__hrDuv('${E(k)}',1)">Contar</button><button type="button" class="b" onclick="__hrDuv('${E(k)}',0)">Não</button></div>`}).join('')}</div>`:''}
+/* fecha a espera: conta, pergunta ou descarta */
+function fechaEsp(resp){if(!ESP.s)return;const e=PT[ESP.c],[tp,m]=ESP.c.split('|'),lim=resp?(CONTA[m]?900:600):300;if(e&&ESP.s+LEU<=lim)contaTela(e,ESP.s,ESP.h);else if(ESP.s<3600)duvida({tp,m,s:ESP.s,h:ESP.h});ESP.s=0;ESP.h={}}
+const LEU=120,ESP={c:'',s:0,h:{},m:''};let ultInt=Date.now();
+const contaTela=(p,s,h)=>{p.liq+=s;for(const k in h)(p.h||(p.h={}))[k]=(p.h[k]||0)+h[k]};
+/* marca as respostas dadas agora: o tempo delas já foi medido na tela */
+function respondeu(ag){let n=0;for(let i=S.hist.length-1;i>=0&&S.hist[i]&&S.hist[i][0]>=ag-5000;i--){const x=S.hist[i];if(!x[3]){if(x[2]===undefined)x[2]='';x[3]=1;n++}}
+ if(page==='enem'||page==='erros')for(const k in S.er||{}){const r=S.er[k];if(r&&r.t>=ag-5000&&!r.v){r.v=1;n++}}return n}
 function videoAgora(){const a=window.__ytAtual;
  if(a&&a.leve)return null; /* vídeo de descanso: contado à parte, no relax.js */
  if(a&&a.ifr&&a.ifr.isConnected)return{k:String(a.k||'yt'),toc:a.st===1&&Date.now()-ultMsg<15000,dur:+a.d||0};
@@ -2894,22 +2927,30 @@ const juntaH=(r,p,ag)=>{if(!p.h)return;if(!r.h5){const v=h5De(r);r.h5=v||{};if(!
 const PV={},PT={};let ult=Date.now(),ultGrava=Date.now();
 function matRecente(dia){const h=H();let m='',t=-1;for(const k in h){if(k[0]==='_')continue;const q=h[k];if(q&&typeof q==='object'&&q.c!=='rep'&&(!dia||q.d===dia)&&MN[q.m]&&!q.x&&(q.t||0)>t){t=q.t||0;m=q.m}}return m}
 function grava(){const h=H(),dia=hoje(),ag=Date.now();let mud=false;
+ for(const k in PV){const p=PV[k];if(p.ds>=180&&p.ds!==p.dg&&(!p.di||!(h[p.di]||{}).x)){p.dg=p.ds;const i=p.info||{};p.di=duvida({id:p.di,tp:'aula',m:i.m||'',s:p.ds,h:p.dh,k,n:i.n||'',dur:Math.round(p.dur||0)})||p.di;mud=true}}
  for(const k in PV){const p=PV[k];if(p.liq<1&&p.bru<1)continue;const key='av_'+dia+'_'+hs(k)+'_'+DEV;let r=h[key];
   if(!r||r.x)r=h[key]={d:dia,c:'aula',o:'auto',s:0,b:0,l:0,rf:0};if(r.rf==null)r.rf=+r.l||+r.s||0;
   if(p.info){if(p.info.m)r.m=p.info.m;if(p.info.n)r.n=p.info.n}if(!r.m)r.m=matRecente('')||'OE';if(p.dur>0)r.dur=Math.round(p.dur);
   r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.l=Math.round((+r.l||0)+p.liq);r.s=r.dur?Math.min(r.l,r.dur):r.l;juntaH(r,p,ag);r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
- for(const c in PT){const p=PT[c];if(p.liq<1&&p.bru<1)continue;const key='tl_'+dia+'_'+c+'_'+DEV;let r=h[key];
-  if(!r||r.x)r=h[key]={d:dia,c,o:'tela',s:0,b:0,rf:0};if(r.rf==null)r.rf=+r.s||0;if(!r.m)r.m=c==='red'?'RD':matRecente(dia)||matRecente('')||'OE';r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.s=Math.round((+r.s||0)+p.liq);juntaH(r,p,ag);r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
+ for(const k in PT){const p=PT[k];if(p.liq<1&&p.bru<1)continue;const[c,mt]=k.split('|'),key='tl_'+dia+'_'+c+(mt?'_'+mt:'')+'_'+DEV;let r=h[key];
+  if(!r||r.x)r=h[key]={d:dia,c,o:'tela',s:0,b:0,rf:0};if(r.rf==null)r.rf=+r.s||0;if(mt)r.m=mt;if(!r.m)r.m=c==='red'?'RD':matRecente(dia)||matRecente('')||'OE';r.b=Math.round((+r.b||0)+p.bru);r.rf=Math.round(r.rf+p.ref);r.s=Math.round((+r.s||0)+p.liq);juntaH(r,p,ag);r.t=ag;p.liq=0;p.bru=0;p.ref=0;mud=true}
  ultGrava=ag;if(mud){window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}}
-setInterval(()=>{const ag=Date.now(),dt=Math.min(ag-ult,60000)/1000;ult=ag;
+setInterval(()=>{const ag=Date.now(),gap=ag-ult;ult=ag;
  /* com o cronômetro correndo o tempo já está sendo contado nele */
- if(!rodando()){const vis=document.visibilityState==='visible',inat=(ag-ultAt)/1000,ativo=ag-Math.max(ultAt,ultMov)<PARADO*1000,v=videoAgora();
-  if(v){if(v.toc)ultPlay=ag;const aberto=vis&&(ag-ultPlay<300000||inat<300);
-   if(v.toc||aberto){const p=PV[v.k]||(PV[v.k]={liq:0,bru:0,ref:0,dur:0});if(v.dur>0)p.dur=v.dur;if(!p.info)p.info=infoVideo(v);if(v.toc){p.liq+=dt;poeH(p,ag,dt)}p.bru+=dt;if(v.toc||(vis&&ativo))p.ref+=dt}}
-  else if(vis&&PAG[page]&&inat<300){const c=PAG[page],p=PT[c]||(PT[c]={liq:0,bru:0,ref:0});p.bru+=dt;if(ativo)p.ref+=dt;if(LIQ_TELA[c]&&inat<90){p.liq+=dt;poeH(p,ag,dt)}}}
- if(ag-ultGrava>30000)grava()},5000);
+ if(!rodando()){const v=videoAgora(),dt=Math.min(gap,v&&v.toc?65000:5000)/1000,vis=document.visibilityState==='visible',inat=(ag-ultAt)/1000,mexeu=Math.max(ultAt,ultMov),ativo=ag-mexeu<PARADO*1000,c=PAG[page];
+  /* aula tocando tem preferência; com a aula pausada, a página de questões aberta é que conta */
+  if(v&&(v.toc||!c)){if(v.toc)ultPlay=ag;const aberto=vis&&(ag-ultPlay<300000||inat<300);if(c&&vis)respondeu(ag);
+   if(v.toc||aberto){const p=PV[v.k]||(PV[v.k]={liq:0,bru:0,ref:0,dur:0});if(v.dur>0)p.dur=v.dur;if(!p.info)p.info=infoVideo(v);if(v.toc){const a=window.__ytAtual;if(a){if(Math.abs((a.t||0)-(p.vt||0))>20)p.sj=ag;p.vt=a.t||0}
+     p.sin=Math.max(p.sin||ag,mexeu,p.sj||0);if(ag-p.sin>36e5){p.ds=(p.ds||0)+dt;const x=cinco(ag);(p.dh||(p.dh={}))[x]=(p.dh[x]||0)+dt}else{if(p.ds){if(p.ds<180){p.liq+=p.ds;for(const j in p.dh)(p.h||(p.h={}))[j]=(p.h[j]||0)+p.dh[j]}p.ds=0;p.dh=null;p.di=''}p.liq+=dt;poeH(p,ag,dt)}}p.bru+=dt;if(v.toc||(vis&&ativo))p.ref+=dt}}
+  else if(vis&&c){const m=c==='quest'?matTela():'',k=m?c+'|'+m:c,p=PT[k]||(PT[k]={liq:0,bru:0,ref:0}),pa=(ag-mexeu)/1000,resp=respondeu(ag);
+   if(ESP.s&&(mexeu>ultInt||resp))fechaEsp(resp);if(ESP.s&&ESP.c!==k)ESP.c=k;
+   ultInt=mexeu;ESP.c=k;if(inat<300)p.bru+=dt;if(ativo)p.ref+=dt;
+   if(pa<LEU){p.liq+=dt;poeH(p,ag,dt)}else if(ESP.s<3600){ESP.s+=dt;const x=cinco(ag);ESP.h[x]=(ESP.h[x]||0)+dt}}
+  else if(ESP.s)fechaEsp(0);
+  if(ag-mexeu<3000&&ag%4000<1000)pergunta()}
+ if(ag-ultGrava>30000)grava()},1000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')grava()});
-addEventListener('pagehide',grava);
+addEventListener('pagehide',()=>{fechaEsp(0);grava()});
 
 /* ---------- conta de cada dia ---------- */
 const memoSim=new Map();
@@ -2935,11 +2976,11 @@ function migra(){if(conferiu&&!Object.values(H()).some(r=>r&&r.m==='GR'))return;
   poe(r,b||'OE')}
  conferiu=true;if(!n&&h._mig&&h._mig.v>=7)return;h._mig={v:7,t:Date.now()};if(n){const D=DI();for(const d in D)if(D[d])D[d].f=''}
  window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}
-function indice(){migra();const I={hist:{},rec:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
+function indice(){migra();const I={hist:{},rec:{},pres:{},sims:{},er:{},respT:{},cr:[],ini:''};const pr=d=>{if(d&&(!I.ini||d<I.ini))I.ini=d};
  for(const h of S.hist||[]){if(!h||!h[0])continue;const d=dstr(h[0]);(I.hist[d]=I.hist[d]||[]).push(h);pr(d)}
- const h=H();for(const k in h){if(k[0]==='_')continue;const r=h[k];if(!r||typeof r!=='object'||!r.d||!CK[r.c])continue;(I.rec[r.d]=I.rec[r.d]||[]).push(r);pr(r.d);if(!r.x&&r.o==='crono'&&r.i&&r.f)I.cr.push([r.i,r.f])}
+ const h=H();for(const k in h){if(k[0]==='_')continue;const r=h[k];if(r&&r.c==='pres'&&r.d&&r.h5){(I.pres[r.d]=I.pres[r.d]||[]).push(r);pr(r.d);continue}if(!r||typeof r!=='object'||!r.d||!CK[r.c])continue;(I.rec[r.d]=I.rec[r.d]||[]).push(r);pr(r.d);if(!r.x&&r.o==='crono'&&r.i&&r.f)I.cr.push([r.i,r.f])}
  for(const s of[].concat(S.sims||[],S.etests||[])){if(s&&s.d){const d=dstr(s.d);(I.sims[d]=I.sims[d]||[]).push(s);pr(d)}}
- for(const k in S.er||{}){const r=S.er[k];if(r&&r.t){const d=dstr(r.t);(I.er[d]=I.er[d]||[]).push(r.t);pr(d)}}
+ for(const k in S.er||{}){const r=S.er[k];if(r&&r.t&&!r.v){const d=dstr(r.t);(I.er[d]=I.er[d]||[]).push(r.t);pr(d)}}
  /* respostas antigas do CACD, gravadas antes de guardar a matéria: acha a matéria pelo mesmo instante da resposta */
  if(typeof Q!=='undefined')for(const q of Q){const r=S.resp&&S.resp[q.id];if(r&&r.t)I.respT[r.t]=q.materia}
  const c=crono();if(c&&!c.pz)I.cr.push([c.i,Date.now()]);
@@ -2966,19 +3007,23 @@ function calcDia(d,I){const L={},B={},M={},R={},HR=novaH(d);let temR=false;for(c
  const fins=[];
  for(const s of I.sims[d]||[]){fins.push(s.d);if(!(s.dur>0)||dentro(s.d))continue;const du=Math.min(s.dur,6*3600);L.sim+=du;B.sim+=du;R.sim+=du;HR.poe(s.d-du*1000,s.d,du);
   const o=matSim(s),tt=Object.values(o).reduce((a,b)=>a+b,0);if(tt)for(const m in o)addM(m,du*o[m]/tt);else addM('',du)}
- /* questões: o tempo entre uma resposta e a seguinte (pausa de mais de 6 min conta 2 min), na matéria da questão respondida;
+ /* respostas antigas, de antes da medida na tela (24/12/2026): o tempo entre uma resposta e a seguinte (pausa de mais de 6 min conta 2 min), na matéria da questão respondida;
     as respostas lançadas de uma vez na entrega de um simulado ficam de fora, porque o simulado já conta */
  const ev=[];
- for(const x of I.hist[d]||[]){const t=x[0];if(dentro(t)||fins.some(f=>t<=f&&t>=f-15000))continue;ev.push([t,MN[x[2]]?x[2]:codDe(I.respT[t])])}
+ for(const x of I.hist[d]||[]){const t=x[0];if(x[3]||dentro(t)||fins.some(f=>t<=f&&t>=f-15000))continue;ev.push([t,MN[x[2]]?x[2]:codDe(I.respT[t])])}
  for(const t of I.er[d]||[])if(!dentro(t)&&!fins.some(f=>t<=f&&t>=f-15000))ev.push([t,'']);
  ev.sort((a,b)=>a[0]-b[0]);let p=0;for(const[t,m]of ev){const s=p&&t-p<=6*60000?(t-p)/1000:120;L.quest+=s;addM(m,s);HR.poe(t-s*1000,t,s);p=t}
- const o=resumo(L,B,M,temR?R:null);o.H=HR.fim();return o}
+ const HH=HR.fim();
+ /* escrita no tablet: em cada 5 minutos vale o maior entre o que o computador mediu e o que foi escrito, para nada contar em dobro */
+ for(const r of I.pres[d]||[])for(const k in r.h5){const ex=Math.min(300,+r.h5[k]||0)-HH.h[k];if(ex<1)continue;let q=null,qd=13;for(const x of I.rec[d]||[])if(!x.x&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<qd){qd=w;q=x}}
+  const c=q?(q.c==='aula'?'rev':q.c):'quest';HH.h[k]+=ex;L[c]+=ex;addM(r.m||(q&&q.m)||'MA',ex)}
+ const o=resumo(L,B,M,temR?R:null);o.H=HH;return o}
 /* totR = bruto refinado (sem o tempo parado); só existe nos dias a partir de 23/12/2026, quando começou a ser medido */
 function resumo(L,B,M,R){let totR=R?0:null,tot=0,totB=0,at=0,pa=0;for(const c of CAT){B[c.k]=Math.max(B[c.k],L[c.k]);if(R){R[c.k]=Math.min(B[c.k],Math.max(+R[c.k]||0,L[c.k]));totR+=R[c.k]}tot+=L[c.k];totB+=B[c.k];if(c.at)at+=L[c.k];else pa+=L[c.k]}return{L,B,M,R:R||null,tot,totB,totR,at,pa}}
 const refi=(o,t)=>o.totR!=null&&o.totB>=60?` <small class="hr-ref">${t||''}${hk(o.totR)}</small>`:'';
 /* diário: cada dia fica anotado (líquido, bruto e matérias) e não muda mais, a não ser que chegue coisa nova daquele dia */
 const comp=o=>{const r={};for(const k in o){const v=Math.round(o[k]);if(v>0)r[k]=v}return r};
-function fp(d,I){const r=I.rec[d]||[];let mx=0;for(const x of r)if((x.t||0)>mx)mx=x.t;return[(I.hist[d]||[]).length,(I.er[d]||[]).length,(I.sims[d]||[]).length,r.length,mx].join('.')}
+function fp(d,I){const r=I.rec[d]||[];let mx=0;for(const x of r)if((x.t||0)>mx)mx=x.t;return[(I.hist[d]||[]).length,(I.er[d]||[]).length,(I.sims[d]||[]).length,r.length,mx].join('.')+(I.pres[d]?'p'+Math.max(...I.pres[d].map(x=>x.t||0)):'')}
 const guardaH=(sn,H)=>{if(!H.certo)return;delete sn.h;delete sn.h2;sn.h5=comp(H.h);if(H.ap)sn.ha=1;if(H.sem)sn.hs=H.sem};
 function dia(d,I){const D=DI(),f=fp(d,I),sn=D[d];
  if(sn&&sn.f===f&&d!==hoje()){const L={},B={};for(const c of CAT){L[c.k]=+(sn.l&&sn.l[c.k])||0;B[c.k]=+(sn.b&&sn.b[c.k])||0}const o=resumo(L,B,Object.assign({},sn.m||{}),sn.r?Object.assign({},sn.r):null);
@@ -2998,9 +3043,9 @@ function barraMeta(o,m){const esc_=Math.max(m,o.tot)||1,falta=Math.max(0,m-o.tot
 function leg14M(d14,T){const t={};for(const d of d14)for(const c in T[d].M)t[c]=(t[c]||0)+T[d].M[c];
  const L=[...MATS.map(([c,n])=>[c,n]),['','Sem matéria']].filter(([c])=>(t[c]||0)>=30).sort((a,b)=>t[b[0]]-t[a[0]]);
  return L.length?`<ul class="hr-leg hr-leg14 hr-leg14m">${L.map(([c,n])=>`<li><i style="background:${MC[c]}"></i><span>${n}</span><b>${hm(t[c])}</b></li>`).join('')}</ul>`:''}
-function legenda(o){const grupo=(at,t)=>{const L=CAT.filter(c=>c.at===at&&(o.L[c.k]>=30||o.B[c.k]>=60));if(!L.length)return'';
+function legenda(o,nq){const grupo=(at,t)=>{const L=CAT.filter(c=>c.at===at&&(o.L[c.k]>=30||o.B[c.k]>=60));if(!L.length)return'';
   return`<li class="hr-lg-h">${t}</li>`+L.map(c=>{const l=o.L[c.k],b=o.B[c.k];
-  return`<li><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(l)}</b><em>${b-l>=60?'bruto '+hk(b):''}</em></li>`}).join('')};
+  return`<li><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(l)}</b><em>${[c.k==='quest'&&nq?`${nq} ${nq===1?'respondida':'respondidas'}${l>=30?', '+rel(l/nq)+' cada':''}`:'',b-l>=60?'bruto '+hk(b):''].filter(Boolean).join(' · ')}</em></li>`}).join('')};
  const h=grupo(0,'Passivas')+grupo(1,'Ativas');return h?`<ul class="hr-leg">${h}</ul>`:''}
 function mini(o){return`<div class="hr-mini"><div><small>Bruto${o.totR!=null&&o.totB>=60?' <span class="hr-ref-t">refinado</span>':''}</small><b>${hk(o.totB)}${refi(o)}</b><small>${o.totB>=60?'aproveitou '+pc(o.tot,o.totB):''}</small></div>
  <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':''}</small></div>
@@ -3184,10 +3229,10 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
  const tdias=(I.ini?diasDesde(I.ini):[hj]).reverse(),vis=tdias.slice(0,nDiario);
  const av=aviso;aviso='';const T0=c?tempos(c):null;
  app.innerHTML=`<h1>Horas de estudo</h1>
- <div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>
+ ${cartaoDuv()}<div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>
    <span class="hr-meta">Meta por dia <button type="button" class="b hr-mm" onclick="__hrMeta(-.5)" aria-label="Diminuir a meta">−</button><b>${fh(meta())}</b><button type="button" class="b hr-mm" onclick="__hrMeta(.5)" aria-label="Aumentar a meta">+</button></span></div>
   <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
-  <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)}`}</p>${mini(o)}${legenda(o)}</div>
+  <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)}`}</p>${mini(o)}${legenda(o,(I.hist[hj]||[]).length+Object.values(S.er||{}).filter(r=>r&&r.t&&dstr(r.t)===hj).length)}</div>
  <div class="card hr-crono${c?' on':''}" id="hrCrono">${c?`<span class="hr-lab">⏱️ Cronômetro ${c.pz?'pausado':'ligado'} · ${E(CR[c.c].n)}${c.m&&MN[c.m]?' · '+E(MN[c.m]):''}</span>
    <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Bruto <b class="hr-crono-b">${rel(T0.bru)}</b> · começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}</p>
    <div class="bar" style="margin:0"><button type="button" class="b" onclick="__hrPausa()">${c.pz?'▶ Continuar':'⏸ Pausar'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar e lançar</button><button type="button" class="b" onclick="if(confirm('Descartar o tempo deste cronômetro?'))__hrPara(1)">Descartar</button></div>`
@@ -3292,6 +3337,7 @@ const st=document.createElement('style');st.textContent=`
 .hh-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.hh-li{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.hh-ar{fill:var(--acc);opacity:.12}
 .hh-x{grid-column:2;position:relative;height:16px;margin-top:5px;font-size:11px;color:var(--mut)}.hh-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .hh-d{margin:10px 0 0;font-size:14.5px;font-weight:600}.hh-o{margin:2px 0 0;font-size:13px}.hh-t{display:flex;margin-top:22px}
+.hr-duv{margin-bottom:14px}#hrDuv{position:fixed;z-index:210;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);margin:0 auto;max-width:380px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:4px}#hrDuv span{color:var(--mut);font-size:14px}#hrDuv div{display:flex;gap:8px;margin-top:10px}#hrDuv .b{flex:1;min-height:46px}
 .chips.ha-per{margin-top:14px}.chips.ha-per{gap:6px}.ha-per .chip{padding-left:9px;padding-right:9px}.ha-bt{display:inline-flex;align-items:center;gap:8px}.ha-bt i{width:18px;border-top:2.5px dashed currentColor}.ha-mt{fill:none;stroke:var(--ink);opacity:.6;stroke-width:2;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
 .hr-plano{margin-top:14px}.hr-pl-m{margin-top:14px}
 .hr-pl-f{list-style:none;margin:0 0 16px;padding:0;font-size:14px}.hr-pl-f li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;color:var(--mut)}.hr-pl-f li.on{background:var(--acc2);color:var(--ink)}
@@ -3380,6 +3426,77 @@ window.EXTRA=Object.assign(window.EXTRA||{},{horas:pagina});
 if(typeof DESC!=='undefined')DESC.horas='Horas líquidas e brutas por dia, estudo ativo e passivo, por matéria, com cronômetro, meta e diário.';
 })();
 }catch(e){__falha('horas',e)}
+
+try{
+/* Rascunho: folha para escrever com a caneta do tablet (ou com o dedo ou o mouse). As folhas ficam só neste aparelho.
+   O tempo escrevendo é anotado em S.horas como presença (c:'pres'), de 5 em 5 minutos, e o horas.js usa isso como prova de estudo */
+(function(){
+const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const DEV=ls.get('itinerario_dev')||(()=>{const d=Math.random().toString(36).slice(2);ls.set('itinerario_dev',d);return d})();
+const CORES=['#1b1f24','#1557c0','#c0392b','#14804a'],W=1000,PENSA=90000; /* parou de escrever há até 90 s: ainda está pensando na conta */
+let P=[[]],pg=Math.max(0,+ls.get('itinerario_rsc_pg')||0),cor=CORES[0],borr=false,temCaneta=ls.get('itinerario_rsc_pen')==='1',tr=null,pid=null,cv=null,cx=null,esc=1,dpr=1,ult=0,acum={},rel=null,trava=null,suja=false,pronta=false,lixo=[];
+/* folhas guardadas no aparelho */
+const banco=()=>new Promise((ok,no)=>{const r=indexedDB.open('itin-rascunho',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const le=async()=>{try{const d=await banco();return await new Promise(ok=>{const q=d.transaction('f').objectStore('f').get('p');q.onsuccess=()=>{ok(q.result||null);d.close()};q.onerror=()=>{ok(null);d.close()}})}catch(e){return null}};
+const guarda=async()=>{if(!suja||!pronta)return;suja=false;try{const d=await banco(),t=d.transaction('f','readwrite');t.objectStore('f').put(P,'p');t.oncomplete=()=>d.close()}catch(e){}};
+const larg=(t,p)=>t.b?26:2.2*(t.k?.55+p*1.1:1);
+function traco(t,de){const p=t.p;if(!p.length)return;cx.save();cx.lineCap=cx.lineJoin='round';cx.globalCompositeOperation=t.b?'destination-out':'source-over';cx.strokeStyle=cx.fillStyle=t.c;
+ if(p.length===1){cx.beginPath();cx.arc(p[0][0]*esc,p[0][1]*esc,larg(t,p[0][2])*dpr/2,0,7);cx.fill()}
+ for(let i=Math.max(1,de||1);i<p.length;i++){const a=p[i-1],b=p[i],z=p[i-2]||a;cx.lineWidth=Math.max(.6,larg(t,(a[2]+b[2])/2)*dpr);cx.beginPath();cx.moveTo((z[0]+a[0])/2*esc,(z[1]+a[1])/2*esc);cx.quadraticCurveTo(a[0]*esc,a[1]*esc,(a[0]+b[0])/2*esc,(a[1]+b[1])/2*esc);if(i===p.length-1&&t.f)cx.lineTo(b[0]*esc,b[1]*esc);cx.stroke()}
+ cx.restore()}
+function redesenha(){if(!cx)return;cx.clearRect(0,0,cv.width,cv.height);for(const t of P[pg]||[])traco(t)}
+function mede(){if(!cv)return;const q=cv.parentNode.getBoundingClientRect();dpr=Math.min(2.5,devicePixelRatio||1);cv.width=Math.round(q.width*dpr);cv.height=Math.round(q.height*dpr);esc=cv.width/W;redesenha()}
+const ponto=e=>{const q=cv.getBoundingClientRect();return[Math.round((e.clientX-q.left)*dpr/esc*10)/10,Math.round((e.clientY-q.top)*dpr/esc*10)/10,Math.round((e.pressure||.5)*100)/100]};
+
+/* ---------- presença ---------- */
+const cinco=t=>{const x=new Date(t);return x.getHours()*12+Math.floor(x.getMinutes()/5)};
+const chave=()=>'pr_'+hoje()+'_'+DEV;
+function anota(){let n=0;for(const k in acum)n+=acum[k];if(n<1)return;const h=S.horas=S.horas||{},k=chave(),r=h[k]||(h[k]={c:'pres',d:hoje(),h5:{}});for(const j in acum)r.h5[j]=Math.min(300,Math.round((+r.h5[j]||0)+acum[j]));acum={};r.m=ls.get('itinerario_rsc_m');r.t=Date.now();window.__ghLento=true;try{save()}finally{window.__ghLento=false}}
+const minutos=()=>{const r=(S.horas||{})[chave()];let s=0;if(r)for(const k in r.h5)s+=+r.h5[k]||0;for(const k in acum)s+=acum[k];return Math.floor(s/60)};
+function relogio(){let u=Date.now(),g=u;clearInterval(rel);rel=setInterval(()=>{const ag=Date.now(),dt=Math.min(5000,ag-u)/1000;u=ag;if(!document.getElementById('rsc')){sai();return}
+  const on=!document.hidden&&ult&&ag-ult<PENSA;if(on){const k=cinco(ag);acum[k]=(acum[k]||0)+dt}
+  const e=document.getElementById('rscT');if(e){const m=minutos(),t=(on?'● ':'')+(m>=60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m+' min');if(e.textContent!==t)e.textContent=t;e.classList.toggle('on',!!on)}
+  if(ag-g>30000){g=ag;anota();guarda()}},1000)}
+function sai(){clearInterval(rel);rel=null;anota();guarda();if(trava){try{trava.release()}catch(e){}trava=null}cv=cx=null;tr=null}
+const acorda=async()=>{try{if(!trava&&navigator.wakeLock&&!document.hidden){trava=await navigator.wakeLock.request('screen');trava.onrelease=()=>{trava=null}}}catch(e){}};
+
+/* ---------- caneta ---------- */
+function liga(){cv.addEventListener('pointerdown',e=>{if(e.pointerType==='pen'&&!temCaneta){temCaneta=true;ls.set('itinerario_rsc_pen','1')}
+   if(pid!=null||(e.pointerType==='touch'&&temCaneta)||(e.pointerType==='mouse'&&e.button))return;e.preventDefault();pid=e.pointerId;try{cv.setPointerCapture(pid)}catch(x){}
+   tr={c:cor,b:borr||(e.buttons&32)||(e.pointerType==='pen'&&(e.buttons&2))?1:0,k:e.pointerType==='pen'?1:0,p:[ponto(e)]};P[pg].push(tr);lixo=[];ult=Date.now();traco(tr);acorda()});
+ cv.addEventListener('pointermove',e=>{if(e.pointerId!==pid||!tr)return;const L=e.getCoalescedEvents?e.getCoalescedEvents():[],n=tr.p.length;for(const x of L.length?L:[e]){const q=ponto(x),a=tr.p[tr.p.length-1];if(Math.hypot(q[0]-a[0],q[1]-a[1])>=.8)tr.p.push(q)}if(tr.p.length>n)traco(tr,n);ult=Date.now()});
+ const fim=e=>{if(e.pointerId!==pid)return;pid=null;if(tr){tr.f=1;if(tr.p.length>1)traco(tr,tr.p.length-1);if(e.type==='pointercancel'&&tr.p.length<4)P[pg].pop(),redesenha()}tr=null;suja=true;ult=Date.now();barra()};
+ cv.addEventListener('pointerup',fim);cv.addEventListener('pointercancel',fim);
+ for(const n of['touchstart','touchmove','contextmenu'])cv.addEventListener(n,e=>e.preventDefault(),{passive:false})}
+function barra(){const b=document.getElementById('rscB');if(!b)return;const q=(k,v)=>{const e=b.querySelector(`[data-a="${k}"]`);if(e)v(e)};
+ b.querySelectorAll('[data-c]').forEach(e=>e.setAttribute('aria-pressed',!borr&&e.dataset.c===cor));q('borr',e=>e.setAttribute('aria-pressed',borr));q('volta',e=>{e.disabled=!P[pg].length});q('refaz',e=>{e.disabled=!lixo.length});q('ant',e=>{e.disabled=!pg});q('n',e=>{e.textContent=(pg+1)+' / '+P.length});q('prox',e=>{e.textContent=pg<P.length-1?'›':'+';e.setAttribute('aria-label',pg<P.length-1?'Próxima folha':'Folha nova')})}
+window.__rscA=(a,v)=>{const F=P[pg];if(a==='cor'){cor=v;borr=false}else if(a==='borr')borr=!borr;
+ else if(a==='volta'){const t=F.pop();if(t)lixo.push(t);suja=true;redesenha()}else if(a==='refaz'){const t=lixo.pop();if(t)F.push(t);suja=true;redesenha()}
+ else if(a==='limpa'){if(F.length&&confirm('Apagar tudo desta folha?')){P[pg]=[];lixo=[];if(P.length>1){P.splice(pg,1);pg=Math.min(pg,P.length-1)}suja=true;redesenha()}}
+ else if(a==='pg'){if(v>0&&pg===P.length-1){if(!F.length)return;P.push([])}pg=Math.max(0,Math.min(P.length-1,pg+v));lixo=[];ls.set('itinerario_rsc_pg',String(pg));suja=true;redesenha()}
+ else if(a==='mat')ls.set('itinerario_rsc_m',v);barra();ult=ult&&Date.now()};
+window.__rscSai=()=>{sai();const e=document.getElementById('rsc');if(e)e.remove();if(history.length&&page==='rascunho')go('inicio')};
+function pagina(){if(document.getElementById('rsc'))return; /* a sincronização redesenha a página: a folha aberta não pode sumir no meio da escrita */
+ const m=ls.get('itinerario_rsc_m'),MT=[['','Matéria automática'],['MA','Matemática'],['RL','Raciocínio Lógico'],['EC','Economia'],['LP','Língua Portuguesa'],['RD','Redação'],['HB','História do Brasil'],['HM','História Mundial'],['GE','Geografia'],['PI','Política Internacional'],['DI','Direito'],['LG','Legislação'],['LI','Língua Inglesa'],['LF','Língua Francesa'],['LE','Língua Espanhola'],['IN','Informática']];
+ app.innerHTML=`<div id="rsc"><div id="rscB"><button type="button" onclick="__rscSai()" aria-label="Sair">‹ Sair</button><span id="rscT" aria-label="Tempo de hoje"></span>
+ <span class="rsc-g">${CORES.map((c,i)=>`<button type="button" class="rsc-c" data-c="${c}" style="--c:${c}" aria-label="Caneta ${['preta','azul','vermelha','verde'][i]}" onclick="__rscA('cor','${c}')"></button>`).join('')}<button type="button" data-a="borr" onclick="__rscA('borr')">Borracha</button></span>
+ <span class="rsc-g"><button type="button" data-a="volta" aria-label="Desfazer" onclick="__rscA('volta')">↶</button><button type="button" data-a="refaz" aria-label="Refazer" onclick="__rscA('refaz')">↷</button><button type="button" aria-label="Apagar a folha" onclick="__rscA('limpa')">🗑</button></span>
+ <span class="rsc-g"><button type="button" data-a="ant" aria-label="Folha anterior" onclick="__rscA('pg',-1)">‹</button><b data-a="n"></b><button type="button" data-a="prox" onclick="__rscA('pg',1)">›</button></span>
+ <select aria-label="Matéria" onchange="__rscA('mat',this.value)">${MT.map(([k,n])=>`<option value="${k}"${k===m?' selected':''}>${n}</option>`).join('')}</select></div><div id="rscF"><canvas aria-label="Folha de rascunho"></canvas></div></div>`;
+ cv=document.querySelector('#rscF canvas');cx=cv.getContext('2d',{desynchronized:true});ult=0;liga();mede();barra();relogio();acorda();
+ if(!pronta)le().then(L=>{const novo=P[0]&&P[0].length?P[0]:null;if(Array.isArray(L)&&L.length)P=novo?[...L,novo]:L;pronta=true;pg=novo?P.length-1:Math.min(pg,P.length-1);redesenha();barra()})}
+addEventListener('resize',()=>mede());
+document.addEventListener('visibilitychange',()=>{if(!cv)return;if(document.hidden){anota();guarda()}else acorda()});addEventListener('pagehide',()=>{if(cv){anota();guarda()}});
+const css=document.createElement('style');css.textContent=`#rsc{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;background:#fff;color:#1b1f24;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+#rscB{display:flex;align-items:center;gap:6px 14px;flex-wrap:wrap;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;background:#eef1f1;border-bottom:1px solid #cdd5d6}.rsc-g{display:flex;align-items:center;gap:4px}
+#rscB button{min-width:44px;min-height:44px;padding:0 12px;border:1px solid #c3cccd;border-radius:12px;background:#fff;color:#1b1f24;font:600 16px/1 var(--ui);cursor:pointer}#rscB button:disabled{opacity:.35}#rscB button[aria-pressed=true]{border-color:#0f5f73;box-shadow:inset 0 0 0 2px #0f5f73}
+#rscB .rsc-c{padding:0}#rscB .rsc-c::before{content:'';display:block;width:22px;height:22px;margin:auto;border-radius:50%;background:var(--c)}#rscB b{min-width:44px;text-align:center;font:600 15px/1 var(--ui)}
+#rscB select{min-height:44px;max-width:210px;padding:0 10px;border:1px solid #c3cccd;border-radius:12px;background:#fff;color:#1b1f24;font:500 15px/1 var(--ui)}#rscT{font:650 15px/1 var(--ui);color:#5b6769;min-width:64px}#rscT.on{color:#14804a}
+#rscF{flex:1;min-height:0;position:relative;background:#fff linear-gradient(#e8eef0 1px,transparent 1px) 0 0/100% 34px}#rscF canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}#rscF canvas:focus-visible{outline:none}`;document.head.appendChild(css);
+window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:pagina});
+if(typeof DESC!=='undefined')DESC.rascunho='Folha para escrever com a caneta do tablet.';
+})();
+}catch(e){__falha('rascunho',e)}
 
 try{
 /* Tema (sistema, claro ou escuro) e layout para celular */
@@ -3484,7 +3601,7 @@ const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><pa
  deslizar:'<rect x="6.5" y="4" width="11" height="15" rx="2.5"/><path d="M3 9l-1 2 1 2M21 9l1 2-1 2"/>',aulas:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.3 9.4v5.2l4.5-2.6z"/>',
  simulado:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.8h5M12 2.8V6M18.3 6.9l1.5-1.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',outro:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/>'};
-const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'São Luís',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão'};
+const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'São Luís',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Rascunho'};
 /* uma aba para cada coisa: painel, questões, deslizar, simulados e aulas (o banco do Instituto fica no menu e no modo deslizar) */
 const PREF=['inicio','questoes','deslizar','simulado','aulas'];
 const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');
