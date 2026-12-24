@@ -274,16 +274,16 @@ function cartaoRep(){const L=repL().filter(([,r])=>+r.s>=30).sort((a,b)=>b[1].d.
    :'<p class="sub" style="margin:0">Nada lançado ainda.</p>'}</div>`}
 const optMat=sel=>`<option value="">Sem matéria</option>${MATS.map(([c,n])=>`<option value="${c}"${c===sel?' selected':''}>${n}</option>`).join('')}`;
 
-/* ---------- hora por hora: um dia, os últimos 14 dias lado a lado e a média ---------- */
+/* ---------- hora por hora: um dia e a média ---------- */
 let hdDia='',hdN=[7,14,30].includes(+ls.get('itinerario_hr_hn'))?+ls.get('itinerario_hr_hn'):14;
 const hrPinta=()=>{const e=document.getElementById('hrHora');if(e)e.outerHTML=cartaoHora(indice())};
 window.__hrHd=d=>{hdDia=d>=hoje()?'':d;hrPinta()};
 window.__hrHn=n=>{hdN=n;ls.set('itinerario_hr_hn',String(n));hrPinta()};
 const faixaH=k=>`${k}h às ${(k+1)%24}h`,mi=s=>{const m=Math.round(s/60);return m>=60?hk(s):m+' min'};
 window.__hrHv=(b,t)=>{const g=b.closest('.hh-g'),p=g&&g.nextElementSibling;if(p)p.textContent=t;if(g)g.querySelectorAll('.hh-c').forEach(x=>x.classList.toggle('on',x===b))};
-function graficoH(h,a,b,rot,fixo){const mx=Math.max(...h),topo=fixo?3600:Math.max(600,Math.ceil(mx/600)*600),tk=fixo?[1800,3600]:[topo/2,topo],n=b-a+1;
+function graficoH(h,a,b,rot,fixo){const mx=Math.max(...h),topo=fixo?3600:Math.max(600,Math.ceil(mx/600)*600),tk=fixo?[1800,3600]:[topo/2,topo],n=b-a+1,pts=h.slice(a,b+1).map((v,i)=>`${i*10+5} ${(100-Math.min(100,v/topo*100)).toFixed(1)}`);
  return`<div class="hh-g" role="group" aria-label="${E(rot)}"><div class="hh-y" aria-hidden="true">${tk.map(v=>`<span style="bottom:${v/topo*100}%">${Math.round(v/60)}${v===topo?" min":""}</span>`).join('')}</div>
-  <div class="hh-p">${tk.map(v=>`<i class="hr-gl" style="bottom:${v/topo*100}%"></i>`).join('')}<div class="hh-cs" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${h.slice(a,b+1).map((v,i)=>{const t=`${faixaH(a+i)}: ${v>=30?mi(v):'nada'}`;return`<button type="button" class="hh-c" aria-label="${t}" onclick="__hrHv(this,'${t}')" onmouseenter="__hrHv(this,'${t}')" onfocus="__hrHv(this,'${t}')"><i style="height:${Math.min(100,v/topo*100).toFixed(1)}%"></i></button>`}).join('')}</div></div>
+  <div class="hh-p">${tk.map(v=>`<i class="hr-gl" style="bottom:${v/topo*100}%"></i>`).join('')}<svg class="hh-s" viewBox="0 0 ${n*10} 100" preserveAspectRatio="none" aria-hidden="true"><path class="hh-ar" d="M5 100L${pts.join('L')}L${n*10-5} 100Z"/><path class="hh-li" d="M${pts.join('L')}"/></svg><div class="hh-cs" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${h.slice(a,b+1).map((v,i)=>{const t=`${faixaH(a+i)}: ${v>=30?mi(v):'nada'}`;return`<button type="button" class="hh-c" aria-label="${t}" onclick="__hrHv(this,'${t}')" onmouseenter="__hrHv(this,'${t}')" onfocus="__hrHv(this,'${t}')"><i style="bottom:${Math.min(100,v/topo*100).toFixed(1)}%"></i></button>`}).join('')}</div></div>
   <div class="hh-x" aria-hidden="true" style="grid-template-columns:repeat(${n},minmax(0,1fr))">${h.slice(a,b+1).map((_,i)=>`<span>${(a+i)%3===0?(a+i)+'h':''}</span>`).join('')}</div></div>`}
 function cartaoHora(I){const D30=ultDias(30),T={};for(const d of D30)T[d]=dia(d,I);const ds=hdDia||hoje();if(!T[ds])T[ds]=dia(ds,I);
  let a=6,b=22;for(const d in T)T[d].H.h.forEach((v,k)=>{if(v>=60){a=Math.min(a,k);b=Math.max(b,k)}});
@@ -293,8 +293,6 @@ function cartaoHora(I){const D30=ultDias(30),T={};for(const d of D30)T[d]=dia(d,
  return`<div class="card hh" id="hrHora"><div class="hr-topo"><b>Hora por hora</b><div class="hh-nav"><button type="button" class="b" aria-label="Dia anterior" onclick="__hrHd('${mais(ds,-1)}')">‹</button><span>${rotDia(ds)}</span><button type="button" class="b" aria-label="Dia seguinte"${ds===hoje()?' disabled':''} onclick="__hrHd('${mais(ds,1)}')">›</button></div></div>
   ${graficoH(H.h,a,b,'Minutos líquidos em cada hora, '+rotDia(ds),true)}
   <p class="hh-d" aria-live="polite">${som>=60?`${hm(som)} · mais das ${faixaH(pico(H.h))} (${mi(Math.max(...H.h))})`:'Nada com horário neste dia'}</p>${obs?`<p class="sub hh-o">${obs}</p>`:''}
-  <b class="hh-t">Últimos 14 dias</b><div class="hh-m">${D30.slice(-14).reverse().map(d=>`<button type="button" class="hh-l${d===ds?' on':''}" aria-pressed="${d===ds}" aria-label="${E(rotDia(d))}: ${hm(T[d].H.h.reduce((x,y)=>x+y,0))}" onclick="__hrHd('${d}')"><span>${E(rotDia(d))}</span><em style="grid-template-columns:repeat(${b-a+1},minmax(0,1fr))">${T[d].H.h.slice(a,b+1).map(v=>`<i>${v>=60?`<u style="opacity:${(.25+.75*Math.min(1,v/3600)).toFixed(2)}"></u>`:''}</i>`).join('')}</em></button>`).join('')}
-   <div class="hh-l hh-lx" aria-hidden="true"><span></span><em style="grid-template-columns:repeat(${b-a+1},minmax(0,1fr))">${Array.from({length:b-a+1},(_,i)=>`<small>${(a+i)%3===0?(a+i)+'h':''}</small>`).join('')}</em></div></div>
   <div class="hr-topo hh-t"><b>Média por hora</b><div class="chips hr-per" role="group" aria-label="Período da média">${[7,14,30].map(n=>`<button type="button" class="chip${n===hdN?' on':''}" aria-pressed="${n===hdN}" onclick="__hrHn(${n})">${n} dias</button>`).join('')}</div></div>
   ${graficoH(med,a,b,'Média de minutos líquidos em cada hora',false)}
   <p class="hh-d" aria-live="polite">${com.length?`Pico das ${faixaH(pico(med))}: média de ${mi(Math.max(...med))}`:'Nada com horário nesse período'}</p>${com.length?`<p class="sub hh-o">média de ${com.length} dia${com.length>1?'s':''} com estudo</p>`:''}</div>`}
@@ -429,13 +427,11 @@ const st=document.createElement('style');st.textContent=`
 .hh-g{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:130px auto;column-gap:8px;margin-top:16px}
 .hh-y{position:relative;min-width:36px;white-space:nowrap;font-size:11.5px;color:var(--mut)}.hh-y span{position:absolute;right:0;transform:translateY(50%);line-height:1}
 .hh-p{position:relative;border-bottom:1px solid var(--mut)}.hh-cs{position:absolute;inset:0;display:grid}
-.hh-c{display:flex;align-items:flex-end;justify-content:center;border:0;background:none;padding:0;margin:0;min-width:0;cursor:pointer}.hh-c.on{background:var(--hov)}.hh-c:focus-visible{outline:2px solid var(--acc)}
-.hh-c i{display:block;width:min(22px,78%);background:var(--acc);border-radius:4px 4px 0 0}
+.hh-c{position:relative;border:0;background:none;padding:0;margin:0;min-width:0;cursor:pointer}.hh-c.on{background:linear-gradient(var(--mut),var(--mut)) center/1px 100% no-repeat}.hh-c:focus-visible{outline:2px solid var(--acc)}
+.hh-c i{display:none;position:absolute;left:50%;width:11px;height:11px;margin:0 0 -5.5px -5.5px;box-sizing:border-box;border-radius:50%;background:var(--acc);border:2px solid var(--card);pointer-events:none}.hh-c.on i{display:block}
+.hh-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.hh-li{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.hh-ar{fill:var(--acc);opacity:.12}
 .hh-x{grid-column:2;display:grid;margin-top:5px;font-size:11px;color:var(--mut)}.hh-x span{text-align:center;white-space:nowrap;min-width:0;display:flex;justify-content:center}
 .hh-d{margin:10px 0 0;font-size:14.5px;font-weight:600}.hh-o{margin:2px 0 0;font-size:13px}.hh-t{display:flex;margin-top:22px}
-.hh-m{margin-top:10px}.hh-l{display:grid;grid-template-columns:6.6em minmax(0,1fr);align-items:center;gap:8px;width:100%;min-height:26px;padding:2px 4px;border:0;border-radius:7px;background:none;color:var(--ink);font:inherit;font-size:12.5px;text-align:left;cursor:pointer}
-.hh-l.on{background:var(--acc2);font-weight:700}.hh-l>span{white-space:nowrap}.hh-l em{display:grid;gap:2px;font-style:normal}.hh-l em i{display:block;height:18px;border-radius:3px;background:var(--hov);overflow:hidden}.hh-l.on em i{background:var(--card)}.hh-l u{display:block;height:100%;background:var(--acc)}
-.hh-lx{cursor:default;min-height:16px}.hh-lx small{font-size:11px;color:var(--mut);display:flex;justify-content:center;white-space:nowrap;min-width:0}
 .hr-plano{margin-top:14px}.hr-pl-m{margin-top:14px}
 .hr-pl-f{list-style:none;margin:0 0 16px;padding:0;font-size:14px}.hr-pl-f li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;color:var(--mut)}.hr-pl-f li.on{background:var(--acc2);color:var(--ink)}
 .hr-pl-g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}.hr-pl-g b{white-space:nowrap}.hr-pl-g small{color:var(--mut);font-size:12.5px}
