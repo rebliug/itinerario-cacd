@@ -3195,24 +3195,25 @@ window.__hrAcM=()=>{acM=!acM;ls.set('itinerario_hr_acm',acM?'1':'0');acPinta()};
 const hz=v=>v<30?'0h':v>=36e5?n0(v/3600)+' h':hk(v);
 /* a meta até a prova segue as fases do plano (4 h, 5h30, 7 h por dia), ajustadas para fechar nas 6.000 h */
 function linhaPlano(ini,ano){const L=[0],x=dataDe(ini),f=new Date(ano,6,1,12);let t=0;while(x<f){const d=dstr(x);t+=ano===2029?PL.f.find(q=>d<=q[0])[2]:1;L.push(t);x.setDate(x.getDate()+1)}return L.map(v=>v/t*PL.tot*3600)}
-/* o dia dele vai das 8h (acorda) às 22h (dorme): a meta de hoje sobe por igual nesse período */
-const ACORDA=8,DORME=22,metaAte=(k,m)=>Math.max(0,Math.min(1,(k/12-ACORDA)/(DORME-ACORDA)))*m;
+/* o dia dele vai das 8h (acorda) às 22h (dorme). Nas pausas (banho e refeições) a meta de hoje fica parada; no resto do dia ela sobe */
+const ACORDA=8,DORME=22,PAUSAS=[[8,9,'🚿','banho e café'],[12,13,'🍽️','almoço'],[16,16.5,'🥪','lanche'],[19,20,'🍲','jantar']];
+const livreAte=h=>{h=Math.max(ACORDA,Math.min(DORME,h));return h-ACORDA-PAUSAS.reduce((s,[a,b])=>s+Math.max(0,Math.min(h,b)-a),0)},metaAte=(k,m)=>livreAte(k/12)/livreAte(DORME)*m,pausaEm=h=>(PAUSAS.find(p=>h>p[0]&&h<=p[1])||[])[3]||'';
 function dadosAcum(I){const hj=hoje(),m=meta()*3600,P=[],MT=[],X=[];let fim;
  if(acP==='hoje'){const H=dia(hj,I).H,ag=new Date(),kn=Math.ceil((ag.getHours()*60+ag.getMinutes())/5);let a=6,b=22;H.h.forEach((v,k)=>{if(v>=1){a=Math.min(a,Math.floor(k/12));b=Math.max(b,Math.floor(k/12))}});b=Math.max(b,Math.min(23,Math.floor(kn/12)));
-  const N=(b+1-a)*12;let v=0;P.push([0,0,a+'h',metaAte(a*12,m)]);for(let k=a*12;k<Math.min(kn,(b+1)*12);k++){v+=H.h[k];P.push([(k+1-a*12)/N,v,hx((k+1)*5)==='0h'?'24h':hx((k+1)*5),metaAte(k+1,m)])}
-  if(H.sem)P[P.length-1][1]+=H.sem;const xh=h=>(h-a)/(b+1-a);MT.push([xh(ACORDA),0],[xh(DORME),m]);if(b+1>DORME)MT.push([1,m]);for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)X.push([(h-a)/(b+1-a),h+'h']);fim=m;return{P,MT,X,fim}}
+  const N=(b+1-a)*12;let v=0;P.push([0,0,a+'h',metaAte(a*12,m)]);for(let k=a*12;k<Math.min(kn,(b+1)*12);k++){v+=H.h[k];P.push([(k+1-a*12)/N,v,hx((k+1)*5)==='0h'?'24h':hx((k+1)*5),metaAte(k+1,m),pausaEm((k+1)/12)])}
+  if(H.sem)P[P.length-1][1]+=H.sem;const xh=h=>(h-a)/(b+1-a);for(const h of[...new Set([ACORDA,...PAUSAS.flatMap(p=>[p[0],p[1]]),DORME])])MT.push([xh(h),metaAte(h*12,m)]);const PZ=PAUSAS.map(p=>[xh(p[0]),xh(p[1]),p[2],p[3]]);if(b+1>DORME)MT.push([1,m]);for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)X.push([(h-a)/(b+1-a),h+'h']);fim=m;return{P,MT,X,PZ,fim}}
  const pr=acP==='prova',ds=acP==='tudo'||pr?(I.ini?diasDesde(I.ini):[hj]):ultDias(+acP).filter(d=>d===hj||(I.ini&&d>=I.ini)),ln=pr?linhaPlano(ds[0],planoAno()):null,N=pr?ln.length-1:ds.length;let v=0;P.push([0,0,'Início',0]);
  ds.forEach((d,i)=>{const o=dia(d,I);if(pr){for(const c in o.M)if(NOPL.has(c))v+=o.M[c]}else v+=o.tot;P.push([(i+1)/N,v,rotDiaAno(d),pr?ln[i+1]:m*(i+1)])});
  if(pr){for(let i=0;i<=N;i+=30)MT.push([i/N,ln[i]]);if(N%30)MT.push([1,ln[N]]);const x=dataDe(ds[0]);for(let y=x.getFullYear()+1;y<=planoAno();y++){const q=Math.round((new Date(y,0,1,12)-x)/864e5)/N;if(q>.04&&q<.97)X.push([q,String(y)])}}
  else{MT.push([0,0],[1,m*N]);const e=Math.max(1,Math.ceil(N/6));for(let i=N-1;i>=0;i-=e)X.unshift([(i+1)/N,dataDe(ds[i]).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})])}
  return{P,MT,X,fim:pr?ln[N]:m*N}}
-const textoAcum=p=>{const d=p[1]-p[3];return`${p[2]}: ${hz(p[1])}${acM?` · meta até aqui ${hz(p[3])} (${Math.abs(d)<30?'em dia':hz(Math.abs(d))+(d>0?' à frente':' atrás')})`:''}`};
+const textoAcum=p=>{const d=p[1]-p[3];return`${p[2]}${p[4]?` (${p[4]})`:''}: ${hz(p[1])}${acM?` · meta até aqui ${hz(p[3])} (${Math.abs(d)<30?'em dia':hz(Math.abs(d))+(d>0?' à frente':' atrás')})`:''}`};
 function cartaoAcum(I){const D=dadosAcum(I),u=D.P[D.P.length-1],mx=Math.max(u[1],acM?D.fim:0,1800)/3600,topo=[.5,1,2,3,4,6,8,10,12,16,20,24,30,40,50,60,80,100,120,160,200,240,300,400,500,600,800,1000,1200,1600,2000,3000,4000,5000,6000,8000,10000].find(v=>v>=mx)||Math.ceil(mx),yh=v=>100-v/3600/topo*100,XY=L=>L.map(([x,v])=>[x*1000,yh(v)]);
  GA={P:D.P,topo,i:-1};const cv=D.P.length>1?curva(XY(D.P)):'',rt=v=>v<1?v*60+' min':v%1?fh(v):n0(v)+' h';
  return`<div class="card hh" id="hrAcum"><div class="hr-topo"><b>Horas acumuladas</b><button type="button" class="chip ha-bt${acM?' on':''}" aria-pressed="${acM}" onclick="__hrAcM()"><i></i>Linha da meta</button></div>
   <div class="chips hr-per ha-per" role="group" aria-label="Período">${[['hoje','Hoje'],['7','7 dias'],['30','30 dias'],['tudo','Tudo'],['prova','Prova']].map(([v,t])=>`<button type="button" class="chip${acP===v?' on':''}" aria-pressed="${acP===v}" onclick="__hrAcP('${v}')">${t}</button>`).join('')}</div>
   <div class="hh-g"><div class="hh-y" aria-hidden="true">${[topo/2,topo].map(v=>`<span style="bottom:${v/topo*100}%">${rt(v)}</span>`).join('')}</div>
-  <div class="hh-p" tabindex="0" role="img" aria-label="${E(textoAcum(u))}" onpointermove="__hrAc(event,this)" onpointerdown="__hrAc(event,this)" onkeydown="__hrAcK(event,this)">${[50,100].map(v=>`<i class="hr-gl" style="bottom:${v}%"></i>`).join('')}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${acM?`<path class="ha-mt" d="M${XY(D.MT).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(2)).join('L')}"/>`:''}<path class="hh-ar" d="${cv}L${u[0]*1000} 100L0 100Z"/><path class="hh-li" d="${cv}"/></svg><u class="hh-cu" hidden></u><b class="hh-pt" style="left:${u[0]*100}%;bottom:${u[1]/3600/topo*100}%"></b></div>
+  <div class="hh-p" tabindex="0" role="img" aria-label="${E(textoAcum(u))}" onpointermove="__hrAc(event,this)" onpointerdown="__hrAc(event,this)" onkeydown="__hrAcK(event,this)">${[50,100].map(v=>`<i class="hr-gl" style="bottom:${v}%"></i>`).join('')}${acM&&D.PZ?D.PZ.map(([a,b,ic])=>`<i class="ha-pz" aria-hidden="true" style="left:${(a*100).toFixed(2)}%;width:${((b-a)*100).toFixed(2)}%"><span>${ic}</span></i>`).join(''):''}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${acM?`<path class="ha-mt" d="M${XY(D.MT).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(2)).join('L')}"/>`:''}<path class="hh-ar" d="${cv}L${u[0]*1000} 100L0 100Z"/><path class="hh-li" d="${cv}"/></svg><u class="hh-cu" hidden></u><b class="hh-pt" style="left:${u[0]*100}%;bottom:${u[1]/3600/topo*100}%"></b></div>
   <div class="hh-x" aria-hidden="true">${D.X.map(([x,t])=>`<span style="left:${(x*100).toFixed(2)}%">${t}</span>`).join('')}</div></div>
   <p class="hh-d" aria-live="polite">${textoAcum(u)}</p></div>`}
 function marcaA(el,i){if(!GA)return;i=Math.max(0,Math.min(GA.P.length-1,i));if(GA.i===i)return;GA.i=i;const q=GA.P[i],c=el.querySelector('.hh-cu'),p=el.querySelector('.hh-pt');c.hidden=false;c.style.left=p.style.left=q[0]*100+'%';p.style.bottom=q[1]/3600/GA.topo*100+'%';const t=el.closest('.hh-g').nextElementSibling;if(t)t.textContent=textoAcum(q)}
@@ -3338,7 +3339,7 @@ const st=document.createElement('style');st.textContent=`
 .hh-x{grid-column:2;position:relative;height:16px;margin-top:5px;font-size:11px;color:var(--mut)}.hh-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .hh-d{margin:10px 0 0;font-size:14.5px;font-weight:600}.hh-o{margin:2px 0 0;font-size:13px}.hh-t{display:flex;margin-top:22px}
 .hr-duv{margin-bottom:14px}#hrDuv{position:fixed;z-index:210;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);margin:0 auto;max-width:380px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:4px}#hrDuv span{color:var(--mut);font-size:14px}#hrDuv div{display:flex;gap:8px;margin-top:10px}#hrDuv .b{flex:1;min-height:46px}
-.chips.ha-per{margin-top:14px}.chips.ha-per{gap:6px}.ha-per .chip{padding-left:9px;padding-right:9px}.ha-bt{display:inline-flex;align-items:center;gap:8px}.ha-bt i{width:18px;border-top:2.5px dashed currentColor}.ha-mt{fill:none;stroke:var(--ink);opacity:.6;stroke-width:2;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
+.ha-pz{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--mut) 13%,transparent);pointer-events:none}.ha-pz span{position:absolute;top:3px;left:50%;transform:translateX(-50%);font-style:normal;font-size:14px;line-height:1}.chips.ha-per{margin-top:14px}.chips.ha-per{gap:6px}.ha-per .chip{padding-left:9px;padding-right:9px}.ha-bt{display:inline-flex;align-items:center;gap:8px}.ha-bt i{width:18px;border-top:2.5px dashed currentColor}.ha-mt{fill:none;stroke:var(--ink);opacity:.6;stroke-width:2;stroke-dasharray:6 6;vector-effect:non-scaling-stroke}
 .hr-plano{margin-top:14px}.hr-pl-m{margin-top:14px}
 .hr-pl-f{list-style:none;margin:0 0 16px;padding:0;font-size:14px}.hr-pl-f li{display:flex;justify-content:space-between;gap:10px;padding:7px 10px;border-radius:9px;color:var(--mut)}.hr-pl-f li.on{background:var(--acc2);color:var(--ink)}
 .hr-pl-g{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;font-size:14px}.hr-pl-g b{white-space:nowrap}.hr-pl-g small{color:var(--mut);font-size:12.5px}
@@ -4052,6 +4053,245 @@ document.head.appendChild(css);
 }catch(e){__falha('pip',e)}
 
 try{
+/* Datas comemorativas: cada tema aparece só no próprio dia (relógio do aparelho) e some à meia-noite.
+   FIXAS: 'dia/mês|nome|o que cai na tela'. MOVEIS: datas que mudam de ano para ano.
+   Os enfeites não recebem clique e somem durante vídeo, simulado e rodada de questões. */
+(function(){
+const FIXAS=`1/1|Ano-Novo|🎆✨🥂
+4/1|Dia Mundial do Braille|⠃⠗⠁⠊
+6/1|Dia de Reis|👑⭐🎁
+7/1|Dia do Leitor|📖📚
+15/1|Dia do Compositor|🎼🎵
+16/1|Dia da Comida Picante|🌶️🔥
+20/1|Dia Mundial do Queijo|🧀
+25/1|Dia da Bossa Nova|🎸🌊🎵
+28/1|Dia do Lego|🟥🟦🟨🟩
+30/1|Dia Mundial do Croissant|🥐
+31/1|Dia da Zebra|🦓
+1/2|Dia do Tomate|🍅
+2/2|Dia da Marmota|🐹🌱
+3/2|Dia de Alimentar os Pássaros|🐦🌾
+5/2|Dia Mundial da Nutella|🍫🌰
+7/2|Dia do Fettuccine Alfredo|🍝
+9/2|Dia da Língua Grega|αβγδλπσω
+14/2|Dia de São Valentim|💘🌹
+15/2|Dia do Hipopótamo|🦛💧
+17/2|Dia Mundial do Gato|🐱🐾🧶
+19/2|Dia Mundial da Baleia|🐋💧
+20/2|Dia do Muffin|🧁
+21/2|Dia da Língua Materna|💬🗣️
+26/2|Dia do Pistache|🥜💚
+27/2|Dia do Urso Polar|🐻‍❄️❄️
+2/3|Dia do Gato Resgatado|🐈🧡
+3/3|Dia da Vida Selvagem|🦁🌿🦒
+5/3|Dia da Música Clássica|🎻🎼
+6/3|Dia do Biscoito Recheado|🍪🥛
+7/3|Dia do Paleontólogo|🦕🦖🦴
+8/3|Dia da Mulher|🌷💜
+9/3|Dia da Almôndega|🍝🍅
+10/3|Dia do Mario|🍄⭐
+11/3|Dia Mundial da Pipoca|🍿
+13/3|Dia da Torta de Coco|🥥🥧
+14/3|Dia do Pi|π314159
+16/3|Dia Mundial do Panda|🐼🎋
+20/3|Dia Mundial do Sapo|🐸🌿
+21/3|Dia do Pão Francês|🥖
+22/3|Dia Mundial da Água|💧🌊
+29/3|Dia Mundial do Piano|🎹🎵
+1/4|Dia da Mentira|🤥🃏
+2/4|Dia do Livro Infantil|📚🧸
+4/4|Dia dos Animais de Rua|🐶🐱🧡
+8/4|Dia da Astronomia|🔭🪐⭐
+11/4|Dia da Escola de Samba|🥁🪘🎭
+12/4|Dia do Voo Espacial|🚀⭐🌍
+14/4|Dia Mundial do Café|☕
+19/4|Dia dos Povos Indígenas|🌿🍃🦜
+20/4|Dia do Diplomata|🕊️🌐🤝
+21/4|Tiradentes|📜🕯️
+22/4|Dia da Terra|🌎🌱
+23/4|Dia Mundial do Livro|📚📖🌹
+24/4|Dia do Churrasco|🥩🔥
+25/4|Dia do Pinguim|🐧❄️
+28/4|Dia do Cão-Guia|🦮💛
+30/4|Dia do Jazz|🎷🎺🎵
+1/5|Dia do Trabalho|🛠️👷
+2/5|Dia Mundial do Atum|🐟🌊
+4/5|Dia de Star Wars|🌌⭐🚀
+5/5|Dia da Língua Portuguesa|ãçéõâàêí
+6/5|Dia do Acordeon|🪗🎵
+8/5|Dia das Aves Migratórias|🕊️🦆
+11/5|Dia do Reggae|💚💛❤️🎵
+13/5|Dia do Homus|🧆🫓
+17/5|Dia da Pastelaria|🥐🍰
+20/5|Dia Mundial das Abelhas|🐝🌼🍯
+21/5|Dia do Chá|🍵🫖
+23/5|Dia da Tartaruga|🐢🌿
+24/5|Dia do Milho|🌽
+26/5|Dia Mundial da Lontra|🦦💧
+28/5|Dia do Hambúrguer|🍔🍟
+30/5|Dia da Batata Frita|🍟
+31/5|Dia do Papagaio|🦜🌴
+1/6|Dia Mundial do Leite|🥛🐄
+5/6|Dia do Meio Ambiente|🌳🍃
+6/6|Dia da Língua Russa|ЖДЯФШЮИ
+8/6|Dia dos Oceanos|🐠🐙🌊
+12/6|Dia dos Namorados|💕🌹
+16/6|Dia da Tartaruga Marinha|🐢🌊
+18/6|Dia do Químico|🧪⚗️
+21/6|Dia da Girafa|🦒🌿
+24/6|São João|🌽🔥🎈
+30/6|Dia do Asteroide|☄️⭐
+1/7|Dia das Bibliotecas|📚
+4/7|Independência dos Estados Unidos|🎆🗽
+7/7|Dia Mundial do Chocolate|🍫
+8/7|Dia da Ciência|🔬🧬
+10/7|Dia da Pizza|🍕
+11/7|Dia Mundial do Cavalo|🐎
+12/7|Dia do Funk|🎤🔊
+13/7|Dia Mundial do Rock|🎸🤘⚡
+14/7|Dia do Tubarão|🦈🌊
+16/7|Dia Mundial da Cobra|🐍🌿
+17/7|Dia Mundial do Emoji|😀😎🤩🥳😂
+20/7|Dia da Lua|🌙🚀⭐
+21/7|Dia da Comida Não Saudável|🍩🍔🍟
+22/7|Dia da Manga|🥭
+24/7|Dia da Tequila|🌵🍋
+26/7|Dia dos Avós|👵👴💛
+28/7|Dia da Conservação da Natureza|🌳🦋
+29/7|Dia do Tigre|🐅🌿
+2/8|Dia do Livro de Colorir|🖍️🎨
+4/8|Dia do Cookie|🍪
+8/8|Dia Internacional do Gato|🐈🐾
+9/8|Dia Internacional dos Povos Indígenas|🌿🍃
+10/8|Dia Mundial do Leão|🦁
+12/8|Dia Mundial do Elefante|🐘🌿
+13/8|Dia do Lobo|🐺🌕
+14/8|Dia do Lagarto|🦎🌵
+15/8|Dia da Abelha|🐝🍯
+17/8|Dia do Pão de Queijo|🧀☕
+19/8|Dia do Orangotango|🦧🍃
+22/8|Dia do Folclore|🌪️🧜‍♀️🐬🌕
+26/8|Dia Mundial do Cachorro|🐶🦴🐾
+29/8|Dia do Gamer|🎮🕹️👾
+30/8|Dia do Tubarão-Baleia|🐋🌊
+4/9|Dia da Sobremesa Extra|🍰🍮🍨
+5/9|Dia da Amazônia|🌳🦜🐆
+7/9|Independência do Brasil|💚💛
+9/9|Dia do Cachorro-Quente|🌭
+11/9|Dia do Cerrado|🌾🌻🐜
+13/9|Dia do Programador|💻01{}
+14/9|Dia da Capivara|🌿💧🍊
+17/9|Dia da Música Country|🤠🎸
+18/9|Dia dos Símbolos Nacionais|💚💛
+19/9|Dia de Falar como um Pirata|🏴‍☠️🦜💰
+21/9|Dia da Árvore|🌳🍃
+22/9|Dia da Banana|🍌
+23/9|Dia do Sorvete|🍦🍨
+24/9|Dia do Gorila|🦍🍃
+25/9|Dia do Coelho|🐇🥕
+26/9|Dia Mundial dos Rios|🏞️💧
+30/9|Dia do Tradutor|🌐💬📝
+1/10|Dia Internacional do Café|☕
+3/10|Dia das Abelhas|🐝🌼
+4/10|Dia dos Animais|🐶🐱🐰🐾
+5/10|Dia da Ave|🦜🦉
+7/10|Dia do Compositor Brasileiro|🎼💛
+12/10|Dia das Crianças|🎈🪁🧸
+13/10|Dia do Ursinho de Pelúcia|🧸
+14/10|Dia do Meteorologista|⛅🌧️⚡
+16/10|Dia Mundial do Pão|🍞🥖
+17/10|Dia da MPB|🎶🎸
+20/10|Dia do Poeta|✒️📜
+21/10|Dia da Maçã|🍎🍏
+22/10|Dia do Caps Lock|ABCDEFG
+23/10|Dia do Leopardo-das-Neves|🐆❄️
+24/10|Dia das Nações Unidas|🕊️🌐
+25/10|Dia do Macarrão|🍝
+31/10|Halloween|🎃🦇👻
+1/11|Dia Mundial do Veganismo|🥦🥕🥑
+4/11|Dia do Inventor|💡⚙️
+5/11|Dia do Cinema|🎬🍿
+6/11|Dia do Riso|😂🤣
+11/11|Dia do Origami|🦢📄
+12/11|Dia do Hip Hop|🎤🎧
+13/11|Dia da Gentileza|💛🤝
+15/11|Proclamação da República|💚💛
+17/11|Dia da Criatividade|🎨💡
+19/11|Dia da Bandeira|💚💛
+20/11|Dia da Consciência Negra|✊🏿💛
+21/11|Dia da Televisão|📺
+22/11|Dia do Músico|🎸🎹🥁
+28/11|Dia do Planeta Vermelho|🪐🔴🚀
+29/11|Dia da Onça-Pintada|🐆🌿
+2/12|Dia do Samba|🪘🥁🎶
+4/12|Dia do Guepardo|🐆💨
+8/12|Dia do Viajante do Tempo|⏳🕰️🌀
+10/12|Dia do Palhaço|🤡🎈
+11/12|Dia do Tango|💃🌹
+13/12|Dia do Forró|🪗🌵
+14/12|Dia Mundial do Macaco|🐒🍌🐵
+17/12|Dia do Suéter Feio|🧶🧦
+18/12|Dia da Língua Árabe|ضصقعغفش
+19/12|Dia do Muffin de Aveia|🧁🌾
+21/12|Início do Verão|☀️🏖️🍉
+22/12|Dia da Troca de Biscoitos|🍪
+25/12|Natal|
+27/12|Dia das Sobras|🍲🥡
+29/12|Dia do Violoncelo|🎻🎶
+31/12|Réveillon|🎆🥂✨`;
+const F={};for(const l of FIXAS.split('\n')){const[d,n,e]=l.split('|');F[d]={n,e}}
+const pascoa=Y=>{const q=(x,y)=>Math.floor(x/y),a=Y%19,b=q(Y,100),c=Y%100,g=q(b-q(b+8,25)+1,3),h=(19*a+b-q(b,4)-g+15)%30,l=(32+2*(b%4)+2*q(c,4)-h-c%4)%7,m=q(a+11*h+22*l,451),s=h+l-7*m+114;return new Date(Y,q(s,31)-1,s%31+1)};
+const nesimo=(a,m,sem,n)=>{const p=new Date(a,m,1).getDay();return new Date(a,m,1+(sem-p+7)%7+(n-1)*7)};
+const mais=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n),ch=d=>d.getDate()+'/'+(d.getMonth()+1);
+function festa(d){const a=d.getFullYear(),p=pascoa(a),M=[[mais(p,-47),'Carnaval','🎭🎉🪅'],[p,'Páscoa','🥚🐰🌷'],[nesimo(a,4,0,2),'Dia das Mães','💐💗'],[nesimo(a,7,0,2),'Dia dos Pais','👔💙'],[nesimo(a,10,4,4),'Dia de Ação de Graças','🦃🍂🥧']],k=ch(d);
+ for(const[x,n,e]of M)if(ch(x)===k)return{n,e};return F[k]||null}
+window.__festa=d=>festa(d||new Date());
+
+/* ---------- enfeites desenhados ---------- */
+const C=['#e23b3b','#f2b705','#2fa35a','#2f7fd6','#d653a5'];
+const teia='<svg class="ft-c" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6">'+[0,18,36,54,72,90].map(g=>{const r=g*Math.PI/180;return`<path d="M0 0L${(195*Math.cos(r)).toFixed(1)} ${(195*Math.sin(r)).toFixed(1)}"/>`}).join('')+[40,75,112,150,186].map(R=>'<path d="M'+[0,18,36,54,72,90].map((g,i)=>{const r=g*Math.PI/180,q=(g-9)*Math.PI/180;return(i?`Q${(R*.86*Math.cos(q)).toFixed(1)} ${(R*.86*Math.sin(q)).toFixed(1)} `:'')+(R*Math.cos(r)).toFixed(1)+' '+(R*Math.sin(r)).toFixed(1)}).join('')+'"/>').join('')+'</g></svg>';
+const faixa=(cls,w,h,c)=>`<svg class="ft-f ${cls}" width="100%" height="${h}"><defs><pattern id="ftP" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern></defs><rect width="100%" height="${h}" fill="url(#ftP)"/></svg>`;
+const luzes=()=>faixa('ft-luz',200,34,'<path d="M0 4Q100 24 200 4" fill="none" stroke="#2c6b45" stroke-width="2"/>'+C.map((c,i)=>{const x=20+i*40,t=x/200,y=4+40*t*(1-t);return`<g class="ft-l${i%2}"><ellipse cx="${x}" cy="${y+9}" rx="5" ry="7.5" fill="${c}"/><rect x="${x-3}" y="${y-1}" width="6" height="4" fill="#2c6b45"/></g>`}).join(''));
+const bandeiras=()=>faixa('',200,38,'<path d="M0 3Q100 15 200 3" fill="none" stroke="#8a6a3a" stroke-width="1.6"/>'+C.map((c,i)=>{const x=6+i*40,y=5+24*((x+14)/200)*(1-(x+14)/200);return`<path d="M${x} ${y}h28v26l-14-9l-14 9z" fill="${c}"/>`}).join(''));
+const grafismo=()=>faixa('',48,22,'<rect width="48" height="22" fill="#a5281b"/><path d="M0 11L12 2L24 11L36 2L48 11L36 20L24 11L12 20Z" fill="#16100c"/><path d="M6 11L12 6.5L18 11L12 15.5ZM30 11L36 6.5L42 11L36 15.5Z" fill="#f0dcae"/>');
+const ovo=(x,c,d,t)=>`<g transform="translate(${x} 4)"><path d="M17 0C27 0 34 15 34 26A17 17 0 0 1 0 26C0 15 7 0 17 0Z" fill="${c}"/>${t?`<path d="M1 20l5.500 5 5.500-5 5.500 5 5.500-5 5.500 5 4.500-4" fill="none" stroke="${d}" stroke-width="3"/>`:`<circle cx="11" cy="16" r="3" fill="${d}"/><circle cx="23" cy="20" r="3.600" fill="${d}"/><circle cx="13" cy="30" r="3.600" fill="${d}"/>`}</g>`;
+const ovos=()=>faixa('ft-baixo',230,50,[['#f7a8c4','#fff',1],['#8ed1f0','#f2b705',0],['#f6d860','#e2578c',1],['#b7a0ea','#fff',0],['#8fd6a0','#f7f3c8',1]].map(([c,d,t],i)=>ovo(6+i*46,c,d,t)).join(''));
+const ENF={'Natal':luzes,'Halloween':()=>teia+teia.replace('ft-c','ft-c ft-d'),'São João':bandeiras,'Páscoa':ovos,'Dia dos Povos Indígenas':grafismo,'Dia Internacional dos Povos Indígenas':grafismo};
+const CORES={'Carnaval':C,'Ano-Novo':['#f2b705','#ffe08a','#c9d3d8'],'Réveillon':['#f2b705','#ffe08a','#c9d3d8'],'Independência do Brasil':['#16924a','#f2c705','#2453a8'],'Proclamação da República':['#16924a','#f2c705','#2453a8'],'Dia da Bandeira':['#16924a','#f2c705','#2453a8'],'Dia dos Símbolos Nacionais':['#16924a','#f2c705','#2453a8']};
+
+/* ---------- o que cai ---------- */
+const partes=t=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('pt',{granularity:'grapheme'}).segment(t)].map(s=>s.segment):[...t].filter(c=>!/[\uFE0F\u200D]/.test(c));
+const ac=(a,b)=>a+Math.random()*(b-a);
+function cai(f,larg){const g=larg>760?1.8:1,L=[],um=(cls,tx,css)=>{const t=ac(11,22);L.push(`<b class="${cls}" style="left:${ac(0,98).toFixed(1)}%;--v:${ac(-50,50).toFixed(0)}px;animation-duration:${t.toFixed(1)}s;animation-delay:-${ac(0,t).toFixed(1)}s;--y:${ac(5,90).toFixed(0)}vh;${css}">${tx}</b>`)};
+ if(f.n==='Natal')for(let i=0;i<34*g;i++){const s=ac(4,10).toFixed(1);um('ft-n','',`width:${s}px;height:${s}px;opacity:${ac(.55,1).toFixed(2)}`)}
+ const cor=CORES[f.n];if(cor)for(let i=0;i<20*g;i++)um('ft-p','',`background:${cor[i%cor.length]}`);
+ const P=partes(f.e);if(P.length)for(let i=0;i<(cor?5:10)*g;i++)um('ft-e',P[i%P.length],`font-size:${ac(17,28).toFixed(0)}px`);
+ return L.join('')}
+
+const st=document.createElement('style');st.textContent=`
+#festa{position:fixed;inset:0;z-index:55;overflow:hidden;pointer-events:none;contain:strict;user-select:none;-webkit-user-select:none}
+#festa b{position:absolute;top:0;font-weight:700;line-height:1;color:var(--acc);will-change:transform;animation:ftCai linear infinite}
+@keyframes ftCai{0%{transform:translate3d(0,-8vh,0) rotate(-12deg)}50%{transform:translate3d(var(--v),50vh,0) rotate(14deg)}100%{transform:translate3d(0,108vh,0) rotate(-12deg)}}
+#festa .ft-e{opacity:.8}#festa .ft-n{border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(80,130,165,.4),0 0 5px rgba(120,170,205,.6)}#festa .ft-p{width:7px;height:12px;border-radius:2px;opacity:.85}
+#festa .ft-f{position:absolute;left:0;top:0;display:block}#festa .ft-baixo{top:auto;bottom:0}
+#festa .ft-c{position:absolute;left:0;top:0;width:min(30vw,210px);color:var(--ink);opacity:.5}#festa .ft-d{left:auto;right:0;transform:scaleX(-1)}
+#festa .ft-l0{animation:ftLuz 2.4s ease-in-out infinite}#festa .ft-l1{animation:ftLuz 2.4s ease-in-out -1.2s infinite}@keyframes ftLuz{50%{opacity:.4}}
+body:has(#salaFr,#ytPlayer,#app video,#tm,.dz-q,#rscF) #festa,body.digitando #festa{display:none}
+@media(max-width:760px){#festa{top:calc(64px + env(safe-area-inset-top));bottom:calc(84px + env(safe-area-inset-bottom))}}
+@media(prefers-reduced-motion:reduce){#festa b{animation:none;transform:translateY(var(--y))}#festa .ft-l0,#festa .ft-l1{animation:none}}
+@media print{#festa{display:none}}`;document.head.appendChild(st);
+
+let dia='',el=null;
+function lado(){if(!el)return;const s=document.getElementById('side'),r=s&&innerWidth>760?s.getBoundingClientRect():null;el.style.left=r&&r.left>=0&&r.width<innerWidth/2?r.right+'px':'0'}
+function monta(){const h=new Date(),k=h.toDateString();if(k===dia)return;const virou=!!dia;dia=k;if(el){el.remove();el=null}
+ const f=festa(h);if(f){el=document.createElement('div');el.id='festa';el.setAttribute('aria-hidden','true');el.innerHTML=(ENF[f.n]?ENF[f.n]():'')+cai(f,innerWidth);document.body.appendChild(el);lado()}
+ if(virou){window.__rev=(window.__rev||0)+1;window.__confereTela&&__confereTela()}}
+monta();setInterval(monta,15000);document.addEventListener('visibilitychange',monta);addEventListener('resize',lado);addEventListener('load',lado);
+const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);lado();return o};
+})();
+}catch(e){__falha('festas',e)}
+
+try{
 /* Painel: a próxima aula da prova que vem aí, as horas de hoje e da semana, o andamento por matéria e o treino do CACD */
 (function(){
 /* prova em contagem: quando a data passa, o Painel volta sozinho a mostrar só o CACD */
@@ -4079,7 +4319,7 @@ function pagina(){
  const D=dados(),x=D.prox,[foco,porq]=focoDoDia(),st=stats(Q),resp=Object.keys(S.resp).length,er=window.__errosN?__errosN():0,fc=fcDue().length,ag=S.agenda[new Date().getDay()]||[];
  const temP=D.mats.length>0,rest=D.tot-D.vistas,ritmo=temP&&rest?Math.ceil(rest/Math.max(1,D.dias)):0;
  const data=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),dp=PROVA.data.slice(8)+'/'+PROVA.data.slice(5,7);
- app.innerHTML=`<section class="hm-topo"><div class="hm-agora"><p class="hm-oi">Olá, Guilber! Hoje é ${data}.</p>
+ app.innerHTML=`<section class="hm-topo"><div class="hm-agora"><p class="hm-oi">Olá, Guilber! Hoje é ${data}${window.__festa&&__festa()?`, <b>${E(__festa().n)}</b>`:''}.</p>
   ${x?`<h1>${E(x.a.t)}</h1><p class="hm-de">${E(curto(x.c.nome))}, aula ${E(x.a.n)}</p>${x.r&&x.r.t>=60&&x.r.d?`<div class="meter"><i style="width:${Math.min(100,Math.round(x.r.t/x.r.d*100))}%"></i></div>`:''}
   <div class="hm-bt">${botao(x,'g')}<button type="button" class="b hm-lista" onclick="go('aulas');__aulasAbre(${x.ci})">Ver a lista</button></div>`
   :`<h1>Praticar ${E(foco)}</h1><p class="hm-de">${E(porq)}</p><div class="hm-bt"><button type="button" class="b g" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Começar</button></div>`}</div>
