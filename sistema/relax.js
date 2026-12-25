@@ -102,6 +102,7 @@ function paginaV(){document.body.classList.add('pg-rx');
  if(!VID){app.innerHTML=`<div class="rx rv">${espera('Carregando os vídeos…')}</div>`;temVideos().then(()=>page==='videos'&&render()).catch(()=>{if(page==='videos')app.innerHTML=`<div class="rx rv">${espera('Não consegui carregar os vídeos. Confira a internet e abra de novo.')}</div>`});return}
  if(VER)return telaVer();
  app.innerHTML=`<div class="rx rv"><h1 class="rx-tit">Vídeos</h1>${buscaH('rvQ','Pesquisar entre '+VID.length.toLocaleString('pt-BR')+' vídeos',vB)}<div id="rvChips">${chipsV()}</div><div id="rvLista"></div><p class="rx-tempo">${linhaTempo()}</p></div>`;gradeV()}
+(window.__onde=window.__onde||{}).videos={le:()=>VER,poe:id=>{VER=id}};window.__onde.podcasts={le:()=>pP,poe:i=>{pP=i}};
 function abreV(id){VER=id;if(page!=='videos')go('videos');else render();scrollTo(0,0)}
 
 /* ================= PODCASTS ================= */

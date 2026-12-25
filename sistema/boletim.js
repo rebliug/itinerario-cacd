@@ -1,0 +1,82 @@
+/* Boletim: página escondida com o que mudou no site em cada dia, e por quê.
+   Entrada: estrela no fim do Painel ou "boletim" na busca. Edição nova: acrescentar em cima da lista.
+   Cada item: [hora, o que mudou, motivo] */
+(function(){
+const ED=[
+['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h50','Este boletim','Guardar todas as atualizações num lugar só.'],
+ ['11h50','Botão de atualizar','Ver as mudanças sem sair da tela em que você está.'],
+ ['11h50','F5 volta para a página em que você estava, na mesma altura','Antes ia sempre para o Painel. Aba nova continua abrindo no Painel.'],
+ ['11h50','A linha da meta segue o seu histórico e mostra a chance e o horário de bater a meta','Você pediu um plano feito com os seus padrões, não com um dia inventado.'],
+ ['11h50','Horas acumuladas: hora de começar e de terminar','A meta tem que caber no seu dia, não no dia do site.'],
+ ['11h50','Cor e opacidade de cada linha do gráfico, tocando nela','Deixar do seu jeito.'],
+ ['11h50','Linhas do gráfico no intervalo que você digitar','As opções prontas não bastavam.'],
+ ['11h50','Diário recolhido, só com o título','A tabela ocupava a tela toda.'],
+ ['11h08','Horas acumuladas: arrastar para escolher um trecho e linhas de 30 em 30 min, 1 em 1 h, 2 em 2 h','Só havia 0, 3 e 6 horas, e não dava para medir um pedaço do dia.'],
+ ['11h08','Duração antes do nome de cada aula','Saber quanto tempo a aula toma antes de abrir.'],
+ ['11h01','Francês saiu, Espanhol ficou','Você escolheu Espanhol para a segunda fase.'],
+ ['10h43','30 resumos, com 240 questões e 212 termos','Vieram em três levas, a manhã inteira.'],
+ ['09h12','Hora por hora mostra só do começo do estudo até agora','As horas vazias não serviam para nada.'],
+ ['09h03','Glossário com teste, "Dominadas" depois de 3 dias, simulado meio a meio e busca geral','Ideias boas vistas em outros sites de estudo.'],
+ ['08h49','Aulas gratuitas do Linguagem Diplomática','Reunir tudo o que já está liberado na sua conta.'],
+ ['08h43','158 fontes oficiais em Documentos','Ler tratado e lei direto de quem publicou.'],
+ ['08h14','A meta do dia termina entre 18h e 19h','Você não quer estudar até as 21h ou 22h.']]],
+['2026-12-24','A véspera',"Ninguém embrulhou nada, mas o gráfico aprendeu a almoçar.",[
+ ['23h51','A linha da meta ficou irregular, com faixa do normal','Ninguém estuda em linha reta: tem almoço, banho e distração.'],
+ ['23h41','Temas de datas comemorativas, só no dia','Era Natal.'],
+ ['20h35','Tempo das questões medido na tela, pergunta quando há dúvida e Rascunho para o tablet','Contar só o estudo de verdade.'],
+ ['19h47','Revisão dos erros de todas as provas','Refazer até zerar, no estilo do Anki.'],
+ ['19h09','Horas acumuladas com linha da meta','Ver na hora se o dia está adiantado ou atrasado.'],
+ ['18h57','Arrastar no gráfico para escolher um trecho','Saber quanto você estudou entre uma hora e outra.'],
+ ['10h30','Questões anteriores de São Luís de Montes Belos','Treinar com a prova do concurso mais próximo.']]],
+['2026-12-23','O dia do relógio',"Um dia inteiro em volta da mesma pergunta: quanto eu estudei?",[
+ ['23h27','Hora por hora em linha, com intervalo à sua escolha','As colunas estavam quadradas demais.'],
+ ['23h15','Média por hora e "Meus números" sempre aberto','Os números ficavam escondidos.'],
+ ['20h46','O vídeo da aula parou de voltar ao começo','Era um defeito: o player era montado de novo no meio da aula.'],
+ ['20h46','Horas com a matéria certa de cada módulo','Havia aula contando na matéria errada.'],
+ ['17h04','PDFs ligados às aulas e textos de explicação fora do site','Texto que só explica o site atrapalha.'],
+ ['17h00','Tempo parado não conta','1 minuto sem mexer e sem vídeo tocando já é pausa.'],
+ ['16h59','Apagar o progresso de um vídeo, todo ou só uma parte','Rever uma aula do zero.'],
+ ['16h10','Total de horas até o CACD','Quanto falta e quanto dá por dia.'],
+ ['11h15','Primeira abertura mais leve','O site demorava para abrir.'],
+ ['11h02','Celular mais limpo e fim da versão antiga piscando na abertura','Você pediu um layout melhor no telefone.'],
+ ['07h28','Categoria Repertório','Vídeo bom fora do curso também é estudo, mas de outro tipo.']]],
+['2026-12-22','Edição de vídeo',"O descanso virou organizado. O estudo também.",[
+ ['19h01','"Para você" sem os vídeos já vistos','Recomendar o que você já viu não ajuda.'],
+ ['16h44','História em espanhol e geopolítica em inglês','Descansar praticando idioma.'],
+ ['16h32','2.116 vídeos e 45 podcasts em Descanso','Uma plataforma leve, para a hora em que a cabeça cansa.'],
+ ['15h59','Painel novo','A tela de entrada mostra a próxima aula e a contagem para São Luís.'],
+ ['12h21','Fim da tela quebrada ao abrir','O estilo chegava depois do texto.'],
+ ['11h12','Números que se atualizam sozinhos','Não precisar recarregar.'],
+ ['11h09','Aulas novas entram no site a cada minuto','O computador envia ao YouTube e o link aparece aqui.'],
+ ['10h42','Lista da matéria e botões de aula anterior e próxima','Faltava o botão de próxima aula.'],
+ ['08h40','Menu unificado','Havia páginas demais para o mesmo assunto.'],
+ ['08h29','Curso completo de São Luís de Montes Belos, com 362 aulas','O concurso mais próximo vem primeiro.']]],
+['2026-12-21','Cada coisa na sua matéria',"Matemática para Economia descobriu que era Economia.",[
+ ['16h12','Clicar no curso abre a lista, nunca uma aula','A escolha da aula é sua.'],
+ ['14h40','Leitura, revisão e redação também têm matéria','Nada de "sem matéria" no gráfico.'],
+ ['14h33','Gráfico dos últimos 14 dias por tipo ou por matéria','Ver para onde o tempo foi.'],
+ ['14h30','Francês e Espanhol entram na lista de matérias','Faltavam os idiomas.'],
+ ['14h17','Confirmar antes de marcar uma aula como vista','Um toque sem querer mudava o progresso.']]],
+['2026-12-19','Sem internet',"A edição que funciona até no modo avião.",[
+ ['19h35','Lista de aulas compacta','Achar a aula com menos rolagem.'],
+ ['11h25','Baixar aula para ver sem internet','Estudar em qualquer lugar.']]],
+['2026-12-18','Número um',"Onde começa o registro.",[
+ ['15h33','A aula toca direto do HD quando ele está ligado','Vídeo local não trava nem gasta internet.']]]
+];
+const VK='itin_boletim',lg=()=>{try{return localStorage.getItem(VK)||''}catch(e){return''}},gr=v=>{try{localStorage.setItem(VK,v)}catch(e){}};
+const topoEd=()=>ED[0][0]+'|'+ED[0][3].length,dt=d=>new Date(d+'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+window.EXTRA=window.EXTRA||{};
+window.EXTRA.boletim=()=>{gr(topoEd());app.innerHTML=`<div class="bol"><div class="bol-c"><svg class="bol-s" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg><h1>Boletim do Itinerário</h1><p>${ED.length} edições, ${ED.reduce((s,e)=>s+e[3].length,0)} mudanças</p></div>
+${ED.map((e,i)=>`<details class="bol-e"${i?'':' open'}><summary><b>${e[1]}</b><time datetime="${e[0]}">${dt(e[0])}</time></summary><p class="bol-i">${e[2]}</p><ul>${e[3].map(([h,q,m])=>`<li><time>${h}</time><div><b>${q}</b><span>${m}</span></div></li>`).join('')}</ul></details>`).join('')}
+<button type="button" class="b" onclick="go('inicio')">Voltar ao Painel</button></div>`};
+/* a estrela no fim do Painel: brilha quando há edição que ainda não foi lida */
+const r=window.render;window.render=function(){const o=r.apply(this,arguments);if(page==='inicio'&&!document.getElementById('bolEst')){const b=document.createElement('button');b.type='button';b.id='bolEst';b.className=lg()===topoEd()?'':'nova';b.setAttribute('aria-label','Boletim');b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 8.4L23 12l-8.4 2.6L12 23l-2.6-8.4L1 12l8.4-2.6z"/></svg>';b.onclick=()=>go('boletim');app.appendChild(b)}return o};
+const st=document.createElement('style');st.textContent=`:root #bolEst{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:26px auto 0;padding:0;border:0;background:none;box-shadow:none;color:var(--mut);opacity:.45}:root #bolEst:hover,:root #bolEst:focus-visible{opacity:1;background:none;color:var(--acc)}#bolEst svg{width:14px;height:14px;fill:currentColor}
+#bolEst.nova{color:#c98a12;opacity:.95}#bolEst.nova svg{animation:bolB 2.6s ease-in-out infinite}@keyframes bolB{50%{transform:scale(1.35) rotate(45deg)}}
+.bol{max-width:680px;margin:0 auto;padding:26px 24px 30px;border-radius:20px;background:#17132b;color:#f1edff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.1)}.bol-c{text-align:center;margin-bottom:22px}.bol-s{width:30px;height:30px;fill:#ffc94d}.bol h1{color:#fff;margin:10px 0 4px;font-size:27px}.bol-c p{margin:0;color:#b9b0dc;font-size:14.5px}
+.bol-e{border-top:1px solid rgba(255,255,255,.16);padding:0;margin:0;background:none}.bol-e summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;min-height:52px;padding:14px 0;cursor:pointer;list-style:none}.bol-e summary::-webkit-details-marker{display:none}.bol-e summary b{font-size:18.5px;color:#fff}.bol-e summary time{color:#b9b0dc;font-size:13.5px}.bol-e summary:hover b,.bol-e[open] summary b{color:#ffc94d}.bol-e summary:focus-visible{outline:3px solid #ffc94d;outline-offset:2px;border-radius:6px}
+.bol-i{margin:0 0 14px;font-size:15.5px;line-height:1.5;color:#dcd5f7}.bol-e ul{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:13px}.bol-e li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;line-height:1.42}.bol-e li time{color:#ffc94d;font-size:13.5px;font-variant-numeric:tabular-nums;padding-top:2px}.bol-e li b{display:block;font-weight:650;color:#fff}.bol-e li span{display:block;color:#b9b0dc;font-size:14.5px;margin-top:2px}:root .bol>.b{display:block;margin:24px auto 0;background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.22);color:#fff}
+@media(max-width:760px){.bol{padding:22px 16px 26px;border-radius:16px}}@media(prefers-reduced-motion:reduce){#bolEst.nova svg{animation:none}}`;document.head.appendChild(st);
+window.__bolN=ED.length;
+})();

@@ -66,7 +66,7 @@ function menuFiltra(){const vale=k=>{const d=DONO[k];if(!d)return true;if(d==='i
  if(typeof DESC!=='undefined'){const nm=[fonteOk('cacd')&&'CACD',fonteOk('enem')&&'Enem',fonteOk('encceja')&&'Encceja'].filter(Boolean);DESC.teste=nm.length?`Faça uma prova do ${nm.join(', ').replace(/, ([^,]+)$/,' ou $1')} e veja sua nota.`:DESC.teste}
  {const gg=[];if(fonteOk('cpa'))gg.push(['hub','🏫','Questões do CPA']);if(fonteOk('cpa')||fonteOk('encceja'))gg.push(['ssol','🤝','Simulado Solidário']);if(fonteOk('cpa'))gg.push(['vcpa','🎬','Videoaulas do CPA']);if(gg.length)novo.splice(novo.length-1,0,[fonteOk('cpa')?'CPA Bahia':'Simulado Solidário',gg])}
  MENU.length=0;novo.filter(g=>g[1].length).forEach(g=>MENU.push(g));
- if(typeof page!=='undefined'&&page!=='inicio'&&!MENU.some(g=>g[1].some(x=>x[0]===page)))page='inicio'}
+ if(typeof page!=='undefined'&&page!=='inicio'&&page!=='boletim'&&!MENU.some(g=>g[1].some(x=>x[0]===page)))page='inicio'}
 
 /* ---------- números e foco por prova ---------- */
 function painelProva(on){if(on.includes('cacd'))return;const EQ2=(window.ENEM&&window.ENEM.q)||[];
@@ -121,5 +121,5 @@ fdraw();menuFiltra();tema();
  window.go=function(p,f){const antes=page;g0.apply(this,arguments);if(volta||page===antes&&!f)return;
   try{history.pushState({p:page,F:JSON.parse(JSON.stringify(F))},'')}catch(e){}};
  try{history.replaceState({p:page,F:JSON.parse(JSON.stringify(F))},'')}catch(e){}
- addEventListener('popstate',e=>{const st=e.state;if(!st||!st.p)return;volta=true;try{if(window.MENU&&!MENU.some(g=>g[1].some(x=>x[0]===st.p))&&st.p!=='inicio'&&st.p!=='hub')go('inicio');else go(st.p,st.F)}finally{volta=false}});}
+ addEventListener('popstate',e=>{const st=e.state;if(!st||!st.p)return;volta=true;try{if(window.MENU&&!MENU.some(g=>g[1].some(x=>x[0]===st.p))&&st.p!=='inicio'&&st.p!=='hub'&&st.p!=='boletim')go('inicio');else go(st.p,st.F)}finally{volta=false}});}
 })();

@@ -8,12 +8,24 @@ const MINHA=(document.querySelector('meta[name=versao]')||{}).content||'';
 let mostrou=false,nova=false,alvo='',mexeu=false,saiu=0,pediu=0,segue=null;
 /* recarregou por causa de versão nova: volta para a mesma tela, no mesmo ponto */
 let volta=null;try{volta=JSON.parse(ss.get(VK)||'null')}catch(e){}ss.set(VK,null);
-if(volta&&Date.now()-volta.t<60000&&volta.p){page=volta.p;if(volta.F)F=Object.assign(F,volta.F)}else volta=null;
+if(!volta||!volta.p||Date.now()-volta.t>60000)volta=null;
+/* F5 (ou voltar de outro site): abre onde estava. Aba nova começa no Painel, porque o sessionStorage é de cada aba */
+const AK='itin_aqui';let nav='';try{nav=performance.getEntriesByType('navigation')[0].type}catch(e){}
+if(!volta&&(nav==='reload'||nav==='back_forward'))try{volta=JSON.parse(ss.get(AK)||'null');if(!volta||!volta.p)volta=null}catch(e){volta=null}
+const OND=window.__onde||{};
+if(volta){page=volta.p;if(volta.F)F=Object.assign(F,volta.F);if(volta.o!=null&&OND[page])try{OND[page].poe(volta.o)}catch(e){}}
+/* o que está na tela agora: página, filtros, o que foi aberto dentro dela e a altura */
+const aqui=b=>{const o={p:page,F,y:Math.round(scrollY),t:Date.now()};if(b)o.b=1;if(OND[page])try{const v=OND[page].le();if(v!=null)o.o=v}catch(e){}return o};
+const guarda=()=>{if(mostrou&&page!=='rascunho')ss.set(AK,JSON.stringify(aqui()))};
+addEventListener('pagehide',guarda);addEventListener('beforeunload',guarda);
+/* volta para a altura em que estava; insiste um pouco, porque aulas e questões chegam depois. Para se ele mexer na tela */
+const rola=y=>{if(!y)return;let n=0;const f=()=>{if(mexeu||++n>40)return;const d=Math.abs(scrollY-y)>2;if(d)scrollTo(0,y);if(d||n<5)setTimeout(f,90)};requestAnimationFrame(f)};
 function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__arranque=false;
  try{side()}catch(e){console.error(e);window.__erroGuarda&&__erroGuarda('partida, menu',e)}
+ try{const s={p:page,F:JSON.parse(JSON.stringify(F))};if(page==='aulas'&&AC!=null)s.ac=AC;history.replaceState(s,'')}catch(e){}
  render();const q=document.getElementById('esq');if(q)q.remove();
- try{history.replaceState({p:page,F:JSON.parse(JSON.stringify(F))},'')}catch(e){}
- if(volta&&volta.y)requestAnimationFrame(()=>scrollTo(0,volta.y));
+ if(volta)rola(volta.y);
+ if(volta&&volta.b)recado('Site atualizado.');
  /* com a tela pronta: primeiro as aulas (já pedidas), depois os textos das questões do CACD, sem atrapalhar */
  Promise.resolve(window.__privCarga).catch(()=>{}).then(()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>__traz('cacd').catch(()=>{}),{timeout:1500}))}
 /* nada tocando, nada sendo escrito, nenhuma rodada, simulado ou janela aberta */
@@ -23,12 +35,25 @@ const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  try{if(page==='teste'||page==='simulado'&&SIM&&!SIM.fim||page==='flash'&&FCI||page==='discursivas'&&DI!=null||page==='deslizar'&&!document.querySelector('.dz-ini'))return false}catch(e){}return true};
 /* só tenta uma vez cada versão, para nunca ficar recarregando em círculo */
 function troca(){if(!nova||!livre()||ss.get(TK)===alvo)return false;ss.set(TK,alvo);
- ss.set(VK,JSON.stringify(mostrou?{p:page,F,y:Math.round(scrollY),t:Date.now()}:Object.assign(volta||{p:page,F,y:0},{t:Date.now()})));location.reload();return true}
+ ss.set(VK,JSON.stringify(mostrou?aqui():Object.assign(volta||{p:page,F,y:0},{t:Date.now()})));location.reload();return true}
+/* botão de atualizar: busca a versão nova e volta para a mesma tela, no mesmo ponto */
+const bt=document.createElement('button');bt.type='button';bt.id='atuBtn';bt.title='Atualizar o site';bt.setAttribute('aria-label','Atualizar o site');
+bt.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5"/><path d="M3 4v5.5h5.5"/><path d="M4 13a8 8 0 0 0 14.3 4L21 14.5"/><path d="M21 20v-5.5h-5.5"/></svg>';
+let pedido=null,rc=null;
+function recado(t){if(!rc){rc=document.createElement('div');rc.id='atuMsg';rc.setAttribute('role','status');document.body.appendChild(rc)}rc.textContent=t;rc.classList.add('on');clearTimeout(rc._t);rc._t=setTimeout(()=>rc.classList.remove('on'),2600)}
+const marcaBt=()=>{bt.classList.toggle('tem',nova);bt.title=nova?'Versão nova: atualizar':'Atualizar o site';bt.setAttribute('aria-label',bt.title)};
+const solta=t=>{clearTimeout(pedido);pedido=null;bt.classList.remove('gira');bt.disabled=false;if(t)recado(t)};
+const jaVai=()=>{ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));location.reload()};
+bt.onclick=()=>{if(pedido)return;if(navigator.onLine===false)return recado('Sem internet.');if(!TEM||!SW.controller){ss.set(VK,JSON.stringify(aqui(true)));location.reload();return}
+ bt.classList.add('gira');bt.disabled=true;pedido=setTimeout(()=>{if(nova)jaVai();else solta('Não deu para conferir agora.')},20000);pede(false)};
+/* com o menu lateral escondido (computador), o botão fica embaixo do ☰ */
+let ond=null;const poe=()=>{if(!ond)return;const[t,c,cel]=ond,d=cel?t:document.body.classList.contains('menu-fechado')?document.body:c;if(d&&bt.parentNode!==d)d.appendChild(bt)};
+window.__atuBt=(t,c,cel)=>{ond=[t,c,cel];poe()};new MutationObserver(poe).observe(document.body,{attributes:true,attributeFilter:['class']});window.__encaixaTopo&&__encaixaTopo();
 if(!TEM){mostra();return}
 const ate=ms=>{clearTimeout(segue);segue=setTimeout(mostra,Math.max(0,ms-performance.now()))};
 SW.addEventListener('message',e=>{const d=e.data||{};
  if(d.itin==='baixando'){if(!mostrou){ate(8000);const q=document.getElementById('esq');if(q)q.classList.add('nova')}return}
- if(d.itin!=='versao'||!d.v)return;nova=!!MINHA&&d.v!==MINHA;alvo=d.v;
+ if(d.itin!=='versao'||!d.v)return;nova=!!MINHA&&d.v!==MINHA;alvo=d.v;marcaBt();if(pedido&&mostrou){if(nova)jaVai();else solta('Já está na versão mais nova.');return}
  if(!mostrou){if(!(nova&&troca()))mostra()}
  else if(nova&&!mexeu&&performance.now()<20000)troca()});
 if(SW.startMessages)SW.startMessages();

@@ -46,6 +46,7 @@ window.__docFonte=d=>{const cur=parseFloat(lsg(FS))||(innerWidth<=760?17.5:18),n
 const vaiPara=el=>{if(!el)return;const t=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--doc-t'))||0;window.scrollTo(0,el.getBoundingClientRect().top+(window.pageYOffset||0)-t-64)};
 window.__docBusca=v=>{DQ=v;const el=document.getElementById('docCorpo');if(el)el.innerHTML=corpo(DOCS[DA])};
 window.__docVai=v=>{if(!v)return;DQ='';const i=document.getElementById('docQ');if(i)i.value='';const el=document.getElementById('docCorpo');el.innerHTML=corpo(DOCS[DA]);vaiPara(document.getElementById(v))};
+(window.__onde=window.__onde||{}).documentos={le:()=>DA,poe:i=>{DA=i}};
 window.__docAbre=i=>{DA=i;DQ='';render();window.scrollTo(0,0)};
 X.documentos=function(){
  if(DA!==null&&DOCS[DA]){const d=DOCS[DA];

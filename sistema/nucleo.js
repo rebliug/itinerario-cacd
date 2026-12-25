@@ -297,7 +297,7 @@ const TIPOS={
  versao_le:{nome:'Versão',max:50,cont:25,cgpl:25,ling:true,omis:true},
  q60:{nome:'Questão de até 60 linhas',max:30,lmax:60,cont:30},
  q40:{nome:'Questão de até 40 linhas',max:20,lmax:40,cont:20}};
-const DQ=D.dq||[];let DI=null,DNOVA=null;
+const DQ=D.dq||[];let DI=null,DNOVA=null;(window.__onde=window.__onde||{}).discursivas={le:()=>DI&&DI[0]==='o'?DI:null,poe:v=>{DI=v}};
 function linhas(t){return t?t.split('\n').reduce((a,l)=>a+Math.max(1,Math.ceil(l.length/(S.ia.cpl||70))),0):0}
 let DMAT='',DTUDO=false;window.__dqMat=m=>{DMAT=m;render()};window.__dqTudo=()=>{DTUDO=true;render()};
 /* título todo em maiúsculas vira texto normal */

@@ -12,6 +12,7 @@ window.__rs={T,TODAS,TERMOS};
 let A=null;const F={q:'',m:'',st:''};let R=null;
 window.__matPg=()=>{if(typeof page==='undefined'||!window.__matCod)return'';if(page==='vespera'&&A)return __matCod(A.m)||'';if(page==='glossario'&&R&&R.f[0])return __matCod(R.f[0].m)||'';return''};
 const topoPg=()=>scrollTo(0,0),fica=()=>{const y=scrollY;render();scrollTo(0,y)};
+(window.__onde=window.__onde||{}).vespera={le:()=>A&&A.id,poe:id=>{A=T.find(t=>t.id===id)||null}};
 window.__rsAbre=id=>{A=T.find(t=>t.id===id)||null;if(page!=='vespera')go('vespera');else{render();topoPg()}};
 window.__rsVai=k=>{const e=document.getElementById('rs-'+k);if(!e)return;const tp=document.getElementById('topo'),h=tp&&getComputedStyle(tp).display!=='none'?tp.getBoundingClientRect().height:0;scrollTo({top:e.getBoundingClientRect().top+scrollY-h-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
 window.__rsResp=(id,l)=>{const q=TODAS.find(x=>x.id===id),r=RQ();if(!q||r[id])return;r[id]=l;const ok=l===q.g,c=window.__matCod?__matCod(q.m):'';S.hist=S.hist.filter(h=>h[4]!=='r:'+id||Date.now()-h[0]>864e5);S.hist.push([Date.now(),ok?1:0,c,0,'r:'+id]);if(!S.dias.includes(hoje()))S.dias.push(hoje());if(window.__dom)__dom('r:'+id,ok);save();try{side()}catch(e){}fica()};
