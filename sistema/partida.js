@@ -64,6 +64,8 @@ if(SW.controller&&navigator.onLine!==false){pede(false);ate(1000)}else{mostra();
 SW.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* daqui a pouco adianta o que ainda não foi baixado (vídeos, imagem em imagem) */
 setTimeout(()=>pede(true),6000);
+/* com o site aberto, confere de 3 em 3 minutos: se saiu versão nova, o botão de atualizar ganha o ! */
+setInterval(()=>{if(!document.hidden&&!nova&&navigator.onLine!==false&&Date.now()-pediu>170000)pede(false)},30000);
 /* ao sair, já confere: se tiver versão nova, ela entra na volta */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saiu=Date.now();if(Date.now()-pediu>60000)pede(false);return}
  if(nova&&Date.now()-saiu>5000)troca();else if(Date.now()-pediu>300000)pede(false)});

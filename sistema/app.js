@@ -2467,7 +2467,7 @@ function cancela(){if(!decidindo)return;decidindo=false;tok=ls.get(TK);gid=ls.ge
 
 /* link que liga outro aparelho a este progresso (só aparece na tela da própria pessoa) */
 const linkEntrar=()=>tok&&gid&&!parado?(location.protocol==='file:'?SITE:location.origin+location.pathname)+'#entrar='+btoa(JSON.stringify({k:tok,p:ls.get('itinerario_priv')||undefined})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
-window.__ghLink=linkEntrar;window.__qr=async(t,n)=>{await qrLib();const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true})};
+window.__ghLink=linkEntrar;window.__ghPainel=()=>painel();window.__qr=async(t,n)=>{await qrLib();const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true})};
 function qrLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=window.__arq?__arq('qr.js'):DIR+'qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 /* painel */
 let pn=null;
@@ -2986,8 +2986,8 @@ const _go=window.go;if(typeof _go==='function'&&!_go.__red){const g=function(){R
 }catch(e){__falha('redacoes',e)}
 
 try{
-/* Horas de estudo: quanto você estudou por dia, em horas LÍQUIDAS (estudo de verdade) e BRUTAS (todo o tempo na tela,
-   com pausas), separadas em ativas e passivas e por matéria. Nenhum dado é jogado fora: cada dia fica anotado no diário,
+/* Horas de estudo: quanto você estudou por dia, em horas LÍQUIDAS (aula: no máximo a duração dela; questões e o resto: o tempo de estudo) e
+   BRUTAS (tempo na tela sem o tempo parado: vídeo sem tocar e ninguém mexendo), separadas em ativas e passivas e por matéria. Nenhum dado é jogado fora: cada dia fica anotado no diário,
    e o que você apaga só deixa de contar. Vai junto com o progresso online. */
 (function(){
 /* tipos de estudo: passivos (aula e leitura) embaixo, ativos em cima */
@@ -3048,7 +3048,7 @@ const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-d
 const ultDias=n=>{const L=[],b=new Date();b.setHours(12,0,0,0);for(let i=n-1;i>=0;i--){const x=new Date(b);x.setDate(b.getDate()-i);L.push(dstr(x))}return L};
 const diasDesde=d0=>{const L=[],b=dataDe(hoje()),x=dataDe(d0);while(x<=b){L.push(dstr(x));x.setDate(x.getDate()+1)}return L};
 
-/* ---------- meta e cronômetro (com pausa: líquido = sem as pausas, bruto = do começo ao fim) ---------- */
+/* ---------- meta e cronômetro (com pausa: só conta o tempo sem as pausas) ---------- */
 const meta=()=>{const m=H()._meta,h=m&&+m.h;return h>0?h:4};
 const crono=()=>{const c=H()._crono;return c&&c.on&&c.i&&CR[c.c]?c:null};
 const rodando=()=>{const c=crono();return!!(c&&!c.pz)};
@@ -3064,7 +3064,7 @@ window.__hrPausa=()=>{const c=crono();if(!c)return;const ag=Date.now(),n=Object.
 window.__hrPara=descarta=>{const c=crono();if(!c)return;const fim=Date.now(),T=tempos(c);
  if(!descarta&&T.bru>8*3600&&!confirm(`O cronômetro ficou ligado ${hm(T.bru)}. Lançar esse tempo todo? (Se não, toque em Descartar e lance o tempo certo à mão.)`))return;
  H()._crono={on:0,t:fim};if(!descarta&&T.liq>=30)lancaPeriodo(c.c,c.m||'',c.i,fim,T.bru>0?T.liq/T.bru:1);
- aviso=descarta?'Cronômetro descartado.':T.liq>=30?`Lançado: ${CR[c.c].n}, ${hm(T.liq)} líquidas (${hm(T.bru)} brutas).`:'Menos de 30 segundos: não lancei.';save();render()};
+ aviso=descarta?'Cronômetro descartado.':T.liq>=30?`Lançado: ${CR[c.c].n}, ${hm(T.liq)}.`:'Menos de 30 segundos: não lancei.';save();render()};
 window.__hrMeta=d=>{const v=Math.max(.5,Math.min(14,Math.round((meta()+d)*2)/2));H()._meta={h:v,t:Date.now()};save();render()};
 
 /* ---------- contagem automática ----------
@@ -3218,9 +3218,9 @@ function calcDia(d,I){const L={},B={},M={},R={},HR=novaH(d);let temR=false;for(c
  for(const r of I.pres[d]||[])for(const k in r.h5){const ex=Math.min(300,+r.h5[k]||0)-HH.h[k];if(ex<1)continue;let q=null,qd=13;for(const x of I.rec[d]||[])if(!x.x&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<qd){qd=w;q=x}}
   const c=q?(q.c==='aula'?'rev':q.c):'quest';HH.h[k]+=ex;L[c]+=ex;addM(r.m||(q&&q.m)||'MA',ex)}
  const o=resumo(L,B,M,temR?R:null);o.H=HH;return o}
-/* totR = bruto refinado (sem o tempo parado); só existe nos dias a partir de 23/12/2026, quando começou a ser medido */
+/* totR = o bruto que aparece na tela: sem o tempo parado. Só existe a partir de 23/12/2026, quando começou a ser medido.
+   totB = tudo o que passou na tela, guardado no diário para não perder dado, mas nunca mostrado */
 function resumo(L,B,M,R){let totR=R?0:null,tot=0,totB=0,at=0,pa=0;for(const c of CAT){B[c.k]=Math.max(B[c.k],L[c.k]);if(R){R[c.k]=Math.min(B[c.k],Math.max(+R[c.k]||0,L[c.k]));totR+=R[c.k]}tot+=L[c.k];totB+=B[c.k];if(c.at)at+=L[c.k];else pa+=L[c.k]}return{L,B,M,R:R||null,tot,totB,totR,at,pa}}
-const refi=(o,t)=>o.totR!=null&&o.totB>=60?` <small class="hr-ref">${t||''}${hk(o.totR)}</small>`:'';
 /* diário: cada dia fica anotado (líquido, bruto e matérias) e não muda mais, a não ser que chegue coisa nova daquele dia */
 const comp=o=>{const r={};for(const k in o){const v=Math.round(o[k]);if(v>0)r[k]=v}return r};
 function fp(d,I){const r=I.rec[d]||[];let mx=0;for(const x of r)if((x.t||0)>mx)mx=x.t;return[(I.hist[d]||[]).length,(I.er[d]||[]).length,(I.sims[d]||[]).length,r.length,mx].join('.')+(I.pres[d]?'p'+Math.max(...I.pres[d].map(x=>x.t||0)):'')}
@@ -3243,19 +3243,19 @@ function barraMeta(o,m){const esc_=Math.max(m,o.tot)||1,falta=Math.max(0,m-o.tot
 function leg14M(d14,T){const t={};for(const d of d14)for(const c in T[d].M)t[c]=(t[c]||0)+T[d].M[c];
  const L=[...MATS.map(([c,n])=>[c,n]),['','Sem matéria']].filter(([c])=>(t[c]||0)>=30).sort((a,b)=>t[b[0]]-t[a[0]]);
  return L.length?`<ul class="hr-leg hr-leg14 hr-leg14m">${L.map(([c,n])=>`<li><i style="background:${MC[c]}"></i><span>${n}</span><b>${hm(t[c])}</b></li>`).join('')}</ul>`:''}
-function legenda(o,nq){const grupo=(at,t)=>{const L=CAT.filter(c=>c.at===at&&(o.L[c.k]>=30||o.B[c.k]>=60));if(!L.length)return'';
-  return`<li class="hr-lg-h">${t}</li>`+L.map(c=>{const l=o.L[c.k],b=o.B[c.k];
+function legenda(o,nq){const grupo=(at,t)=>{const R=o.R||{},L=CAT.filter(c=>c.at===at&&(o.L[c.k]>=30||R[c.k]>=60));if(!L.length)return'';
+  return`<li class="hr-lg-h">${t}</li>`+L.map(c=>{const l=o.L[c.k],b=R[c.k]||0;
   return`<li><i style="background:${cor(c.k)}"></i><span>${c.n}</span><b>${hm(l)}</b><em>${[c.k==='quest'&&nq?`${nq} ${nq===1?'respondida':'respondidas'}${l>=30?', '+rel(l/nq)+' cada':''}`:'',b-l>=60?'bruto '+hk(b):''].filter(Boolean).join(' · ')}</em></li>`}).join('')};
  const h=grupo(0,'Passivas')+grupo(1,'Ativas');return h?`<ul class="hr-leg">${h}</ul>`:''}
-function mini(o){return`<div class="hr-mini"><div><small>Bruto${o.totR!=null&&o.totB>=60?' <span class="hr-ref-t">refinado</span>':''}</small><b>${hk(o.totB)}${refi(o)}</b><small>${o.totB>=60?'aproveitou '+pc(o.tot,o.totB):''}</small></div>
+function mini(o){return`<div class="hr-mini"><div><small>Bruto</small><b>${o.totR!=null?hk(o.totR):'–'}</b><small>${o.totR>=60?'aproveitou '+pc(o.tot,o.totR):''}</small></div>
  <div><small>Ativas</small><b>${hk(o.at)}</b><small>${o.tot>=60?pc(o.at,o.tot)+' do líquido':''}</small></div>
  <div><small>Passivas</small><b>${hk(o.pa)}</b><small>${o.tot>=60?pc(o.pa,o.tot)+' do líquido':''}</small></div></div>`}
 let vis14=ls.get('itinerario_hr_vis')==='mat'?'mat':'tipo';
 const MC={LP:'#2f6fdb',LI:'#e0902a',LF:'#8b5cf6',LE:'#e5484d',HB:'#0f9d7a',HM:'#14a3b8',GE:'#7c9a2d',PI:'#d6409f',EC:'#b45f06',DI:'#5b6578',RD:'#c2410c',LG:'#64748b',RL:'#7e6bb5',IN:'#0284c7',IE:'#db2777',MA:'#ca8a04',CN:'#16a34a',CU:'#9333ea',OE:'#78716c','':'#9aa4a6'};
-const itens=o=>vis14==='mat'?[...MATS.map(([c,n])=>({k:c,n,v:o.M[c]||0,b:0})),{k:'',n:'Sem matéria',v:o.M['']||0,b:0}].filter(x=>x.v>=30).map(x=>({k:x.k,n:x.n,v:x.v,b:0,cor:MC[x.k]})):CAT.filter(c=>o.L[c.k]>=30).map(c=>({k:c.k,n:c.n,v:o.L[c.k],b:o.B[c.k],cor:cor(c.k)}));
+const itens=o=>vis14==='mat'?[...MATS.map(([c,n])=>({k:c,n,v:o.M[c]||0,b:0})),{k:'',n:'Sem matéria',v:o.M['']||0,b:0}].filter(x=>x.v>=30).map(x=>({k:x.k,n:x.n,v:x.v,b:0,cor:MC[x.k]})):CAT.filter(c=>o.L[c.k]>=30).map(c=>({k:c.k,n:c.n,v:o.L[c.k],b:(o.R||{})[c.k]||0,cor:cor(c.k)}));
 window.__hrVis=v=>{vis14=v==='mat'?'mat':'tipo';ls.set('itinerario_hr_vis',vis14);render()};
 function detalhe(d,o){const it=itens(o);
- return`<b>${rotDia(d)}</b> · ${o.tot>=30?`${hm(o.tot)} líquidas · ${hm(o.totB)} brutas${o.totR!=null?` (${hk(o.totR)} refinadas)`:''} · ${pc(o.at,o.tot)} ativas`:'nada registrado'}${it.length?`<span class="hr-det-l">${it.map(c=>`<span><i style="background:${c.cor}"></i>${c.n} ${hk(c.v)}${c.b-c.v>=60?` <em>(bruto ${hk(c.b)})</em>`:''}</span>`).join('')}</span>`:''}`}
+ return`<b>${rotDia(d)}</b> · ${o.tot>=30?`${hm(o.tot)} líquidas${o.totR!=null?` · ${hm(o.totR)} brutas`:''} · ${pc(o.at,o.tot)} ativas`:'nada registrado'}${it.length?`<span class="hr-det-l">${it.map(c=>`<span><i style="background:${c.cor}"></i>${c.n} ${hk(c.v)}${c.b-c.v>=60?` <em>(bruto ${hk(c.b)})</em>`:''}</span>`).join('')}</span>`:''}`}
 let GD={};
 window.__hrVer=d=>{const o=GD[d];if(!o)return;const el=document.getElementById('hrDet');if(el)el.innerHTML=detalhe(d,o);
  document.querySelectorAll('.hr-col').forEach(b=>b.classList.toggle('hr-on',b.dataset.d===d));
@@ -3264,7 +3264,7 @@ function grafico(dias,T){GD={};for(const d of dias)GD[d]=T[d];
  const m=meta()*3600,mx=Math.max(m,...dias.map(d=>T[d].tot)),passo=mx<=5*3600?3600:mx<=10*3600?2*3600:4*3600,topo=Math.ceil(mx*1.1/passo)*passo,y=v=>(v/topo*100).toFixed(2)+'%';
  const ticks=[];for(let v=0;v<=topo;v+=passo)ticks.push(v);
  const cols=dias.map(d=>{const o=T[d],it=itens(o);
-  const lab=`${rotDia(d)}: ${o.tot>=30?hm(o.tot)+' líquidas, '+hm(o.totB)+' brutas':'nada registrado'}${it.length?'. '+it.map(c=>`${c.n} ${hm(c.v)}`).join(', '):''}`;
+  const lab=`${rotDia(d)}: ${o.tot>=30?hm(o.tot)+' líquidas'+(o.totR!=null?', '+hm(o.totR)+' brutas':''):'nada registrado'}${it.length?'. '+it.map(c=>`${c.n} ${hm(c.v)}`).join(', '):''}`;
   return`<button type="button" class="hr-col${d===hoje()?' hr-on':''}" data-d="${d}" aria-label="${E(lab)}" onclick="__hrVer('${d}')" onmouseenter="__hrVer('${d}')" onfocus="__hrVer('${d}')"><span class="hr-pilha" style="height:${y(o.tot)}">${it.map(c=>`<i style="flex-grow:${c.v};background:${c.cor}"></i>`).join('')}</span></button>`}).join('');
  const xs=dias.map(d=>`<span data-d="${d}" class="${d===hoje()?'hr-on':''}">${+d.slice(8)}</span>`).join('');
  return`<div class="hr-graf" role="group" aria-label="Horas líquidas por dia nos últimos ${dias.length} dias, com a meta de ${fh(meta())}">
@@ -3442,21 +3442,27 @@ function ritmo(hj,I){const[HI,HF,ESC]=horario(),kc=hj+'|'+HI+'|'+HF,jan=HF-HI,es
  const lo=[],hi=[],md=[];for(let k=0;k<289;k++){const c=sims.map(g=>g[k]).sort((a,b)=>a-b);lo.push(c[c.length*.1|0]);hi.push(c[c.length*.9|0]);md.push(c.reduce((a,b)=>a+b,0)/c.length)}
  let lin=md,bd=-1;for(const g of sims){let e=0,f=0;for(let k=0;k<289;k++){e+=(g[k]-md[k])**2;if(g[k]<lo[k]-.004||g[k]>hi[k]+.004)f++}if(f<12&&e>bd){bd=e;lin=g}}
  return RT={k:kc,lin,lo,hi}}
+/* ninguém estuda mais de 1 hora em 1 hora: a linha da meta e a faixa sobem no máximo 55 minutos por hora (60 quando o horário é apertado).
+   Se a meta não cabe no horário escolhido, devolve null, e a tela mostra o erro no lugar da linha */
+function cabeNoRelogio(Z,m,HI,HF){const n=(HF-HI)*12;if(m>n*300)return null;const p=m<=n*276?276:300,li=Z.lin.map(v=>v*m),lo=Z.lo.map(v=>v*m),hi=Z.hi.map(v=>v*m);
+ for(let k=287;k>=0;k--){li[k]=Math.max(li[k],li[k+1]-p);lo[k]=Math.max(lo[k],lo[k+1]-p)}for(let k=1;k<289;k++)hi[k]=Math.max(li[k],Math.min(hi[k],hi[k-1]+p));return{lin:li,lo,hi}}
+const mOn=()=>acM&&!(GA&&GA.erro);
 /* peso de cada dia nos períodos longos: domingo rende menos, há dias fracos, fortes e dias perdidos (sempre o mesmo para a mesma data) */
 const pesoDia=d=>{const R=sorteio('peso'+d),a=R(),b=R();return(dataDe(d).getDay()===0?.6:1)*(a<.07?.08:a<.2?.45:.75+b*.65)};
 function dadosAcum(I){const hj=hoje(),m=meta()*3600,P=[],MT=[],X=[];let fim;
  if(acP==='hoje'){const H=dia(hj,I).H,ag=new Date(),kn=Math.ceil((ag.getHours()*60+ag.getMinutes())/5);const[HI,HF]=horario();let a=Math.max(0,Math.floor(HI)-2),b=Math.min(23,Math.ceil(HF));H.h.forEach((v,k)=>{if(v>=1){a=Math.min(a,Math.floor(k/12));b=Math.max(b,Math.floor(k/12))}});
-  const N=(b+1-a)*12;let v=0;const Z=ritmo(hj,I),pt=k=>[Z.lin[k]*m,'',Z.lo[k]*m,Z.hi[k]*m];P.push([0,0,a+'h',...pt(a*12)]);for(let k=a*12;k<Math.min(kn,(b+1)*12);k++){v+=H.h[k];P.push([(k+1-a*12)/N,v,hx((k+1)*5)==='0h'?'24h':hx((k+1)*5),...pt(k+1)])}
-  if(H.sem)P[P.length-1][1]+=H.sem;const xh=h=>(h-a)/(b+1-a);const FX=[[],[]];for(let k=a*12;k<=(b+1)*12;k+=3){const x=xh(k/12);MT.push([x,Z.lin[k]*m]);FX[0].push([x,Z.hi[k]*m]);FX[1].unshift([x,Z.lo[k]*m])}for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)X.push([(h-a)/(b+1-a),h+'h']);fim=m;return{P,MT,X,FX:[...FX[0],...FX[1]],fim,sem:H.sem||0,h0:a,h1:b+1}}
+  const N=(b+1-a)*12;let v=0;const Z=cabeNoRelogio(ritmo(hj,I),m,HI,HF),pt=k=>Z?[Z.lin[k],'',Z.lo[k],Z.hi[k]]:[0,'',0,0],hd=v=>hx(v*60)==='0h'&&v?'24h':hx(v*60),resta=HF*3600-(ag.getHours()*3600+ag.getMinutes()*60),falta=m-dia(hj,I).tot;
+  const erro=!Z?`${fh(meta())} de estudo não cabem entre ${hd(HI)} e ${hd(HF)}, que são ${fh(HF-HI)}.`:'',aviso1=Z&&resta>0&&falta>resta?`Faltam ${hk(falta)} e só resta ${hk(resta)} até as ${hd(HF)}. A meta não cabe mais nesse horário.`:'';P.push([0,0,a+'h',...pt(a*12)]);for(let k=a*12;k<Math.min(kn,(b+1)*12);k++){v+=H.h[k];P.push([(k+1-a*12)/N,v,hx((k+1)*5)==='0h'?'24h':hx((k+1)*5),...pt(k+1)])}
+  if(H.sem)P[P.length-1][1]+=H.sem;const xh=h=>(h-a)/(b+1-a);const FX=[[],[]];for(let k=a*12;k<=(b+1)*12;k+=3){const x=xh(k/12);if(Z){MT.push([x,Z.lin[k]]);FX[0].push([x,Z.hi[k]]);FX[1].unshift([x,Z.lo[k]])}}for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)X.push([(h-a)/(b+1-a),h+'h']);fim=Z?m:0;return{P,MT,X,FX:Z?[...FX[0],...FX[1]]:null,fim,sem:H.sem||0,h0:a,h1:b+1,erro,aviso:aviso1}}
  const pr=acP==='prova',ds=acP==='tudo'||pr?(I.ini?diasDesde(I.ini):[hj]):ultDias(+acP).filter(d=>d===hj||(I.ini&&d>=I.ini)),ln=pr?linhaPlano(ds[0],planoAno()):null,N=pr?ln.length-1:ds.length,wa=[0];if(!pr){for(const d of ds)wa.push(wa[wa.length-1]+pesoDia(d));const t=wa[ds.length];wa.forEach((w,i)=>{wa[i]=w/t*m*N})}let v=0;P.push([0,0,'Início',0]);
  ds.forEach((d,i)=>{const o=dia(d,I);if(pr){for(const c in o.M)if(NOPL.has(c))v+=o.M[c]}else v+=o.tot;P.push([(i+1)/N,v,rotDiaAno(d),pr?ln[i+1]:wa[i+1]])});
  if(pr){for(let i=0;i<N;i+=7)MT.push([i/N,ln[i]]);MT.push([1,ln[N]]);const x=dataDe(ds[0]);for(let y=x.getFullYear()+1;y<=planoAno();y++){const q=Math.round((new Date(y,0,1,12)-x)/864e5)/N;if(q>.04&&q<.97)X.push([q,String(y)])}}
  else{const p=Math.max(1,Math.ceil(N/120));for(let i=0;i<N;i+=p)MT.push([i/N,wa[i]]);MT.push([1,m*N]);const e=Math.max(1,Math.ceil(N/6));for(let i=N-1;i>=0;i-=e)X.unshift([(i+1)/N,dataDe(ds[i]).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})])}
  return{P,MT,X,fim:pr?ln[N]:m*N}}
-const textoAcum=p=>{const d=p[1]-p[3];return`${p[2]}: ${hz(p[1])}${acM?` · meta até aqui ${hz(p[3])} (${p[6]&&p[1]>=p[5]-30&&p[1]<=p[6]+30?'dentro do normal':Math.abs(d)<30?'em dia':hz(Math.abs(d))+(d>0?' à frente':' atrás')})`:''}`};
+const textoAcum=p=>{const d=p[1]-p[3];return`${p[2]}: ${hz(p[1])}${mOn()?` · meta até aqui ${hz(p[3])} (${p[6]&&p[1]>=p[5]-30&&p[1]<=p[6]+30?'dentro do normal':Math.abs(d)<30?'em dia':hz(Math.abs(d))+(d>0?' à frente':' atrás')})`:''}`};
 /* trecho escolhido no acumulado: segurar e arrastar. SELA = {d: dia em que foi feito, i, j: pontos inicial e final} */
 let SELA=null,ARA=null;
-const textoSelA=()=>{const{P,sem}=GA,{i,j}=SELA,u=j===P.length-1,v=P[j][1]-P[i][1]-(u?sem:0),mt=P[j][3]-P[i][3],n=j-i,q=acP==='hoje'?`${P[i][2]} às ${P[j][2]}`:n===1?P[j][2]:`${P[i+1][2]} a ${P[j][2]} (${n} dias)`;return`${q}: ${v<30?'nada':v<36e5?mi(v):hz(v)}${acM?` · meta no trecho ${hz(mt)}`:''}`};
+const textoSelA=()=>{const{P,sem}=GA,{i,j}=SELA,u=j===P.length-1,v=P[j][1]-P[i][1]-(u?sem:0),mt=P[j][3]-P[i][3],n=j-i,q=acP==='hoje'?`${P[i][2]} às ${P[j][2]}`:n===1?P[j][2]:`${P[i+1][2]} a ${P[j][2]} (${n} dias)`;return`${q}: ${v<30?'nada':v<36e5?mi(v):hz(v)}${mOn()?` · meta no trecho ${hz(mt)}`:''}`};
 const posSelA=()=>[GA.P[SELA.i][0]*100,100-GA.P[SELA.j][0]*100];
 function pintaSelA(el){const b=el.querySelector('.hh-se'),t=el.closest('.hh-g').nextElementSibling;if(!SELA){b.hidden=true;return}const[l,d]=posSelA();b.hidden=false;b.style.left=l+'%';b.style.right=d+'%';el.querySelector('.hh-cu').hidden=el.querySelector('.hh-pt').hidden=true;GA.i=-1;if(t)t.textContent=textoSelA()}
 /* cor e opacidade de cada linha: tocar na linha abre; vai junto com o progresso */
@@ -3475,19 +3481,19 @@ function cartaoCor(){const l=LN.find(x=>x[0]===CORs);if(!l)return'';const a=corD
 /* qual linha está embaixo do dedo: distância até o traço, em pixels. Com o mouse vale também a grade e a faixa */
 function linhaEm(e,el){const q=el.getBoundingClientRect(),px=e.clientX-q.left,py=e.clientY-q.top,X=x=>x*q.width,Y=v=>q.height*(1-v/3600/GA.topo),rato=e.pointerType==='mouse';
  const dist=L=>{let m=1e9;for(let i=1;i<L.length;i++){const x1=X(L[i-1][0]),y1=Y(L[i-1][1]),x2=X(L[i][0]),y2=Y(L[i][1]);if(px<Math.min(x1,x2)-20||px>Math.max(x1,x2)+20)continue;const dx=x2-x1,dy=y2-y1,k=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy||1)));m=Math.min(m,Math.hypot(px-x1-k*dx,py-y1-k*dy))}return m};
- const a=dist(GA.P),b=acM?dist(GA.MT):1e9;if(Math.min(a,b)<=(rato?7:14))return a<=b?'li':'mt';if(!rato)return null;
+ const a=dist(GA.P),b=mOn()?dist(GA.MT):1e9;if(Math.min(a,b)<=(rato?7:14))return a<=b?'li':'mt';if(!rato)return null;
  if(GA.LY.some(v=>Math.abs(Y(v)-py)<=3)||GA.GV.some(x=>Math.abs(X(x)-px)<=3))return'gl';
- if(acM&&GA.FX){const n=GA.FX.length/2,x=px/q.width,k=L=>{for(let i=1;i<L.length;i++){const A=L[i-1][0]<=L[i][0]?L[i-1]:L[i],B=A===L[i]?L[i-1]:L[i];if(x>=A[0]&&x<=B[0])return Y(A[1]+(B[1]-A[1])*(x-A[0])/(B[0]-A[0]||1))}return null},hi=k(GA.FX.slice(0,n)),lo=k(GA.FX.slice(n));if(hi!==null&&lo!==null&&py>=hi&&py<=lo)return'fx'}
+ if(mOn()&&GA.FX){const n=GA.FX.length/2,x=px/q.width,k=L=>{for(let i=1;i<L.length;i++){const A=L[i-1][0]<=L[i][0]?L[i-1]:L[i],B=A===L[i]?L[i-1]:L[i];if(x>=A[0]&&x<=B[0])return Y(A[1]+(B[1]-A[1])*(x-A[0])/(B[0]-A[0]||1))}return null},hi=k(GA.FX.slice(0,n)),lo=k(GA.FX.slice(n));if(hi!==null&&lo!==null&&py>=hi&&py<=lo)return'fx'}
  return null}
-function cartaoAcum(I){const D=dadosAcum(I),u=D.P[D.P.length-1],mx=Math.max(u[1],acM?D.fim:0,1800)/3600,pss=passosL(mx),pq=acL[acP]||0,ps=pss.includes(pq)?pq:pq?Math.max(pq,Math.ceil(mx/48*60)/60):0,pers=acPers||ps>0&&!pss.includes(pq),topo=ps?Math.ceil(mx/ps-1e-6)*ps:[.5,1,2,3,4,6,8,10,12,16,20,24,30,40,50,60,80,100,120,160,200,240,300,400,500,600,800,1000,1200,1600,2000,3000,4000,5000,6000,8000,10000].find(v=>v>=mx)||Math.ceil(mx),yh=v=>100-v/3600/topo*100,XY=L=>L.map(([x,v])=>[x*1000,yh(v)]);
+function cartaoAcum(I){const D=dadosAcum(I),acL0=acM&&!D.erro,u=D.P[D.P.length-1],mx=Math.max(u[1],acM?D.fim:0,1800)/3600,pss=passosL(mx),pq=acL[acP]||0,ps=pss.includes(pq)?pq:pq?Math.max(pq,Math.ceil(mx/48*60)/60):0,pers=acPers||ps>0&&!pss.includes(pq),topo=ps?Math.ceil(mx/ps-1e-6)*ps:[.5,1,2,3,4,6,8,10,12,16,20,24,30,40,50,60,80,100,120,160,200,240,300,400,500,600,800,1000,1200,1600,2000,3000,4000,5000,6000,8000,10000].find(v=>v>=mx)||Math.ceil(mx),yh=v=>100-v/3600/topo*100,XY=L=>L.map(([x,v])=>[x*1000,yh(v)]);
  const LY=ps?Array.from({length:Math.round(topo/ps)},(_,i)=>(i+1)*ps):[topo/2,topo],dh=D.h0!=null&&ps&&ps<=3?ps:0,GV=[],pulo=Math.ceil(LY.length/26);if(dh){const nv=D.h1-D.h0,e=Number.isInteger(dh)?dh:1;D.X=[];for(let h=Math.ceil(D.h0/e)*e;h<=D.h1;h+=e)D.X.push([(h-D.h0)/nv,h+'h']);if(nv/dh<=(innerWidth<700?30:60))for(let i=Math.ceil(D.h0/dh-1e-6);i*dh<=D.h1+1e-6;i++)GV.push((i*dh-D.h0)/nv);else for(const q of D.X)GV.push(q[0])}
  const hr=horario(),opH=(a,b,v)=>{let t='';for(let h=a;h<=b;h+=.5)t+=`<option value="${h}"${h===v?' selected':''}>${hx(h*60)==='0h'&&h?'24h':hx(h*60)}</option>`;return t};
- GA={P:D.P,MT:D.MT,FX:D.FX||null,LY,GV,topo,i:-1,sem:D.sem||0};if(SELA&&(SELA.d!==hoje()||SELA.j>=D.P.length))SELA=null;const cv=D.P.length>1?curva(XY(D.P)):'',rt=v=>{const q=Math.round(v*60);return q<60?q+' min':q%60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):n0(q/60)+' h'};
+ GA={erro:D.erro||'',P:D.P,MT:D.MT,FX:D.FX||null,LY,GV,topo,i:-1,sem:D.sem||0};if(SELA&&(SELA.d!==hoje()||SELA.j>=D.P.length))SELA=null;const cv=D.P.length>1?curva(XY(D.P)):'',rt=v=>{const q=Math.round(v*60);return q<60?q+' min':q%60?Math.floor(q/60)+'h'+String(q%60).padStart(2,'0'):n0(q/60)+' h'};
  return`<div class="card hh" id="hrAcum" style="${corEst()}"><div class="hr-topo"><b>Horas acumuladas</b><button type="button" class="chip ha-bt${acM?' on':''}" aria-pressed="${acM}" onclick="__hrAcM()"><i></i>Linha da meta</button></div>
   <div class="chips hr-per ha-per" role="group" aria-label="Período">${[['hoje','Hoje'],['7','7 dias'],['30','30 dias'],['tudo','Tudo'],['prova','Prova']].map(([v,t])=>`<button type="button" class="chip${acP===v?' on':''}" aria-pressed="${acP===v}" onclick="__hrAcP('${v}')">${t}</button>`).join('')}<span class="ha-cfg">${pss.length?`<label class="ha-ln">Linhas<select onchange="__hrAcL(this.value)"><option value="0">Automático</option>${pss.map(v=>`<option value="${v}"${!pers&&v===ps?' selected':''}>a cada ${rt(v)}</option>`).join('')}<option value="p"${pers?' selected':''}>Personalizado</option></select></label>${pers?`<label class="ha-pn">a cada<input type="number" inputmode="numeric" min="1" step="1" value="${Math.round((ps||.25)*60)}" onchange="__hrAcN(this.value)" onkeydown="if(event.key==='Enter')this.blur()">min</label>`:''}`:''}<button type="button" class="ha-cr" aria-expanded="${!!CORs}" aria-label="Cores das linhas" title="Cores das linhas" onclick="__hrCor('li')"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6.5 6.6 6.5 11.2A6.5 6.5 0 0 1 5.5 14.2C5.5 9.6 12 3 12 3z"/><path d="M9 14.5a3 3 0 0 0 3 3" stroke-linecap="round"/></svg></button></span></div>
-  ${acP==='hoje'&&acM?`<div class="ha-hr"><label>Começo<select onchange="__hrHor('i',this.value)">${opH(0,23,hr[0])}</select></label><label>Fim<select onchange="__hrHor('f',this.value)">${opH(1,24,hr[1])}</select></label></div>`:''}
+  ${acP==='hoje'&&acM?`<div class="ha-hr"><label>Começo<select onchange="__hrHor('i',this.value)">${opH(0,23,hr[0])}</select></label><label>Fim<select onchange="__hrHor('f',this.value)">${opH(1,24,hr[1])}</select></label></div>${D.erro||D.aviso?`<p class="ha-er" role="alert"><b>${D.erro?'Erro na meta':'Não dá mais tempo'}</b> ${D.erro||D.aviso}${D.erro?` <button type="button" class="b" onclick="__hrHor('f',${Math.min(24,Math.ceil((hr[0]+meta()*1.15)*2)/2)})">Arrumar o horário</button>`:''}</p>`:''}`:''}
   <div class="hh-g"${LY.length>5?` style="grid-template-rows:${Math.max(130,Math.min(520,LY.length*22))}px auto"`:''}><div class="hh-y" aria-hidden="true">${LY.filter((v,i)=>(i+1)%pulo===0).map(v=>`<span style="bottom:${v/topo*100}%">${rt(v)}</span>`).join('')}</div>
-  <div class="hh-p" tabindex="0" role="img" aria-label="${E(textoAcum(u))}" onpointermove="__hrAc(event,this)" onpointerdown="__hrAc0(event,this)" onpointerup="__hrAcS(event,this)" onpointercancel="__hrAcS(event,this)" oncontextmenu="event.preventDefault()" onkeydown="__hrAcK(event,this)">${LY.map(v=>`<i class="hr-gl" style="bottom:${v/topo*100}%"></i>`).join('')}${dh?GV.map(x=>`<i class="ha-gv" style="left:${(x*100).toFixed(2)}%"></i>`).join(''):''}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${acM?`${D.FX?`<path class="ha-fx" d="M${XY(D.FX).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(2)).join('L')}Z"/>`:''}<path class="ha-mt" d="${curva(XY(D.MT))}"/>`:''}<path class="hh-ar" d="${cv}L${u[0]*1000} 100L0 100Z"/><path class="hh-li" d="${cv}"/></svg><div class="hh-se"${SELA?` style="left:${posSelA()[0]}%;right:${posSelA()[1]}%"`:' hidden'}></div><u class="hh-cu" hidden></u><b class="hh-pt"${SELA?' hidden':''} style="left:${u[0]*100}%;bottom:${u[1]/3600/topo*100}%"></b></div>
+  <div class="hh-p" tabindex="0" role="img" aria-label="${E(textoAcum(u))}" onpointermove="__hrAc(event,this)" onpointerdown="__hrAc0(event,this)" onpointerup="__hrAcS(event,this)" onpointercancel="__hrAcS(event,this)" oncontextmenu="event.preventDefault()" onkeydown="__hrAcK(event,this)">${LY.map(v=>`<i class="hr-gl" style="bottom:${v/topo*100}%"></i>`).join('')}${dh?GV.map(x=>`<i class="ha-gv" style="left:${(x*100).toFixed(2)}%"></i>`).join(''):''}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">${acL0?`${D.FX?`<path class="ha-fx" d="M${XY(D.FX).map(q=>q[0].toFixed(1)+' '+q[1].toFixed(2)).join('L')}Z"/>`:''}<path class="ha-mt" d="${curva(XY(D.MT))}"/>`:''}<path class="hh-ar" d="${cv}L${u[0]*1000} 100L0 100Z"/><path class="hh-li" d="${cv}"/></svg><div class="hh-se"${SELA?` style="left:${posSelA()[0]}%;right:${posSelA()[1]}%"`:' hidden'}></div><u class="hh-cu" hidden></u><b class="hh-pt"${SELA?' hidden':''} style="left:${u[0]*100}%;bottom:${u[1]/3600/topo*100}%"></b></div>
   <div class="hh-x${D.X.length>9?' muito':''}" aria-hidden="true">${D.X.map(([x,t])=>`<span style="left:${(x*100).toFixed(2)}%">${t}</span>`).join('')}</div></div>
   <p class="hh-d" aria-live="polite">${SELA?textoSelA():textoAcum(u)}</p>${cartaoCor()}${acP==='hoje'&&acM?cartaoPrev(I):''}</div>`}
 function marcaA(el,i){if(!GA)return;i=Math.max(0,Math.min(GA.P.length-1,i));if(GA.i===i)return;GA.i=i;const q=GA.P[i],c=el.querySelector('.hh-cu'),p=el.querySelector('.hh-pt');c.hidden=p.hidden=false;c.style.left=p.style.left=q[0]*100+'%';p.style.bottom=q[1]/3600/GA.topo*100+'%';const t=el.closest('.hh-g').nextElementSibling;if(t)t.textContent=textoAcum(q)}
@@ -3518,7 +3524,7 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
   <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
   <p class="sub hr-falta">${o.tot>=m?'✅ Meta de hoje batida.':`Faltam ${hm(m-o.tot)}`}</p>${mini(o)}${legenda(o,(I.hist[hj]||[]).length+Object.values(S.er||{}).filter(r=>r&&r.t&&dstr(r.t)===hj).length)}</div>
  <div class="card hr-crono${c?' on':''}" id="hrCrono">${c?`<span class="hr-lab">⏱️ Cronômetro ${c.pz?'pausado':'ligado'} · ${E(CR[c.c].n)}${c.m&&MN[c.m]?' · '+E(MN[c.m]):''}</span>
-   <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Bruto <b class="hr-crono-b">${rel(T0.bru)}</b> · começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}</p>
+   <div class="hr-big hr-crono-t">${rel(T0.liq)}</div><p class="sub hr-crono-s">Começou às ${hora(c.i)}${dstr(c.i)!==hj?' de '+rotDia(dstr(c.i)).toLowerCase():''}</p>
    <div class="bar" style="margin:0"><button type="button" class="b" onclick="__hrPausa()">${c.pz?'▶ Continuar':'⏸ Pausar'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar e lançar</button><button type="button" class="b" onclick="if(confirm('Descartar o tempo deste cronômetro?'))__hrPara(1)">Descartar</button></div>`
   :`<span class="hr-lab">⏱️ Cronômetro</span>
    <div class="chips hr-cats">${CATR.map(k=>`<button type="button" class="chip${k.k===catSel?' on':''}" data-k="${k.k}" aria-pressed="${k.k===catSel}" onclick="__hrSel('${k.k}')">${k.ic} ${k.n}</button>`).join('')}</div>
@@ -3547,13 +3553,13 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
    <label class="hr-f-n">Anotação (opcional)<input id="hrN" maxlength="120" placeholder="Ex.: simulado no site do Instituto"></label></div>
   <div class="chips hr-rap" aria-label="Tempos prontos">${[[0,15],[0,30],[1,0],[2,0],[4,0]].map(([h,mm])=>`<button type="button" class="chip" onclick="__hrRap(${h},${mm})">${h?h+'h':''}${mm?mm+'min':''}</button>`).join('')}</div>
   <button type="button" class="b p" onclick="__hrLanca()">Lançar</button></details>
- <h2>Registros</h2><div class="card hr-regs">${regs.length?(todosRegs?regs:regs.slice(0,8)).map(([k,r])=>{const b=r.b!=null?+r.b:+r.s;
+ <h2>Registros</h2><div class="card hr-regs">${regs.length?(todosRegs?regs:regs.slice(0,8)).map(([k,r])=>{const b=r.rf!=null?+r.rf:+r.s;
    return`<div class="hr-r"><i class="hr-sw" style="background:${cor(r.c)}"></i><div class="hr-r-t"><b>${E(CK[r.c].n)} · ${hm(r.s)}${b-(+r.s||0)>=60?` <em>(bruto ${hm(b)})</em>`:''}</b><small>${rotDia(r.d)} · ${orig(r)}${r.m&&MN[r.m]&&!(r.o==='auto'&&r.n&&r.n.includes(MN[r.m]))?' · '+E(MN[r.m]):''}${r.n&&r.o!=='auto'?' · '+E(r.n):''}</small></div><button type="button" class="b hr-del" aria-label="Apagar este registro" onclick="__hrDel('${E(k)}')">🗑</button></div>`}).join('')
    +(!todosRegs&&regs.length>8?`<button type="button" class="b hr-mais" onclick="__hrTodos()">Mostrar todos os ${regs.length} registros</button>`:'')
    :'<p class="sub" style="margin:0">Nenhum registro nos últimos 14 dias.</p>'}</div>
  <details class="mais hr-dia"${diaAb()?' open':''} ontoggle="__hrDiaAb(this.open)"><summary>📅 Diário</summary><div class="card hr-tab">
   <div class="sem-cartao"><table><tr><th>Dia</th><th>Líquido</th><th>Bruto</th><th>Ativas</th><th>Passivas</th></tr>${vis.map(d=>{const x=T[d]||dia(d,I);
-   return`<tr class="${x.tot>=60?'':'hr-dz'}"><td>${rotDiaAno(d)}</td><td><b>${hk(x.tot)}</b></td><td>${hk(x.totB)}${refi(x)}</td><td>${hk(x.at)}</td><td>${hk(x.pa)}</td></tr>`}).join('')}</table></div>
+   return`<tr class="${x.tot>=60?'':'hr-dz'}"><td>${rotDiaAno(d)}</td><td><b>${hk(x.tot)}</b></td><td>${x.totR!=null?hk(x.totR):'–'}</td><td>${hk(x.at)}</td><td>${hk(x.pa)}</td></tr>`}).join('')}</table></div>
   ${tdias.length>vis.length?`<button type="button" class="b hr-mais" onclick="__hrMais()">Mostrar mais dias (${tdias.length-vis.length} antes)</button>`:''}</div></details>
  ${cartaoPlano(I)}`}
 /* Diário recolhido: só o título, até ele abrir (fica guardado neste aparelho) */
@@ -3577,15 +3583,15 @@ function painelHoras(){if(document.getElementById('painelHoras'))return;const he
  ap.insertAdjacentHTML('afterend',`<div class="card hr-painel" id="painelHoras">
   <div class="hr-topo"><span class="hr-lab">⏳ Horas de estudo hoje</span><button type="button" class="b" onclick="go('horas')">Ver tudo</button></div>
   <div class="hr-p-n"><b>${hm(o.tot)}</b><span class="sub">líquidas de ${fh(meta())}</span></div>${barraMeta(o,m)}
-  ${o.totB>=60?`<p class="sub hr-p-it">Bruto ${hk(o.totB)}${refi(o,'refinado ')} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}</p>`:''}
+  ${o.totR>=60?`<p class="sub hr-p-it">Bruto ${hk(o.totR)} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}</p>`:''}
   ${(()=>{const p=contaPlano(I);return`<p class="sub hr-p-it">🎯 CACD: faltam <b>${n0(p.falta)} h</b> de ${n0(PL.tot)} · ${hk(p.pd*3600)} por dia até jul/${p.ano}</p>`})()}
   ${repDe([hj])>=60?`<p class="sub hr-p-it">🌍 Repertório ${hk(repDe([hj]))}</p>`:''}
   ${c?`<div class="hr-p-cr"><span>⏱️ ${E(CR[c.c].n)} · <b class="hr-crono-t">${rel(tempos(c).liq)}</b>${c.pz?' (pausado)':''}</span><span class="hr-p-bt"><button type="button" class="b" onclick="__hrPausa()" aria-label="${c.pz?'Continuar':'Pausar'}">${c.pz?'▶':'⏸'}</button><button type="button" class="b p" onclick="__hrPara()">■ Parar</button></span></div>`
    :`<button type="button" class="b hr-p-go" onclick="go('horas');setTimeout(()=>{const e=document.getElementById('hrCrono');e&&e.scrollIntoView({block:'center'})},60)">▶ Cronômetro</button>`}</div>`)}
 const r0=window.render;window.render=function(){const o=r0.apply(this,arguments);try{if(page==='inicio')painelHoras()}catch(e){console.error(e)}return o};
 /* o relógio do cronômetro anda sozinho na tela */
-setInterval(()=>{const c=crono();if(!c)return;const T=tempos(c),a=rel(T.liq),b=rel(T.bru);
- document.querySelectorAll('.hr-crono-t').forEach(e=>{if(e.textContent!==a)e.textContent=a});document.querySelectorAll('.hr-crono-b').forEach(e=>{if(e.textContent!==b)e.textContent=b})},1000);
+setInterval(()=>{const c=crono();if(!c)return;const a=rel(tempos(c).liq);
+ document.querySelectorAll('.hr-crono-t').forEach(e=>{if(e.textContent!==a)e.textContent=a})},1000);
 
 /* ---------- visual ---------- */
 const st=document.createElement('style');st.textContent=`
@@ -3603,7 +3609,7 @@ const st=document.createElement('style');st.textContent=`
 .hr-falta{margin:8px 0 12px}
 .hr-mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px;padding:12px;border-radius:12px;background:var(--hov)}
 .hr-mini>div{display:flex;flex-direction:column;gap:1px;min-width:0}.hr-mini small{font-size:12.5px;color:var(--mut);line-height:1.3}.hr-mini small:first-child{font-weight:650}
-.hr-mini b{font-size:22px;line-height:1.15}.hr-mini b .hr-ref{display:inline;font-size:14px;font-weight:650;margin-left:4px;color:var(--mut)}.hr-ref{font-size:.85em;color:var(--mut)}.hr-ref-t{font-weight:500;opacity:.85}.hr-ref-t::before{content:"/ "}
+.hr-mini b{font-size:22px;line-height:1.15}
 .hr-leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px}
 .hr-leg li{display:grid;grid-template-columns:10px minmax(0,1fr) 5.2em 6.4em;align-items:center;column-gap:8px;font-size:14px;min-width:0}
 .hr-leg.hr-leg14m li{grid-template-columns:10px minmax(0,1fr) auto}.hr-leg li b{text-align:right}.hr-leg li em{text-align:right}
@@ -3624,7 +3630,7 @@ const st=document.createElement('style');st.textContent=`
 .hh-x{grid-column:2;position:relative;height:16px;margin-top:5px;font-size:11px;color:var(--mut)}.hh-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .hh-d{margin:10px 0 0;font-size:14.5px;font-weight:600}.hh-o{margin:2px 0 0;font-size:13px}.hh-t{display:flex;margin-top:22px}
 .hr-duv{margin-bottom:14px}#hrDuv{position:fixed;z-index:210;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);margin:0 auto;max-width:380px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:4px}#hrDuv span{color:var(--mut);font-size:14px}#hrDuv div{display:flex;gap:8px;margin-top:10px}#hrDuv .b{flex:1;min-height:46px}
-.ha-hr{display:flex;gap:16px;margin-top:10px}.ha-hr label{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--mut);min-width:0}.ha-hr select{color:var(--ink);font-weight:500;min-height:38px;width:auto}@media(max-width:560px){.ha-hr{gap:10px}.ha-hr label{flex:1}.ha-hr select{flex:1;min-width:0}}
+.ha-er{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;padding:11px 14px;border-radius:12px;background:var(--badb);color:var(--bad);font-size:14.5px;line-height:1.4}.ha-er::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bad);color:var(--card);font-weight:800;font-size:14px}.ha-er .b{margin-left:auto}.ha-hr{display:flex;gap:16px;margin-top:10px}.ha-hr label{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--mut);min-width:0}.ha-hr select{color:var(--ink);font-weight:500;min-height:38px;width:auto}@media(max-width:560px){.ha-hr{gap:10px}.ha-hr label{flex:1}.ha-hr select{flex:1;min-width:0}}
 .ha-pn{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--mut)}.ha-pn input{width:5.2em;min-height:38px;color:var(--ink);font-weight:600}
 #hrAcum .hh-li{stroke:var(--k-li,var(--acc));opacity:var(--o-li,1)}#hrAcum .hh-ar{fill:var(--k-li,var(--acc))}#hrAcum .hh-pt{background:var(--k-li,var(--acc))}#hrAcum .ha-mt{stroke:var(--k-mt,var(--ink));opacity:var(--o-mt,.6)}#hrAcum .ha-fx{fill:var(--k-fx,var(--ink));opacity:var(--o-fx,.09)}#hrAcum .hr-gl,#hrAcum .ha-gv{border-color:var(--k-gl,var(--line));opacity:var(--o-gl,1)}
 .ha-pv{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--hov)}.ha-pv div{display:flex;flex-direction:column;justify-content:space-between;gap:2px;min-width:0}.ha-pv small{font-size:12.5px;color:var(--mut);line-height:1.3}.ha-pv b{font-size:17px;line-height:1.25}@media(max-width:760px){.ha-pv{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -3726,7 +3732,7 @@ try{
 let indo=null;const app=document.getElementById('app');
 window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>Note</h1><div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(indo)return;
  const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
- indo=Promise.all([traz('notas.js').then(()=>traz('nota_mais.js').catch(()=>{})),traz('rede.js').catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
+ indo=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})),traz('rede.js').catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
  indo.then(()=>{if(page==='rascunho')render()},()=>{indo=null;if(page==='rascunho')app.innerHTML='<h1>Note</h1><div class="card" role="alert"><b>As notas ainda não foram baixadas neste aparelho.</b><p class="sub">Confira a internet.</p><button type="button" class="b p" onclick="render()">Tentar de novo</button></div>'})}});
 /* lembretes marcados nas notas: avisa na hora, em qualquer página do site */
 const G=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},P=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -5048,6 +5054,16 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h15','Note compartilhado: o traço aparece no outro aparelho enquanto é feito, não só quando você solta. Vale também para laser, formas, borracha e para arrastar fotos','Antes isso só funcionava quando os dois aparelhos conseguiam se ligar direto. Agora existe um segundo caminho rápido pela internet.'],
+ ['15h15','Note: 73 modelos de folha, separados em 8 tipos: básicas, redação e prova, estudo, mapas, planejamento, matemática, idiomas, música e desenho','Você pediu mais modelos e que não ficassem avulsos.'],
+ ['15h15','Note: arrastar com a caneta rola as filas e as listas, sem clicar no que está embaixo','A caneta abria uma folha quando você só queria ver as outras.'],
+ ['15h15','Note: a roda de canetas abre e fecha com movimento. Um risco curto fora dela só fecha; um risco grande fecha e fica na folha','É assim que funciona no Samsung Notes.'],
+ ['15h15','Note: ícone novo do laser, e o laser agora aparece para todo mundo que está na nota','Só quem usava via o risco.'],
+ ['15h15','Note: entrar pelo menu abre sempre a lista principal','Depois de passar pela lixeira, o site voltava para ela.'],
+ ['15h15','Horas: a linha da meta sobe no máximo 1 hora por hora. Se a meta não cabe no horário escolhido, aparece um erro','Não dá para estudar mais de 1 hora em 1 hora.'],
+ ['15h15','Horas: ficou um bruto só, que não conta o tempo parado. O antigo saiu da tela','O bruto antigo somava até o tempo em que ninguém estava estudando.'],
+ ['15h15','Botão de atualizar com um ! vermelho quando existe versão nova. O site confere de 3 em 3 minutos','Para você saber que tem novidade esperando.'],
+ ['15h15','O QR code para ligar aparelhos saiu. Com a conta do GitHub vinculada, o Note liga sozinho','Você não quer escanear código em cada aparelho.'],
  ['14h19','Note: menu "+" com câmera, digitalização, PDF, gravação de voz, áudio, nota adesiva e tabela','São as ferramentas do Samsung Notes que você mandou nas fotos.'],
  ['14h19','Note: ao ouvir uma gravação, a escrita aparece no ritmo em que foi feita. No modo de leitura, tocar num traço leva o som para aquele momento','Serve para rever a aula do ponto em que você anotou.'],
  ['14h19','Note: menu "⋮" com busca dentro da nota e do PDF, modo de leitura, favoritas, marcas, lembrete, bloqueio com senha ou digital, imprimir e salvar em Word, PowerPoint, PDF, imagem, texto ou arquivo do Note','Também estavam nas fotos.'],
@@ -5153,6 +5169,26 @@ window.__bolN=ED.length;
 }catch(e){__falha('boletim',e)}
 
 try{
+/* arrasta.js: arrastar com a caneta rola a lista, a fila ou a página, em vez de clicar no que está embaixo. Com o mouse vale só nas filas. */
+(function(){
+const FORA='.nt-area,.nt-rd,.nt-pg,input,select,textarea,[contenteditable],canvas,video,iframe,.hh-p,[data-parado]',FILA='.nt-nv,.nt-gp,.nt-bar,.chips,.nm-fl,[data-fila]';
+let a=null,cl=0,rq=0;
+const acha=(e,x)=>{for(let n=e;n&&n!==document.documentElement&&n!==document.body;n=n.parentElement){const s=getComputedStyle(n);if(x?n.scrollWidth>n.clientWidth+2&&/auto|scroll/.test(s.overflowX):n.scrollHeight>n.clientHeight+2&&/auto|scroll/.test(s.overflowY))return n}return x?null:document.scrollingElement};
+addEventListener('pointerdown',e=>{a=null;cancelAnimationFrame(rq);if(e.button||e.pointerType==='touch'||!e.target.closest||e.target.closest(FORA))return;const m=e.pointerType==='mouse';if(m&&!e.target.closest(FILA))return;const X=acha(e.target,1),Y=m?null:acha(e.target,0);if(X||Y)a={id:e.pointerId,x:e.clientX,y:e.clientY,X,Y,v:0,t:e.timeStamp}},{capture:true,passive:true});
+addEventListener('pointermove',e=>{if(!a||e.pointerId!==a.id)return;if(!(e.buttons||e.pressure)){a=null;return}const dx=e.clientX-a.x,dy=e.clientY-a.y;
+ if(!a.on){if(Math.hypot(dx,dy)<7)return;a.h=a.X&&Math.abs(dx)>=Math.abs(dy)*.8;a.el=a.h?a.X:a.Y;if(!a.el){a=null;return}a.on=1;a.s=a.h?a.el.scrollLeft:a.el.scrollTop;a.u=a.h?e.clientX:e.clientY;document.documentElement.classList.add('arrastando');try{getSelection().removeAllRanges()}catch(z){}}
+ const p=a.h?e.clientX:e.clientY,d=Math.max(1,e.timeStamp-a.t);a.v=a.v*.6+(a.u-p)/d*.4;a.u=p;a.t=e.timeStamp;const s=a.s-(a.h?dx:dy);if(a.h)a.el.scrollLeft=s;else a.el.scrollTop=s},{capture:true,passive:true});
+const fim=e=>{if(!a||e.pointerId!==a.id)return;const g=a;a=null;if(!g.on)return;document.documentElement.classList.remove('arrastando');if(e.type!=='pointerup')return;cl=performance.now();let v=e.timeStamp-g.t<60?g.v:0,t=performance.now();
+ const f=n=>{const d=Math.min(40,n-t);t=n;if(g.h)g.el.scrollLeft+=v*d;else g.el.scrollTop+=v*d;v*=Math.pow(.996,d);if(Math.abs(v)>.03)rq=requestAnimationFrame(f)};if(Math.abs(v)>.08)rq=requestAnimationFrame(f)};
+addEventListener('pointerup',fim,true);addEventListener('pointercancel',fim,true);
+/* o toque que terminou um arraste não clica */
+addEventListener('click',e=>{if(performance.now()-cl<320&&e.detail){e.preventDefault();e.stopImmediatePropagation()}cl=0},true);
+addEventListener('dragstart',e=>{if(a)e.preventDefault()},true);
+const s=document.createElement('style');s.textContent='.arrastando,.arrastando *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important;scroll-behavior:auto!important;scroll-snap-type:none!important}';document.head.appendChild(s);
+})();
+}catch(e){__falha('arrasta',e)}
+
+try{
 /* Partida: todos os módulos já carregaram, então menu e tela são montados uma vez só.
    Antes de mostrar, espera o sw.js dizer se saiu versão nova (ele confere na internet enquanto o site carrega):
    se saiu, recarrega já na nova, sem mostrar a antiga. Com internet ruim não espera: abre com o que está guardado. */
@@ -5219,6 +5255,8 @@ if(SW.controller&&navigator.onLine!==false){pede(false);ate(1000)}else{mostra();
 SW.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* daqui a pouco adianta o que ainda não foi baixado (vídeos, imagem em imagem) */
 setTimeout(()=>pede(true),6000);
+/* com o site aberto, confere de 3 em 3 minutos: se saiu versão nova, o botão de atualizar ganha o ! */
+setInterval(()=>{if(!document.hidden&&!nova&&navigator.onLine!==false&&Date.now()-pediu>170000)pede(false)},30000);
 /* ao sair, já confere: se tiver versão nova, ela entra na volta */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saiu=Date.now();if(Date.now()-pediu>60000)pede(false);return}
  if(nova&&Date.now()-saiu>5000)troca();else if(Date.now()-pediu>300000)pede(false)});

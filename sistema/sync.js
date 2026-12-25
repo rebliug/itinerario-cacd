@@ -155,7 +155,7 @@ function cancela(){if(!decidindo)return;decidindo=false;tok=ls.get(TK);gid=ls.ge
 
 /* link que liga outro aparelho a este progresso (só aparece na tela da própria pessoa) */
 const linkEntrar=()=>tok&&gid&&!parado?(location.protocol==='file:'?SITE:location.origin+location.pathname)+'#entrar='+btoa(JSON.stringify({k:tok,p:ls.get('itinerario_priv')||undefined})).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''):'';
-window.__ghLink=linkEntrar;window.__qr=async(t,n)=>{await qrLib();const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true})};
+window.__ghLink=linkEntrar;window.__ghPainel=()=>painel();window.__qr=async(t,n)=>{await qrLib();const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true})};
 function qrLib(){return window.qrcode?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=window.__arq?__arq('qr.js'):DIR+'qr.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 /* painel */
 let pn=null;

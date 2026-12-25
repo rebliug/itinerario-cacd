@@ -4,6 +4,16 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h15','Note compartilhado: o traço aparece no outro aparelho enquanto é feito, não só quando você solta. Vale também para laser, formas, borracha e para arrastar fotos','Antes isso só funcionava quando os dois aparelhos conseguiam se ligar direto. Agora existe um segundo caminho rápido pela internet.'],
+ ['15h15','Note: 73 modelos de folha, separados em 8 tipos: básicas, redação e prova, estudo, mapas, planejamento, matemática, idiomas, música e desenho','Você pediu mais modelos e que não ficassem avulsos.'],
+ ['15h15','Note: arrastar com a caneta rola as filas e as listas, sem clicar no que está embaixo','A caneta abria uma folha quando você só queria ver as outras.'],
+ ['15h15','Note: a roda de canetas abre e fecha com movimento. Um risco curto fora dela só fecha; um risco grande fecha e fica na folha','É assim que funciona no Samsung Notes.'],
+ ['15h15','Note: ícone novo do laser, e o laser agora aparece para todo mundo que está na nota','Só quem usava via o risco.'],
+ ['15h15','Note: entrar pelo menu abre sempre a lista principal','Depois de passar pela lixeira, o site voltava para ela.'],
+ ['15h15','Horas: a linha da meta sobe no máximo 1 hora por hora. Se a meta não cabe no horário escolhido, aparece um erro','Não dá para estudar mais de 1 hora em 1 hora.'],
+ ['15h15','Horas: ficou um bruto só, que não conta o tempo parado. O antigo saiu da tela','O bruto antigo somava até o tempo em que ninguém estava estudando.'],
+ ['15h15','Botão de atualizar com um ! vermelho quando existe versão nova. O site confere de 3 em 3 minutos','Para você saber que tem novidade esperando.'],
+ ['15h15','O QR code para ligar aparelhos saiu. Com a conta do GitHub vinculada, o Note liga sozinho','Você não quer escanear código em cada aparelho.'],
  ['14h19','Note: menu "+" com câmera, digitalização, PDF, gravação de voz, áudio, nota adesiva e tabela','São as ferramentas do Samsung Notes que você mandou nas fotos.'],
  ['14h19','Note: ao ouvir uma gravação, a escrita aparece no ritmo em que foi feita. No modo de leitura, tocar num traço leva o som para aquele momento','Serve para rever a aula do ponto em que você anotou.'],
  ['14h19','Note: menu "⋮" com busca dentro da nota e do PDF, modo de leitura, favoritas, marcas, lembrete, bloqueio com senha ou digital, imprimir e salvar em Word, PowerPoint, PDF, imagem, texto ou arquivo do Note','Também estavam nas fotos.'],
