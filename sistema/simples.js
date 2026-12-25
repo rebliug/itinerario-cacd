@@ -80,8 +80,11 @@ document.head.appendChild(css);
 
 /* botão ☰ do menu lateral (computador): um dentro do menu para esconder, outro fixo para mostrar de volta */
 const naSala=()=>document.body.classList.contains('na-sala');
-const fechado=()=>naSala()?!document.body.classList.contains('sala-menu'):!menuAberto;
-const trocaMenu=()=>{if(naSala())document.body.classList.toggle('sala-menu');else{menuAberto=!menuAberto;gravar('menu_aberto',menuAberto)}pintaMenu();const f=document.getElementById(fechado()?'menuAbre':'menuTg');if(f)f.focus()};
+/* tablet em pé: o menu é uma faixa estreita, e o ☰ abre o menu inteiro por cima */
+const MT=matchMedia('(min-width:761px) and (max-width:1040px)'),trilho=v=>{document.body.classList.toggle('trilho-aberto',v);const b=document.getElementById('menuTg');if(b){b.title=v?'Fechar o menu':MT.matches?'Abrir o menu inteiro':'Esconder o menu';b.setAttribute('aria-label',b.title)}};
+MT.addEventListener('change',()=>{trilho(false);pintaMenu()});addEventListener('click',e=>{if(document.body.classList.contains('trilho-aberto')&&(e.target.id==='veu'||e.target.closest('#side button[onclick]')))trilho(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('trilho-aberto'))trilho(false)});
+const fechado=()=>naSala()?!document.body.classList.contains('sala-menu'):!menuAberto&&!MT.matches;
+const trocaMenu=()=>{if(MT.matches&&!fechado()&&!(naSala()&&document.body.classList.contains('trilho-aberto'))){trilho(!document.body.classList.contains('trilho-aberto'));return}if(naSala())document.body.classList.toggle('sala-menu');else{menuAberto=!menuAberto;gravar('menu_aberto',menuAberto)}pintaMenu();const f=document.getElementById(fechado()?'menuAbre':'menuTg');if(f)f.focus()};
 const pintaMenu=()=>{document.body.classList.toggle('menu-fechado',fechado());
  let ab=document.getElementById('menuAbre');
  if(!ab){ab=document.createElement('button');ab.id='menuAbre';ab.type='button';ab.textContent='☰';ab.title='Mostrar o menu';ab.setAttribute('aria-label','Mostrar o menu');ab.onclick=trocaMenu;document.body.appendChild(ab)}

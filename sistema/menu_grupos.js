@@ -25,6 +25,7 @@ aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650
 /* página principal do grupo de cada página (para a aba de baixo) */
 window.__grupoDe=p=>{const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
 const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
+const NC={simulado:'Simulados',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',desempenho:'Números',teste:'Nota',cpa:'CPA',ssol:'Solidário',vespera:'Resumos'};
 let TEM={},NUM={};
 function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};
  sd.querySelectorAll('button').forEach(b=>{const k=idDe(b);if(!k||b.closest('.logo'))return;TEM[k]=b;const n=b.querySelector('.badge');if(n)NUM[k]=n.textContent});
@@ -33,6 +34,8 @@ function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};
   const soma=L.reduce((s,[k])=>s+(+NUM[k]||0),0);
   cab.innerHTML=`<span class="ic" style="--ic:${window.__corPg?__corPg(L[0][0]):''}">${__ico(g.ic)}</span>${g.t}${soma?`<span class="badge">${soma}</span>`:''}`;
   if(L.some(([k])=>k===page)){cab.classList.add('on-grupo');cab.setAttribute('aria-current','page')}}
+ /* nome curto, para a faixa estreita do tablet em pé */
+ for(const k in TEM){const c=TEM[k].cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());const t=c.textContent.trim();TEM[k].dataset.c=NC[k]||t.split(' ')[0];if(!TEM[k].title)TEM[k].title=t}
  /* título de seção que ficou sem nenhum item visível */
  sd.querySelectorAll('.grp').forEach(h=>{let v=false;for(let e=h.nextElementSibling;e&&e.tagName==='BUTTON';e=e.nextElementSibling)if(!e.hidden)v=true;h.hidden=!v})}
 /* dentro de um simulado, de uma rodada, de um curso ou de um documento aberto as abas saem da frente */
@@ -42,12 +45,15 @@ function ocupado(){try{if(page==='simulado')return !!(SIM&&!SIM.fim&&document.ge
  if(page==='vespera')return !!document.querySelector('#app .rs');if(page==='glossario')return !document.querySelector('#app .gl-f');
  if(page==='documentos'){const h=document.querySelector('#app h1');return !h||h.textContent.trim()!=='Documentos'}}catch(e){}return false}
 function abas(){const app=document.getElementById('app'),at=app.querySelector(':scope > .sub-abas'),g=GR.find(g=>g.p.some(([k])=>k===page)),L=g?g.p.filter(([k])=>TEM[k]):[];
- if(L.length<2||ocupado()){if(at)at.remove();return}
+ if(L.length<2||ocupado()){if(at){at.remove();mede()}return}
  if(at&&at.dataset.p===page&&at===app.firstElementChild)return;if(at)at.remove();
  const n=document.createElement('nav');n.className='sub-abas';n.dataset.p=page;n.setAttribute('aria-label',g.t);
  n.innerHTML=L.map(([k,t])=>`<button type="button" data-k="${k}"${k===page?' aria-current="page"':''}>${t}${NUM[k]?`<i>${NUM[k]}</i>`:''}</button>`).join('');
  n.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==page)go(b.dataset.k)};
- app.prepend(n);const c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-n.clientWidth/2+c.offsetWidth/2)}
+ app.prepend(n);const c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-n.clientWidth/2+c.offsetWidth/2);mede()}
+/* os azulejos da faixa começam depois da última aba, para nenhum nome ficar em cima do desenho */
+function mede(){const n=document.querySelector('#app>.sub-abas'),b=n&&n.lastElementChild;document.documentElement.style.setProperty('--ab',b?Math.round(Math.min(b.getBoundingClientRect().right,n.getBoundingClientRect().right)+12)+'px':'0px')}
+addEventListener('resize',mede);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mede);
 /* trocar de página não refaz o menu: só muda qual item fica aceso. Ele é refeito quando os números ou as provas escolhidas mudam */
 let sigM='',sigP='';const s0=window.side;
 const assina=()=>{return(window.__errosN?__errosN():0)+'|'+fcDue().length+'|'+JSON.stringify(S.fontes||{})};

@@ -2726,7 +2726,7 @@ const V={
   <div class="ct-l">${ou.map(k=>item(`data-ir="${E(k)}"`,av(L[k]),E(L[k].n),L[k].l?'@'+E(L[k].l):'Só neste aparelho')).join('')}${item('data-v="nova"',rd('mais'),'Outra conta')}</div>
   ${g.tem||ID?`<div class="ct-l">${g.tem&&!g.parado?item('data-v="ligar"',rd('cel'),'Entrar em outro aparelho'):''}${item('data-v="sair"',rd(g.tem?'sair':'lixo'),g.tem?'Sair':'Excluir esta conta')}</div>`:''}`},
  nova(){return V.entrar({modo:'outra'})},
- entrar(x){x=x||{};const o=x.modo==='outra';return topo(o?'Outra conta':'Entrar')+`<a class="ct-gh" href="${GHN}" target="_blank" rel="noopener" data-gh>${ic('gh')}Entrar com o GitHub</a><p class="ct-p1">No GitHub, toque em <b translate="no">Generate token</b> e copie a chave.</p>
+ entrar(x){x=x||{};const o=x.modo==='outra';return topo(o?'Outra conta':'Entrar')+`<a class="ct-gh" href="${GHN}" target="_blank" rel="noopener" data-gh>${ic('gh')}Entrar com o GitHub</a><p class="ct-p1">No GitHub, confirme que é você, toque em <b translate="no">Generate token</b> e copie a chave.</p>
   <form class="ct-f" data-login="${o?'outra':''}"><input type="password" name="k" placeholder="Cole a chave aqui" aria-label="Chave do GitHub" autocomplete="off" autocapitalize="off" spellcheck="false"${x.erro?' aria-invalid="true"':''}><button type="submit" class="b p">Entrar</button>${o?minha():''}</form><p class="ct-m" role="alert">${E(x.erro||'')}</p>
   ${o?`<div class="ct-l">${item('data-v="local"',rd('cel'),'Usar só neste aparelho','Sem GitHub')}</div>`:''}`},
  local(){return topo('Só neste aparelho','nova')+`<form class="ct-f" data-local><input name="n" maxlength="24" placeholder="Nome" aria-label="Nome" autocomplete="off" autofocus><button type="submit" class="b p">Criar</button>${minha()}</form>`},
@@ -2857,8 +2857,11 @@ document.head.appendChild(css);
 
 /* botão ☰ do menu lateral (computador): um dentro do menu para esconder, outro fixo para mostrar de volta */
 const naSala=()=>document.body.classList.contains('na-sala');
-const fechado=()=>naSala()?!document.body.classList.contains('sala-menu'):!menuAberto;
-const trocaMenu=()=>{if(naSala())document.body.classList.toggle('sala-menu');else{menuAberto=!menuAberto;gravar('menu_aberto',menuAberto)}pintaMenu();const f=document.getElementById(fechado()?'menuAbre':'menuTg');if(f)f.focus()};
+/* tablet em pé: o menu é uma faixa estreita, e o ☰ abre o menu inteiro por cima */
+const MT=matchMedia('(min-width:761px) and (max-width:1040px)'),trilho=v=>{document.body.classList.toggle('trilho-aberto',v);const b=document.getElementById('menuTg');if(b){b.title=v?'Fechar o menu':MT.matches?'Abrir o menu inteiro':'Esconder o menu';b.setAttribute('aria-label',b.title)}};
+MT.addEventListener('change',()=>{trilho(false);pintaMenu()});addEventListener('click',e=>{if(document.body.classList.contains('trilho-aberto')&&(e.target.id==='veu'||e.target.closest('#side button[onclick]')))trilho(false)});addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('trilho-aberto'))trilho(false)});
+const fechado=()=>naSala()?!document.body.classList.contains('sala-menu'):!menuAberto&&!MT.matches;
+const trocaMenu=()=>{if(MT.matches&&!fechado()&&!(naSala()&&document.body.classList.contains('trilho-aberto'))){trilho(!document.body.classList.contains('trilho-aberto'));return}if(naSala())document.body.classList.toggle('sala-menu');else{menuAberto=!menuAberto;gravar('menu_aberto',menuAberto)}pintaMenu();const f=document.getElementById(fechado()?'menuAbre':'menuTg');if(f)f.focus()};
 const pintaMenu=()=>{document.body.classList.toggle('menu-fechado',fechado());
  let ab=document.getElementById('menuAbre');
  if(!ab){ab=document.createElement('button');ab.id='menuAbre';ab.type='button';ab.textContent='☰';ab.title='Mostrar o menu';ab.setAttribute('aria-label','Mostrar o menu');ab.onclick=trocaMenu;document.body.appendChild(ab)}
@@ -5118,6 +5121,7 @@ aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650
 /* página principal do grupo de cada página (para a aba de baixo) */
 window.__grupoDe=p=>{const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
 const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
+const NC={simulado:'Simulados',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',desempenho:'Números',teste:'Nota',cpa:'CPA',ssol:'Solidário',vespera:'Resumos'};
 let TEM={},NUM={};
 function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};
  sd.querySelectorAll('button').forEach(b=>{const k=idDe(b);if(!k||b.closest('.logo'))return;TEM[k]=b;const n=b.querySelector('.badge');if(n)NUM[k]=n.textContent});
@@ -5126,6 +5130,8 @@ function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};
   const soma=L.reduce((s,[k])=>s+(+NUM[k]||0),0);
   cab.innerHTML=`<span class="ic" style="--ic:${window.__corPg?__corPg(L[0][0]):''}">${__ico(g.ic)}</span>${g.t}${soma?`<span class="badge">${soma}</span>`:''}`;
   if(L.some(([k])=>k===page)){cab.classList.add('on-grupo');cab.setAttribute('aria-current','page')}}
+ /* nome curto, para a faixa estreita do tablet em pé */
+ for(const k in TEM){const c=TEM[k].cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());const t=c.textContent.trim();TEM[k].dataset.c=NC[k]||t.split(' ')[0];if(!TEM[k].title)TEM[k].title=t}
  /* título de seção que ficou sem nenhum item visível */
  sd.querySelectorAll('.grp').forEach(h=>{let v=false;for(let e=h.nextElementSibling;e&&e.tagName==='BUTTON';e=e.nextElementSibling)if(!e.hidden)v=true;h.hidden=!v})}
 /* dentro de um simulado, de uma rodada, de um curso ou de um documento aberto as abas saem da frente */
@@ -5135,12 +5141,15 @@ function ocupado(){try{if(page==='simulado')return !!(SIM&&!SIM.fim&&document.ge
  if(page==='vespera')return !!document.querySelector('#app .rs');if(page==='glossario')return !document.querySelector('#app .gl-f');
  if(page==='documentos'){const h=document.querySelector('#app h1');return !h||h.textContent.trim()!=='Documentos'}}catch(e){}return false}
 function abas(){const app=document.getElementById('app'),at=app.querySelector(':scope > .sub-abas'),g=GR.find(g=>g.p.some(([k])=>k===page)),L=g?g.p.filter(([k])=>TEM[k]):[];
- if(L.length<2||ocupado()){if(at)at.remove();return}
+ if(L.length<2||ocupado()){if(at){at.remove();mede()}return}
  if(at&&at.dataset.p===page&&at===app.firstElementChild)return;if(at)at.remove();
  const n=document.createElement('nav');n.className='sub-abas';n.dataset.p=page;n.setAttribute('aria-label',g.t);
  n.innerHTML=L.map(([k,t])=>`<button type="button" data-k="${k}"${k===page?' aria-current="page"':''}>${t}${NUM[k]?`<i>${NUM[k]}</i>`:''}</button>`).join('');
  n.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==page)go(b.dataset.k)};
- app.prepend(n);const c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-n.clientWidth/2+c.offsetWidth/2)}
+ app.prepend(n);const c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-n.clientWidth/2+c.offsetWidth/2);mede()}
+/* os azulejos da faixa começam depois da última aba, para nenhum nome ficar em cima do desenho */
+function mede(){const n=document.querySelector('#app>.sub-abas'),b=n&&n.lastElementChild;document.documentElement.style.setProperty('--ab',b?Math.round(Math.min(b.getBoundingClientRect().right,n.getBoundingClientRect().right)+12)+'px':'0px')}
+addEventListener('resize',mede);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(mede);
 /* trocar de página não refaz o menu: só muda qual item fica aceso. Ele é refeito quando os números ou as provas escolhidas mudam */
 let sigM='',sigP='';const s0=window.side;
 const assina=()=>{return(window.__errosN?__errosN():0)+'|'+fcDue().length+'|'+JSON.stringify(S.fontes||{})};
@@ -5222,6 +5231,10 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h54','Tablet em pé: o menu virou uma faixa estreita, com ícone e nome, e a tela ganhou mais de 150 pontos de largura','você pediu um layout bom para o seu tablet'],
+ ['20h54','No tablet, os botões pequenos cresceram para caber o dedo','vários tinham menos de 30 pontos de altura'],
+ ['20h54','Os nomes das abas não ficam mais em cima dos azulejos','em algumas telas não dava para ler'],
+ ['20h54','Depois de abrir o Note, o Modo deslizar aparecia com riscos em cima das letras e o gráfico de 30 dias perdia as datas. Corrigido','dois estilos do Note tinham o mesmo nome de estilos dessas páginas'],
  ['20h44','Contas: cada pessoa entra com o GitHub dela e o site lembra dela em qualquer aparelho','você não quis que ficasse tudo preso à sua conta'],
  ['20h44','No mesmo aparelho cabem várias pessoas, e trocar é um toque no menu. Vídeos, horas, leituras e notas ficam separados','você pediu a sua segunda conta e a da sua mãe'],
  ['20h44','Um logo só: a estrela da aba do navegador agora também é a do menu','antes eram três desenhos diferentes para o mesmo site'],
@@ -5489,7 +5502,7 @@ setInterval(()=>{if(!document.hidden&&page==='inicio')poeCena()},120000);
 const nuv=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64"><path d="M20 60a18 18 0 0 1 4-35a26 26 0 0 1 48-9a22 22 0 0 1 36 8a20 20 0 0 1 33 8a15 15 0 0 1 22 6a11 11 0 0 1 14 22z" fill="#fff"/></svg>')}")`,ave=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 40" fill="none" stroke="#12323a" stroke-width="2.4" stroke-linecap="round"><path d="M4 12q7-7 11 0q5-7 11 0M36 26q6-6 9 0q4-6 9 0M64 8q6-6 9 0q4-6 9 0"/></svg>')}")`;
 const st=document.createElement('style');st.textContent=`
 :root:not([data-tema=escuro]){--bg:var(--gb,#eceeed)}@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0a161a}}
-#faixa{position:absolute;left:0;right:0;top:0;height:94px;z-index:-1;overflow:hidden;background:var(--g0);pointer-events:none}#faixa svg{position:absolute;right:0;top:0;height:100%;width:min(520px,44%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%);mask-image:linear-gradient(90deg,transparent,#000 46%)}#faixa .tl{transform-box:fill-box;transform-origin:50% 50%;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
+#faixa{position:absolute;left:0;right:0;top:0;height:94px;z-index:-1;overflow:hidden;background:var(--g0);pointer-events:none}#faixa svg{position:absolute;right:0;top:0;height:100%;width:min(520px,44%,calc(100% - var(--ab,0px)));-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%);mask-image:linear-gradient(90deg,transparent,#000 46%)}#faixa .tl{transform-box:fill-box;transform-origin:50% 50%;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
 :root[data-gr=ini] #faixa,body:has(.sala,#tm,.dz-q,#ytPlayer) #faixa,body.nt-on #faixa{display:none}
 :root[data-tema=escuro] #faixa{filter:brightness(.74) saturate(.92)}@media(prefers-color-scheme:dark){:root:not([data-tema=claro]) #faixa{filter:brightness(.74) saturate(.92)}}
 @media(min-width:761px){:root[data-gr]:not([data-gr=ini]) body:not(:has(.sala,#tm,.dz-q,#ytPlayer)) #app>h1:first-child{color:var(--gi);min-height:52px;margin-bottom:30px}

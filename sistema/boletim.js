@@ -4,6 +4,10 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h54','Tablet em pé: o menu virou uma faixa estreita, com ícone e nome, e a tela ganhou mais de 150 pontos de largura','você pediu um layout bom para o seu tablet'],
+ ['20h54','No tablet, os botões pequenos cresceram para caber o dedo','vários tinham menos de 30 pontos de altura'],
+ ['20h54','Os nomes das abas não ficam mais em cima dos azulejos','em algumas telas não dava para ler'],
+ ['20h54','Depois de abrir o Note, o Modo deslizar aparecia com riscos em cima das letras e o gráfico de 30 dias perdia as datas. Corrigido','dois estilos do Note tinham o mesmo nome de estilos dessas páginas'],
  ['20h44','Contas: cada pessoa entra com o GitHub dela e o site lembra dela em qualquer aparelho','você não quis que ficasse tudo preso à sua conta'],
  ['20h44','No mesmo aparelho cabem várias pessoas, e trocar é um toque no menu. Vídeos, horas, leituras e notas ficam separados','você pediu a sua segunda conta e a da sua mãe'],
  ['20h44','Um logo só: a estrela da aba do navegador agora também é a do menu','antes eram três desenhos diferentes para o mesmo site'],

@@ -73,7 +73,7 @@ const V={
   <div class="ct-l">${ou.map(k=>item(`data-ir="${E(k)}"`,av(L[k]),E(L[k].n),L[k].l?'@'+E(L[k].l):'Só neste aparelho')).join('')}${item('data-v="nova"',rd('mais'),'Outra conta')}</div>
   ${g.tem||ID?`<div class="ct-l">${g.tem&&!g.parado?item('data-v="ligar"',rd('cel'),'Entrar em outro aparelho'):''}${item('data-v="sair"',rd(g.tem?'sair':'lixo'),g.tem?'Sair':'Excluir esta conta')}</div>`:''}`},
  nova(){return V.entrar({modo:'outra'})},
- entrar(x){x=x||{};const o=x.modo==='outra';return topo(o?'Outra conta':'Entrar')+`<a class="ct-gh" href="${GHN}" target="_blank" rel="noopener" data-gh>${ic('gh')}Entrar com o GitHub</a><p class="ct-p1">No GitHub, toque em <b translate="no">Generate token</b> e copie a chave.</p>
+ entrar(x){x=x||{};const o=x.modo==='outra';return topo(o?'Outra conta':'Entrar')+`<a class="ct-gh" href="${GHN}" target="_blank" rel="noopener" data-gh>${ic('gh')}Entrar com o GitHub</a><p class="ct-p1">No GitHub, confirme que é você, toque em <b translate="no">Generate token</b> e copie a chave.</p>
   <form class="ct-f" data-login="${o?'outra':''}"><input type="password" name="k" placeholder="Cole a chave aqui" aria-label="Chave do GitHub" autocomplete="off" autocapitalize="off" spellcheck="false"${x.erro?' aria-invalid="true"':''}><button type="submit" class="b p">Entrar</button>${o?minha():''}</form><p class="ct-m" role="alert">${E(x.erro||'')}</p>
   ${o?`<div class="ct-l">${item('data-v="local"',rd('cel'),'Usar só neste aparelho','Sem GitHub')}</div>`:''}`},
  local(){return topo('Só neste aparelho','nova')+`<form class="ct-f" data-local><input name="n" maxlength="24" placeholder="Nome" aria-label="Nome" autocomplete="off" autofocus><button type="submit" class="b p">Criar</button>${minha()}</form>`},
