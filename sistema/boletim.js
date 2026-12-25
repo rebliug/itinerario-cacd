@@ -4,6 +4,10 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['18h39','Laser: depois de solto, o risco some comido a partir do primeiro ponto. Começar outro não apaga o anterior','Antes o risco inteiro clareava por igual, e um novo apagava o que ainda estava na tela.'],
+ ['18h39','Note: a porcentagem aparece durante o zoom, com o botão Preencher ao lado. No tablet, 100% é a folha na largura toda da tela','É como no Samsung Notes: dá para saber o tamanho e voltar à largura cheia com um toque.'],
+ ['18h39','Note, botão da caneta: parar com a ponta na folha não desliga mais a borracha','O site esperava um segundo sem movimento e desligava. Agora só termina quando a caneta sai da folha.'],
+ ['18h39','Note, botão da caneta: as duas marcas azuis não são mais desenhadas','Elas vinham da seleção de texto do Android. A seleção agora acontece num campo que o navegador não pinta.'],
  ['17h14','A borracha do botão da caneta agora desliza. Antes ela pulava de 12 em 12 pontos, como numa grade.','Você viu que ela andava em grade.'],
  ['17h14','As duas marcas azuis de seleção somem na hora em que você levanta a caneta.','Elas ficavam alguns segundos na tela.'],
  ['17h14','O leque de canetas anima na placa de vídeo, com todos os quadros.','Ele estava com poucos quadros por segundo.'],
