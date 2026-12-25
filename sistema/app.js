@@ -5115,6 +5115,7 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['19h13','A porcentagem do zoom foi para o canto de cima, à direita, com o ícone de preencher ao lado','você mandou a foto de como era e pediu para voltar daquele jeito'],
  ['18h56','Note: a linha acompanha a caneta sem o jeito "quadrado" ao virar para fazer a letra','O traço nascia em pedaços retos e a ponta prevista passava do canto. Agora ele já nasce curvo e a previsão encolhe na virada. Ajustado com 700 traços de uma nota dele.'],
  ['18h39','Laser: depois de solto, o risco some comido a partir do primeiro ponto. Começar outro não apaga o anterior','Antes o risco inteiro clareava por igual, e um novo apagava o que ainda estava na tela.'],
  ['18h39','Note: a porcentagem aparece durante o zoom, com o botão Preencher ao lado. No tablet, 100% é a folha na largura toda da tela','É como no Samsung Notes: dá para saber o tamanho e voltar à largura cheia com um toque.'],
