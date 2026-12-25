@@ -380,7 +380,7 @@ function cartaoHora(I){const D30=ultDias(30),T={};for(const d of D30)T[d]=dia(d,
   <p class="hh-d" aria-live="polite">${SELH.m?textoSel('m',med):com.length?`Pico das ${faixaH(pm[0])}: média de ${mi(pm[1])}`:'Nada com horário nesse período'}</p>${com.length?`<p class="sub hh-o">média de ${com.length} dia${com.length>1?'s':''} com estudo</p>`:''}</div>`}
 
 /* ---------- total até o CACD: 6.000 h líquidas (estimativa), prova em meados do ano ---------- */
-const PL={tot:6000,g:[['História do Brasil e Mundial',['HB','HM'],1400],['Economia e Direito',['EC','DI','LG'],1300],['Política Internacional e Geografia',['PI','GE'],1200],['Português e Redação',['LP','RD'],1100],['Inglês, Espanhol e Francês',['LI','LE','LF'],1000]],
+const PL={tot:6000,g:[['História do Brasil e Mundial',['HB','HM'],1400],['Economia e Direito',['EC','DI','LG'],1300],['Política Internacional e Geografia',['PI','GE'],1200],['Português e Redação',['LP','RD'],1100],['Inglês e Espanhol',['LI','LE'],1000]],
  f:[['2027-03-31','até mar/2027',4],['2027-06-30','abr a jun/2027',5.5],['9999','de jul/2027 até a prova',7]]};
 const planoAno=()=>{const p=H()._plano;return p&&+p.a===2030?2030:2029};
 window.__hrPlano=a=>{H()._plano={a:a===2030?2030:2029,t:Date.now()};save();render()};
