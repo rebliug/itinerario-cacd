@@ -3195,20 +3195,21 @@ window.__hrAcM=()=>{acM=!acM;ls.set('itinerario_hr_acm',acM?'1':'0');acPinta()};
 const hz=v=>v<30?'0h':v>=36e5?n0(v/3600)+' h':hk(v);
 /* a meta até a prova segue as fases do plano (4 h, 5h30, 7 h por dia), ajustadas para fechar nas 6.000 h */
 function linhaPlano(ini,ano){const L=[0],x=dataDe(ini),f=new Date(ano,6,1,12);let t=0;while(x<f){const d=dstr(x);t+=(ano===2029?PL.f.find(q=>d<=q[0])[2]:1)*pesoDia(d);L.push(t);x.setDate(x.getDate()+1)}return L.map(v=>v/t*PL.tot*3600)}
-/* Ritmo do dia: ninguém estuda em linha reta. Simula 300 dias possíveis entre 8h e 22h: refeições em hora incerta, banheiro,
+/* Ritmo do dia: ninguém estuda em linha reta. Simula 300 dias possíveis entre 8h e o fim do dia de estudo (entre 18h e 19h, regra dele): refeições em hora incerta, banheiro,
    interrupções, distração, trechos perdidos e foco que sobe e desce; pesa também as horas em que ele estudou nos últimos 30 dias.
    lin = um dia plausível (o mais irregular que ainda cabe na faixa), lo/hi = faixa onde caem 8 de cada 10 dias. Muda a cada dia, mas fica igual durante o dia. */
 const sorteio=t=>{let h=2166136261;for(const c of t)h=Math.imul(h^c.charCodeAt(0),16777619);return()=>{h=h+0x6D2B79F5|0;let x=Math.imul(h^h>>>15,1|h);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}};
+const FIM0=18,FIM1=19;
 let RT={k:''};
 function ritmo(hj,I){if(RT.k===hj)return RT;
  const R=sorteio('dia'+hj),en=(a,b)=>a+R()*(b-a),gs=(m,d)=>m+d*Math.sqrt(-2*Math.log(1-R()))*Math.cos(6.2832*R()),dom=dataDe(hj).getDay()===0;
- const hs=Array(24).fill(0);let ht=0;for(const d of ultDias(31))if(d!==hj&&I.ini&&d>=I.ini)dia(d,I).H.h.forEach((v,k)=>{if(k>=96&&k<264){hs[k/12|0]+=v;ht+=v}});
+ const hs=Array(24).fill(0);let ht=0;for(const d of ultDias(31))if(d!==hj&&I.ini&&d>=I.ini)dia(d,I).H.h.forEach((v,k)=>{if(k>=96&&k<FIM1*12){hs[k/12|0]+=v;ht+=v}});
  const peso=hs.map((v,h)=>{const viz=(hs[h-1]||0)*.25+v*.5+(hs[h+1]||0)*.25;return(1+viz/3600)/(1+ht/3600/14)});
- const sims=[];for(let n=0;n<300;n++){const g=new Float64Array(289),x=new Float64Array(288),f1=en(0,6.28),f2=en(0,6.28),ini=gs(8.9,.4);
-  for(let t=Math.max(8,ini);t<22;){const fim=t+en(.35,1.7),q=en(.55,1.45);for(let k=Math.round(t*12);k<Math.min(264,Math.round(fim*12));k++)x[k]=q*(1+.35*Math.sin(k/14+f1)+.2*Math.sin(k/6+f2))*peso[k/12|0];t=fim+Math.min(1.2,.08+Math.exp(gs(-1.6,.8)))}
+ const sims=[];for(let n=0;n<300;n++){const g=new Float64Array(289),x=new Float64Array(288),f1=en(0,6.28),f2=en(0,6.28),ini=gs(8.9,.4),ult=en(FIM0,FIM1);
+  for(let t=Math.max(8,ini);t<ult;){const fim=t+en(.35,1.7),q=en(.55,1.45);for(let k=Math.round(t*12);k<Math.min(Math.round(ult*12),Math.round(fim*12));k++)x[k]=q*(1+.35*Math.sin(k/14+f1)+.2*Math.sin(k/6+f2))*peso[k/12|0];t=fim+Math.min(1.2,.08+Math.exp(gs(-1.6,.8)))}
   const para=(h,d)=>{for(let k=Math.max(0,Math.round(h*12));k<Math.min(288,Math.round((h+d)*12));k++)x[k]=0};
-  para(gs(12.3,.4),en(.7,1.5));para(gs(16.1,.6),en(.15,.6));para(gs(19.3,.5),en(.6,1.3));
-  for(let i=4+R()*4|0;i--;)para(en(8.5,21.5),en(.07,.2));for(let i=R()*4|0;i--;)para(en(9,21),en(.15,1.2));if(R()<.35)para(en(9,20),en(1,2.5));if(dom)para(17,gs(3,.25));
+  para(gs(12.3,.4),en(.7,1.5));para(gs(16.1,.6),en(.15,.6));
+  for(let i=4+R()*4|0;i--;)para(en(8.5,18.5),en(.07,.2));for(let i=R()*4|0;i--;)para(en(9,18),en(.15,1.2));if(R()<.35)para(en(9,16.5),en(1,2.5));if(dom)para(17,gs(3,.25));
   for(let k=0;k<288;k++)g[k+1]=g[k]+x[k];if(g[288]>0)sims.push(g.map(v=>v/g[288]))}
  const lo=[],hi=[],md=[];for(let k=0;k<289;k++){const c=sims.map(g=>g[k]).sort((a,b)=>a-b);lo.push(c[c.length*.1|0]);hi.push(c[c.length*.9|0]);md.push(c.reduce((a,b)=>a+b,0)/c.length)}
  let lin=md,bd=-1;for(const g of sims){let e=0,f=0;for(let k=0;k<289;k++){e+=(g[k]-md[k])**2;if(g[k]<lo[k]-.004||g[k]>hi[k]+.004)f++}if(f<12&&e>bd){bd=e;lin=g}}
@@ -3216,7 +3217,7 @@ function ritmo(hj,I){if(RT.k===hj)return RT;
 /* peso de cada dia nos períodos longos: domingo rende menos, há dias fracos, fortes e dias perdidos (sempre o mesmo para a mesma data) */
 const pesoDia=d=>{const R=sorteio('peso'+d),a=R(),b=R();return(dataDe(d).getDay()===0?.6:1)*(a<.07?.08:a<.2?.45:.75+b*.65)};
 function dadosAcum(I){const hj=hoje(),m=meta()*3600,P=[],MT=[],X=[];let fim;
- if(acP==='hoje'){const H=dia(hj,I).H,ag=new Date(),kn=Math.ceil((ag.getHours()*60+ag.getMinutes())/5);let a=6,b=22;H.h.forEach((v,k)=>{if(v>=1){a=Math.min(a,Math.floor(k/12));b=Math.max(b,Math.floor(k/12))}});b=Math.max(b,Math.min(23,Math.floor(kn/12)));
+ if(acP==='hoje'){const H=dia(hj,I).H,ag=new Date(),kn=Math.ceil((ag.getHours()*60+ag.getMinutes())/5);let a=6,b=FIM1;H.h.forEach((v,k)=>{if(v>=1){a=Math.min(a,Math.floor(k/12));b=Math.max(b,Math.floor(k/12))}});
   const N=(b+1-a)*12;let v=0;const Z=ritmo(hj,I),pt=k=>[Z.lin[k]*m,'',Z.lo[k]*m,Z.hi[k]*m];P.push([0,0,a+'h',...pt(a*12)]);for(let k=a*12;k<Math.min(kn,(b+1)*12);k++){v+=H.h[k];P.push([(k+1-a*12)/N,v,hx((k+1)*5)==='0h'?'24h':hx((k+1)*5),...pt(k+1)])}
   if(H.sem)P[P.length-1][1]+=H.sem;const xh=h=>(h-a)/(b+1-a);const FX=[[],[]];for(let k=a*12;k<=(b+1)*12;k+=3){const x=xh(k/12);MT.push([x,Z.lin[k]*m]);FX[0].push([x,Z.hi[k]*m]);FX[1].unshift([x,Z.lo[k]*m])}for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)X.push([(h-a)/(b+1-a),h+'h']);fim=m;return{P,MT,X,FX:[...FX[0],...FX[1]],fim}}
  const pr=acP==='prova',ds=acP==='tudo'||pr?(I.ini?diasDesde(I.ini):[hj]):ultDias(+acP).filter(d=>d===hj||(I.ini&&d>=I.ini)),ln=pr?linhaPlano(ds[0],planoAno()):null,N=pr?ln.length-1:ds.length,wa=[0];if(!pr){for(const d of ds)wa.push(wa[wa.length-1]+pesoDia(d));const t=wa[ds.length];wa.forEach((w,i)=>{wa[i]=w/t*m*N})}let v=0;P.push([0,0,'Início',0]);
