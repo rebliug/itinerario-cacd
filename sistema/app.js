@@ -886,6 +886,18 @@ if(typeof DESC!=='undefined'){DESC.ssol='Questões do site Simulado Solidário (
 }catch(e){__falha('ssol_app',e)}
 
 try{
+/* Linguagem Diplomática: aulas liberadas de graça na conta do Guilber. Só a lista e o link; o vídeo toca no site deles */
+(function(){
+const U="https://linguagemdiplomatica.alpaclass.com/curso/",D=[["Português","vA7Q7l/aula/xhUzT1",["Orientação de Estudos","Do zero ao CACD: Aula 01, A Língua Portuguesa e o CACD","Do zero ao CACD: Aula 23, Regência Verbal e Nominal","Do zero ao CACD: Aula 26, Orações subordinadas substantivas e adjetivas","Literatura: Aula 01, Gregório de Matos","Literatura: Aula 03, Marília de Dirceu","Primeira fase: prova de 2025, parte 1","Primeira fase: prova de 2025, parte 2","Segunda fase: Resumo 02","Segunda fase: Redação 02"],0],["Inglês","wtCAJr/aula/HL5Ty3",["Orientação de Estudos","Leitura: Apresentação e Metodologia","Leitura: Aula 1, Absolutism","Leitura: Aula 2, The Social Contract","Gramática: Aula 8, Adjectives and Adverbs","Gramática: Aula 9, Prepositions","Redação: Apresentação do curso","Redação: Aula 2, Tipos de questão do CACD","Redação: Aula 6, How to Create an Outline","Primeira fase: prova de 2019, parte I","Primeira fase: prova de 2019, parte II","Primeira fase: prova de 2019, parte III","Segunda fase: Versão 02","Segunda fase: Redação 02"],0],["História Mundial e do Brasil","7CetZL/aula/J4PXB4",["Apresentação","História Mundial: Ementa","História Mundial: Indicações Bibliográficas","História Mundial: Aula 04, Revolução Industrial (parte 1)","História Mundial: Aula 10, O Concerto Europeu","História do Brasil: Ementa","História do Brasil: Indicações Bibliográficas","História do Brasil: Aula 2, Estrutura Político-Administrativa Colonial","História do Brasil: Aula 28, Agroexportação e a Hegemonia do Café"],4],["Política Internacional","uY3M09/aula/FcfKJ9",["Apresentação","Atualidades: Apresentação","Atualidades: Maio, semana 1, Acordo Mercosul-UE, reunião Lula-Trump e casos de Direito Internacional","Atualidades: Maio, semana 2, Trump e Putin em Pequim e a questão de Taiwan","Aula 01, Introdução ao curso (parte 1)","Aula 02, Teoria das Relações Internacionais (parte 1)","Aula 13, Mercosul I (parte 1)"],4],["Direito","O6uQEF/aula/PA42gn",["Apresentação","Aula 01, Norma, Ato e Personalidade Jurídica","Aula 07, Relações Diplomáticas e Consulares"],4],["Economia","1ctD4r/aula/d7GSuC",["Apresentação","Ementa e Indicação Bibliográfica","Aula 02, Elasticidade (parte 1)","Aula 17, Teorias do Comércio Exterior"],4],["Geografia","m7TRuK/aula/ysFnDS",["Apresentação","Aula 12, Blocos Econômicos (parte 1)","Aula 23, Geopolítica do Petróleo e Tensões na Nova Ordem Mundial"],4],["Espanhol","TNAwKu/aula/Q41BwF",["Apresentação dos cursos","Planejamento para Visualização de Aulas","Gramática: Aula 01, Alfabeto e Pronomes Pessoais","Leitura 2025: Aula 01","Segunda fase: Versão","Segunda fase: Resumo","Como enviar discursivas para correção","Avaliação gratuita de discursivas"],0],["Francês","VqKrVC/aula/NdKBQS",["Apresentação dos cursos","Planejamento para Visualização de Aulas","Gramática: Aula 01","Leitura 2025: Aula 01","Segunda fase: Versão 01","Como enviar discursivas para correção","Avaliação gratuita de discursivas"],0]];
+const st=document.createElement('style');st.textContent=`.ld-l{display:grid;gap:10px;margin-top:20px}.ld-l details{padding:0;margin:0}.ld-l summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px 18px;cursor:pointer;list-style:none}.ld-l summary::-webkit-details-marker{display:none}
+.ld-l summary b{flex:1;font-size:17px}.ld-l summary:after{content:"›";font-size:22px;color:var(--mut);transition:transform .15s}.ld-l details[open] summary:after{transform:rotate(90deg)}.ld-l summary:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:12px}
+.ld-c{padding:0 18px 18px}.ld-c ol{margin:0 0 14px;padding:0;list-style:none}.ld-c li{padding:9px 0;border-top:1px solid var(--line);line-height:1.4}.ld-c a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}@media(prefers-reduced-motion:reduce){.ld-l summary:after{transition:none}}`;document.head.appendChild(st);
+window.__ldN=D.reduce((s,d)=>s+d[2].length,0);
+window.__ldLista=()=>`<div class="ld-l">${D.map(([m,u,l,q])=>`<details class="card"><summary><b>${m}</b><span class="sub">${l.length} vídeos${q?`, ${q} discursivas`:''}</span></summary><div class="ld-c"><ol>${l.map(t=>`<li>${t}</li>`).join('')}</ol><a class="b p" href="${U+u}" target="_blank" rel="noopener">Abrir no Linguagem Diplomática</a></div></details>`).join('')}</div>`;
+})();
+}catch(e){__falha('ld_aulas',e)}
+
+try{
 /* Minhas aulas na versão online: cada videoaula abre no YouTube */
 (function(){
 const nomeAula=n=>n.replace(/\.mp4$/i,'');
@@ -954,10 +966,10 @@ const oculta=k=>{try{return chaves(k).some(x=>S.aulaNao&&S.aulaNao[x])}catch(e){
 const ondeP=k=>{const r=window.__vtRec&&__vtRec(k);return r&&r.t>=5?r:null};
 let SHOWO=false,AV=null,LADO=false;try{LADO=localStorage.getItem('sala_lado')==='0'}catch(e){}
 /* escola escolhida na lista de cursos (fica guardada neste aparelho) */
-let ESC='inst';try{ESC=localStorage.getItem('aulas_escola')==='gran'?'gran':'inst'}catch(e){}
+let ESC='inst';try{const e=localStorage.getItem('aulas_escola');ESC=['gran','ld'].includes(e)?e:'inst'}catch(e){}
 const guardaEsc=e=>{ESC=e;try{localStorage.setItem('aulas_escola',e)}catch(x){}};
 window.__aulasAbre=i=>{AC=i;AV=null;AQ='';render();window.scrollTo(0,0)};
-window.__aulasEsc=e=>{guardaEsc(e==='gran'?'gran':'inst');render();window.scrollTo(0,0)};
+window.__aulasEsc=e=>{guardaEsc(['gran','ld'].includes(e)?e:'inst');render();window.scrollTo(0,0)};
 const botSala=(ci,ai,k)=>{const r=window.__vtGet&&window.__vtGet(k);return`<button class="b p" type="button" onclick="__salaIr(${ci},${ai})" style="white-space:nowrap">${r?'⏱️ Continuar '+__vtHm(r.t):'▶️ Assistir'}</button>`};
 window.__ytOculta=(k,v)=>{if(!S.aulaNao)S.aulaNao={};for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaNao[x]=true;else delete S.aulaNao[x]}save();render()};
 window.__ytMostraO=()=>{SHOWO=!SHOWO;render()};
@@ -1027,8 +1039,8 @@ hm=window.__vtHm||(x=>x);
  /* cursos separados por escola, sem perder o índice de cada um em AULAS_INST */
  const ins=[],gra=[];AI.forEach((c,i)=>(ehGran(c)?gra:ins).push(i));
  const nVid=L=>L.reduce((n,i)=>n+AI[i].aulas.filter(a=>a.u).length,0),tI=nVid(ins),tG=nVid(gra);
- const E=gra.length&&ESC==='gran'?'gran':'inst',daE=c=>(ehGran(c)?'gran':'inst')===E;
- const abas=gra.length?`<div class="chips aulas-esc" role="group" aria-label="Escolher a escola">${[['inst','Instituto Diplomacia',tI],['gran','Gran Cursos Online',tG]].map(([v,t,n])=>`<button type="button" class="chip${E===v?' on':''}" aria-pressed="${E===v}" onclick="__aulasEsc('${v}')">${t} <span class="chip-n">${n}</span></button>`).join('')}</div>`:'';
+ const E=ESC==='ld'&&window.__ldLista?'ld':gra.length&&ESC==='gran'?'gran':'inst',daE=c=>(ehGran(c)?'gran':'inst')===E;
+ const abas=gra.length?`<div class="chips aulas-esc" role="group" aria-label="Escolher a escola">${[['inst','Instituto Diplomacia',tI],['gran','Gran Cursos Online',tG],...(window.__ldLista?[['ld','Linguagem Diplomática',__ldN]]:[])].map(([v,t,n])=>`<button type="button" class="chip${E===v?' on':''}" aria-pressed="${E===v}" onclick="__aulasEsc('${v}')">${t} <span class="chip-n">${n}</span></button>`).join('')}</div>`:'';
  /* aulas começadas e não terminadas, da mais recente para a mais antiga (só da escola escolhida) */
  const cont=[],visto=new Set();AI.forEach(c=>{if(!daE(c))return;c.aulas.forEach(a=>{if(!a.u)return;const id=vid(a.u);if(visto.has(id))return;const k=kaula(a.u),r=vt(k);if(oculta(k))return;if(r&&!vistaK(k)){visto.add(id);cont.push({c,a,k,r})}})});
  cont.sort((x,y)=>(y.r.ts||0)-(x.r.ts||0));
@@ -1043,7 +1055,7 @@ hm=window.__vtHm||(x=>x);
   <div class="gran-mats">${L.map((i,j)=>{const[a,b]=N[j];return`<button type="button" class="gran-mat" onclick="__aulasAbre(${i})"><b>${esc(matDe(AI[i]))}</b>${prog(a,b)}<span class="gran-ir" aria-hidden="true">›</span></button>`}).join('')}</div></section>`};
  app.innerHTML=`<h1>Minhas aulas</h1>${abas}${blocoCont}
  ${E==='inst'?grupo('aulas-inst','Instituto Diplomacia',`${pl(ins.length,'curso','cursos')} · ${pl(tI,'vídeo','vídeos')}`,ins.map(cartao).join('')+`<button type="button" class="card aulas-curso" onclick="__aulasAbre('canal')"><b>Canal do Instituto Diplomacia</b><span class="sub">${CN.length} vídeos públicos</span></button>`)
-  :`<div class="gran-lista">${GRUPOS.map(blocoGran).join('')}</div>`}`};
+  :E==='ld'?__ldLista():`<div class="gran-lista">${GRUPOS.map(blocoGran).join('')}</div>`}`};
 /* Painel: a última aula começada e não terminada */
 function painelAula(){if(document.getElementById('painelAula'))return;const hero=document.querySelector('#app > .hero');if(!hero)return;
  const AI=window.AULAS_INST||[];let x=null;
