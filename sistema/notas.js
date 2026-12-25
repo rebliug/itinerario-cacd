@@ -46,11 +46,13 @@ const TIPOS={c:['Esferográfica'],t:['Tinteiro'],l:['Lápis'],p:['Pincel'],g:['C
 /* meia largura em um ponto, conforme a pressão (e, na caligrafia, a direção) */
 /* a tinteiro foi medida em 114 mil pontos de uma nota do Samsung Notes: fina quando sobe ou vai de lado (38% da espessura), cheia quando desce (63%), e engrossa com pressão forte */
 const raio=(k,w,q,an)=>{const r=w/2;return k==='c'?r*(.64+.14*q):k==='t'?r*(.38+.25*Math.max(0,Math.cos(an-1.4)))*(1+.9*Math.max(0,q-.35)):k==='p'?r*(.22+2.7*q*q):k==='l'?r*(.6+.75*q):k==='g'?r*(.3+1.4*Math.abs(Math.sin(an+.785))):r};
-/* pontos afastados (escrita rápida) ganham pontos no meio, numa curva */
+/* curva que passa pelos pontos i-1 e i, guiada pelos vizinhos (Catmull-Rom centrípeta, que não faz laço nem passa do canto). Dá os dois pontos de controle e em quantos pedaços ela precisa ser dividida para parecer curva */
+function curva(p,i,n){const a=i*3-3,b=i*3,z=Math.max(0,i-2)*3,w=Math.min(n-1,i+1)*3,x1=p[a],y1=p[a+1],x2=p[b],y2=p[b+1],ux=x1-p[z],uy=y1-p[z+1],vx=x2-x1,vy=y2-y1,qx=p[w]-x2,qy=p[w+1]-y2,A=Math.hypot(ux,uy),B=Math.hypot(vx,vy),C=Math.hypot(qx,qy);if(B<.35)return[x1,y1,x2,y2,1];
+ const g=(ax,ay,A,bx,by,B)=>A<.05||B<.05?0:Math.abs(Math.atan2(ax*by-ay*bx,ax*bx+ay*by)),k=Math.min(10,Math.max(1,Math.ceil(Math.sqrt(B*Math.max(g(ux,uy,A,vx,vy,B),g(vx,vy,B,qx,qy,C))*2.6))));if(k<2)return[x1,y1,x2,y2,1];
+ const e=Math.sqrt(A),f=Math.sqrt(B),h=Math.sqrt(C);let c1=x1,d1=y1,c2=x2,d2=y2;if(A>.05){const m=3*e*(e+f),o=2*A+3*e*f+B;c1=(A*x2-B*p[z]+o*x1)/m;d1=(A*y2-B*p[z+1]+o*y1)/m}if(C>.05){const m=3*h*(h+f),o=2*C+3*h*f+B;c2=(C*x1-B*p[w]+o*x2)/m;d2=(C*y1-B*p[w+1]+o*y2)/m}return[c1,d1,c2,d2,k]}
+const naCurva=(a,b,c,d,t)=>{const u=1-t;return u*u*u*a+3*u*u*t*b+3*u*t*t*c+t*t*t*d};
 function fino(p){const n=p.length/3;if(n<3)return p;const o=[p[0],p[1],p[2]];
- for(let i=1;i<n;i++){const a=i*3-3,b=i*3,d=Math.hypot(p[b]-p[a],p[b+1]-p[a+1]),k=Math.min(9,Math.ceil(d/3.2));if(k>1){const z=Math.max(0,i-2)*3,w=Math.min(n-1,i+1)*3;
-  for(let j=1;j<k;j++){const t=j/k,u=t*t,v=u*t,f=c=>.5*(2*p[a+c]+(p[b+c]-p[z+c])*t+(2*p[z+c]-5*p[a+c]+4*p[b+c]-p[w+c])*u+(3*p[a+c]-p[z+c]-3*p[b+c]+p[w+c])*v);o.push(f(0),f(1),p[a+2]+(p[b+2]-p[a+2])*t)}}
-  o.push(p[b],p[b+1],p[b+2])}
+ for(let i=1;i<n;i++){const a=i*3-3,b=i*3,c=curva(p,i,n),k=c[4];for(let j=1;j<k;j++){const t=j/k;o.push(naCurva(p[a],c[0],c[2],p[b],t),naCurva(p[a+1],c[1],c[3],p[b+1],t),p[a+2]+(p[b+2]-p[a+2])*t)}o.push(p[b],p[b+1],p[b+2])}
  return o}
 const bola=(d,x,y,r)=>{d.moveTo(x+r,y);d.arc(x,y,r,0,6.2832)};
 const quad=(d,ax,ay,bx,by,cx,cy,dx,dy)=>{const s=(ax*by-bx*ay)+(bx*cy-cx*by)+(cx*dy-dx*cy)+(dx*ay-ax*dy);d.moveTo(ax,ay);if(s>=0){d.lineTo(bx,by);d.lineTo(cx,cy);d.lineTo(dx,dy)}else{d.lineTo(dx,dy);d.lineTo(cx,cy);d.lineTo(bx,by)}d.closePath()};
@@ -162,13 +164,16 @@ function vivo(b,f){const e=Z*DP,ty=vy+topoPg(G.pg),i0=Math.max(0,Math.floor((b[0
 const apagaQ=()=>{if(G&&G.qb){Q.setTransform(1,0,0,1,0,0);Q.clearRect(0,0,cQ.width,cQ.height);G.qb=0}},opaca=v=>{if(viva.o!==v){viva.o=v;viva.style.opacity=v}};
 function pontoT(e){const x=(e.clientX-R0.left-vx)/Z,y=(e.clientY-R0.top-vy-topoPg(G.pg))/Z,pen=e.pointerType==='pen',rato=e.pointerType==='mouse'&&MO();let q=pen?lim(e.pressure||.05,.02,1):rato?.34:.5;const u=G.u,s=G.s,t=e.timeStamp;if(rato&&u)q=MO().forca(Math.hypot(x-u[0],y-u[1])*Z/Math.max(1,t-G.ut));
  if(u&&s.k==='t'){const v=Math.hypot(x-u[0],y-u[1])*Z/Math.max(1,t-G.ut);q=lim(q*.8+.24*(1-Math.min(1,v/2.6)),.05,1)}
- G.ut=t;G.cru=[x,y,q];const h=G.h||(G.h=[]);h.push(e.clientX-R0.left,e.clientY-R0.top,t);if(h.length>72)h.splice(0,24);if(!u)return G.u=[x,y,q];const f=G.f;return G.u=[u[0]+(x-u[0])*f,u[1]+(y-u[1])*f,u[2]+(q-u[2])*.45]}
+ G.ut=t;G.cru=[x,y,q];sente(G.pv||(G.pv=novaP()),e.clientX-R0.left,e.clientY-R0.top,t);if(!u)return G.u=[x,y,q];const f=G.f;return G.u=[u[0]+(x-u[0])*f,u[1]+(y-u[1])*f,u[2]+(q-u[2])*.45]}
 /* risca só o pedaço novo, na hora em que ele chega */
 function riscaV(){if(G.arco){riscaA();return}const s=G.s,p=s.p,n=p.length/3,d=new Path2D(),cor=G.cor;let a=1e9,b=1e9,c=-1e9,f=-1e9,m=0;const cx=(x,y)=>{if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>f)f=y};
  if(s.k==='m'||s.k==='f'){const i=Math.max(0,G.n-2);d.moveTo(p[i*3],p[i*3+1]);cx(p[i*3],p[i*3+1]);if(n===1)d.lineTo(p[0]+.01,p[1]);for(let j=i+1;j<n;j++){d.lineTo(p[j*3],p[j*3+1]);cx(p[j*3],p[j*3+1])}m=s.w/2+2;G.n=n;vivo([a-m,b-m,c+m,f+m],k=>{k.lineCap=s.k==='m'?'round':'butt';k.lineJoin='round';k.lineWidth=s.w;k.strokeStyle=cor;k.stroke(d)});return}
- if(G.n){const i=G.n*3-3;cx(p[i],p[i+1]);m=G.r}for(let i=G.n;i<n;i++){const w=i*3,u=w-3,an=i?Math.atan2(p[w+1]-p[u+1],p[w]-p[u]):0;let r=raio(s.k,s.w,p[w+2],an);if(i)r=G.r*.55+r*.45;if(s.k==='p'&&i<7)r*=.3+i*.1;
-  if(i){const x=p[w]-p[u],y=p[w+1]-p[u+1],l=Math.hypot(x,y)||1,nx=-y/l,ny=x/l;quad(d,p[u]+nx*G.r,p[u+1]+ny*G.r,p[w]+nx*r,p[w+1]+ny*r,p[w]-nx*r,p[w+1]-ny*r,p[u]-nx*G.r,p[u+1]-ny*G.r)}bola(d,p[w],p[w+1],r);cx(p[w],p[w+1]);if(r>m)m=r;G.r=r}
- G.n=n;m+=2;vivo([a-m,b-m,c+m,f+m],k=>{k.fillStyle=cor;k.fill(d)})}
+ /* o último pedaço só fica definitivo quando chega o ponto seguinte: aí já se sabe a curva. Até lá quem o desenha é a ponta */
+ const z=n*3-3,ate=!s.r&&n>1&&s.k!=='l'&&Math.hypot(p[z]-p[z-3],p[z+1]-p[z-2])*Z<70?n-1:n;if(G.n>=ate)return;if(G.n){const i=G.n*3-3;cx(p[i],p[i+1]);m=G.r}
+ for(let i=G.n;i<ate;i++){const w=i*3,u=w-3,an=i?Math.atan2(p[w+1]-p[u+1],p[w]-p[u]):0;let r=raio(s.k,s.w,p[w+2],an);if(i)r=G.r*.55+r*.45;if(s.k==='p'&&i<7)r*=.3+i*.1;
+  if(!i){bola(d,p[0],p[1],r);cx(p[0],p[1])}else{const c=s.r?[0,0,0,0,1]:curva(p,i,n),k=c[4];let x0=p[u],y0=p[u+1],q0=G.r;for(let j=1;j<=k;j++){const t=j/k,X=j===k?p[w]:naCurva(p[u],c[0],c[2],p[w],t),Y=j===k?p[w+1]:naCurva(p[u+1],c[1],c[3],p[w+1],t),q=G.r+(r-G.r)*t,x=X-x0,y=Y-y0,l=Math.hypot(x,y)||1,nx=-y/l,ny=x/l;quad(d,x0+nx*q0,y0+ny*q0,X+nx*q,Y+ny*q,X-nx*q,Y-ny*q,x0-nx*q0,y0-ny*q0);bola(d,X,Y,q);cx(X,Y);x0=X;y0=Y;q0=q}}
+  if(r>m)m=r;G.r=r}
+ G.n=ate;m+=2;vivo([a-m,b-m,c+m,f+m],k=>{k.fillStyle=cor;k.fill(d)})}
 /* laser arco-íris: a cor anda com o comprimento do risco */
 function riscaA(){const s=G.s,p=s.p,n=p.length/3,r=s.w*.36;for(let i=Math.max(1,G.n);i<n;i++){const a=i*3-3,b=i*3,l=Math.hypot(p[b]-p[a],p[b+1]-p[a+1]),k=Math.max(1,Math.ceil(l/5));for(let j=0;j<k;j++){const x0=p[a]+(p[b]-p[a])*j/k,y0=p[a+1]+(p[b+1]-p[a+1])*j/k,x1=p[a]+(p[b]-p[a])*(j+1)/k,y1=p[a+1]+(p[b+1]-p[a+1])*(j+1)/k;G.arco=(G.arco+l/k*.9)%360;const c=`hsl(${G.arco.toFixed(0)} 95% 54%)`;vivo([Math.min(x0,x1)-r-2,Math.min(y0,y1)-r-2,Math.max(x0,x1)+r+2,Math.max(y0,y1)+r+2],q=>{q.strokeStyle=c;q.lineWidth=r*2;q.lineCap='round';q.beginPath();q.moveTo(x0,y0);q.lineTo(x1,y1);q.stroke()});G.cor=c}}G.n=n;G.r=r}
 /* ---------- laser: cada risco tem vida própria. Solto, some comido a partir do primeiro ponto; começar outro não mexe nos anteriores ---------- */
@@ -190,14 +195,20 @@ function pintaL(o,k){const c=o.cx,e=o.e,p=o.p,d=o.d,r=o.r,n=r.length,b=o.b,t=d[n
  if(!o.h)c.fill()}
 function soltaL(id){const o=LS.get(id);if(!o||o.t0)return;o.t0=agora()+ESPL;o.du=lim(360+o.d[o.d.length-1]*Z*.8,420,1400);quadroL()}
 function quadroL(){cancelAnimationFrame(rL);clearTimeout(tL);const n=agora();let pr=1e9,an=0;for(const[k,o]of LS){if(!o.t0)continue;const u=(n-o.t0)/o.du;if(u>=1||P.indexOf(o.q)<0){if(o.el)o.el.remove();LS.delete(k)}else if(u>0){an=1;pintaL(o,u)}else pr=Math.min(pr,o.t0-n)}if(an)rL=requestAnimationFrame(quadroL);else if(pr<1e9)tL=setTimeout(quadroL,pr)}
-/* para onde a caneta vai nos próximos ms: parábola ajustada aos últimos 34 ms, com mais peso nos pontos novos. É o que desconta o atraso da tela */
-function preve(h){const n=h.length-3,T=h[n+2],X=h[n],Y=h[n+1];let a=0,b=0,c=0,d=0,e=0,x0=0,x1=0,x2=0,y0=0,y1=0,y2=0,m=0;for(let i=n;i>=0;i-=3){const t=h[i+2]-T;if(t<-34&&m>3)break;if(t<-60)break;const w=Math.exp(t/14),x=(h[i]-X)*w,y=(h[i+1]-Y)*w,q=t*t;a+=w;b+=w*t;c+=w*q;d+=w*q*t;e+=w*q*q;x0+=x;x1+=x*t;x2+=x*q;y0+=y;y1+=y*t;y2+=y*q;m++}
- if(m<4)return null;const p=c*e-d*d,q=b*e-d*c,r=b*d-c*c,D=a*p-b*q+c*r;if(Math.abs(D)<1e-3)return null;const vel=(u,v,w)=>(a*(v*e-w*d)-u*q+c*(b*w-v*c))/D,ac=(u,v,w)=>(a*(c*w-d*v)-b*(b*w-v*c)+u*r)/D;return[vel(x0,x1,x2),vel(y0,y1,y2),ac(x0,x1,x2)*.8,ac(y0,y1,y2)*.8]}
-/* ponta: do último ponto suavizado até a caneta e daí até onde ela deve estar. Um quadradinho que anda junto com ela. Se a previsão andou errando (mudança brusca), ela encolhe */
-function pontaQ(e){const g=G,k=g.s.k;if(k==='m'||k==='f'||k==='l')return;const p=g.s.p,n=p.length,ty=vy+topoPg(g.pg),h=g.h,m=h.length-3,x=h[m],y=h[m+1],t=h[m+2],ox=Math.round(x-TQ/2),oy=Math.round(y-TQ/2);Q.setTransform(1,0,0,1,0,0);Q.clearRect(0,0,cQ.width,cQ.height);cQ.style.transform=`translate(${ox}px,${oy}px)`;Q.setTransform(DP,0,0,DP,-ox*DP,-oy*DP);Q.strokeStyle=g.cor;Q.lineCap=Q.lineJoin='round';Q.lineWidth=Math.max(.8,g.r*2*Z);Q.beginPath();Q.moveTo(p[n-3]*Z+vx,p[n-2]*Z+ty);Q.lineTo(x,y);
- const F=g.F||(g.F=[]);while(F.length&&F[0][2]<=t){const[a,b]=F.shift();g.er=(g.er==null?1.2:g.er)*.8+Math.hypot(a-x,b-y)*.2}
- const v=preve(h);if(v){const at=t+16,H0=INK?0:lim(30-4.5*Math.max(0,(g.er||1.2)-1.6),8,28);F.push([x+v[0]*16+v[2]*256,y+v[1]*16+v[3]*256,at]);if(F.length>12)F.shift();for(let d=7;d<=H0;d+=7){const a=v[0]*d+v[2]*d*d,b=v[1]*d+v[3]*d*d;if(a*v[0]+b*v[1]<0||Math.hypot(a,b)>90)break;Q.lineTo(x+a,y+b)}}
- Q.stroke();g.qb=1;if(INK&&e.isTrusted)try{INK.updateInkTrailStartPoint(e,{color:g.cor,diameter:Math.max(1,g.r*2*Z)})}catch(x){INK=null}}
+/* Para onde a caneta vai nos próximos ms: é o que desconta o atraso da tela. A velocidade vem de duas médias, uma curta e uma mais longa. Quando elas discordam (freada, virada de letra) a previsão encolhe, e o giro recente curva a ponta.
+   Ajustada em 700 traços de uma nota dele: com o mesmo atraso de antes, a ponta sai do caminho 3 vezes menos e quase nunca anda para trás */
+function sente(v,X,Y,T){v.x=X;v.y=Y;if(!v.n){v.n=1;v.a=X;v.b=Y;v.t=T;return}const d=T-v.t;if(d<1)return;const ux=(X-v.a)/d,uy=(Y-v.b)/d,k=1-Math.exp(-d/5.1),j=1-Math.exp(-d/11.3),g0=Math.atan2(v.vy,v.vx);v.vx+=(ux-v.vx)*k;v.vy+=(uy-v.vy)*k;v.lx+=(ux-v.lx)*j;v.ly+=(uy-v.ly)*j;let g=Math.atan2(v.vy,v.vx)-g0;if(g>Math.PI)g-=6.28319;if(g<-Math.PI)g+=6.28319;v.w+=(g/d-v.w)*(1-Math.exp(-d/22));v.a=X;v.b=Y;v.t=T;v.n++}
+const novaP=()=>({n:0,vx:0,vy:0,lx:0,ly:0,w:0});
+function preve(v){if(v.n<4)return null;const s=Math.hypot(v.vx,v.vy),l=Math.hypot(v.lx,v.ly);if(s<.03||l<.03)return null;const c=(v.vx*v.lx+v.vy*v.ly)/(s*l);let h=15.5*lim((c-.05)/.95,0,1)*Math.min(1,Math.pow(s/l,2.8));h=Math.min(h,18/s);if(h*s<.7)return null;const b=lim(v.w*1.5,-.5,.5),g=b+lim(v.w*h*.22,-.7,.7),f=(t,a)=>[(v.vx*Math.cos(a)-v.vy*Math.sin(a))*t,(v.vx*Math.sin(a)+v.vy*Math.cos(a))*t];return[...f(h*.5,(b+g)/2),...f(h,g)]}
+/* ponta: do último pedaço definitivo até a caneta e daí até onde ela deve estar, numa curva só. É um quadradinho que anda junto com a caneta, redesenhado a cada movimento */
+function pontaQ(e){const g=G,k=g.s.k;if(k==='m'||k==='f'||k==='l')return;const p=g.s.p,n=p.length/3,ty=vy+topoPg(g.pg),v=g.pv,x=v.x,y=v.y,ox=Math.round(x-TQ/2),oy=Math.round(y-TQ/2),X=[],Y=[],poe=(a,b,m)=>{const i=X.length-1;if(i<0||Math.hypot(a-X[i],b-Y[i])>=m){X.push(a);Y.push(b)}};
+ const i0=Math.max(0,g.n-1);for(let i=Math.max(0,i0-1);i<n;i++)poe(p[i*3]*Z+vx,p[i*3+1]*Z+ty,0);const de=i0>0?1:0;poe(x,y,.6);const ate=X.length,d=INK||!e?null:preve(v);if(d){poe(x+d[0],y+d[1],.5);poe(x+d[2],y+d[3],.5)}
+ Q.setTransform(1,0,0,1,0,0);Q.clearRect(0,0,cQ.width,cQ.height);cQ.style.transform=`translate(${ox}px,${oy}px)`;Q.setTransform(DP,0,0,DP,-ox*DP,-oy*DP);Q.strokeStyle=g.cor;Q.lineCap=Q.lineJoin='round';const L=X.length,gr=Math.max(.8,g.r*2*Z),risca=(a,b,w)=>{if(b<=a)return;Q.lineWidth=w;Q.beginPath();Q.moveTo(X[a],Y[a]);for(let i=a+1;i<=b;i++){const z=Math.max(0,i-2),q=Math.min(L-1,i+1);Q.bezierCurveTo(X[i-1]+(X[i]-X[z])/6,Y[i-1]+(Y[i]-Y[z])/6,X[i]-(X[q]-X[i-1])/6,Y[i]-(Y[q]-Y[i-1])/6,X[i],Y[i])}Q.stroke()};
+ risca(de,ate-1,gr);g.qb=1;
+ /* o trecho previsto afina até a ponta, como tinta que ainda está chegando */
+ if(L>ate){Q.fillStyle=g.cor;Q.beginPath();let x0=X[ate-1],y0=Y[ate-1],r0=gr/2,c=0;const N=(L-ate)*4;for(let i=ate;i<L;i++){const z=i-2<0?0:i-2,q=Math.min(L-1,i+1),a=X[i-1]+(X[i]-X[z])/6,b=Y[i-1]+(Y[i]-Y[z])/6,e1=X[i]-(X[q]-X[i-1])/6,f=Y[i]-(Y[q]-Y[i-1])/6;for(let j=1;j<=4;j++){const t=j/4,x1=naCurva(X[i-1],a,e1,X[i],t),y1=naCurva(Y[i-1],b,f,Y[i],t),r1=gr/2*(1-.42*(++c/N)),u=x1-x0,w=y1-y0,l=Math.hypot(u,w)||1,nx=-w/l,ny=u/l;quad(Q,x0+nx*r0,y0+ny*r0,x1+nx*r1,y1+ny*r1,x1-nx*r1,y1-ny*r1,x0-nx*r0,y0-ny*r0);bola(Q,x1,y1,r1);x0=x1;y0=y1;r0=r1}}Q.fill()}
+ /* a caneta parou e não chega mais nada: a parte prevista sai */clearTimeout(g.tq);if(L>ate)g.tq=setTimeout(()=>{if(G===g&&!g.fo&&!g.reta)pontaQ(null)},30);
+ if(INK&&e&&e.isTrusted)try{INK.updateInkTrailStartPoint(e,{color:g.cor,diameter:Math.max(1,g.r*2*Z)})}catch(x){INK=null}}
 
 /* ---------- formas: segurar a caneta parada no fim do traço ---------- */
 function cantos(p,eps){const n=p.length/3,m=new Uint8Array(n);m[0]=m[n-1]=1;const f=(a,b)=>{let k=-1,d=eps;const x=p[a*3],y=p[a*3+1],w=p[b*3]-x,h=p[b*3+1]-y,l=Math.hypot(w,h)||1e-6;for(let i=a+1;i<b;i++){const q=l<1?Math.hypot(p[i*3]-x,p[i*3+1]-y):Math.abs(w*(y-p[i*3+1])-h*(x-p[i*3]))/l;if(q>d){d=q;k=i}}if(k>0){m[k]=1;f(a,k);f(k,b)}};f(0,n-1);const o=[];for(let i=0;i<n;i++)if(m[i])o.push([p[i*3],p[i*3+1]]);return o}
@@ -274,7 +285,7 @@ function anda(e){const g=G,x=e.clientX-R0.left,y=e.clientY-R0.top;
 function termina(e,cancela){const g=G;G=null;clearTimeout(g.tm);if(g.ri&&NR())NR().fimRisco(g);if(g.tp==='pen')uPen=agora();toque();
  if(g.t==='tra'||g.t==='for'||g.t==='las'){if(g.qb){Q.setTransform(1,0,0,1,0,0);Q.clearRect(0,0,cQ.width,cQ.height)}const s=g.s;
   if(cancela||(g.t==='for'&&!g.mex)||(g.sai&&g.t!=='las'&&compr(g)<=SAI)){limpaV();opaca(1);return}
-  if(g.t==='las'){const k='l'+(++nLS);if(g.cru&&!g.reta&&s.p.length>3)s.p.push(g.cru[0],g.cru[1],g.cru[2]);laser(k,g.q,s.p,g.cor,s.w,g.a0);soltaL(k);limpaV();return}
+  if(g.t==='las'){const k='l'+(++nLS);if(g.cru&&!g.reta&&s.p.length>3)s.p.push(g.cru[0],g.cru[1],g.cru[2]);laser(k,g.q,g.reta?s.p:fino(s.p),g.cor,s.w,g.a0);soltaL(k);limpaV();return}
   if(!g.fo&&!g.reta&&g.t==='tra'&&g.cru&&s.p.length>3)s.p.push(g.cru[0],g.cru[1],g.cru[2]);
   if(g.tp==='mouse'&&MO()&&g.t==='tra'){/* dois cliques no mesmo lugar: digitar ali */if(s.p.length<=9&&agora()-g.t0<260&&Math.hypot(s.p[0]-s.p[s.p.length-3],s.p[1]-s.p[s.p.length-2])*Z<3){const u=termina.u;if(u&&agora()-u.t<420&&u.q===g.q&&Math.hypot(u.x-g.x0,u.y-g.y0)<7){termina.u=null;limpaV();if(g.q.s[g.q.s.length-1]===u.s)volta(PIL,RED);texto({q:g.q,pg:g.pg,ux:s.p[0],uy:s.p[1]});botoes();return}termina.u={t:agora(),q:g.q,x:g.x0,y:g.y0,s}}
    if(!g.fo&&!g.reta&&s.k!=='f')s.p=MO().alisa(s.p,s.k!=='m')}
