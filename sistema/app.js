@@ -3252,10 +3252,10 @@ let GH={};
 const SELH={d:null,m:null};
 const somaSel=(h,[a,b])=>{let v=0;for(let k=a/5;k<b/5;k++)v+=h[k]||0;return v};
 const textoSel=(id,h)=>{const q=SELH[id],v=somaSel(h,q),f=q[1]%1440?hx(q[1]):'24h';return`${hx(q[0])} às ${f}: ${v>=30?(id==='m'?'média de ':'')+mi(v):'nada'}`};
-function graficoH(id,L,a,b,rot,fixo,h){const mx=Math.max(...L.map(x=>x[2])),topo=fixo?3600:Math.max(600,Math.ceil(mx/600)*600),tk=[topo/2,topo],tot=(b-a+1)*60,X=m=>(m+30-a*60)/tot*1000,Y=v=>100-v/topo*100,cv=curva(L.map(([m,,y])=>[X(m),Y(y)]));
- GH[id]={L,topo,a,tot,i:-1,h};const q=SELH[id],pc=m=>((m-a*60)/tot*100).toFixed(2)+'%',sl=q?` style="left:${pc(q[0])};right:${(100-(q[1]-a*60)/tot*100).toFixed(2)}%"`:' hidden';const hs=[];for(let h=Math.ceil(a/3)*3;h<=b+1;h+=3)hs.push(h);
+function graficoH(id,L,a,b,rot,fixo,h){const mx=Math.max(...L.map(x=>x[2])),topo=fixo?3600:Math.max(600,Math.ceil(mx/600)*600),tk=[topo/2,topo],tot=(b-a+1)*60,X=m=>(m+30-a*60)/tot*1000,Y=v=>100-v/topo*100,cv=curva([[0,Y(L[0][2])],...L.map(([m,,y])=>[X(m),Y(y)]),[1000,Y(L[L.length-1][2])]]);
+ GH[id]={L,topo,a,tot,i:-1,h};const q=SELH[id],pc=m=>((m-a*60)/tot*100).toFixed(2)+'%',sl=q?` style="left:${pc(q[0])};right:${(100-(q[1]-a*60)/tot*100).toFixed(2)}%"`:' hidden';const hs=[],ps=b-a<6?1:b-a<12?2:3;for(let h=a;h<=b+1;h+=ps)hs.push(h);
  return`<div class="hh-g"><div class="hh-y" aria-hidden="true">${tk.map(v=>`<span style="bottom:${v/topo*100}%">${Math.round(v/60)}${v===topo?' min':''}</span>`).join('')}</div>
-  <div class="hh-p" tabindex="0" role="img" aria-label="${E(rot)}: ${L.filter(x=>x[0]%60===0&&x[1]>=60).map(x=>faixaH(x[0])+', '+mi(x[1])).join('; ')||'nada'}" onpointermove="__hrHm(event,this,'${id}')" onpointerdown="__hrHd0(event,this,'${id}')" onpointerup="__hrHs(event,this,'${id}')" onpointercancel="__hrHs(event,this,'${id}')" oncontextmenu="event.preventDefault()" onkeydown="__hrHk(event,this,'${id}')">${tk.map(v=>`<i class="hr-gl" style="bottom:${v/topo*100}%"></i>`).join('')}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="hh-ar" d="${cv}L${X(b*60)} 100L${X(a*60)} 100Z"/><path class="hh-li" d="${cv}"/></svg><div class="hh-se"${sl}></div><u class="hh-cu" hidden></u><b class="hh-pt" hidden></b></div>
+  <div class="hh-p" tabindex="0" role="img" aria-label="${E(rot)}: ${L.filter(x=>x[0]%60===0&&x[1]>=60).map(x=>faixaH(x[0])+', '+mi(x[1])).join('; ')||'nada'}" onpointermove="__hrHm(event,this,'${id}')" onpointerdown="__hrHd0(event,this,'${id}')" onpointerup="__hrHs(event,this,'${id}')" onpointercancel="__hrHs(event,this,'${id}')" oncontextmenu="event.preventDefault()" onkeydown="__hrHk(event,this,'${id}')">${tk.map(v=>`<i class="hr-gl" style="bottom:${v/topo*100}%"></i>`).join('')}<svg class="hh-s" viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true"><path class="hh-ar" d="${cv}L1000 100L0 100Z"/><path class="hh-li" d="${cv}"/></svg><div class="hh-se"${sl}></div><u class="hh-cu" hidden></u><b class="hh-pt" hidden></b></div>
   <div class="hh-x" aria-hidden="true">${hs.map(h=>`<span style="left:${(h-a)/(b-a+1)*100}%">${h%24}h</span>`).join('')}</div></div>`}
 function marcaH(el,id,i){const g=GH[id];if(!g)return;i=Math.max(0,Math.min(g.L.length-1,i));if(g.i===i)return;g.i=i;const[m,v,y]=g.L[i],x=(m+30-g.a*60)/g.tot*100+'%',c=el.querySelector('.hh-cu'),p=el.querySelector('.hh-pt');
  c.hidden=p.hidden=false;c.style.left=p.style.left=x;p.style.bottom=y/g.topo*100+'%';const t=el.closest('.hh-g').nextElementSibling;if(t)t.textContent=`${faixaH(m)}: ${v>=30?mi(v):'nada'}`}
@@ -3276,18 +3276,18 @@ window.__hrHk=(e,el,id)=>{const d=e.key==='ArrowRight'?1:e.key==='ArrowLeft'?-1:
  if(e.shiftKey){const q=SELH[id]||[g.a*60+(g.i<0?0:g.L[g.i][0]-g.a*60),g.a*60+(g.i<0?0:g.L[g.i][0]-g.a*60)+(d>0?0:5)];SELH[id]=[q[0],Math.max(q[0]+5,Math.min(g.a*60+g.tot,q[1]+d*5))];pintaSel(el,id);return}
  SELH[id]=null;pintaSel(el,id);marcaH(el,id,g.i<0?0:g.i+d)};
 function cartaoHora(I){const D30=ultDias(30),T={};for(const d of D30)T[d]=dia(d,I);const ds=hdDia||hoje();if(!T[ds])T[ds]=dia(ds,I);
- let a=6,b=22;for(const d in T)T[d].H.h.forEach((v,k)=>{if(v>=60){a=Math.min(a,Math.floor(k/12));b=Math.max(b,Math.floor(k/12))}});
  const H=T[ds].H,som=H.h.reduce((x,y)=>x+y,0),mais=(d,n)=>{const x=dataDe(d);x.setDate(x.getDate()+n);return dstr(x)};
  const com=ultDias(hdN).filter(d=>T[d].H.h.reduce((x,y)=>x+y,0)>=60),med=Array.from({length:N5},(_,k)=>com.length?com.reduce((s,d)=>s+T[d].H.h[k],0)/com.length:0);
- for(const k in SELH)if(SELH[k]){a=Math.min(a,Math.floor(SELH[k][0]/60));b=Math.max(b,Math.ceil(SELH[k][1]/60)-1)}
- const J=janelas(H.h,a,b),M=janelas(med,a,b),pj=picoJ(J),pm=picoJ(M);
+ /* só o trecho com estudo: da primeira hora estudada até a última; hoje vai até a hora de agora, nunca além dela */
+ const faixa=(h,k,fim)=>{let a=-1,b=-1;for(let i=0;i<24;i++){let v=0;for(let j=0;j<12;j++)v+=h[i*12+j]||0;if(v>=(k==='d'?60:30)){if(a<0)a=i;b=i}}if(a<0)return null;if(fim!=null)b=Math.max(b,fim);const q=SELH[k];if(q){a=Math.min(a,Math.floor(q[0]/60));b=Math.max(b,Math.ceil(q[1]/60)-1)}return[a,b]};
+ const fd=faixa(H.h,'d',ds===hoje()?new Date().getHours():null),fm=faixa(med,'m'),J=fd?janelas(H.h,...fd):[[0,0,0]],M=fm?janelas(med,...fm):[[0,0,0]],pj=picoJ(J),pm=picoJ(M);
  const obs=[H.ap?'horário aproximado':'',H.sem>=60?mi(H.sem)+' sem horário':''].filter(Boolean).join(' · ');
  return`<div class="card hh" id="hrHora"><div class="hr-topo"><b>Hora por hora</b><div class="hh-nav"><button type="button" class="b" aria-label="Dia anterior" onclick="__hrHd('${mais(ds,-1)}')">‹</button><span>${rotDia(ds)}</span><button type="button" class="b" aria-label="Dia seguinte"${ds===hoje()?' disabled':''} onclick="__hrHd('${mais(ds,1)}')">›</button></div></div>
   <div class="hh-gap"><span>Intervalo</span><div class="chips hr-per" role="group" aria-label="Intervalo da linha">${[10,15,30,60].map(n=>`<button type="button" class="chip${n===hdG?' on':''}" aria-pressed="${n===hdG}" onclick="__hrGap(${n})">${n===60?'1 h':n+' min'}</button>`).join('')}</div></div>
-  ${graficoH('d',J,a,b,'Minutos líquidos por hora, '+rotDia(ds),true,H.h)}
+  ${fd?graficoH('d',J,...fd,'Minutos líquidos por hora, '+rotDia(ds),true,H.h):''}
   <p class="hh-d" aria-live="polite">${SELH.d?textoSel('d',H.h):som>=60?`${hm(som)} · mais das ${faixaH(pj[0])} (${mi(pj[1])})`:'Nada com horário neste dia'}</p>${obs?`<p class="sub hh-o">${obs}</p>`:''}
   <div class="hr-topo hh-t"><b>Média por hora</b><div class="chips hr-per" role="group" aria-label="Período da média">${[7,14,30].map(n=>`<button type="button" class="chip${n===hdN?' on':''}" aria-pressed="${n===hdN}" onclick="__hrHn(${n})">${n} dias</button>`).join('')}</div></div>
-  ${graficoH('m',M,a,b,'Média de minutos líquidos por hora',false,med)}
+  ${fm?graficoH('m',M,...fm,'Média de minutos líquidos por hora',false,med):''}
   <p class="hh-d" aria-live="polite">${SELH.m?textoSel('m',med):com.length?`Pico das ${faixaH(pm[0])}: média de ${mi(pm[1])}`:'Nada com horário nesse período'}</p>${com.length?`<p class="sub hh-o">média de ${com.length} dia${com.length>1?'s':''} com estudo</p>`:''}</div>`}
 
 /* ---------- total até o CACD: 6.000 h líquidas (estimativa), prova em meados do ano ---------- */
