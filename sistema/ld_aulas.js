@@ -4,6 +4,6 @@ const U="https://linguagemdiplomatica.alpaclass.com/curso/",D=[["Português","vA
 const st=document.createElement('style');st.textContent=`.ld-l{display:grid;gap:10px;margin-top:20px}.ld-l details{padding:0;margin:0}.ld-l summary{display:flex;align-items:center;gap:10px;min-height:56px;padding:12px 18px;cursor:pointer;list-style:none}.ld-l summary::-webkit-details-marker{display:none}
 .ld-l summary b{flex:1;font-size:17px}.ld-l summary .sub{margin:0}.ld-l summary:after{content:"›";font-size:22px;color:var(--mut);transition:transform .15s}.ld-l details[open] summary:after{transform:rotate(90deg)}.ld-l summary:focus-visible{outline:3px solid var(--acc);outline-offset:-3px;border-radius:12px}
 .ld-c{padding:0 18px 18px}.ld-c ol{margin:0 0 14px;padding:0;list-style:none}.ld-c li{padding:9px 0;border-top:1px solid var(--line);line-height:1.4}.ld-c a{display:inline-flex;align-items:center;min-height:44px;text-decoration:none}@media(prefers-reduced-motion:reduce){.ld-l summary:after{transition:none}}`;document.head.appendChild(st);
-window.__ldN=D.reduce((s,d)=>s+d[2].length,0);
+window.__ldD=D;window.__ldN=D.reduce((s,d)=>s+d[2].length,0);
 window.__ldLista=()=>`<div class="ld-l">${D.map(([m,u,l,q])=>`<details class="card"><summary><b>${m}</b><span class="sub">${l.length} vídeos${q?`, ${q} discursivas`:''}</span></summary><div class="ld-c"><ol>${l.map(t=>`<li>${t}</li>`).join('')}</ol><a class="b p" href="${U+u}" target="_blank" rel="noopener">Abrir no Linguagem Diplomática</a></div></details>`).join('')}</div>`;
 })();

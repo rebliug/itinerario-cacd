@@ -12,7 +12,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['rascunho','✍️','Rascunho'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
+const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['rascunho','✍️','Rascunho'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['vespera','📝','Resumos'],['glossario','📖','Glossário'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
  ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Descanso',[['videos','📺','Vídeos'],['podcasts','🎧','Podcasts']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
@@ -131,6 +131,7 @@ function simulado(){if(SIM&&!SIM.fim)return simRun();
   <div class="card"><b>🧩 Montar simulado</b>
    <div class="chips" id="chm">${MAT.map(m=>`<button type="button" class="chip" aria-pressed="false" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${m}</button>`).join('')}</div>
    <div class="bar"><select id="sq" aria-label="Quantidade de itens">${[10,20,30,50,73,100].map(n=>`<option value="${n}">${n} itens</option>`).join('')}</select></div>
+   <label class="sim-chk"><input type="checkbox" id="smeio" checked> Metade Certo, metade Errado</label>
    <details class="sim-mais"><summary>Mais opções</summary>
     <div class="bar"><select id="sa" aria-label="Ano"><option value="">Todos os anos</option>${ANOS.map(a=>`<option>${a}</option>`).join('')}</select>
     <select id="sn" aria-label="Ordem dos itens"><option value="nao">Priorizar não respondidos</option><option value="err">Priorizar errados</option><option value="">Aleatório</option></select></div>
@@ -145,9 +146,13 @@ const SEG_ITEM=5*3600/120;
 function novoSim(L,tipo,tempo){SIM={ids:L.map(q=>q.id),r:{},ch:{},ini:Date.now(),lim:tempo?Math.round(L.length*SEG_ITEM):0,fim:false,tipo};saveSim();simRun()}
 function simOficial(){const L=Q.filter(q=>q.ano==oa.value&&q.turno===ot.value);novoSim(L,`CACD ${oa.value} · ${ot.value}`,otm.checked)}
 function simErros(){const L=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false).sort(()=>Math.random()-.5).slice(0,60);if(!L.length)return alert('Você ainda não tem erros registrados.');novoSim(L,'Refazer erros',false)}
+/* metade dos itens com gabarito Certo e metade Errado; se faltar de um lado, completa com o outro */
+function meioAMeio(L,n){const c=L.filter(q=>q.g==='C'),e=L.filter(q=>q.g==='E');n=Math.min(n,L.length);let a=Math.floor(n/2)+(n%2&&Math.random()<.5?1:0),b=n-a;if(a>c.length){b+=a-c.length;a=c.length}if(b>e.length){a=Math.min(c.length,a+b-e.length);b=e.length}
+ const o=[...c.slice(0,a),...e.slice(0,b)];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 function simStart(){const ms=[...document.querySelectorAll('#chm .chip.on')].map(x=>x.textContent),a=sa.value,n=+sq.value;
  let L=Q.filter(q=>(!a||q.ano==a)&&(!ms.length||ms.includes(q.materia))&&q.g!=='X').sort(()=>Math.random()-.5);
  if(sn.value==='nao')L.sort((x,y)=>(!!S.resp[x.id])-(!!S.resp[y.id]));if(sn.value==='err')L.sort((x,y)=>(S.resp[y.id]?.ok===false)-(S.resp[x.id]?.ok===false));
+ if(smeio.checked)L=meioAMeio(L,n);
  novoSim(L.slice(0,n),ms.length?ms.join(', '):'Todas as matérias',stm.checked)}
 function simRun(){clearInterval(TICK);
  app.innerHTML=`<div class="bar stick"><span class="timer" id="tm"></span><span id="cnt" class="sub" style="margin:0"></span><span style="flex:1"></span><button class="b" onclick="if(confirm('Descartar este simulado?')){SIM=null;saveSim();clearInterval(TICK);TICK=null;render()}">Descartar</button><button class="b p" onclick="if(confirm('Entregar o simulado agora?'))simEnd()">Entregar simulado</button></div>

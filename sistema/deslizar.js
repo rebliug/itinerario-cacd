@@ -118,7 +118,7 @@ function liga(el,fb){if(!el)return;let ativo=false,x0=0,y0=0,dx=0,arr=false,dec=
 /* ---------- ações ---------- */
 function grava1(r){if(!R||R.fase!=='q')return;const x=R.L[R.i],ok=r===x.g;let u;
  if(x.b==='cacd'){const prev=S.resp[x.id]?JSON.parse(JSON.stringify(S.resp[x.id])):null;marca(x.id,r,chute);u={id:x.id,r,ok,chute,t:S.resp[x.id].t,prev}}
- else{S.inst=S.inst||{};const prev=S.inst[x.id],T=Date.now();S.inst[x.id]=r;const mc=window.__matCod?__matCod(x.m):'';S.hist.push(mc?[T,ok?1:0,mc]:[T,ok?1:0]);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();u={id:x.id,r,ok,t:T,prev}}
+ else{S.inst=S.inst||{};const prev=S.inst[x.id],T=Date.now();S.inst[x.id]=r;const mc=window.__matCod?__matCod(x.m):'';S.hist.push(mc?[T,ok?1:0,mc]:[T,ok?1:0]);if(!S.dias.includes(hoje()))S.dias.push(hoje());if(window.__dom)__dom('i:'+x.id,ok);save();u={id:x.id,r,ok,t:T,prev}}
  R.res.push(u);R.fase='fb';chute=false;try{side()}catch(e){}render();scrollTo(0,0)}
 window.__dzResp=r=>{if(anda||!R||R.fase!=='q')return;const el=document.getElementById('dzCarta');
  if(!el||calmo())return grava1(r);const d=r==='C'?1:-1;anda=true;el.classList.add('sai');el.style.transform=`translateX(${d*innerWidth*1.1}px) rotate(${d*20}deg)`;

@@ -3,6 +3,7 @@
 (function(){
 const GR=[
  {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['deslizar','Modo deslizar'],['erros','Revisão'],['salvas','Salvas']]},
+ {t:'Resumos',ic:'📝',p:[['vespera','Resumos'],['glossario','Glossário'],['flash','Flashcards']]},
  {t:'Simulados e redação',ic:'✍️',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'🗓️',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
  {t:'Desempenho',ic:'📈',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
@@ -38,6 +39,7 @@ function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};
 function ocupado(){try{if(page==='simulado')return !!(SIM&&!SIM.fim&&document.getElementById('tm'));
  if(page==='deslizar')return !document.querySelector('#app .dz-ini');
  if(page==='aulas')return AC!==null;
+ if(page==='vespera')return !!document.querySelector('#app .rs');if(page==='glossario')return !document.querySelector('#app .gl-f');
  if(page==='documentos'){const h=document.querySelector('#app h1');return !h||h.textContent.trim()!=='Documentos'}}catch(e){}return false}
 function abas(){const app=document.getElementById('app'),at=app.querySelector(':scope > .sub-abas'),g=GR.find(g=>g.p.some(([k])=>k===page)),L=g?g.p.filter(([k])=>TEM[k]):[];
  if(L.length<2||ocupado()){if(at)at.remove();return}
