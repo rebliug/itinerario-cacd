@@ -5035,6 +5035,9 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h52','Note: roda de opções com um clique no botão da caneta, com favoritas, cor e espessura. Arrastada até a borda, fica presa ali','No Samsung Notes o botão abre essa roda.'],
+ ['12h52','Note: foto aumenta e diminui pelos quatro cantos ou com dois dedos, gira e anda sem travar','Mexer em fotos estava travado, e o tamanho não obedecia.'],
+ ['12h52','Note: tempo parado não conta. Pausa de até 1 minuto conta quando você volta a escrever','Parado não é estudo.'],
  ['12h32','O caderno agora se chama Note','Foi o nome que você escolheu.'],
  ['12h32','Note: traço desenhado em quadros pequenos e ponta que se adianta à caneta','O atraso entre a caneta e a tela ainda era grande.'],
  ['12h32','Note: zoom de dois dedos sem travar','A folha inteira era redesenhada a cada mudança de zoom.'],
