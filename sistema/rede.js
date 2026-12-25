@@ -4,7 +4,7 @@
    Ao vivo: ligação direta entre os aparelhos (WebRTC). Enquanto ela não abre, ou se a rede não deixar, tudo passa pelo caminho rápido (MQTT):
    mensagens curtas e cifradas por dois servidores públicos, com uma prova de quem mandou para cada pessoa da sala. */
 window.__rede=(function(){
-const RL=window.__RL||['wss://relay.primal.net','wss://relay.snort.social','wss://offchain.pub','wss://nos.lol','wss://relay.damus.io'],RE=window.__RL?[]:['wss://purplerelay.com','wss://relay.nostr.net'],KG=30078,KV=20078;
+const RL=window.__RL||['wss://relay.primal.net','wss://relay.snort.social','wss://offchain.pub','wss://nos.lol'],RE=window.__RL?[]:['wss://purplerelay.com','wss://relay.nostr.net'],KG=30078,KV=20078;
 const en=new TextEncoder(),de=new TextDecoder(),rnd=n=>crypto.getRandomValues(new Uint8Array(n)),seg=()=>Math.floor(Date.now()/1000);
 const b64=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)},ub=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
 const bu=u=>b64(u).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),ubu=t=>ub(t.replace(/-/g,'+').replace(/_/g,'/'));
@@ -27,11 +27,14 @@ async function confere(e){try{const h=await sha(bruto(e));return X.hex(h)===e.id
 /* ---------- servidores ---------- */
 const SK=new Map(),SUB=new Map(),FILA=new Map(),OU=new Set();let ligado=false,nS=0;
 const abertos=()=>{let n=0;for(const r of SK.values())if(r.w&&r.w.readyState===1)n++;return n},avisa=()=>OU.forEach(f=>{try{f(abertos())}catch(e){}});
-function liga(){if(ligado)return;ligado=true;RL.forEach(u=>abre(u,0));setTimeout(()=>{if(ligado&&abertos()<2)RE.forEach(u=>abre(u,0))},9000)}
+/* servidor que não abre de jeito nenhum neste aparelho (rede ou antivírus) fica de lado por uma semana, desde que haja outros */
+const CHF='itin_rl_fora';let FORA={};try{FORA=JSON.parse(localStorage.getItem(CHF)||'{}')}catch(e){}
+const largaR=u=>{FORA[u]=Date.now();try{localStorage.setItem(CHF,JSON.stringify(FORA))}catch(e){}};
+function liga(){if(ligado)return;ligado=true;const V=RL.filter(u=>!(Date.now()-(FORA[u]||0)<6048e5));(V.length>1?V:RL).forEach(u=>abre(u,0));setTimeout(()=>{if(ligado&&abertos()<2)RE.forEach(u=>abre(u,0))},9000)}
 function abre(u,n){let r=SK.get(u);if(!r)SK.set(u,r={u});clearTimeout(r.tm);let w;try{w=r.w=new WebSocket(u)}catch(e){return}const mt=setTimeout(()=>{if(w.readyState===0)try{w.close()}catch(e){}},12000);
- w.onopen=()=>{clearTimeout(mt);n=0;for(const[id,s]of SUB)w.send(JSON.stringify(['REQ',id,...s.f]));for(const f of FILA.values())if(!f.ok.has(u)&&!f.no.has(u))w.send(f.j);avisa()};
+ w.onopen=()=>{clearTimeout(mt);n=0;r.ja=1;if(FORA[u]){delete FORA[u];try{localStorage.setItem(CHF,JSON.stringify(FORA))}catch(e){}}for(const[id,s]of SUB)w.send(JSON.stringify(['REQ',id,...s.f]));for(const f of FILA.values())if(!f.ok.has(u)&&!f.no.has(u))w.send(f.j);avisa()};
  w.onmessage=m=>{let d;try{d=JSON.parse(m.data)}catch(e){return}if(d[0]==='EVENT'){const s=SUB.get(d[1]),e=d[2];if(s&&e&&!s.vi.has(e.id)){s.vi.add(e.id);if(s.vi.size>6000)s.vi.clear();s.cb(e)}}else if(d[0]==='EOSE'){const s=SUB.get(d[1]);if(s&&s.fim)s.fim(u)}else if(d[0]==='OK'){const f=FILA.get(d[1]);if(f){/* o servidor pediu calma: manda de novo daqui a pouco */if(!d[2]&&/rate|slow|too (many|fast)|limit/i.test(d[3]||'')&&(f.nt=(f.nt||0)+1)<30){setTimeout(()=>{if(FILA.get(d[1])===f&&r.w===w&&w.readyState===1)w.send(f.j)},3500+Math.random()*7000);return}(d[2]?f.ok:f.no).add(u);if(f.ok.size>=Math.min(2,abertos())){FILA.delete(d[1]);f.certo(true)}}}};
- w.onclose=()=>{clearTimeout(mt);if(r.w!==w)return;r.w=null;avisa();if(ligado)r.tm=setTimeout(()=>abre(u,n+1),Math.min(45000,1100*Math.pow(1.9,n))*(.8+Math.random()*.4))}}
+ w.onclose=()=>{clearTimeout(mt);if(r.w!==w)return;r.w=null;avisa();if(ligado&&!r.ja&&n>1&&abertos()>1){largaR(u);return}if(ligado)r.tm=setTimeout(()=>abre(u,n+1),Math.min(45000,1100*Math.pow(1.9,n))*(.8+Math.random()*.4))}}
 /* voltou a internet ou a tela acendeu: não espera a próxima tentativa */
 const acorda=()=>{if(ligado)for(const r of SK.values())if(!r.w)abre(r.u,0)};addEventListener('online',acorda);document.addEventListener('visibilitychange',()=>{if(!document.hidden)acorda()});
 const paraTodos=j=>{for(const r of SK.values())if(r.w&&r.w.readyState===1)try{r.w.send(j)}catch(e){}};
