@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h10','Notas no lugar do Rascunho: folhas com zoom de dois dedos, 5 canetas, marca-texto, borracha, laço, formas, fita, laser, texto, imagem e PDF','O rascunho antigo não parecia em nada com o Samsung Notes.'],
+ ['12h10','14 modelos de folha e cor do fundo, com as duas folhas de redação que você mandou','Redação, caderno e tabela pedem folhas diferentes.'],
+ ['12h10','Botão da caneta apaga, e o traço sai na hora em que a caneta encosta','Havia muito atraso entre encostar e aparecer.'],
  ['11h50','Este boletim','Guardar todas as atualizações num lugar só.'],
  ['11h50','Botão de atualizar','Ver as mudanças sem sair da tela em que você está.'],
  ['11h50','F5 volta para a página em que você estava, na mesma altura','Antes ia sempre para o Painel. Aba nova continua abrindo no Painel.'],

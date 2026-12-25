@@ -16,7 +16,7 @@ const OND=window.__onde||{};
 if(volta){page=volta.p;if(volta.F)F=Object.assign(F,volta.F);if(volta.o!=null&&OND[page])try{OND[page].poe(volta.o)}catch(e){}}
 /* o que está na tela agora: página, filtros, o que foi aberto dentro dela e a altura */
 const aqui=b=>{const o={p:page,F,y:Math.round(scrollY),t:Date.now()};if(b)o.b=1;if(OND[page])try{const v=OND[page].le();if(v!=null)o.o=v}catch(e){}return o};
-const guarda=()=>{if(mostrou&&page!=='rascunho')ss.set(AK,JSON.stringify(aqui()))};
+const guarda=()=>{if(mostrou)ss.set(AK,JSON.stringify(aqui()))};
 addEventListener('pagehide',guarda);addEventListener('beforeunload',guarda);
 /* volta para a altura em que estava; insiste um pouco, porque aulas e questões chegam depois. Para se ele mexer na tela */
 const rola=y=>{if(!y)return;let n=0;const f=()=>{if(mexeu||++n>40)return;const d=Math.abs(scrollY-y)>2;if(d)scrollTo(0,y);if(d||n<5)setTimeout(f,90)};requestAnimationFrame(f)};
@@ -31,7 +31,7 @@ function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__ar
 /* nada tocando, nada sendo escrito, nenhuma rodada, simulado ou janela aberta */
 const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')return false;
- if(document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q'))return false;
+ if(document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q,#rsc'))return false;
  try{if(page==='teste'||page==='simulado'&&SIM&&!SIM.fim||page==='flash'&&FCI||page==='discursivas'&&DI!=null||page==='deslizar'&&!document.querySelector('.dz-ini'))return false}catch(e){}return true};
 /* só tenta uma vez cada versão, para nunca ficar recarregando em círculo */
 function troca(){if(!nova||!livre()||ss.get(TK)===alvo)return false;ss.set(TK,alvo);
