@@ -100,9 +100,10 @@ hm=window.__vtHm||(x=>x);
  const prog=(f,t)=>`<div class="aulas-prog"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${f}"><i style="width:${t?Math.round(f/t*100):0}%"></i></div><span>${f}/${t} vistas</span></div>`;
  const botGran=(u,sl)=>`<a class="b p" href="${esc(u)}"${sl?` onclick="setTimeout(()=>__salaIr(${sl[0]},${sl[1]}),80)"`:''} target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none" title="Abre no site do Gran, com a sua conta">▶️ Assistir no Gran</a>`;
  const pdf=(c,n)=>window.__matTem&&__matTem(c.nome,n)?' <span class="tem-pdf">📄 PDF</span>':'';
+ const dur=k=>{const v=window.__durAula?__durAula(k):0;return v?`<span class="aula-d">${window.__durTxt(v)}</span> `:''};
  const linha=(n,tt,u,k,sl,px)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
   const v=vistaK(k),r=vt(k);
-  return`<div class="aula${v?' vista':''}${oculta(k)?' oculta':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${esc(tt)}${px||''}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
+  return`<div class="aula${v?' vista':''}${oculta(k)?' oculta':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${dur(k)}${esc(tt)}${px||''}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
   <span class="aula-a">${!vid(u)&&gid(u)?botGran(u,sl):sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
  if(AC==='canal'){
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
@@ -111,7 +112,7 @@ hm=window.__vtHm||(x=>x);
  if(AC!==null&&AI[AC]&&AV!==null&&AI[AC].aulas[AV]&&AI[AC].aulas[AV].u){const c=AI[AC],a=c.aulas[AV],k=kaula(a.u),id=vid(a.u),vr=ondeP(k);
   const com=c.aulas.map((x,i)=>x.u&&(i===AV||!oculta(kaula(x.u)))?{x,i}:null).filter(Boolean),pos=com.findIndex(o=>o.i===AV),ant=com[pos-1],prox=com[pos+1],nv=com.filter(o=>vistaK(kaula(o.x.u))).length;
   const itens=()=>c.aulas.map((x,i)=>{if(!x.u)return`<div class="sala-it fora"><span class="n">${x.n}</span><span class="t">${esc(x.t)}<small>Só no site do curso</small></span></div>`;
-    const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${esc(x.t)}${pdf(c,x.n)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('');
+    const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${dur(kk)}${esc(x.t)}${pdf(c,x.n)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('');
   /* esta aula já está aberta: só atualiza a lista. O player nunca é recriado, para o vídeo não parar nem voltar */
   const viva=id&&document.querySelector('#app .sala[data-id="'+id+'"]');
   if(viva&&window.__salaOn&&viva.querySelector('.sala-v iframe,.sala-v video')){const LL=document.getElementById('salaLista'),ck=document.getElementById('salaCk');if(LL){const y=LL.scrollTop;LL.innerHTML=itens();LL.scrollTop=y}if(ck)ck.checked=vistaK(k);return}

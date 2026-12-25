@@ -637,3 +637,4 @@ button.lin:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .espera i{display:block;height:170px;margin:0 0 14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line)}
 .espera i:first-child{height:64px}
 .espera p{margin:18px 0;text-align:center;color:var(--mut)}
+.aula-d{font-weight:700;color:var(--mut);font-size:.88em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-right:5px}
