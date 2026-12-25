@@ -49,7 +49,7 @@ function chartDias(){const L=porDia(30),mx=Math.max(5,...L.map(x=>x[1].n)),dt=k=
 /* ---------- painel ---------- */
 function focoDoDia(){const pm=MAT.map(m=>[m,stats(Q.filter(q=>q.materia===m))]);const c=pm.filter(([,s])=>s.tot>=8).sort((a,b)=>a[1].taxa-b[1].taxa);return c.length?[c[0][0],'é a matéria com menor acerto']:[pm.sort((a,b)=>a[1].tot-b[1].tot)[0][0],'é a matéria menos praticada']}
 function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=focoDoDia(),dow=new Date().getDay(),ag=(S.agenda[dow]||[]);
- app.innerHTML=`<div class="card hero"><h1>Olá, Guilber!</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>
+ app.innerHTML=`<div class="card hero"><h1>${window.__ola?__ola():'Olá!'}</h1><p>${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>
  <div class="bar" style="margin:0"><button class="b g" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar ${foco}</button><button class="b" onclick="go('simulado')">Fazer simulado</button>${fcDue().length?`<button class="b" onclick="go('flash')">Revisar ${fcDue().length} flashcards</button>`:''}</div><div class="hero-por" id="heroPor">${porq}</div></div>
  ${ag.length?`<div class="card ag-hoje"><b>Agenda de hoje</b>${ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${esc(b.h)} · ${esc(b.m)} · ${b.n} itens</span></div>`).join('')}</div>`:''}
  <div class="grid" style="margin-top:14px">

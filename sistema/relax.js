@@ -130,7 +130,7 @@ function corpoP(){
   return`<h2 class="rx-h">${E(MT[pM])}</h2><div class="rp-gr">${P.map(cartP).join('')}</div><h2 class="rx-h">Mais recentes</h2><div class="rp-lst">${N.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`}
  const h=new Date().getHours(),oi=h<5?'Boa noite':h<12?'Bom dia':h<18?'Boa tarde':'Boa noite',dest=['Xadrez Verbal','História FM','História em Meia Hora','Petit Journal','História Preta','Geopizza'].map(n=>POD.find(p=>p.n===n)).filter(Boolean);
  FILA=and;
- return`<h2 class="rp-oi">${oi}, Guilber</h2><div class="rp-rap">${dest.map(p=>`<button type="button" data-p="${p.x}">${capaP(p)}<b>${E(p.n)}</b></button>`).join('')}</div>${and.length?`<h2 class="rx-h">Continuar ouvindo</h2><div class="rp-lst">${and.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:''}
+ return`<h2 class="rp-oi">${oi}${window.__eu&&__eu()?', '+E(__eu()):''}</h2><div class="rp-rap">${dest.map(p=>`<button type="button" data-p="${p.x}">${capaP(p)}<b>${E(p.n)}</b></button>`).join('')}</div>${and.length?`<h2 class="rx-h">Continuar ouvindo</h2><div class="rp-lst">${and.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:''}
  ${Object.keys(MT).map(m=>{const P=POD.filter(p=>p.m===m);return P.length?`<div class="rp-hh"><h2 class="rx-h">${E(MT[m])}</h2><button type="button" data-pm="${m}">Mostrar tudo</button></div><div class="rp-fx">${P.map(cartP).join('')}</div>`:''}).join('')}`}
 const chipsP=()=>`<div class="rx-chips">${chip(!pM&&pP===null,'data-pm=""','Início')}${Object.keys(MT).filter(m=>POD.some(p=>p.m===m)).map(m=>chip(pM===m,`data-pm="${m}"`,MT[m])).join('')}${chip(pM==='salvos','data-pm="salvos"','Salvos')}</div>`;
 function paginaP(){document.body.classList.add('pg-rx');

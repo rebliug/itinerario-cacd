@@ -187,7 +187,7 @@ function css(){if(document.getElementById('red-css'))return;const s=document.cre
 .red-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .red-row .t{flex:1;min-width:190px}`;document.head.appendChild(s)}
 
-function secao(){const L=R.slice().sort((a,b)=>b.data.localeCompare(a.data));
+function secao(){if(window.__dono&&!__dono())return'';const L=R.slice().sort((a,b)=>b.data.localeCompare(a.data));
  const med=L.reduce((a,r)=>a+r.LP1,0)/L.length,mx=Math.max(...L.map(r=>r.LP1));
  return `<h2>Minhas redações</h2>${L.length>1?`<p class="sub" style="margin-top:0">${L.length} redações · média ${n2(med)} · melhor ${n2(mx)} de 70</p>`:''}
  ${L.map(r=>`<div class="card" style="margin-top:10px"><div class="red-row"><div class="t"><div class="sub" style="margin:0">${dBR(r.data)} · ${esc(r.proposta)}</div><div style="font-weight:600;margin-top:2px">${esc(r.tema)}</div></div><span class="pill">${n2(r.LP1)} de 70</span><button class="b p" onclick="__redAbre('${r.id}')">Ver correção</button></div></div>`).join('')}

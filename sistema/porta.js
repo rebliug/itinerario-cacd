@@ -8,10 +8,10 @@ const chaves=async()=>window.__rede.chave(await window.__rede.deSemente(ls('itin
 /* endereço que pede permissão; p = o que a pessoa pede: v (ler) ou e (ler e editar) */
 window.__portaLink=async(id,p)=>{const k=await window.__rede.deSemente(ls('itinerario_gh_gist'),'-porta'),q=await window.__rede.chave(k);if(!S.porta||!S.porta.on){S.porta={on:1,t:Date.now()};save()}liga();return(window.__SITE||'https://rebliug.github.io/itinerario-cacd/')+'note.html#p.'+window.__rede.pkCurta(q)+'.'+k.ak+'.'+id+'.'+p};
 /* a nota, direto do banco deste aparelho; se ainda não chegou aqui, busca o caderno */
-const nota=async id=>{const le=()=>new Promise(ok=>{const r=indexedDB.open('itin-notas');r.onupgradeneeded=()=>{r.transaction.abort()};r.onerror=()=>ok(null);r.onsuccess=()=>{const d=r.result;try{const q=d.transaction('n').objectStore('n').get(id);q.onsuccess=()=>{ok(q.result||null);d.close()};q.onerror=()=>{ok(null);d.close()}}catch(e){ok(null);d.close()}}});
+const nota=async id=>{const le=()=>new Promise(ok=>{const r=indexedDB.open('itin-notas'+(window.__contaSuf||''));r.onupgradeneeded=()=>{r.transaction.abort()};r.onerror=()=>ok(null);r.onsuccess=()=>{const d=r.result;try{const q=d.transaction('n').objectStore('n').get(id);q.onsuccess=()=>{ok(q.result||null);d.close()};q.onerror=()=>{ok(null);d.close()}}catch(e){ok(null);d.close()}}});
  let n=await le();if(!n&&window.__noteCarga){try{await window.__noteCarga();await window.__nr.caderno()}catch(e){}for(let i=0;i<8&&!n;i++){n=await le();if(!n)await new Promise(r=>setTimeout(r,500))}}return n};
 function liga(){if(indo||!ls('itinerario_gh_gist'))return indo;return indo=(async()=>{if(!window.__rede)await(window.__trazRede?window.__trazRede():script('rede.js'));K=await chaves();
- SL=await window.__rede.sala(K,{nome:()=>'Guilber',ap:'',confere:true,chega:(m,p)=>{if(m.a==='quer'&&!p.ed)pedido(m.p);else if(m.a==='resp'&&p.ed)some(m.r.id,m.r)}});
+ SL=await window.__rede.sala(K,{nome:()=>window.__eu&&__eu()||'Eu',ap:'',confere:true,chega:(m,p)=>{if(m.a==='quer'&&!p.ed)pedido(m.p);else if(m.a==='resp'&&p.ed)some(m.r.id,m.r)}});
  const R=new Set();for(const x of await SL.busca())if(x.d[0]==='r'){R.add(x.c.id);FEITO.add(x.c.id+x.c.t)}
  for(const x of await window.__rede.pedidos(K))if(!R.has(x.c.id)||![...FEITO].some(f=>f===x.c.id+x.c.t))pedido(x.c);
  SL.acompanha(x=>{if(x.d[0]==='r')some(x.c.id,x.c)})})().catch(e=>{console.warn('porta',e);indo=null})}

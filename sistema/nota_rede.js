@@ -5,7 +5,7 @@
 window.__nr=(function(){
 const I=window.__ntI,RD=window.__rede,ls=I.ls,CONV=window.__conv||null,ME=(ls.get('itinerario_dev')||Math.random().toString(36).slice(2)).slice(0,6),UA=navigator.userAgent,DD=matchMedia('(pointer:coarse)').matches,MN=Math.min(screen.width,screen.height);
 const AP=/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android|Linux/.test(UA)&&DD?(MN>=600?'tablet':'celular'):'computador',NO=ap=>({tablet:'no tablet',computador:'no computador',celular:'no celular'}[ap]||'no '+(ap||'outro aparelho'));
-const quem=()=>CONV&&ls.get('itin_nt_nome')||(CONV?'Convidado':'Guilber'),DN=new Set([ME]),HI=()=>CONV?null:window.__nh;
+const quem=()=>CONV&&ls.get('itin_nt_nome')||(CONV?'Convidado':window.__eu&&__eu()||'Eu'),DN=new Set([ME]),HI=()=>CONV?null:window.__nh;
 let ul=0,cu=0;const st=()=>ul=Math.max(Date.now(),ul+1),uid=()=>ME.slice(0,4)+(++cu).toString(36)+Math.random().toString(36).slice(2,7),KN=new WeakSet(),J=JSON.stringify;
 /* ida e volta dos traços: números inteiros e só a diferença entre um ponto e o próximo, que comprime muito */
 const P0=s=>{const o={};for(const k in s)if(k[0]!=='_'&&k!=='b'&&k!=='j')o[k]=s[k];if(s.p){const a=[],p=s.p;let x=0,y=0,z=0;for(let i=0;i<p.length;i+=3){const u=Math.round(p[i]*10),v=Math.round(p[i+1]*10),w=Math.round(p[i+2]*100);a.push(u-x,v-y,w-z);x=u;y=v;z=w}o.p=a}return o};

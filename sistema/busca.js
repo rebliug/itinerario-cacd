@@ -4,7 +4,7 @@ const nk=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowe
 let bx=null,antes=null,mais={},T0=0;const C={};
 /* cada grupo devolve [texto para procurar, título, detalhe, ação] e é montado uma vez só */
 const GR=[
- ['pag','Páginas',()=>MENU.flatMap(g=>g[1]).filter(([k])=>k!=='inicio'||1).map(([k,,t])=>[nk(t),t,'',()=>go(k)]).concat([['boletim atualizacoes novidades','Boletim','',()=>go('boletim')]]),()=>MENU.length],
+ ['pag','Páginas',()=>MENU.flatMap(g=>g[1]).filter(([k])=>k!=='inicio'||1).map(([k,,t])=>[nk(t),t,'',()=>go(k)]).concat([['contas entrar sair github trocar pessoa','Contas','',()=>__ghPainel()]],!window.__dono||__dono()?[['boletim atualizacoes novidades','Boletim','',()=>go('boletim')]]:[]),()=>MENU.length],
  ['res','Resumos',()=>window.__rs?__rs.T.map(t=>[nk([t.t,t.m,...t.i.flat(),...t.l.flat(),...t.x.flat()].join(' ')),t.t,t.m,()=>__rsAbre(t.id)]):[],()=>1],
  ['ter','Glossário',()=>window.__rs?__rs.TERMOS.map(x=>[nk(x.n+' '+x.d),x.n,x.d,()=>{go('glossario');__glF('st','');__glF('m','');__glF('q',x.n);const i=document.querySelector('.gl-f input');if(i)i.value=x.n}]):[],()=>1],
  ['aul','Aulas',()=>[...(window.__privOk?(window.AULAS_INST||[]).flatMap((c,i)=>c.aulas.map((a,j)=>[nk(a.t+' '+c.nome),`Aula ${a.n} · ${a.t}`,c.nome,()=>__salaIr(i,j)])):[]),...(window.__ldD||[]).flatMap(d=>d[2].map(t=>[nk(t+' '+d[0]),t,'Linguagem Diplomática · '+d[0],()=>{go('aulas');__aulasEsc('ld')}]))],()=>(window.__privOk?1:0)+'|'+(window.AULAS_INST||[]).length],

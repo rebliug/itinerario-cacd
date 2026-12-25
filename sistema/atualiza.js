@@ -10,6 +10,6 @@ function confere(){if(document.hidden||!PAGS.includes(page)||ocupado())return;if
 setInterval(confere,10000);
 document.addEventListener('visibilitychange',confere);
 /* outra aba do mesmo aparelho gravou: usa o que ela gravou */
-addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const n=JSON.parse(e.newValue);if((n._t||0)<(S._t||0))return;for(const k in DEF)if(n[k]==null)n[k]=DEF[k];S=n;window.__rev++;side();confere()}catch(x){}});
+addEventListener('storage',e=>{if(e.key!==(window.__conta?__conta.nome(KEY):KEY)||!e.newValue)return;try{const n=JSON.parse(e.newValue);if((n._t||0)<(S._t||0))return;for(const k in DEF)if(n[k]==null)n[k]=DEF[k];S=n;window.__rev++;side();confere()}catch(x){}});
 window.__confereTela=confere;
 })();

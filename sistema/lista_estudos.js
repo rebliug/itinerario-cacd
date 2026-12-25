@@ -35,7 +35,8 @@ const H=document.createElement('style');H.textContent=`.ls-bar{height:10px;borde
 .ls-t{flex:1;min-width:0}.ls-t .n{color:var(--mut);font-size:13px}.ls-x{flex:0 0 auto}`;document.head.appendChild(H);
 const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st=()=>{S.lista=S.lista||{};S.lista.ok=S.lista.ok||{};S.lista.extra=S.lista.extra||[];return S.lista};
-const todos=()=>BASE.concat(st().extra.map(e=>({id:e.id,t:e.t,custom:1})));
+/* os temas do caderno são do Guilber; as outras contas começam com a lista vazia */
+const todos=()=>(!window.__dono||__dono()?BASE:[]).concat(st().extra.map(e=>({id:e.id,t:e.t,custom:1})));
 const feito=x=>{const L=st();return x.id in L.ok?!!L.ok[x.id]:!!x.ok};
 window.__lsT=id=>{const x=todos().find(y=>y.id===id);if(!x)return;st().ok[id]=!feito(x);save();render()};
 window.__lsAdd=()=>{const i=document.getElementById('lsIn'),t=(i&&i.value||'').trim();if(!t)return;st().extra.push({id:'x'+Date.now(),t});save();render()};

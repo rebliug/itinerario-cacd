@@ -315,7 +315,7 @@ addEventListener('resize',()=>{if(box)poe(box,U.p,padraoPainel);if(!BL.hidden||p
 /* o progresso pode ter chegado de outro aparelho (salvamento online): confere as opções */
 const r0=window.render;if(typeof r0==='function')window.render=function(){const x=r0.apply(this,arguments);try{puxa()}catch(e){}return x};
 /* outra aba mexeu no pomodoro */
-addEventListener('storage',e=>{if(e.key===K){P=le();P.run?acende():apaga();muda();preencheCfg()}
+addEventListener('storage',e=>{if(e.key===(window.__conta?__conta.nome(K):K)){P=le();P.run?acende():apaga();muda();preencheCfg()}
  else if(e.key===KU){try{U=JSON.parse(e.newValue||'{}')||{}}catch(x){U={}}mostra()}});
 /* voltou para o site (celular desbloqueado, outra aba): confere se a etapa acabou enquanto isso */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;puxa();if(P.run&&resta()<=0)termina();else{atualiza();if(P.run)acende()}});
