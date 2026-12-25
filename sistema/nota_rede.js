@@ -60,7 +60,9 @@ const ORF=new Map();
 /* ---------- guardar nos servidores ---------- */
 const TP=new Map();let tM=0;
 function agenda(q,ja){const n=I.N;let t=TP.get(q);if(!t)TP.set(q,t={a:Date.now()});clearTimeout(t.h);t.h=setTimeout(()=>{TP.delete(q);pubPg(n,q)},ja?0:Math.max(300,Math.min(2200,9000-(Date.now()-t.a))));if(n&&(!indice.u||Date.now()-indice.u>15000))indice(n)}
-async function pubPg(n,q){if(!SN||!SN.K.sk||!n||I.N!==n&&!q.fora)return;const s=SN,L=[...q.sh];if(!L.length)return;estado(1);await Promise.all(L.map(async h=>{q.sh.delete(h);const c=h==='x'?{g:q.id,x:Object.entries(q.dm)}:{g:q.id,L:q.s.filter(s=>s.a===ME&&(s.j||0)===h).map(P0)};const ok=await s.guarda('p'+q.id+'.'+ME+'.'+h,c);if(!ok&&!q.sh.has(h)&&s.on)return;if(!ok)q.sh.add(h)}));estado(-1);I.suja(q,1)}
+async function pubPg(n,q){if(!SN||!SN.K.sk||!n||I.N!==n&&!q.fora)return;const s=SN,L=[...q.sh];if(!L.length)return;estado(1);/* nota grande vai aos poucos, para os servidores não recusarem */await aosPoucos(L,4,async h=>{q.sh.delete(h);const c=h==='x'?{g:q.id,x:Object.entries(q.dm)}:{g:q.id,L:q.s.filter(s=>s.a===ME&&(s.j||0)===h).map(P0)};const ok=await s.guarda('p'+q.id+'.'+ME+'.'+h,c);if(!ok&&!q.sh.has(h)&&s.on)return;if(!ok)q.sh.add(h)});estado(-1);I.suja(q,1)}
+const VEZ=[];let nV=0;async function aosPoucos(L,n,f){await Promise.all(L.map(x=>new Promise(ok=>{VEZ.push([f,x,ok]);roda(n)})))}
+function roda(n){while(nV<n&&VEZ.length){const[f,x,ok]=VEZ.shift();nV++;Promise.race([f(x),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then(()=>{nV--;ok();roda(n)})}}
 function agendaM(n){clearTimeout(tM);tM=setTimeout(async()=>{if(SN&&SN.K.sk&&I.N===n){estado(1);if(await SN.guarda('m.'+ME,meta(n)))n.sm=0;estado(-1)}},700)}
 /* chegou algo guardado por outro aparelho */
 function guardado(x){const n=I.N;if(!n)return;if(x.d[0]==='m'){quando2(()=>{if(I.N!==n)return;const r=fundeN(n,x.c);if(r===2)arrumaP();if(r){I.mudaN();if(x.d!=='m.'+ME)avisaFim(n)}});return}
@@ -116,7 +118,7 @@ let tC=0;function ponta(g,x,y){if(!SN||!SN.pares().length)return;const ag=perfor
 
 /* ---------- abrir e fechar ---------- */
 const SS={n:0,a:0,i:0,t:0},meu=p=>!CONV&&p.ed&&p.nm===quem();
-async function abriu(){const n=I.N;caderno();SS.n=SS.a=SS.i=0;for(const r of RI.values())r.e.remove();RI.clear();CU.clear();MO.clear();ORF.clear();prepN(n);I.P.forEach(prep);if(!n.k){n.k=RD.nova();n.novo=1;I.sujaN()}if(HI()&&!n.hb&&!I.P.some(q=>q.prov)){HI().base(n,I.P);I.sujaN()}
+async function abriu(){const n=I.N;caderno();SS.n=SS.a=SS.i=0;for(const r of RI.values())r.e.remove();RI.clear();CU.clear();MO.clear();ORF.clear();prepN(n);I.P.forEach(prep);/* páginas que este aparelho ainda não baixou entram vazias e se enchem quando o conteúdo chega */if((n.pgs||[]).some(id=>!I.P.some(q=>q.id===id)))arrumaP();if(!n.k){n.k=RD.nova();n.novo=1;I.sujaN()}if(HI()&&!n.hb&&!I.P.some(q=>q.prov)){HI().base(n,I.P);I.sujaN()}
  try{const K=await RD.chave(n.k),s=await RD.sala(K,{nome:quem,ap:AP,confere:true,chega,pares:gente,entrou:p=>{if(meu(p))return;I.aviso(rotulo(p)+' entrou');reg('entrou',n,{q:rotulo(p)})},saiu:p=>{if(meu(p))return;I.aviso(rotulo(p)+' saiu');reg('saiu',n,{q:rotulo(p)})},ligou:()=>gente()});if(I.N!==n){s.fecha();return}SN=s;gente();estado(0);
   /* o que estava guardado nos servidores e o que ficou faltando subir */
   const L=await s.busca();if(I.N!==n)return;L.sort((a,b)=>(a.d[0]==='m'?0:1)-(b.d[0]==='m'?0:1));for(const x of L)guardado(x);s.acompanha(guardado);if(s.K.sk){if(n.novo||!L.length){for(const q of I.P){for(const e of q.s)if(e.a===ME)q.sh.add(e.j||0);for(const e of q.s)if(e.k==='i')mandaFoto(e.id)}delete n.novo}for(const q of I.P)if(q.sh.size)agenda(q,1);if(difN(n,I.P)||n.sm||!L.some(x=>x.d==='m.'+ME))agendaM(n)}
@@ -133,18 +135,20 @@ async function caderno(){if(cad||!semente())return cad;return cad=(async()=>{con
   /* notas deste aparelho que ainda não estão na lista */
   for(const n of await I.todos('n'))if(!M.has(n.id+'*')&&!(M.has(n.id)&&n.vd))await indiceJa(n);I.lista();baixaTudo()})().catch(e=>{console.warn('caderno',e);cad=null})}
 let tI=0;function indice(n,ja){indice.u=Date.now();clearTimeout(tI);tI=setTimeout(()=>indiceJa(n),ja?50:1200)}
-async function indiceJa(n){if(CONV)return;prepN(n);if(!n.k){n.k=RD.nova();n.novo=1}if(HI()&&n.hb)HI().meta(n);const i={id:n.id,me:ME,k:n.k,kt:n.kt||0,mt:meta(n),mini:(n.mini||'').length<16000?n.mini:'',ap:AP,t:Date.now()};if(I.N!==n)await I.poe('n',limpa(n));if(SC){SC.vivo({a:'ix',i,ap:AP});SC.guarda('i'+n.id+'.'+ME,i)}}
+async function indiceJa(n){if(CONV)return;prepN(n);if(!n.k){n.k=RD.nova();n.novo=1}if(HI()&&n.hb)HI().meta(n);const i={id:n.id,me:ME,k:n.k,kt:n.kt||0,mt:meta(n),mini:(n.mini||'').length<16000?n.mini:'',ap:AP,t:Date.now()};if(I.N===n)i.nt=I.P.reduce((a,q)=>a+q.s.length,0);if(I.N!==n)await I.poe('n',limpa(n));if(SC){SC.vivo({a:'ix',i,ap:AP});SC.guarda('i'+n.id+'.'+ME,i)}}
 const limpa=n=>{const o=Object.assign({},n);delete o.mz;return o};
 const BX=new Map();
-async function item(i,ap,quieto){let n=I.N&&I.N.id===i.id?I.N:await I.pega('n',i.id),novo=false;if(!n){if(((i.mt.f.dl||[])[0]))return;novo=true;n={id:i.id,k:i.k,t:'Nota',c:i.mt.c,m:0,mt:'',mod:'pautado',cor:'#ffffff',pgs:[],pg:0,x:0,mini:i.mini||'',vd:1,me:{}}}
+const NTQ=new Map();async function item(i,ap,quieto){if(i.nt!=null)NTQ.set(i.id,[i.nt,0]);let n=I.N&&I.N.id===i.id?I.N:await I.pega('n',i.id),novo=false;if(!n){if(((i.mt.f.dl||[])[0]))return;novo=true;n={id:i.id,k:i.k,t:'Nota',c:i.mt.c,m:0,mt:'',mod:'pautado',cor:'#ffffff',pgs:[],pg:0,x:0,mini:i.mini||'',vd:1,me:{}}}
  const ax=n.x,ad=n.dl,at=n.t,m0=n.m||0,r=fundeN(n,i.mt);if(i.mini&&i.mt.m>=m0)n.mini=i.mini;if(!n.k||(i.kt||0)>(n.kt||0)){const era=n.k;n.k=i.k;n.kt=i.kt||0;if(era){n.novo=1;if(I.N===n&&SN){const s=SN;SN=null;s.fecha();abriu()}}}if(I.N===n){if(r===2)arrumaP();if(r)I.mudaN();if((!ax&&n.x)||(!ad&&n.dl))apagada(n,ap);return}
  if(n.dl&&!ad){await I.some(n,1);if(!quieto)I.lista();return}
- if(novo||r){if(i.mt.m>(n.bx||0))BX.set(n.id,1);await I.poe('n',limpa(n));if(!quieto){I.lista();baixaTudo()}}}
+ const mais=n.vd&&i.nt>(n.nt0||0);if(novo||r||mais){if(mais||i.mt.m>(n.bx||0))BX.set(n.id,1);await I.poe('n',limpa(n));if(!quieto){I.lista();baixaTudo()}}}
 /* traz o conteúdo das notas que mudaram em outro aparelho, uma por vez */
 let bxd=false;async function baixaTudo(){if(bxd)return;bxd=true;try{for(const id of[...BX.keys()]){BX.delete(id);const n=await I.pega('n',id);if(!n||I.N&&I.N.id===id||!n.k)continue;await baixa(n)}}finally{bxd=false}if(BX.size)setTimeout(baixaTudo,400);else I.lista()}
-async function baixa(n){const m=n.m,K=await RD.chave(n.k),L=await RD.le(K);if(!L.length)return;for(const x of L)if(x.d[0]==='m')fundeN(n,x.c);const G=new Map();for(const x of L)if(x.d[0]==='p')x.c.de=x.d.split('.')[1],(G.get(x.c.g)||G.set(x.c.g,[]).get(x.c.g)).push(x.c);for(const x of L)if(x.d[0]==='b')await parteFoto(x.c);
- for(const id of n.pgs){let q=await I.pega('p',id);q=q||{id,n:n.id,s:[]};q.s=(q.s||[]).map(I.abrePac);for(const s of q.s)if(!s.b)I.fecho(s);prep(q);for(const c of G.get(id)||[])funde(q,c.L,c.x,c.de,n);const r=n.pm[id]||{};q.mod=r.mod||undefined;q.cor=r.cor||undefined;q.pdf=r.pdf;q.bk=r.bk;await I.gravaPg(q,n)}
- const n2=I.N&&I.N.id===n.id?null:await I.pega('n',n.id);if(n2){n2.bx=m;fundeN(n2,meta(prepN(n)));await I.poe('n',limpa(n2))}}
+async function baixa(n){const m=n.m,K=await RD.chave(n.k),L=await RD.le(K);let nt=0;for(const x of L)if(x.d[0]==='m')fundeN(n,x.c);const G=new Map();for(const x of L)if(x.d[0]==='p')x.c.de=x.d.split('.')[1],(G.get(x.c.g)||G.set(x.c.g,[]).get(x.c.g)).push(x.c);for(const x of L)if(x.d[0]==='b')await parteFoto(x.c);
+ for(const id of n.pgs){let q=await I.pega('p',id);q=q||{id,n:n.id,s:[]};q.s=(q.s||[]).map(I.abrePac);for(const s of q.s)if(!s.b)I.fecho(s);prep(q);for(const c of G.get(id)||[])funde(q,c.L,c.x,c.de,n);const r=n.pm[id]||{};q.mod=r.mod||undefined;q.cor=r.cor||undefined;q.pdf=r.pdf;q.bk=r.bk;nt+=q.s.length;await I.gravaPg(q,n)}
+ /* veio menos do que o outro aparelho tem: ele ainda estava guardando. Tenta de novo daqui a pouco */
+ const qt=NTQ.get(n.id);if(qt&&nt<qt[0]&&qt[1]<6){qt[1]++;setTimeout(()=>{BX.set(n.id,1);baixaTudo()},3000*qt[1])}
+ const n2=I.N&&I.N.id===n.id?null:await I.pega('n',n.id);if(n2){n2.bx=m;n2.nt0=nt;fundeN(n2,meta(prepN(n)));await I.poe('n',limpa(n2))}}
 /* a nota que está aberta aqui foi apagada em outro lugar */
 function apagada(n,ap){const h=new Date(n.x||n.dl||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),j=I.janela(`<div class="nt-jc" style="max-width:440px" role="alertdialog"><h2>Esta nota foi apagada ${I.E(NO(ap))}</h2><p class="sub" style="margin:0 0 16px">“${I.E(n.t)}”, às ${h}.</p><div class="nt-jr"><button type="button" class="b" data-x>Fechar a nota</button><button type="button" class="b p" data-v>Recuperar</button></div></div>`);j.onclick=e=>{const b=e.target.closest('button');if(!b)return;j.remove();if('v'in b.dataset){n.x=0;n.dl=0;I.marca();setTimeout(()=>indiceJa(n),0);reg('voltou',n)}else I.sair()}}
 function avisaFim(n){if(!CONV||!n.x&&!n.dl)return;I.janela(`<div class="nt-jc" style="max-width:420px" role="alertdialog"><h2>Esta nota foi apagada</h2><p class="sub" style="margin:0">Quem criou a nota apagou “${I.E(n.t)}”.</p></div>`)}

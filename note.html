@@ -29,6 +29,7 @@ body.conv #rsc [data-a=sai],body.conv #rsc .nt-tp0{display:none}body.conv #rsc .
 <link rel="itin-extra" data-arq="pdfjs.js" href="sistema/pdfjs.js?h=44ec6f011027">
 <link rel="itin-extra" data-arq="pdfjs_w.js" href="sistema/pdfjs_w.js?h=bd88805178a2">
 <link rel="itin-extra" data-arq="qr.js" href="sistema/qr.js?h=18ae399f8118">
+<link rel="itin-extra" data-arq="nota_sam.js" href="sistema/nota_sam.js?h=e62a8dcecae1">
 </head>
 <body class="conv">
 <div id="app"></div>
@@ -42,11 +43,11 @@ window.__arq=function(n){var l=document.querySelector('link[data-arq="'+n+'"]');
 window.__qr=function(t,n){return new Promise(function(ok,no){var f=function(){var q=qrcode(0,'M');q.addData(t);q.make();ok(q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true}))};if(window.qrcode)return f();var s=document.createElement('script');s.src=__arq('qr.js');s.onload=f;s.onerror=no;document.head.appendChild(s)})};
 </script>
 <script src="sistema/arrasta.js?h=0b88010ab9ff"></script>
-<script src="sistema/nota_folhas.js?h=b50ed693030f"></script>
-<script src="sistema/notas.js?h=b66b36419341"></script>
-<script src="sistema/nota_mais.js?h=69447563f479"></script>
-<script src="sistema/rede.js?h=77e0d7df15e9"></script>
-<script src="sistema/nota_rede.js?h=d8a2b3010140"></script>
+<script src="sistema/nota_folhas.js?h=d622785843ee"></script>
+<script src="sistema/notas.js?h=3c1fd770fece"></script>
+<script src="sistema/nota_mais.js?h=e6189d0beb3f"></script>
+<script src="sistema/rede.js?h=741d9337e407"></script>
+<script src="sistema/nota_rede.js?h=59a0262c3fa7"></script>
 <script>
 (function(){var app=document.getElementById('app'),K='itin_nt_nome';
 function erro(t,p){app.innerHTML='<div class="cv"><div><h1></h1><p></p></div></div>';app.querySelector('h1').textContent=t;app.querySelector('p').textContent=p}

@@ -22,6 +22,7 @@ const M={
  branco:['Em branco',()=>''],
  pautado:['Pautado',()=>pauta(100,56),[100,56]],
  fino:['Pautado fino',()=>pauta(84,40),[84,40]],
+ medio:['Pautado médio',()=>pauta(27.75,45),[72.75,45]],
  largo:['Pautado largo',()=>pauta(120,74),[120,74]],
  margem:['Pautado com margem',()=>pauta(130,52)+p('M126 0V1414',cor('#dc2626',2.2,.6))+p('M132 0V1414',cor('#dc2626',1.2,.45)),[130,52]],
  colunas:['Duas colunas',()=>vl(500,60,H-40,2.4)+pauta(110,52,40,478)+pauta(110,52,522,960),[110,52]],
@@ -99,5 +100,7 @@ const M={
  story:['Quadros de cena',()=>seq(8,i=>{const x=44+i%2*464,y=50+Math.floor(i/2)*334;return rr(x,y,448,224,10,' stroke-width="2.6"')+hl(y+256,x,x+448)+hl(y+290,x,x+448)})],
  hq:['Quadrinhos',()=>[[44,50,540,400],[602,50,354,400],[44,468,300,420],[362,468,594,420],[44,906,440,458],[502,906,454,458]].map(([x,y,w,h])=>rr(x,y,w,h,4,' stroke-width="3.4"')).join('')],
  persp:['Perspectiva',()=>seq(36,i=>{const g=i*10*Math.PI/180;return p(`M500 560L${(500+1100*Math.cos(g)).toFixed(0)} ${(560+1100*Math.sin(g)).toFixed(0)}`,' stroke-opacity=".7"')})+p('M0 560H1000',cor(K.b,2.6))+[90,180,290,430].map(d=>rt(500-d,560-d*1.1,d*2,d*2.2)).join('')]};
-const G=[['Básicas','branco pautado fino largo margem colunas quadri quadrig pontos meia'],['Redação e prova','redacao enem fund planor discur gabce gabae'],['Estudo','cornell aula topicos quadros tabela texto pec sqa frayer ficha cartoes formulas erros revisao'],['Mapas e ideias','mental conceito linhat linhah venn2 venn3 compara causa fluxo ciclo piramide arvore'],['Planejamento','dia semana semanah mes habitos metas lista matriz kanban crono cicloe gastos'],['Matemática','quadri mili eixos eixos6 polar iso hexa semilog conta'],['Idiomas','vocab conjug leitura caligrafia ideog'],['Música e desenho','partitura tablatura story hq persp meia']].map(([n,l])=>[n,l.split(' ')]);
-return{M,G,de:m=>(G.find(g=>g[1].includes(m))||G[0])[0]}})();
+const G=[['Básicas','branco pautado medio fino largo margem colunas quadri quadrig pontos meia'],['Redação e prova','redacao enem fund planor discur gabce gabae'],['Estudo','cornell aula topicos quadros tabela texto pec sqa frayer ficha cartoes formulas erros revisao'],['Mapas e ideias','mental conceito linhat linhah venn2 venn3 compara causa fluxo ciclo piramide arvore'],['Planejamento','dia semana semanah mes habitos metas lista matriz kanban crono cicloe gastos'],['Matemática','quadri mili eixos eixos6 polar iso hexa semilog conta'],['Idiomas','vocab conjug leitura caligrafia ideog'],['Música e desenho','partitura tablatura story hq persp meia']].map(([n,l])=>[n,l.split(' ')]);
+/* folhas medidas de outros programas: p_primeira linha_distância (pautada) e q_coluna_linha_distância (quadriculada) */
+const mede=m=>{const a=m.split('_').slice(1).map(Number);if(a.some(v=>!(v>=0))||a[a.length-1]<8)return;if(m[0]==='p'&&a.length===2)return['Pautado',()=>pauta(a[0],a[1]),[a[0]+a[1],a[1]]];if(m[0]==='q'&&a.length===3)return['Quadriculado',()=>seq(Math.ceil((W-a[0])/a[2]),i=>vl(a[0]+i*a[2]))+pauta(a[1],a[2],0,W,H),[a[1]+a[2],a[2]]]};
+return{M:new Proxy(M,{get:(t,k)=>k in t||typeof k!=='string'||!/^[pq]_[\d._]+$/.test(k)?t[k]:t[k]=mede(k)}),G,de:m=>(G.find(g=>g[1].includes(m))||G[0])[0]}})();

@@ -14,11 +14,12 @@ const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),nid=()=>Date.now().toString(36)+Mat
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
 const DEV=ls.get('itinerario_dev')||(()=>{const d=Math.random().toString(36).slice(2);ls.set('itinerario_dev',d);return d})();
 /* escolhas da barra, guardadas neste aparelho */
-const PAD={f:'can',can:'c',cores:['#e01b1b','#1440e8','#16181b','#2f9e44','#7c4fd0'],ci:2,largs:[2.16,3.6,8.64],li:0,mc:'#ffd21f',mw:28,reta:0,bm:'traco',bw:30,bso:0,fc:'#f0b63c',fw:40,fo:'linha',tz:30,est:30,dedo:null,trava:0,rab:1,forma:1,fav:[],mod:'pautado',cor:'#ffffff',cheia:0};
+const PAD={f:'can',can:'t',cores:['#e01b1b','#1440e8','#16181b','#2f9e44','#7c4fd0'],ci:2,largs:[2.14,3,6],li:0,mc:'#ffd21f',mw:28,reta:0,bm:'traco',bw:30,bso:0,fc:'#f0b63c',fw:40,fo:'linha',tz:30,est:30,dedo:null,trava:0,rab:1,forma:1,fav:[],mod:'pautado',cor:'#ffffff',cheia:0};
 let C=Object.assign({},PAD);try{Object.assign(C,JSON.parse(ls.get('itin_nt')||'{}'))}catch(e){}
 const cfg=()=>ls.set('itin_nt',JSON.stringify(C));
-/* espessura mostrada em números (6 fino, 10 médio, 24 grosso); ESC passa para a medida da folha */
-const ESC=.36,eN=w=>Math.round(w/ESC),eW=n=>Math.round(n*ESC*100)/100;if(!C.v3){C.v3=1;C.largs=[eW(6),eW(10),eW(24)];cfg()}
+/* espessura mostrada em números (6 fino, 10 médio, 24 grosso), na mesma conta do Samsung Notes: medida numa nota dele, 6 = 2,14 da folha, 10 = 3 e 24 = 6 */
+const eN=w=>Math.max(1,Math.round((w-.856)/.2142)),eW=n=>Math.round((.856+.2142*n)*100)/100;if(!C.v3){C.v3=C.v5=1;C.largs=[eW(6),eW(10),eW(24)];cfg()}
+if(!C.v5){C.v5=1;if(C.can==='c')C.can='t';const v=w=>eW(Math.max(1,Math.round(w/.36)));C.largs=C.largs.map(v);C.wx=C.wx?v(C.wx):null;for(const f of C.fav||[])if(f.w&&f.t!=='m')f.w=v(f.w);cfg()}
 
 /* ---------- banco ---------- */
 let bd=null;const banco=()=>bd||(bd=new Promise((ok,no)=>{const r=indexedDB.open('itin-notas'+SUF,2);r.onupgradeneeded=()=>{const d=r.result,t=[...d.objectStoreNames];for(const k of['n','p','l'])if(!t.includes(k))d.createObjectStore(k,{keyPath:'id'});if(!t.includes('b'))d.createObjectStore('b')};r.onsuccess=()=>{const d=r.result;d.onversionchange=()=>{d.close();bd=null};d.onclose=()=>{bd=null};ok(d)};r.onerror=()=>{bd=null;no(r.error)}}));
@@ -43,7 +44,8 @@ const IMG={};const imgPapel=(m,cor)=>IMG[m+cor]||(IMG[m+cor]=new Promise((ok,no)
 /* ---------- traço ---------- */
 const TIPOS={c:['Esferográfica'],t:['Tinteiro'],l:['Lápis'],p:['Pincel'],g:['Caligrafia']};
 /* meia largura em um ponto, conforme a pressão (e, na caligrafia, a direção) */
-const raio=(k,w,q,an)=>{const r=w/2;return k==='c'?r*(.8+.4*q):k==='t'?r*(.38+1.3*q):k==='p'?r*(.22+2.7*q*q):k==='l'?r*(.6+.75*q):k==='g'?r*(.3+1.4*Math.abs(Math.sin(an+.785))):r};
+/* a tinteiro foi medida em 114 mil pontos de uma nota do Samsung Notes: fina quando sobe ou vai de lado (38% da espessura), cheia quando desce (63%), e engrossa com pressão forte */
+const raio=(k,w,q,an)=>{const r=w/2;return k==='c'?r*(.64+.14*q):k==='t'?r*(.38+.25*Math.max(0,Math.cos(an-1.4)))*(1+.9*Math.max(0,q-.35)):k==='p'?r*(.22+2.7*q*q):k==='l'?r*(.6+.75*q):k==='g'?r*(.3+1.4*Math.abs(Math.sin(an+.785))):r};
 /* pontos afastados (escrita rápida) ganham pontos no meio, numa curva */
 function fino(p){const n=p.length/3;if(n<3)return p;const o=[p[0],p[1],p[2]];
  for(let i=1;i<n;i++){const a=i*3-3,b=i*3,d=Math.hypot(p[b]-p[a],p[b+1]-p[a+1]),k=Math.min(9,Math.ceil(d/3.2));if(k>1){const z=Math.max(0,i-2)*3,w=Math.min(n-1,i+1)*3;
@@ -54,7 +56,7 @@ const bola=(d,x,y,r)=>{d.moveTo(x+r,y);d.arc(x,y,r,0,6.2832)};
 const quad=(d,ax,ay,bx,by,cx,cy,dx,dy)=>{const s=(ax*by-bx*ay)+(bx*cy-cx*by)+(cx*dy-dx*cy)+(dx*ay-ax*dy);d.moveTo(ax,ay);if(s>=0){d.lineTo(bx,by);d.lineTo(cx,cy);d.lineTo(dx,dy)}else{d.lineTo(dx,dy);d.lineTo(cx,cy);d.lineTo(bx,by)}d.closePath()};
 /* contorno do traço: pedaços sempre no mesmo sentido, para a soma não abrir buracos */
 function contorno(s){const p=s.r?s.p:fino(s.p),n=p.length/3,d=new Path2D(),R=new Float32Array(n);
- for(let i=0;i<n;i++){const a=Math.max(0,i-1)*3,b=Math.min(n-1,i+1)*3;R[i]=raio(s.k,s.w,p[i*3+2],s.k==='g'?Math.atan2(p[b+1]-p[a+1],p[b]-p[a]):0)}
+ for(let i=0;i<n;i++){const a=Math.max(0,i-1)*3,b=Math.min(n-1,i+1)*3;R[i]=raio(s.k,s.w,p[i*3+2],s.k==='g'||s.k==='t'?Math.atan2(p[b+1]-p[a+1],p[b]-p[a]):0)}
  for(let v=0;v<2;v++)for(let i=1;i<n-1;i++)R[i]=(R[i-1]+2*R[i]+R[i+1])/4;
  if((s.k==='p'||s.k==='t')&&!s.r){const m=Math.min(10,n>>2),f=s.k==='p'?.15:.5;for(let i=0;i<m;i++){const q=f+(1-f)*i/m;R[n-1-i]*=q;if(s.k==='p')R[i]*=q}}
  bola(d,p[0],p[1],R[0]);if(n<2)return d;let nx=0,ny=0,tem=false;
@@ -638,7 +640,7 @@ body.nt-on{overflow:hidden;visibility:hidden}body.nt-on #rsc,body.nt-on .nt-av,b
 @media(max-width:760px){.nt-gr{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.nt-top{padding-left:4px;padding-right:4px}.nt-tp0{display:none}:root #rsc .nt-tt{font-size:16px}}`;document.head.appendChild(st);
 
 /* ---------- ponte com o nota_rede.js ---------- */
-let corV='';window.__ntI={tira,figSel,semEles,imagem,imagemDe,poeImagem,pop,fechaPop,desl,chave,paleta,irPg,onde,escolhe,troca,figEm,transf,desenha,quebra,compartilha:()=>compartilha(),historico:id=>historico(id),folhas:()=>folhas(),paginas:()=>paginas(),telaCheia:on=>telaCheia(on),leitura:on=>leitura(on),tabela,arq,manda,paraPDF,polil,papel,MOD,MATS,cfg,barra:()=>barra(),durT,toca2:()=>toque(),fecha:()=>fecha(),W,H,
+let corV='';window.__ntI={tira,figSel,semEles,imagem,imagemDe,poeImagem,pop,fechaPop,desl,chave,paleta,irPg,onde,escolhe,troca,figEm,transf,desenha,quebra,compartilha:()=>compartilha(),historico:id=>historico(id),folhas:()=>folhas(),paginas:()=>paginas(),telaCheia:on=>telaCheia(on),leitura:on=>leitura(on),tabela,arq,manda,paraPDF,polil,papel,MOD,MATS,cfg,barra:()=>barra(),durT,toca2:()=>toque(),fecha:q=>fecha(q),W,H,
  get C(){return C},get raiz(){return raiz},get area(){return area},get vx(){return vx},get AW(){return AW},get DP(){return DP},get LER(){return LER},set TOC(v){TOC=v},get TOC(){return TOC},set editando(v){editando=v},get R0(){return R0},
  miniatura,paraBlob,ic,nid,semMz,mudaNota,abre,novaPg,tiraPg,muda,botoes,quando,ls,fecho,soma,pinta,arruma,fechaSel,suja,aviso,janela,lista,poe,pega,todos,marca,cria,E,tinta,corPg,topoPg,abrePac,some,sair,vista,
  get N(){return N},get P(){return P},get G(){return G},get sel(){return sel},get apagando(){return!!gS},get mundo(){return mundo},get Z(){return Z},get vy(){return vy},get AH(){return AH},get ultimo(){return uMexi},
