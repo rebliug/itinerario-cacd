@@ -5115,6 +5115,8 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['19h54','Soltou o botão da caneta, a borracha sai na mesma hora','antes ela continuava por quase meio segundo e o que você escrevia logo depois apagava em vez de riscar'],
+ ['19h54','Uma palavra comprida em letra cursiva não vira mais uma forma quando a caneta para no fim','o reconhecimento de formas aceitava riscos que não eram forma'],
  ['19h13','A porcentagem do zoom foi para o canto de cima, à direita, com o ícone de preencher ao lado','você mandou a foto de como era e pediu para voltar daquele jeito'],
  ['18h56','Note: a linha acompanha a caneta sem o jeito "quadrado" ao virar para fazer a letra','O traço nascia em pedaços retos e a ponta prevista passava do canto. Agora ele já nasce curvo e a previsão encolhe na virada. Ajustado com 700 traços de uma nota dele.'],
  ['18h39','Laser: depois de solto, o risco some comido a partir do primeiro ponto. Começar outro não apaga o anterior','Antes o risco inteiro clareava por igual, e um novo apagava o que ainda estava na tela.'],

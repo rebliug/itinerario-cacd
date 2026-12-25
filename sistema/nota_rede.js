@@ -133,8 +133,10 @@ function gente(){const e=document.querySelector('.nt-ge');if(!e)return;const L=S
 
 /* ---------- caderno: a lista de notas em todos os aparelhos ---------- */
 const semente=()=>CONV?'':ls.get('itinerario_gh_gist');let cad=null;
-async function caderno(){if(cad||!semente())return cad;return cad=(async()=>{const K=await RD.chave(await RD.deSemente(semente()));SC=await RD.sala(K,{nome:()=>AP,ap:AP,chega:(m,p)=>{if(m.a==='ix'){if(m.i.me)DN.add(m.i.me);item(m.i,m.ap)}else if(m.a==='lg')poeLog(m.r);else if(m.a==='hs'&&HI())HI().pedido();else if(m.a==='hr'&&HI())HI().feito(p)},pares:()=>I.lista()});const L=await SC.busca();const M=new Set();for(const x of L)if(x.d[0]==='i'||x.d[0]==='l')DN.add(x.d.split('.')[1]);for(const x of L)if(x.d[0]==='i'){M.add(x.c.id+(x.d.endsWith('.'+ME)?'*':''));await item(x.c,x.c.ap,1)}else if(x.d[0]==='l')await poeLog(x.c,1);
-  SC.acompanha(x=>{DN.add(x.d.split('.')[1]);if(x.d[0]==='i')item(x.c,x.c.ap);else if(x.d[0]==='l')poeLog(x.c)});
+/* a letra da pessoa, que a calculadora usa para escrever, anda pelo mesmo caderno */
+const letraV=c=>{if(window.__nc)__nc.veio(c);else(window.__letraV=window.__letraV||[]).push(c)};
+async function caderno(){if(cad||!semente())return cad;return cad=(async()=>{const K=await RD.chave(await RD.deSemente(semente()));SC=await RD.sala(K,{nome:()=>AP,ap:AP,chega:(m,p)=>{if(m.a==='ix'){if(m.i.me)DN.add(m.i.me);item(m.i,m.ap)}else if(m.a==='lg')poeLog(m.r);else if(m.a==='hs'&&HI())HI().pedido();else if(m.a==='hr'&&HI())HI().feito(p)},pares:()=>I.lista()});const L=await SC.busca();const M=new Set();for(const x of L)if(x.d[0]==='i'||x.d[0]==='l')DN.add(x.d.split('.')[1]);for(const x of L)if(x.d[0]==='g')letraV(x.c);if(window.__nc&&!L.some(x=>x.d.startsWith('g.'+ME)))__nc.manda();for(const x of L)if(x.d[0]==='i'){M.add(x.c.id+(x.d.endsWith('.'+ME)?'*':''));await item(x.c,x.c.ap,1)}else if(x.d[0]==='l')await poeLog(x.c,1);
+  SC.acompanha(x=>{DN.add(x.d.split('.')[1]);if(x.d[0]==='i')item(x.c,x.c.ap);else if(x.d[0]==='l')poeLog(x.c);else if(x.d[0]==='g')letraV(x.c)});
   /* notas deste aparelho que ainda não estão na lista */
   for(const n of await I.todos('n'))if(!M.has(n.id+'*')&&!(M.has(n.id)&&n.vd))await indiceJa(n);I.lista();baixaTudo()})().catch(e=>{console.warn('caderno',e);cad=null})}
 let tI=0;function indice(n,ja){indice.u=Date.now();clearTimeout(tI);tI=setTimeout(()=>indiceJa(n),ja?50:1200)}
