@@ -1,0 +1,56 @@
+/* nota_mouse.js: o Note para quem usa mouse e teclado.
+   Traço alisado e com espessura que vem da velocidade, Shift para reta e forma certa, botão direito para a roda, dois cliques para digitar,
+   ponteiro com a cor e o tamanho da caneta, barra de rolagem, atalhos, colar e arrastar arquivos, e marcas de correção. */
+window.__no=(function(){
+const I=window.__ntI,W=I.W,H=I.H,UA=navigator.userAgent,FINO=matchMedia('(any-pointer:fine)').matches&&!/Android|iPhone|iPad/.test(UA),lim=(v,a,b)=>v<a?a:v>b?b:v;
+/* ---------- traço do mouse ---------- */
+/* tira o tremido sem arredondar os cantos, põe pontos entre os que o mouse deu e afina as duas pontas */
+function alisa(p,fina){const n=p.length/3;if(n<4)return p;let X=[],Y=[],Q=[];for(let i=0;i<n;i++){const x=p[i*3],y=p[i*3+1],m=X.length-1;if(m>=0&&Math.hypot(x-X[m],y-Y[m])<.4)continue;X.push(x);Y.push(y);Q.push(p[i*3+2])}let k=X.length;if(k<4)return p;
+ const canto=new Uint8Array(k);for(let i=1;i<k-1;i++){let a=i,b=i,d=0;while(a>0&&d<5){d+=Math.hypot(X[a]-X[a-1],Y[a]-Y[a-1]);a--}d=0;while(b<k-1&&d<5){d+=Math.hypot(X[b]-X[b+1],Y[b]-Y[b+1]);b++}const g=Math.atan2(Y[i]-Y[a],X[i]-X[a])-Math.atan2(Y[b]-Y[i],X[b]-X[i]);if(Math.abs(Math.atan2(Math.sin(g),Math.cos(g)))>1.5)canto[i]=1}
+ for(let v=0;v<3;v++){const x=X.slice(),y=Y.slice();for(let i=1;i<k-1;i++)if(!canto[i]){X[i]=(x[i-1]+2*x[i]+x[i+1])/4;Y[i]=(y[i-1]+2*y[i]+y[i+1])/4}}
+ for(let v=0;v<2;v++){const q=Q.slice();for(let i=1;i<k-1;i++)Q[i]=(q[i-1]+q[i]+q[i+1])/3}
+ /* curva que passa pelos pontos */
+ const o=[],em=i=>lim(i,0,k-1);for(let i=0;i<k-1;i++){const a=canto[i]?i:em(i-1),d=canto[i+1]?i+1:em(i+2),b=i,c=i+1,l=Math.hypot(X[c]-X[b],Y[c]-Y[b]),m=Math.min(24,Math.max(1,Math.round(l/2.6)));for(let j=0;j<m;j++){const t=j/m,t2=t*t,t3=t2*t,f=(A,B,C,D)=>.5*(2*B+(C-A)*t+(2*A-5*B+4*C-D)*t2+(3*B-A-3*C+D)*t3);o.push(f(X[a],X[b],X[c],X[d]),f(Y[a],Y[b],Y[c],Y[d]),Q[b]+(Q[c]-Q[b])*t)}}o.push(X[k-1],Y[k-1],Q[k-1]);
+ if(fina){let t=0;const m=o.length/3,D=[0];for(let i=1;i<m;i++)D.push(t+=Math.hypot(o[i*3]-o[i*3-3],o[i*3+1]-o[i*3-2]));const c=Math.min(16,t*.22);if(c>2)for(let i=0;i<m;i++){const d=Math.min(D[i],t-D[i]);if(d<c)o[i*3+2]*=.5+.5*d/c}}return o}
+/* mais depressa, mais fino */
+const forca=v=>lim(.3+.36*(1-Math.min(1,v/2.4)),.16,.7);
+/* ---------- ponteiro: bolinha com a cor e a espessura da caneta ---------- */
+const enc=s=>`url("data:image/svg+xml,${encodeURIComponent(s)}")`;let ultC='';
+function ponteiro(){const a=I.area,C=I.C;if(!a||!FINO)return;const f=C.f;let c='';if(I.LER||I.N&&I.N.ver)c='';else if(f==='can'||f==='las'){const w=lim((f==='las'?5:I.larg())*I.Z*1.1,4,40),t=Math.ceil(w)+6,m=t/2,cor=f==='las'?'#ff2d2d':I.corA();c=enc(`<svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}"><circle cx="${m}" cy="${m}" r="${w/2}" fill="${cor}" stroke="#fff" stroke-width="1.6"/><circle cx="${m}" cy="${m}" r="${w/2+.9}" fill="none" stroke="#5b676d" stroke-width=".7"/></svg>`)+` ${m} ${m},crosshair`}
+ else if(f==='mar'||f==='fit'){const w=lim((f==='mar'?C.mw:C.fw)*I.Z,8,60),t=Math.ceil(w)+4,m=t/2;c=enc(`<svg xmlns="http://www.w3.org/2000/svg" width="${t}" height="${t}"><rect x="${m-w*.16}" y="2" width="${w*.32}" height="${w}" rx="2" fill="${f==='mar'?C.mc:C.fc}" fill-opacity=".75" stroke="#47525a" stroke-width="1"/></svg>`)+` ${m} ${m},crosshair`}
+ else if(f==='car'){c=enc(`<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44">${desenho(CAR[C.ca]||CAR.ok,'#e01b1b',2.6,2)}</svg>`)+' 22 22,crosshair'}
+ if(c!==ultC){ultC=c;a.style.cursor=c}}
+/* ---------- barra de rolagem ---------- */
+let bar=null;function rola(){if(!FINO||!I.area)return;if(!bar||bar.parentNode!==I.area){bar=I.cria('div','no-ro','<i></i>');bar.setAttribute('aria-hidden','true');I.area.appendChild(bar);const b=bar.firstChild;let y0=0,v0=0;b.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();b.setPointerCapture(e.pointerId);y0=e.clientY;v0=I.vy;b.dataset.p=1});b.addEventListener('pointermove',e=>{if(!b.dataset.p)return;const T=total();I.rolaPara(v0-(e.clientY-y0)*T/I.AH)});const f=()=>{delete b.dataset.p};b.addEventListener('pointerup',f);b.addEventListener('pointercancel',f)}
+ const T=total(),a=I.AH;if(T<=a*1.02){bar.hidden=true;return}bar.hidden=false;const h=Math.max(44,a*a/T),y=lim(-I.vy/(T-a),0,1)*(a-h);bar.firstChild.style.cssText=`height:${h}px;transform:translateY(${y}px)`}
+const total=()=>I.topoPg(I.P.length)+90;
+/* ---------- marcas de correção ---------- */
+const arco=(x,y,r,a,b,n)=>{const o=[];n=n||14;for(let i=0;i<=n;i++){const t=(a+(b-a)*i/n)*Math.PI/180;o.push([x+r*Math.cos(t),y+r*Math.sin(t)])}return o};
+const CAR={ok:[[[5,22],[16,34],[36,6]]],err:[[[8,8],[33,33]],[[33,8],[8,33]]],duv:[[...arco(20,14,9,-170,70),[20,24],[20,28]],[[20,35],[20.2,35.5]]],aten:[[[20,5],[20,26]],[[20,34],[20.2,34.5]]],virg:[arco(20,20,16,-90,270,30),[[22,17],[22,22],[18,28]]],cras:[arco(20,20,16,-90,270,30),[[14,13],[24,23]]],par:[[[24,6],[24,36]],[[31,6],[31,36]],[[33,6],[20,6],...arco(20,13,7,-90,-270),[24,20]]],junt:[arco(20,8,17,20,160,18)],sep:[[[20,3],[20,37]],[[14,8],[20,3],[26,8]],[[14,32],[20,37],[26,32]]],troc:[[[4,26],...arco(12,20,8,130,0,8),...arco(28,20,8,180,310,8),[36,14]]],mai:[[[11,35],[20,6],[29,35]],[[14,25],[26,25]]],rep:[arco(21,21,13,-40,250,24),[[30,4],[31,13],[22,14]]],sub:[[[3,24],[9,29],[15,24],[21,29],[27,24],[33,29],[38,25]]]};
+const NC={ok:'Certo',err:'Errado',duv:'Dúvida',aten:'Atenção',virg:'Vírgula',cras:'Crase',par:'Novo parágrafo',junt:'Juntar',sep:'Separar',troc:'Trocar a ordem',mai:'Maiúscula',rep:'Repetição',sub:'Rever este trecho'};
+const desenho=(L,c,w,o)=>`<g fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${o||0} ${o||0})">${L.map(l=>`<path d="M${l.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')}"/>`).join('')}</g>`;
+function carimba(q,x,y){const L=CAR[I.C.ca]||CAR.ok,k=1.35,n=L.map(l=>I.fecho({k:'c',c:'#e01b1b',w:3.6,r:1,p:I.polil(l.map(([a,b])=>[x+(a-20)*k,y+(b-20)*k]),.5)}));I.muda(q,[...q.s,...n]);I.pinta(q,I.soma(n.map(s=>s.b)));I.botoes()}
+function opCar(b){I.pop(b,`<div class="no-ca" role="group" aria-label="Correção">${Object.keys(CAR).map(k=>`<button type="button" data-k="${k}" aria-pressed="${(I.C.ca||'ok')===k}"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${desenho(CAR[k],'#e01b1b',2.8)}</svg><small>${NC[k]}</small></button>`).join('')}<button type="button" data-k="*"><span class="no-cm">${I.ic('ade')}</span><small>Comentário</small></button></div>`,k=>{I.fechaPop();if(k==='*'){window.__nm&&__nm.adesiva();return}I.C.ca=k;I.cfg();ponteiro()})}
+/* ---------- teclado ---------- */
+const TEC={can:'P',mar:'M',bor:'E',laco:'L',txt:'T',for:'F',las:'K',car:'V'};
+function tecla(e,k){const C=I.C,sel=I.sel,q=I.P[I.N.pg],ver=I.N.ver||I.LER,ct=e.ctrlKey||e.metaKey;
+ if(ct){if(k==='a'&&!ver&&q&&q.s.length){I.ferr('laco');I.escolhe(q,q.s.slice());return 1}if(k==='x'&&sel){I.acaoSel('rec');return 1}if(k==='d'&&sel){I.acaoSel('dup');return 1}if(k==='f'&&window.__nm){__nm.busca();return 1}if(k==='p'&&window.__nm){__nm.imprime();return 1}if(k==='='||k==='+'){I.zoom(I.Z*1.15,I.AW/2,I.AH/2);return 1}if(k==='-'){I.zoom(I.Z/1.15,I.AW/2,I.AH/2);return 1}return 0}
+ if(e.altKey)return 0;const st=e.shiftKey?10:1;
+ if(sel&&/^arrow/.test(k)){const d={arrowup:[0,-1],arrowdown:[0,1],arrowleft:[-1,0],arrowright:[1,0]}[k];I.troca(sel.L.map(s=>I.transf(s,{dx:d[0]*st*2,dy:d[1]*st*2})));return 1}
+ if(k==='pagedown'||k===' '&&ver){I.rolaPara(I.vy-I.AH*.88);return 1}if(k==='pageup'){I.rolaPara(I.vy+I.AH*.88);return 1}if(k==='home'){I.irPg(0);return 1}if(k==='end'){I.irPg(I.P.length-1);return 1}if(k==='arrowdown'){I.rolaPara(I.vy-90);return 1}if(k==='arrowup'){I.rolaPara(I.vy+90);return 1}
+ if(ver)return 0;if(/^[1-5]$/.test(k)&&C.cores[+k-1]){C.cx=null;C.ci=+k-1;if(C.f!=='can'&&C.f!=='for'&&C.f!=='txt')C.f='can';I.cfg();I.barra();I.ferr(C.f);return 1}
+ if(k==='['||k===']'){C.wx=null;C.li=lim(C.li+(k===']'?1:-1),0,C.largs.length-1);I.cfg();I.barra();ponteiro();return 1}
+ if(k==='f'||k==='k'||k==='v'){I.ferr({f:'for',k:'las',v:'car'}[k]);return 1}if(k==='r'){I.roda();return 1}return 0}
+/* ---------- colar e arrastar ---------- */
+async function recebe(L,x,y){for(const f of L){if(/^image\//.test(f.type)){try{const b=await createImageBitmap(f);await I.imagemDe(f,b)}catch(e){I.aviso('Não consegui abrir essa imagem.')}}else if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){if(window.__nm)await __nm.poePDF(f)}else I.aviso('Este tipo de arquivo não abre aqui.')}}
+function escreve(t){const C=I.C,q=I.P[I.N.pg],w=Math.min(W-160,760),y=lim((I.AH*.3-I.vy-I.topoPg(I.N.pg))/I.Z,30,H-120),s=I.fecho({k:'x',id:I.nid(),x:(W-w)/2,y,w,z:C.tz,c:I.corA(),t:t.replace(/\r/g,'').slice(0,6000)});I.muda(q,[...q.s,s]);I.pinta(q,s.b);I.ferr('laco');I.escolhe(q,[s]);I.botoes()}
+const dentro=()=>I.raiz&&I.raiz.isConnected&&I.N&&!I.N.ver,campo=()=>/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'');
+document.addEventListener('paste',e=>{if(!dentro()||campo())return;const d=e.clipboardData;if(!d)return;const F=[...d.files].filter(f=>/^image\/|pdf$/.test(f.type));if(F.length){e.preventDefault();recebe(F)}else{const t=d.getData('text/plain');if(t&&t.trim()&&!I.copiado){e.preventDefault();escreve(t)}}});
+let cx=0;const temArq=e=>e.dataTransfer&&[...e.dataTransfer.types].includes('Files'),lista=()=>document.getElementById('ntL');
+const marca=on=>{const a=dentro()?I.raiz:lista();document.querySelectorAll('.no-sol').forEach(x=>x!==a&&x.classList.remove('no-sol'));if(a)a.classList.toggle('no-sol',on)};
+addEventListener('dragenter',e=>{if(temArq(e)&&(dentro()||lista())){e.preventDefault();cx++;marca(true)}});addEventListener('dragleave',e=>{if(temArq(e)&&--cx<=0){cx=0;marca(false)}});addEventListener('dragover',e=>{if(temArq(e)&&(dentro()||lista())){e.preventDefault();e.dataTransfer.dropEffect='copy'}});
+addEventListener('drop',e=>{cx=0;marca(false);if(!temArq(e)||!(dentro()||lista()))return;e.preventDefault();const F=[...e.dataTransfer.files];if(dentro())recebe(F);else if(window.__nm)__nm.abreVarios(F)});
+const st=I.cria('style');st.textContent=`.no-ro{position:absolute;right:3px;top:3px;bottom:3px;width:12px;z-index:5;pointer-events:none}.no-ro[hidden]{display:none}.no-ro i{display:block;width:8px;margin-left:4px;border-radius:9px;background:#8a979d;opacity:.34;pointer-events:auto;cursor:default;transition:opacity .2s,width .15s,margin .15s}.no-ro i:hover,.no-ro i[data-p]{opacity:.8;width:12px;margin-left:0}
+.no-ca{display:grid;grid-template-columns:repeat(4,76px);gap:4px}:root .no-ca button{display:grid;justify-items:center;align-content:start;gap:3px;min-height:72px;padding:6px 2px;border:0;border-radius:12px;background:none;box-shadow:none;color:inherit;cursor:pointer}.no-ca small{font-size:11.5px;line-height:1.15;text-align:center;font-weight:600}.no-ca button:hover{background:var(--hov,#f1f6f7)}.no-ca button[aria-pressed=true]{background:#fbe7e7}.no-cm{display:grid;place-items:center;width:34px;height:34px;color:#c47a00}
+.no-sol::after{content:'';position:fixed;inset:8px;z-index:700;border:4px dashed var(--acc,#0e6070);border-radius:22px;background:rgba(14,96,112,.12);pointer-events:none;visibility:visible}`;document.head.appendChild(st);
+return{FINO,alisa,forca,ponteiro,rola,carimba,opCar,tecla,TEC,CAR}})();

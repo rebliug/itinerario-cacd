@@ -266,3 +266,18 @@ Página anterior|Previous page|Página anterior|Page précédente|Vorherige Seit
 Próxima página|Next page|Página siguiente|Page suivante|Nächste Seite|Pagina successiva
 ^(\d+) e (\d+) de (\d+)$|$1 and $2 of $3|$1 y $2 de $3|$1 et $2 sur $3|$1 und $2 von $3|$1 e $2 di $3
 ^(\d+) de (\d+)$|$1 of $2|$1 de $2|$1 sur $2|$1 von $2|$1 di $2
+Correção|Correction marks|Corrección|Correction|Korrektur|Correzione
+Certo|Correct|Correcto|Juste|Richtig|Giusto
+Errado|Wrong|Incorrecto|Faux|Falsch|Sbagliato
+Dúvida|Unclear|Duda|À revoir|Unklar|Dubbio
+Atenção|Attention|Atención|Attention|Achtung|Attenzione
+Vírgula|Comma|Coma|Virgule|Komma|Virgola
+Crase|Grave accent|Acento grave|Accent grave|Gravis|Accento grave
+Novo parágrafo|New paragraph|Párrafo nuevo|Nouveau paragraphe|Neuer Absatz|Nuovo paragrafo
+Juntar|Join|Unir|Joindre|Zusammen|Unisci
+Separar|Separate|Separar|Séparer|Trennen|Separa
+Trocar a ordem|Swap order|Cambiar el orden|Inverser l'ordre|Umstellen|Inverti l'ordine
+Maiúscula|Capital letter|Mayúscula|Majuscule|Großschreibung|Maiuscola
+Repetição|Repetition|Repetición|Répétition|Wiederholung|Ripetizione
+Rever este trecho|Review this part|Revisar esta parte|Passage à revoir|Stelle überarbeiten|Rivedi questo passaggio
+Não consegui abrir essa imagem.|This image couldn't be opened.|No se pudo abrir esta imagen.|Impossible d'ouvrir cette image.|Dieses Bild konnte nicht geöffnet werden.|Impossibile aprire questa immagine.

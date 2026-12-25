@@ -4,6 +4,10 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h27','Note com o mouse: o traço sai alisado e a espessura muda com a velocidade. Shift faz a reta e a forma certinha. Clique direito abre a roda da caneta, e arrastar com ele move a folha.','Seu professor só tem mouse e teclado.'],
+ ['16h27','Dois cliques na folha para digitar ali. Colar e arrastar fotos e PDFs direto para a nota funciona.','É mais rápido do que procurar o botão.'],
+ ['16h27','Marcas de correção: certo, errado, vírgula, crase, novo parágrafo, trocar a ordem e outras. É o botão de visto na barra, ou a tecla V.','Para corrigir redação sem escrever cada sinal à mão.'],
+ ['16h27','Atalhos do teclado: P caneta, M marca-texto, E borracha, L seleção, T texto, F formas, K laser, R roda, 1 a 5 as cores, colchetes a espessura.','Eles também aparecem quando o mouse para em cima de cada botão.'],
  ['16h21','O Painel ganhou uma cena que acompanha a hora do dia: amanhece, o sol cruza o céu, anoitece e as luzes do palácio acendem. A contagem para a prova virou um bilhete.','Você pediu um site mais vivo, com cor e movimento.'],
  ['16h21','Cada área tem cor e azulejos próprios: Questões em amarelo, Note em coral, Aulas em telha, Horas em verde, e assim por diante. Nas páginas de leitura, questão e vídeo nada se mexe.','Assim dá para reconhecer a página pela cor sem tirar o foco.'],
  ['16h21','As notas viraram cadernos com capa ilustrada, que abre quando você entra. São 21 desenhos e 12 paletas, em Capa, no menu da nota.','Você pediu os notes vivos, como caderno de verdade.'],
