@@ -19,7 +19,7 @@ async function decifra(K,t){const r=ub(t),v=new Uint8Array(await crypto.subtle.d
 async function chave(o){await pronto;const K={sk:o.sk?(typeof o.sk==='string'?ubu(o.sk):o.sk):null,ab:typeof o.ak==='string'?ubu(o.ak):o.ak};K.pk=K.sk?X.hex(X.schnorr.getPublicKey(K.sk)):X.hex(ubu(o.pk));K.ck=await crypto.subtle.importKey('raw',K.ab,'AES-GCM',false,['encrypt','decrypt']);K.tag=X.hex(await sha('sala:'+K.pk)).slice(0,32);return K}
 const nova=()=>({sk:bu(rnd(32)),ak:bu(rnd(16))}),pkCurta=K=>bu(X.un(K.pk));
 /* caderno da pessoa: a mesma chave em todos os aparelhos dela, tirada do endereço secreto do progresso */
-async function deSemente(t){const k=await crypto.subtle.importKey('raw',en.encode(t),'HKDF',false,['deriveBits']),d=async i=>new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:en.encode('itinerario-note'),info:en.encode(i)},k,256));return{sk:bu(await d('assina')),ak:bu((await d('le')).slice(0,16))}}
+async function deSemente(t,q){const k=await crypto.subtle.importKey('raw',en.encode(t),'HKDF',false,['deriveBits']),d=async i=>new Uint8Array(await crypto.subtle.deriveBits({name:'HKDF',hash:'SHA-256',salt:en.encode('itinerario-note'),info:en.encode(i+(q||''))},k,256));return{sk:bu(await d('assina')),ak:bu((await d('le')).slice(0,16))}}
 const bruto=e=>JSON.stringify([0,e.pubkey,e.created_at,e.kind,e.tags,e.content]);
 async function evento(K,kind,tags,content,ts){const e={pubkey:K.pk,created_at:ts||seg(),kind,tags,content},h=await sha(bruto(e));e.id=X.hex(h);e.sig=X.hex(await X.schnorr.signAsync(h,K.sk));return e}
 async function confere(e){try{const h=await sha(bruto(e));return X.hex(h)===e.id&&await X.schnorr.verifyAsync(X.un(e.sig),h,X.un(e.pubkey))}catch(x){return false}}
@@ -79,7 +79,7 @@ async function sala(K,o){await pronto;liga();const dh=await meuDH(),TP='itx/'+K.
   if(m.a==='tchau'){const p=s.G.get(id);if(p)sai(p);return}
   if(m.a==='fr'){const p=par(id);if(p.nm==null)oi(id);for(const j of m.L)entrega(p,j);return}
   if(m.para!==EU.pk)return;const p=par(id);
-  if(m.a==='sd'){try{if(m.d.type==='offer'){const l=liga2(p);await l.pc.setRemoteDescription(m.d);for(const c of p.ic.splice(0))l.pc.addIceCandidate(c).catch(()=>{});await l.pc.setLocalDescription(await l.pc.createAnswer());await l.envia()}else if(p.pc&&p.pc.signalingState==='have-local-offer'){await p.pc.setRemoteDescription(m.d);for(const c of p.ic.splice(0))p.pc.addIceCandidate(c).catch(()=>{})}}catch(e){console.warn('sinal',e)}}
+  if(m.a==='sd'){if(!window.RTCPeerConnection)return;try{if(m.d.type==='offer'){const l=liga2(p);await l.pc.setRemoteDescription(m.d);for(const c of p.ic.splice(0))l.pc.addIceCandidate(c).catch(()=>{});await l.pc.setLocalDescription(await l.pc.createAnswer());await l.envia()}else if(p.pc&&p.pc.signalingState==='have-local-offer'){await p.pc.setRemoteDescription(m.d);for(const c of p.ic.splice(0))p.pc.addIceCandidate(c).catch(()=>{})}}catch(e){console.warn('sinal',e)}}
   else if(m.a==='ic'){for(const c of m.c)if(p.pc&&p.pc.remoteDescription)p.pc.addIceCandidate(c).catch(()=>{});else p.ic.push(c)}};
  const para=assina([{kinds:[KV],'#t':[K.tag],since:seg()-3}],async e=>{if(!s.on||e.pubkey===EU.pk)return;let m;try{m=await decifra(K,e.content)}catch(x){return}if((m.a==='oi'||o.confere)&&!await confere(e))return;trata(m,e.pubkey)});
  const direto=(p,t)=>{if(t.length<50000){p.dc.send(t);return}const id=Math.random().toString(36).slice(2,9),n=Math.ceil(t.length/48000);for(let i=0;i<n;i++)p.dc.send(JSON.stringify({pt:[id,i,n],s:t.slice(i*48000,(i+1)*48000)}))};
@@ -103,7 +103,18 @@ async function sala(K,o){await pronto;liga();const dh=await meuDH(),TP='itx/'+K.
  const bate=setInterval(()=>{const ag=Date.now();for(const p of[...s.G.values()])if(!p.dc&&ag-p.ult>80000)sai(p);if(!document.hidden)oi();if(MT.has(TP))rapido({q:0,m:[]})},28000);
  /* só se apresenta quando algum servidor está aberto */
  const comeca=()=>{if(abertos()){OU.delete(comeca);oi();setTimeout(()=>{if(s.on&&!s.G.size)oi()},1800)}};OU.add(comeca);comeca();return s}
+/* ---------- porta: quem tem um link que pede permissão ----------
+   A sala da porta é uma só para todas as notas da pessoa. O convidado só sabe ler nela; quem responde é quem tem a chave de assinar (os aparelhos da pessoa).
+   O pedido fica guardado com a chave do próprio convidado, para aparecer mesmo que ninguém esteja com o site aberto na hora. */
+async function deixaPedido(K,gk,d,c){await pronto;liga();const sk=ubu(gk),e={pubkey:X.hex(X.schnorr.getPublicKey(sk)),created_at:seg(),kind:KG,tags:[['d',d],['t',K.tag]],content:await cifra(K,c)},h=await sha(bruto(e));e.id=X.hex(h);e.sig=X.hex(await X.schnorr.signAsync(h,sk));return publica(e)}
+async function pedidos(K){await pronto;liga();const L=[];for(const e of await busca([{kinds:[KG],'#t':[K.tag],since:seg()-14*86400}]))if(e.pubkey!==K.pk&&await confere(e))try{L.push({c:await decifra(K,e.content),t:e.created_at,pk:e.pubkey})}catch(x){}return L}
+/* envelope que só o dono da outra metade abre: ECDH P-256 e AES-GCM */
+const parDH=async()=>{const k=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);return{j:await crypto.subtle.exportKey('jwk',k.privateKey),p:b64(new Uint8Array(await crypto.subtle.exportKey('raw',k.publicKey)))}};
+const chaveDH=async(j,p)=>crypto.subtle.deriveKey({name:'ECDH',public:await crypto.subtle.importKey('raw',ub(p),{name:'ECDH',namedCurve:'P-256'},false,[])},await crypto.subtle.importKey('jwk',j,{name:'ECDH',namedCurve:'P-256'},false,['deriveKey']),{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+const fechaEnv=async(p,o)=>{const m=await parDH();return{e:m.p,c:await cifra({ck:await chaveDH(m.j,p)},o)}},abreEnv=async(j,v)=>decifra({ck:await chaveDH(j,v.e)},v.c);
+/* guarda uma parte sem entrar na sala */
+const poe=async(K,d,c)=>publica(await evento(K,KG,[['d',d]],await cifra(K,c),seg()+1));
 /* lê o que está guardado sem entrar na sala */
 async function le(K,f){await pronto;liga();const L=[];for(const e of await busca([Object.assign({kinds:[KG],authors:[K.pk]},f||{})])){const d=(e.tags.find(t=>t[0]==='d')||[])[1]||'';try{L.push({d,c:await decifra(K,e.content),t:e.created_at})}catch(x){}}return L}
-return{pronto,chave,nova,le,deSemente,pkCurta,sala,abertos,ouve:f=>{OU.add(f);return()=>OU.delete(f)},liga,b64,ub,bu,ubu,get eu(){return EU&&EU.pk}}
+return{pronto,poe,deixaPedido,pedidos,parDH,fechaEnv,abreEnv,chave,nova,le,deSemente,pkCurta,sala,abertos,ouve:f=>{OU.add(f);return()=>OU.delete(f)},liga,b64,ub,bu,ubu,get eu(){return EU&&EU.pk}}
 })();

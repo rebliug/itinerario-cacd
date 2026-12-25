@@ -5,7 +5,7 @@
 window.__nr=(function(){
 const I=window.__ntI,RD=window.__rede,ls=I.ls,CONV=window.__conv||null,ME=(ls.get('itinerario_dev')||Math.random().toString(36).slice(2)).slice(0,6),UA=navigator.userAgent,DD=matchMedia('(pointer:coarse)').matches,MN=Math.min(screen.width,screen.height);
 const AP=/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android|Linux/.test(UA)&&DD?(MN>=600?'tablet':'celular'):'computador',NO=ap=>({tablet:'no tablet',computador:'no computador',celular:'no celular'}[ap]||'no '+(ap||'outro aparelho'));
-const quem=()=>ls.get('itin_nt_nome')||(CONV?'Convidado':'Guilber'),DN=new Set([ME]),HI=()=>CONV?null:window.__nh;
+const quem=()=>CONV&&ls.get('itin_nt_nome')||(CONV?'Convidado':'Guilber'),DN=new Set([ME]),HI=()=>CONV?null:window.__nh;
 let ul=0,cu=0;const st=()=>ul=Math.max(Date.now(),ul+1),uid=()=>ME.slice(0,4)+(++cu).toString(36)+Math.random().toString(36).slice(2,7),KN=new WeakSet(),J=JSON.stringify;
 /* ida e volta dos traços: números inteiros e só a diferença entre um ponto e o próximo, que comprime muito */
 const P0=s=>{const o={};for(const k in s)if(k[0]!=='_'&&k!=='b'&&k!=='j')o[k]=s[k];if(s.p){const a=[],p=s.p;let x=0,y=0,z=0;for(let i=0;i<p.length;i+=3){const u=Math.round(p[i]*10),v=Math.round(p[i+1]*10),w=Math.round(p[i+2]*100);a.push(u-x,v-y,w-z);x=u;y=v;z=w}o.p=a}return o};
@@ -65,7 +65,9 @@ const VEZ=[];let nV=0;async function aosPoucos(L,n,f){await Promise.all(L.map(x=
 function roda(n){while(nV<n&&VEZ.length){const[f,x,ok]=VEZ.shift();nV++;Promise.race([f(x),new Promise(r=>setTimeout(r,9000))]).catch(()=>{}).then(()=>{nV--;ok();roda(n)})}}
 function agendaM(n){clearTimeout(tM);tM=setTimeout(async()=>{if(SN&&SN.K.sk&&I.N===n){estado(1);if(await SN.guarda('m.'+ME,meta(n)))n.sm=0;estado(-1)}},700)}
 /* chegou algo guardado por outro aparelho */
-function guardado(x){const n=I.N;if(!n)return;if(x.d[0]==='m'){quando2(()=>{if(I.N!==n)return;const r=fundeN(n,x.c);if(r===2)arrumaP();if(r){I.mudaN();if(x.d!=='m.'+ME)avisaFim(n)}});return}
+/* os links antigos foram cancelados: o convidado sai da nota e a cópia dele some */
+function fimLink(){if(!CONV||fimLink.f)return;fimLink.f=1;const s=SN;SN=null;if(s)s.fecha();if(window.__convFim)window.__convFim()}
+function guardado(x){const n=I.N;if(!n)return;if(x.d==='fim'){fimLink();return}if(x.d[0]==='m'){quando2(()=>{if(I.N!==n)return;const r=fundeN(n,x.c);if(r===2)arrumaP();if(r){I.mudaN();if(x.d!=='m.'+ME)avisaFim(n)}});return}
  if(x.d[0]==='p'){quando2(()=>{if(I.N!==n)return;const q=I.P.find(p=>p.id===x.c.g);const de=x.c.de=x.d.split('.')[1];if(q){if(funde(q,x.c.L,x.c.x,de)&&SN)estado(0)}else if(!(n.pm[x.c.g]||{}).x){const o=ORF.get(x.c.g)||[];o.push(x.c);ORF.set(x.c.g,o)}});return}
  if(x.d[0]==='b')parteFoto(x.c)}
 
@@ -78,6 +80,7 @@ async function pedeFoto(id){if(PD.has(id)||await I.pega('b',id))return;PD.add(id
 /* ---------- ao vivo ---------- */
 function chega(m,p){const n=I.N;if(!n)return;if(m.a==='cu'){cursor(p,m);return}
  if(!p.ed)return; /* quem só pode ver não muda nada */
+ if(m.a==='fim'){fimLink();return}
  if(m.a==='tr'){risca(p,m);return}if(m.a==='tf'){somR(p,m.i,m.l);return}if(m.a==='mv'){movR(p,m);return}if(m.a==='mf'){fimMov(p);return}
  if(m.a==='op')quando2(()=>{const q=I.P.find(x=>x.id===m.g);if(q)funde(q,m.L,m.x,m.de);else{const o=ORF.get(m.g)||[];o.push(m);ORF.set(m.g,o)}});
  else if(m.a==='mt')guardado({d:'m.'+p.id,c:m.m});else if(m.a==='ft')parteFoto(m)}
@@ -121,8 +124,8 @@ const SS={n:0,a:0,i:0,t:0},meu=p=>!CONV&&p.ed&&p.nm===quem();
 async function abriu(){const n=I.N;caderno();SS.n=SS.a=SS.i=0;for(const r of RI.values())r.e.remove();RI.clear();CU.clear();MO.clear();ORF.clear();prepN(n);I.P.forEach(prep);/* páginas que este aparelho ainda não baixou entram vazias e se enchem quando o conteúdo chega */if((n.pgs||[]).some(id=>!I.P.some(q=>q.id===id)))arrumaP();if(!n.k){n.k=RD.nova();n.novo=1;I.sujaN()}if(HI()&&!n.hb&&!I.P.some(q=>q.prov)){HI().base(n,I.P);I.sujaN()}
  try{const K=await RD.chave(n.k),s=await RD.sala(K,{nome:quem,ap:AP,confere:true,chega:(m,p)=>{if(I.N===n)chega(m,p)},pares:gente,entrou:p=>{if(meu(p))return;I.aviso(rotulo(p)+' entrou');reg('entrou',n,{q:rotulo(p)})},saiu:p=>{if(meu(p))return;I.aviso(rotulo(p)+' saiu');reg('saiu',n,{q:rotulo(p)})},ligou:()=>gente()});if(I.N!==n){s.fecha();return}SN=s;gente();estado(0);
   /* o que estava guardado nos servidores e o que ficou faltando subir */
-  const L=await s.busca();if(I.N!==n)return;L.sort((a,b)=>(a.d[0]==='m'?0:1)-(b.d[0]==='m'?0:1));for(const x of L)guardado(x);/* esta sala só mexe na nota dela: a de uma nota que acabou de fechar ainda ouve por um instante */s.acompanha(x=>{if(I.N===n&&SN===s)guardado(x)});if(s.K.sk){if(n.novo||!L.length){for(const q of I.P){for(const e of q.s)if(e.a===ME)q.sh.add(e.j||0);for(const e of q.s)if(e.k==='i')mandaFoto(e.id)}delete n.novo}for(const q of I.P)if(q.sh.size)agenda(q,1);if(difN(n,I.P)||n.sm||!L.some(x=>x.d==='m.'+ME))agendaM(n)}
-  if(!CONV)indice(n);if(CONV&&!L.length)I.aviso('Ainda não encontrei esta nota. Confira a internet.')}catch(e){console.warn('nota ao vivo',e);estado(0)}}
+  const L=await s.busca();if(I.N!==n)return;if(CONV&&L.some(x=>x.d==='fim')){fimLink();return}L.sort((a,b)=>(a.d[0]==='m'?0:1)-(b.d[0]==='m'?0:1));for(const x of L)guardado(x);/* esta sala só mexe na nota dela: a de uma nota que acabou de fechar ainda ouve por um instante */s.acompanha(x=>{if(I.N===n&&SN===s)guardado(x)});if(s.K.sk){if(n.novo||!L.length){for(const q of I.P){for(const e of q.s)if(e.a===ME)q.sh.add(e.j||0);for(const e of q.s)if(e.k==='i')mandaFoto(e.id)}delete n.novo}for(const q of I.P)if(q.sh.size)agenda(q,1);if(difN(n,I.P)||n.sm||!L.some(x=>x.d==='m.'+ME))agendaM(n)}
+  if(!CONV)indice(n);if(CONV&&!L.length){if(window.__convVazia)window.__convVazia();I.aviso('Ainda não encontrei esta nota. Confira a internet.')}}catch(e){console.warn('nota ao vivo',e);estado(0)}}
 async function fechou(n,P){const s=SN;SN=null;for(const t of TP.values())clearTimeout(t.h);TP.clear();clearTimeout(tM);sessao(n);if(s){if(s.K.sk){difN(n,P);for(const q of P)for(const h of[...(q.sh||[])]){const c=h==='x'?{g:q.id,x:Object.entries(q.dm)}:{g:q.id,L:q.s.filter(s=>s.a===ME&&(s.j||0)===h).map(P0)};s.guarda('p'+q.id+'.'+ME+'.'+h,c).then(ok=>{if(ok)q.sh.delete(h)})}s.guarda('m.'+ME,meta(n))}setTimeout(()=>s.fecha(),1500)}if(HI())HI().fechou();gente();indice(n,1)}
 let nE=0;const estado=d=>{nE=Math.max(0,nE+d);const e=document.querySelector('.nt-rd0');if(e){const on=RD.abertos();e.dataset.e=!on?'off':nE?'indo':'ok';e.title=!on?'Sem internet: fica guardado neste aparelho e sobe depois':nE?'Guardando…':'Guardado online'}};RD.ouve(()=>estado(0));
 const rotulo=p=>meu(p)||!p.nm?p.ap||'outro aparelho':p.nm;
@@ -163,7 +166,7 @@ setInterval(()=>{if(I.N&&SS.i&&Date.now()-SS.t>300000)sessao(I.N)},60000);
 /* a tela apagou ou o site vai fechar: manda já o que falta */
 function descarrega(){for(const[q,t]of[...TP]){clearTimeout(t.h);TP.delete(q);pubPg(I.N,q)}if(I.N&&SS.t>Date.now()-60000)indiceJa(I.N)}
 /* links antigos deixam de valer: a nota ganha chaves novas, e só os aparelhos da pessoa recebem */
-async function troca(){const n=I.N;if(!n)return;n.k=RD.nova();n.kt=Date.now();n.novo=1;I.marca();/* o que os convidados escreveram passa a ser guardado por este aparelho, na sala nova */for(const q of I.P){prep(q);for(const e of q.s){if(e.a!==ME){e.a=ME;e.j=parte(q,e)}q.sh.add(e.j||0)}q.dm=Object.assign({},q.del);q.sh.add('x');I.suja(q,1)}const s=SN;SN=null;if(s)s.fecha();await abriu();await indiceJa(n);reg('troca',n)}
+async function troca(){const n=I.N;if(!n)return;n.k=RD.nova();n.kt=Date.now();n.novo=1;I.marca();/* o que os convidados escreveram passa a ser guardado por este aparelho, na sala nova */for(const q of I.P){prep(q);for(const e of q.s){if(e.a!==ME){e.a=ME;e.j=parte(q,e)}q.sh.add(e.j||0)}q.dm=Object.assign({},q.del);q.sh.add('x');I.suja(q,1)}const s=SN;SN=null;if(s){s.vivo({a:'fim'});await s.guarda('fim',{t:n.kt});setTimeout(()=>s.fecha(),900);/* o conteúdo que estava na sala antiga é trocado por nada */const K=s.K;setTimeout(async()=>{try{const L=await RD.le(K);await aosPoucos(L.filter(x=>x.d!=='fim'&&Object.keys(x.c).length),3,x=>RD.poe(K,x.d,{}))}catch(e){console.warn('troca',e)}},6000)}await abriu();await indiceJa(n);reg('troca',n)}
 const link=(n,ed)=>{const b=(window.__SITE||'https://rebliug.github.io/itinerario-cacd/')+'note.html#';return RD.chave(n.k).then(K=>ed&&n.k.sk?b+'e.'+n.k.sk+'.'+n.k.ak:b+'v.'+RD.pkCurta(K)+'.'+n.k.ak)};
 return{pedeFoto,mandaFoto,ME,AP,mudou,descarrega,troca,abriu,fechou,risco,fimRisco,apagando,movendo,moveu,ponta,mexeu,caderno,indiceJa,reg,link,rotulo,prep,prepN,solta,estado,gente,get SN(){return SN},get SC(){return SC},semente,meta,difN,funde,P0,D0,NO,quem}
 })();

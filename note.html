@@ -21,46 +21,45 @@ select,input,textarea,button.b{font:inherit;border:1px solid var(--line);backgro
 button.b{cursor:pointer}button.b:hover{border-color:var(--acc)}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.p:hover{filter:brightness(1.08)}button.g{background:var(--gold);border-color:var(--gold);color:#1b1b1b}
 .chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:13px;cursor:pointer;background:var(--card)}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
-body{display:block}main{max-width:none;padding:24px}.cv{min-height:100dvh;display:grid;place-items:center;padding:20px}.cv form,.cv>div{display:grid;gap:14px;width:min(380px,100%);padding:26px;border-radius:22px;background:#fff;border:1px solid var(--line)}.cv h1{margin:0;font-size:24px}.cv p{margin:0;color:var(--mut)}.cv input{font-size:17px;padding:12px 14px;border-radius:12px}.cv button{min-height:48px;border-radius:12px;font-weight:650;font-size:16px}
-body.conv #rsc [data-a=sai],body.conv #rsc .nt-tp0{display:none}body.conv #rsc .nt-top{padding-left:14px}
+body{display:block}main{max-width:none;padding:24px}
+.cv{position:relative;min-height:100dvh;display:grid;place-items:center;padding:20px;background:radial-gradient(60vmax 44vmax at 12% 8%,#ffd9a8 0,transparent 70%),radial-gradient(58vmax 50vmax at 92% 14%,#a9e4e1 0,transparent 70%),radial-gradient(64vmax 50vmax at 78% 100%,#ffc2c7 0,transparent 70%),radial-gradient(60vmax 46vmax at 6% 100%,#cfd6ff 0,transparent 70%),#fffaf2}
+.cv-c{display:grid;gap:14px;width:min(400px,100%);padding:30px 28px;border-radius:26px;background:rgba(255,255,255,.94);color:#1b2621;box-shadow:0 18px 60px rgba(60,40,20,.16);animation:cvE .5s cubic-bezier(.2,1.2,.35,1)}.cv-c h1{margin:0;font-size:26px;line-height:1.15}.cv-c p{margin:0;color:#4d5a61;font-size:16px;line-height:1.45}.cv-c input{min-height:50px;font-size:17px;border-radius:14px}.cv-c .b{min-height:50px;font-size:16.5px;font-weight:650;border-radius:14px}.cv-d{font-size:14px!important}
+@keyframes cvE{from{transform:translateY(22px) scale(.97);opacity:0}}
+.cv-ca{flex:none;display:grid;place-items:center;width:42px;height:42px;padding:0;border:0;border-radius:50%;background:#e4572e;color:#fff;font:750 15px/1 var(--ui);cursor:pointer}.cv>.cv-ca{position:absolute;right:18px;top:calc(env(safe-area-inset-top,0px) + 18px)}#rsc .cv-ca{margin-left:6px;width:38px;height:38px}
+.cv-es{justify-items:center;text-align:center}.cv-po{position:relative;width:92px;height:122px;margin:2px 0 6px;border-radius:12px 12px 4px 4px;background:#7a4a2b;box-shadow:inset 0 0 0 7px #915b37,0 6px 0 #d8c6b4}.cv-po i{position:absolute;inset:18px 17px 62px;border-radius:7px;box-shadow:inset 0 0 0 3px #67402a,0 48px 0 -0px #7a4a2b,inset 0 0 0 40px #85522f}.cv-po b{position:absolute;right:15px;top:64px;width:11px;height:11px;border-radius:50%;background:#f6c343}.cv-po u{position:absolute;left:-26px;top:44px;width:18px;height:18px;border-radius:50%;border:3px solid #e4572e;opacity:0;animation:cvT 1.9s ease-out infinite}.cv-es.on .cv-po u{border-color:#1f9d55}
+@keyframes cvT{0%{transform:scale(.4);opacity:0}25%{opacity:1}70%{transform:scale(2.1);opacity:0}100%{opacity:0}}
+#cvJ{position:fixed;inset:0;z-index:520;background:rgba(10,20,26,.32);visibility:visible}.cv-j{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 12px);width:min(360px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;padding:18px;border-radius:24px;background:#fff;color:#1b2621;box-shadow:0 20px 60px rgba(10,20,26,.34);animation:cvE .3s cubic-bezier(.2,1.2,.35,1)}
+.cv-j header{display:flex;align-items:center;gap:10px}.cv-j header input{flex:1;min-width:0;min-height:44px;font-size:17px;font-weight:650;border-radius:12px}.cv-x{flex:none;width:44px;height:44px;border:0;border-radius:50%;background:#f0f3f4;font-size:24px;line-height:1;cursor:pointer;color:inherit}.cv-l{flex-wrap:wrap}.cv-l,.cv-s{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:44px;font-size:15px;font-weight:600}.cv-l select{min-height:44px;border-radius:12px;max-width:190px}.cv-z{display:inline-flex;align-items:center;gap:8px}.cv-z .b{min-width:46px;min-height:44px}.cv-z output{min-width:46px;text-align:center;font-variant-numeric:tabular-nums}.cv-s input{width:23px;height:23px;accent-color:#e4572e}
+.cv-j h2{margin:4px 0 -4px;font-size:16px}.cv-j ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.cv-j li a{display:grid;gap:2px;padding:11px 14px;border-radius:14px;background:#fff3e2;color:inherit;text-decoration:none}.cv-j li:nth-child(3n+2) a{background:#e3f5f3}.cv-j li:nth-child(3n) a{background:#ffe6e8}.cv-j li a[aria-current]{box-shadow:inset 0 0 0 2px #e4572e}.cv-j small{color:#4d5a61;font-size:13.5px}.cv-j p{margin:0;color:#4d5a61}.cv-j>.b{min-height:46px}
+body.conv #rsc [data-a=sai],body.conv #rsc .nt-tp0{display:none}body.conv #rsc .nt-top{padding-left:14px}body.conv #rsc .nt-rd0{margin-left:auto}
+@media(prefers-reduced-motion:reduce){.cv-c,.cv-j,.cv-po u{animation:none}.cv-po u{opacity:1}}
 </style>
 <link rel="stylesheet" href="sistema/tema.css?h=03202254436e">
 <link rel="itin-extra" data-arq="secp.js" href="sistema/secp.js?h=ff7157786dbf">
 <link rel="itin-extra" data-arq="pdfjs.js" href="sistema/pdfjs.js?h=44ec6f011027">
 <link rel="itin-extra" data-arq="pdfjs_w.js" href="sistema/pdfjs_w.js?h=bd88805178a2">
+<link rel="itin-extra" data-arq="idiomas.js" href="sistema/idiomas.js?h=87cbfd2d382b">
 <link rel="itin-extra" data-arq="qr.js" href="sistema/qr.js?h=18ae399f8118">
 <link rel="itin-extra" data-arq="nota_sam.js" href="sistema/nota_sam.js?h=e62a8dcecae1">
 </head>
 <body class="conv">
 <div id="app"></div>
 <script>
-/* Página de quem recebeu o link de uma nota: abre só a nota, sem o resto do site.
+/* Página de quem recebeu o link de uma nota: abre só a nota, sem o resto do site (sistema/convidado.js).
    As chaves ficam depois do # do endereço, e o navegador nunca manda essa parte para servidor nenhum. */
-var page='rascunho',S={horas:{}},EXTRA={},KM=/^#([ev])\.([\w-]{42,44})\.([\w-]{21,23})/.exec(location.hash);
+var page='rascunho',S={horas:{}},EXTRA={};
 var save=function(){},go=function(){},render=function(){},hoje=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-window.__conv=KM?{ed:KM[1]==='e'}:{ed:false};window.__contaSuf='_conv';window.__onde={};
+window.__conv={ed:/^#e\./.test(location.hash)};window.__contaSuf='_conv';window.__onde={};
 window.__arq=function(n){var l=document.querySelector('link[data-arq="'+n+'"]');return l?l.getAttribute('href'):'sistema/'+n};
 window.__qr=function(t,n){return new Promise(function(ok,no){var f=function(){var q=qrcode(0,'M');q.addData(t);q.make();ok(q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true}))};if(window.qrcode)return f();var s=document.createElement('script');s.src=__arq('qr.js');s.onload=f;s.onerror=no;document.head.appendChild(s)})};
 </script>
+<script src="sistema/idioma.js?h=067ab2be5977"></script>
 <script src="sistema/arrasta.js?h=0b88010ab9ff"></script>
 <script src="sistema/nota_folhas.js?h=d622785843ee"></script>
-<script src="sistema/notas.js?h=3c1fd770fece"></script>
+<script src="sistema/notas.js?h=6c8dd4ec45cc"></script>
 <script src="sistema/nota_mais.js?h=e6189d0beb3f"></script>
-<script src="sistema/rede.js?h=741d9337e407"></script>
-<script src="sistema/nota_rede.js?h=31d325c4a32d"></script>
-<script>
-(function(){var app=document.getElementById('app'),K='itin_nt_nome';
-function erro(t,p){app.innerHTML='<div class="cv"><div><h1></h1><p></p></div></div>';app.querySelector('h1').textContent=t;app.querySelector('p').textContent=p}
-addEventListener('hashchange',function(){location.reload()});
-if(!KM){erro('Link incompleto','Peça o link de novo e abra o endereço inteiro.');return}
-if(!window.__nt||!window.__nr||!window.crypto||!crypto.subtle){erro('Não deu para abrir','Atualize o navegador ou abra o link em outro, como Chrome, Safari ou Edge.');return}
-async function entra(){var id='c'+KM[2].slice(0,16),I=__ntI,n=await I.pega('n',id)||{id:id,t:'Nota',c:Date.now(),m:0,mt:'',mod:'pautado',cor:'#ffffff',pgs:[],pg:0,x:0,mini:'',me:{}};
- n.k=__conv.ed?{sk:KM[2],ak:KM[3]}:{pk:KM[2],ak:KM[3]};n.ver=!__conv.ed;n.x=0;await I.poe('n',n);await __nt.abre(id)}
-window.__voltaConv=entra;
-var nome='';try{nome=localStorage.getItem(K)||''}catch(e){}
-if(nome){entra();return}
-app.innerHTML='<div class="cv"><form><h1>'+(__conv.ed?'Editar uma nota':'Ver uma nota')+'</h1><input name="n" autocomplete="name" maxlength="30" placeholder="Seu nome" aria-label="Seu nome" required><button class="b p">Entrar</button></form></div>';
-app.querySelector('form').onsubmit=function(e){e.preventDefault();var v=e.target.n.value.trim();if(!v)return;try{localStorage.setItem(K,v)}catch(x){}app.innerHTML='';entra()};app.querySelector('input').focus()})();
-</script>
+<script src="sistema/rede.js?h=ccd44cef22f9"></script>
+<script src="sistema/nota_rede.js?h=636b5908a5a8"></script>
+<script src="sistema/convidado.js?h=483c42874868"></script>
 </body>
 </html>

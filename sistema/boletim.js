@@ -4,6 +4,11 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h03','Compartilhar uma nota agora tem duas opções: só quem você aprovar, ou qualquer pessoa com o link. Nas duas você escolhe se a pessoa só lê ou se também edita.','Você pediu para dar a permissão antes de alguém entrar.'],
+ ['16h03','O pedido aparece ao mesmo tempo em todos os seus aparelhos, em qualquer página do site. Quando um responde, some dos outros.','Assim você libera do aparelho que estiver na mão.'],
+ ['16h03','Quem recebe o link diz o nome uma vez, e o site lembra. No cantinho dele ficam as notas que já abriu, o idioma, o tamanho das letras, o contraste e a opção de menos movimento.','Seus professores vão entrar mais de uma vez.'],
+ ['16h03','A página do convidado fala português, inglês, espanhol, francês, alemão e italiano, conforme o navegador da pessoa.','Você tem professores de vários lugares do mundo.'],
+ ['16h03','Cancelar links antigos agora tira na hora quem estava dentro e apaga dos servidores a cópia que o link antigo abria.','Antes a pessoa continuava vendo a última versão.'],
  ['15h37','Note: abre notas do Samsung Notes com cada traço editável, no PDF editável e no arquivo .sdocx. O próprio site descobre se o PDF é editável ou comum, e dá para escolher vários arquivos de uma vez','Para você trazer os cadernos antigos sem perder nada.'],
  ['15h37','Note: a caneta-tinteiro ficou igual à do Samsung Notes: fina quando sobe, cheia quando desce. As espessuras 6, 10 e 24 também usam a mesma medida de lá','Medi numa nota sua como a caneta da Samsung engrossa e afina.'],
  ['15h37','Note: folha "Pautado médio", com o mesmo espaço entre linhas do Samsung Notes','É a folha em que você já escreve.'],

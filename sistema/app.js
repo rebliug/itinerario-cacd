@@ -3729,11 +3729,16 @@ try{
 /* Notas: o caderno (notas.js) só é baixado quando a página abre, para não pesar no resto do site */
 (function(){
 (window.__onde=window.__onde||{}).rascunho={v:null,le(){return this.v},poe(id){this.v=id}};
-let indo=null;const app=document.getElementById('app');
-window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>Note</h1><div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(indo)return;
- const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
- indo=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})),traz('rede.js').catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
+let indo=null,car=null;const app=document.getElementById('app');
+window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>Note</h1><div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(indo)return;indo=carrega();
  indo.then(()=>{if(page==='rascunho')render()},()=>{indo=null;if(page==='rascunho')app.innerHTML='<h1>Note</h1><div class="card" role="alert"><b>As notas ainda não foram baixadas neste aparelho.</b><p class="sub">Confira a internet.</p><button type="button" class="b p" onclick="render()">Tentar de novo</button></div>'})}});
+/* os arquivos do Note: baixados ao entrar na página, ou antes, quando chega um pedido para entrar numa nota (porta.js) */
+const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+let rd=null;window.__trazRede=()=>rd||(rd=window.__rede?Promise.resolve():traz('rede.js'),rd.catch(()=>{rd=null}),rd);
+function carrega(){if(car)return car;
+ car=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
+ car.catch(()=>{car=null});return car}
+window.__noteCarga=carrega;
 /* lembretes marcados nas notas: avisa na hora, em qualquer página do site */
 const G=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},P=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -5054,6 +5059,11 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h03','Compartilhar uma nota agora tem duas opções: só quem você aprovar, ou qualquer pessoa com o link. Nas duas você escolhe se a pessoa só lê ou se também edita.','Você pediu para dar a permissão antes de alguém entrar.'],
+ ['16h03','O pedido aparece ao mesmo tempo em todos os seus aparelhos, em qualquer página do site. Quando um responde, some dos outros.','Assim você libera do aparelho que estiver na mão.'],
+ ['16h03','Quem recebe o link diz o nome uma vez, e o site lembra. No cantinho dele ficam as notas que já abriu, o idioma, o tamanho das letras, o contraste e a opção de menos movimento.','Seus professores vão entrar mais de uma vez.'],
+ ['16h03','A página do convidado fala português, inglês, espanhol, francês, alemão e italiano, conforme o navegador da pessoa.','Você tem professores de vários lugares do mundo.'],
+ ['16h03','Cancelar links antigos agora tira na hora quem estava dentro e apaga dos servidores a cópia que o link antigo abria.','Antes a pessoa continuava vendo a última versão.'],
  ['15h37','Note: abre notas do Samsung Notes com cada traço editável, no PDF editável e no arquivo .sdocx. O próprio site descobre se o PDF é editável ou comum, e dá para escolher vários arquivos de uma vez','Para você trazer os cadernos antigos sem perder nada.'],
  ['15h37','Note: a caneta-tinteiro ficou igual à do Samsung Notes: fina quando sobe, cheia quando desce. As espessuras 6, 10 e 24 também usam a mesma medida de lá','Medi numa nota sua como a caneta da Samsung engrossa e afina.'],
  ['15h37','Note: folha "Pautado médio", com o mesmo espaço entre linhas do Samsung Notes','É a folha em que você já escreve.'],
@@ -5191,6 +5201,42 @@ addEventListener('dragstart',e=>{if(a)e.preventDefault()},true);
 const s=document.createElement('style');s.textContent='.arrastando,.arrastando *{user-select:none!important;-webkit-user-select:none!important;cursor:grabbing!important;scroll-behavior:auto!important;scroll-snap-type:none!important}';document.head.appendChild(s);
 })();
 }catch(e){__falha('arrasta',e)}
+
+try{
+/* porta.js: pedidos para entrar nas notas. Quem recebe um link "com permissão" bate na porta, e o pedido aparece ao mesmo tempo em todos os aparelhos da pessoa,
+   em qualquer página do site. O primeiro que responder resolve, e o cartão some dos outros. Só liga quando existe algum link desse tipo (S.porta). */
+(function(){
+const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},E=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let SL=null,K=null,indo=null,cx=null;const AB=new Map(),FEITO=new Set();
+const script=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
+const chaves=async()=>window.__rede.chave(await window.__rede.deSemente(ls('itinerario_gh_gist'),'-porta'));
+/* endereço que pede permissão; p = o que a pessoa pede: v (ler) ou e (ler e editar) */
+window.__portaLink=async(id,p)=>{const k=await window.__rede.deSemente(ls('itinerario_gh_gist'),'-porta'),q=await window.__rede.chave(k);if(!S.porta||!S.porta.on){S.porta={on:1,t:Date.now()};save()}liga();return(window.__SITE||'https://rebliug.github.io/itinerario-cacd/')+'note.html#p.'+window.__rede.pkCurta(q)+'.'+k.ak+'.'+id+'.'+p};
+/* a nota, direto do banco deste aparelho; se ainda não chegou aqui, busca o caderno */
+const nota=async id=>{const le=()=>new Promise(ok=>{const r=indexedDB.open('itin-notas');r.onupgradeneeded=()=>{r.transaction.abort()};r.onerror=()=>ok(null);r.onsuccess=()=>{const d=r.result;try{const q=d.transaction('n').objectStore('n').get(id);q.onsuccess=()=>{ok(q.result||null);d.close()};q.onerror=()=>{ok(null);d.close()}}catch(e){ok(null);d.close()}}});
+ let n=await le();if(!n&&window.__noteCarga){try{await window.__noteCarga();await window.__nr.caderno()}catch(e){}for(let i=0;i<8&&!n;i++){n=await le();if(!n)await new Promise(r=>setTimeout(r,500))}}return n};
+function liga(){if(indo||!ls('itinerario_gh_gist'))return indo;return indo=(async()=>{if(!window.__rede)await(window.__trazRede?window.__trazRede():script('rede.js'));K=await chaves();
+ SL=await window.__rede.sala(K,{nome:()=>'Guilber',ap:'',confere:true,chega:(m,p)=>{if(m.a==='quer'&&!p.ed)pedido(m.p);else if(m.a==='resp'&&p.ed)some(m.r.id,m.r)}});
+ const R=new Set();for(const x of await SL.busca())if(x.d[0]==='r'){R.add(x.c.id);FEITO.add(x.c.id+x.c.t)}
+ for(const x of await window.__rede.pedidos(K))if(!R.has(x.c.id)||![...FEITO].some(f=>f===x.c.id+x.c.t))pedido(x.c);
+ SL.acompanha(x=>{if(x.d[0]==='r')some(x.c.id,x.c)})})().catch(e=>{console.warn('porta',e);indo=null})}
+function some(id,r){if(r)FEITO.add(id+r.t);const c=AB.get(id);if(!c)return;AB.delete(id);c.classList.add('sai');setTimeout(()=>{c.remove();if(cx&&!cx.children.length){cx.remove();cx=null}},260)}
+async function pedido(p){if(!p||!p.id||!p.n||!p.dh||FEITO.has(p.id+p.t)||AB.has(p.id))return;AB.set(p.id,document.createElement('div'));const n=await nota(p.n);if(!AB.has(p.id))return;if(!n||!n.k||!n.k.sk||n.dl){AB.delete(p.id);return}
+ if(!cx){cx=document.createElement('div');cx.className='pt-cx';cx.setAttribute('aria-live','assertive');document.body.appendChild(cx)}
+ const c=document.createElement('div'),nm=String(p.nm||'Alguém').slice(0,30),ini=nm.split(/\s+/).filter(Boolean).slice(0,2).map(x=>x[0].toUpperCase()).join('');c.className='pt-c';c.setAttribute('role','alertdialog');c.setAttribute('aria-label',nm+' quer entrar em uma nota');
+ c.innerHTML=`<span class="pt-i" aria-hidden="true">${E(ini)}</span><p><b>${E(nm)}</b> quer ${p.p==='e'?'editar':'ler'} “${E(n.t)}”<small>${E(p.ap||'')}${p.lg?' · '+E(p.lg):''}</small></p><div class="pt-b"><button type="button" class="b" data-r="n">Recusar</button><button type="button" class="b${p.p==='e'?'':' p'}" data-r="v">Só ler</button><button type="button" class="b${p.p==='e'?' p':''}" data-r="e">Ler e editar</button></div>`;
+ AB.set(p.id,c);cx.appendChild(c);c.onclick=async e=>{const b=e.target.closest('button');if(!b||c.classList.contains('indo'))return;c.classList.add('indo');try{await responde(p,n,b.dataset.r)}catch(x){console.warn('porta',x);c.classList.remove('indo')}};
+ try{if(document.hidden&&window.Notification&&Notification.permission==='granted')new Notification(nm+' quer entrar na nota',{body:n.t,tag:p.id})}catch(e){}}
+async function responde(p,n,q){const RD=window.__rede,r={id:p.id,t:p.t,ok:q==='n'?0:1};if(q!=='n'){const kk=await RD.chave(n.k);r.v=await RD.fechaEnv(p.dh,{t:n.t,ed:q==='e',k:q==='e'?{sk:n.k.sk,ak:n.k.ak}:{pk:RD.pkCurta(kk),ak:n.k.ak}})}
+ SL.vivo({a:'resp',r});some(p.id,r);await SL.guarda('r.'+p.id,r);if(window.__nr)window.__nr.reg(q==='n'?'recusou':'permitiu',n,{q:p.nm,e:q==='e'})}
+const st=document.createElement('style');st.textContent=`.pt-cx{position:fixed;right:18px;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);z-index:640;display:grid;gap:12px;width:min(390px,calc(100vw - 24px));visibility:visible}.pt-c{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px 13px;align-items:center;padding:16px;border-radius:20px;background:var(--card,#fff);color:var(--ink,#13232a);box-shadow:0 14px 44px rgba(8,28,36,.34);border:1px solid var(--line,#d6dddf);animation:ptE .42s cubic-bezier(.2,1.3,.35,1)}
+.pt-c p{margin:0;font-size:15.5px;line-height:1.35}.pt-c small{display:block;margin-top:3px;color:var(--mut,#56676e);font-size:13px}.pt-i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:#e4572e;color:#fff;font-weight:750;font-size:17px;animation:ptT 1.1s .3s ease-in-out 2}.pt-b{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pt-b .b{min-height:44px;padding:0 6px}.pt-c.indo{opacity:.6;pointer-events:none}.pt-c.sai{animation:ptS .24s ease-in forwards}
+@keyframes ptE{from{transform:translateY(26px) scale(.94);opacity:0}}@keyframes ptS{to{transform:translateX(40px);opacity:0}}@keyframes ptT{0%,100%{transform:none}25%{transform:rotate(-13deg)}75%{transform:rotate(13deg)}}@media(max-width:900px){.pt-cx{right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 82px)}}@media(max-width:620px){.pt-cx{left:12px;width:auto}}@media(prefers-reduced-motion:reduce){.pt-c,.pt-i{animation:none!important}}`;document.head.appendChild(st);
+/* aparelho que ainda não sabia do link recebe o aviso pelo progresso */
+const vê=()=>{if(!SL&&typeof S!=='undefined'&&S.porta&&S.porta.on)liga()};setTimeout(vê,2500);setInterval(vê,4000);
+window.__porta={get abertos(){return[...AB.keys()]},liga};
+})();
+}catch(e){__falha('porta',e)}
 
 try{
 /* Partida: todos os módulos já carregaram, então menu e tela são montados uma vez só.

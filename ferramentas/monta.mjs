@@ -34,7 +34,7 @@ window.DADOS={sig:I.sq,q:abre(I.q),blocos:{},dq:abre(I.dq),provas:I.provas,disc:
  console.log('dados conferidos: índice',kb(idx),'| textos',Object.keys(T).map(k=>k+' '+kb(JSON.stringify(T[k]))).join(', '))}
 
 /* ---------- 2. código ---------- */
-const ORDEM='textos nucleo aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao aulas_pg inst_app slmb_q resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync simples fontes_of documentos redacoes horas rascunho visual pomodoro pip festas home relax atualiza menu_grupos busca boletim arrasta partida'.split(' ');
+const ORDEM='textos nucleo aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao aulas_pg inst_app slmb_q resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync simples fontes_of documentos redacoes horas rascunho visual pomodoro pip festas home relax atualiza menu_grupos busca boletim arrasta porta partida'.split(' ');
 let app=`/* gerado por ferramentas/monta.mjs: não editar aqui, editar os módulos em sistema/ */
 /* os estilos de cada módulo entram antes do tema, que sempre dá a palavra final */
 {const H=document.head,T=H.querySelector('link[href*="tema.css"]'),a=H.appendChild;if(T)H.appendChild=function(n){return n&&n.tagName==='STYLE'&&T.parentNode===H?H.insertBefore(n,T):a.call(H,n)}}
@@ -43,6 +43,10 @@ function __falha(m,e){console.error(m,e);window.__erroGuarda&&__erroGuarda('mód
 for(const m of ORDEM){const c=le(`sistema/${m}.js`).trim();new vm.Script(c,{filename:m+'.js'});
  app+=m==='nucleo'?`\n${c}\n`:`\ntry{\n${c}\n}catch(e){__falha('${m}',e)}\n`}
 new vm.Script(app,{filename:'app.js'});grava('sistema/app.js',app);
+
+/* ---------- idiomas da página do convidado ---------- */
+{const d={},r=[];for(const l of le('ferramentas/idiomas.txt').split('\n')){if(!l.trim()||l[0]==='#')continue;const c=l.split('|');if(c.length!==6){console.error('idiomas.txt, linha com',c.length,'colunas:',l);process.exit(1)}if(l[0]==='^')r.push(`[/${c[0]}/,${JSON.stringify(c.slice(1))}]`);else d[c[0]]=c.slice(1)}
+ grava('sistema/idiomas.js',`/* gerado por ferramentas/monta.mjs a partir de ferramentas/idiomas.txt */\nwindow.__DIC={d:${JSON.stringify(d)},r:[${r.join(',')}]};\n`)}
 
 /* ---------- 3 e 4. página ---------- */
 let h=le('index.html');const falta=[];
