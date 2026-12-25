@@ -2,13 +2,13 @@
    Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
 (function(){
 const GR=[
- {t:'Questões',ic:'📚',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['deslizar','Modo deslizar'],['erros','Revisão'],['salvas','Salvas']]},
- {t:'Resumos',ic:'📝',p:[['vespera','Resumos'],['glossario','Glossário'],['flash','Flashcards']]},
- {t:'Simulados e redação',ic:'✍️',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
- {t:'Agenda e listas',ic:'🗓️',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
- {t:'Desempenho',ic:'📈',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
- {t:'Aulas',ic:'🎬',p:[['aulas','Minhas aulas'],['aovivo','Ao vivo']]},
- {t:'Documentos e PDFs',ic:'📄',p:[['materiais','Materiais em PDF'],['documentos','Documentos'],['provas','Provas e editais']]}];
+ {t:'Questões',ic:'questoes',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['deslizar','Modo deslizar'],['erros','Revisão'],['salvas','Salvas']]},
+ {t:'Resumos',ic:'resumo',p:[['vespera','Resumos'],['glossario','Glossário'],['flash','Flashcards']]},
+ {t:'Simulados e redação',ic:'pena',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
+ {t:'Agenda e listas',ic:'agenda',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
+ {t:'Desempenho',ic:'grafico',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
+ {t:'Aulas',ic:'aula',p:[['aulas','Minhas aulas'],['aovivo','Ao vivo']]},
+ {t:'Documentos e PDFs',ic:'docs',p:[['materiais','Materiais em PDF'],['documentos','Documentos'],['provas','Provas e editais']]}];
 const st=document.createElement('style');st.textContent=`aside button[hidden],aside .grp[hidden]{display:none}
 aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650;box-shadow:inset 3px 0 0 var(--ipe)}
 .sub-abas{display:flex;gap:4px;margin:0 0 20px;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
@@ -31,7 +31,7 @@ function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};
  for(const g of GR){const L=g.p.filter(([k])=>TEM[k]);if(L.length<2)continue;const cab=TEM[L[0][0]];
   L.slice(1).forEach(([k])=>{TEM[k].hidden=true});
   const soma=L.reduce((s,[k])=>s+(+NUM[k]||0),0);
-  cab.innerHTML=`<span class="ic">${g.ic}</span>${g.t}${soma?`<span class="badge">${soma}</span>`:''}`;
+  cab.innerHTML=`<span class="ic" style="--ic:${window.__corPg?__corPg(L[0][0]):''}">${__ico(g.ic)}</span>${g.t}${soma?`<span class="badge">${soma}</span>`:''}`;
   if(L.some(([k])=>k===page)){cab.classList.add('on-grupo');cab.setAttribute('aria-current','page')}}
  /* título de seção que ficou sem nenhum item visível */
  sd.querySelectorAll('.grp').forEach(h=>{let v=false;for(let e=h.nextElementSibling;e&&e.tagName==='BUTTON';e=e.nextElementSibling)if(!e.hidden)v=true;h.hidden=!v})}

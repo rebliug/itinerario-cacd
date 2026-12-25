@@ -204,17 +204,17 @@ function detalhe(r){css();
  <p class="sub" style="margin:10px 0 0">Corrigida por ${esc(r.ia)}. ${esc(r.obsIa||'')}</p></div>
  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(120px,1fr));margin-top:12px">
  ${k('A1 · estilo',n2(r.A1),'de 10')}${k('B1 · argumentos',n2(r.B1),'de 10')}${k('C1 · análise',n2(r.C1),'de 25')}${k('CGPL1 · gramática',n2(r.CGPL1),'de 25 · '+r.NE1+' erros')}${k('Linhas',r.linhas,'mínimo 65 · −'+r.PTL1)}</div>
- <div class="card red-card"><b>🧠 O que eu achei (Claude)</b><ul class="red-li">${r.claude.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
- <div class="card red-card"><b>📝 Critérios</b><ul class="red-li">${['A1','B1','C1'].map(c=>`<li><b>${c} (${n2(r[c])})</b> ${esc(r.crit[c])}</li>`).join('')}</ul></div>
- <div class="card red-card"><b>🚀 Prioridades para a próxima</b><ol class="red-ol">${r.prior.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
- <details class="card red-card"><summary><b>❌ ${r.NE1} erros</b> <span class="sub" style="margin:0">· ${Object.keys(r.cat).map(c=>c+' '+r.cat[c]).join(' · ')}</span></summary>
+ <div class="card red-card"><b>${__ico('cerebro')} O que eu achei (Claude)</b><ul class="red-li">${r.claude.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+ <div class="card red-card"><b>${__ico('nota')} Critérios</b><ul class="red-li">${['A1','B1','C1'].map(c=>`<li><b>${c} (${n2(r[c])})</b> ${esc(r.crit[c])}</li>`).join('')}</ul></div>
+ <div class="card red-card"><b>${__ico('foguete')} Prioridades para a próxima</b><ol class="red-ol">${r.prior.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
+ <details class="card red-card"><summary><b>${__ico('errado')} ${r.NE1} erros</b> <span class="sub" style="margin:0">· ${Object.keys(r.cat).map(c=>c+' '+r.cat[c]).join(' · ')}</span></summary>
  <p class="sub" style="margin:8px 0 0">${Object.keys(CATN).map(c=>c+' = '+CATN[c]).join(' · ')} · ⚖️ = discutível na minha revisão</p>
  <table class="red-tab"><tr><th>Nº</th><th>Original → correção</th><th>Cat.</th></tr>${r.erros.map((e,i)=>`<tr><td>${i+1}${r.discutiveis.includes(i+1)?' ⚖️':''}</td><td>${esc(e[0])}</td><td>${e[1]}</td></tr>`).join('')}</table>
  <p class="sub" style="margin:10px 0 0"><b>Duvidosos (fora da conta):</b> ${r.duvidosos.map(esc).join(' · ')}</p></details>
- <details class="card red-card"><summary><b>🧩 Parágrafo a parágrafo</b></summary><table class="red-tab"><tr><th>§</th><th>Função</th><th>Funciona</th><th>Falta</th></tr>${r.par.map(p=>`<tr>${p.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></details>
- <details class="card red-card"><summary><b>📚 Repertório</b></summary><p style="margin:8px 0 0">${esc(r.repIntro)}</p><ul class="red-ol">${r.rep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
- <details class="card red-card"><summary><b>✍️ Reescrita-modelo do ${esc(r.reescrita.par)}</b></summary><p style="margin:8px 0 0;line-height:1.65">${esc(r.reescrita.texto)}</p></details>
- <details class="card red-card"><summary><b>📄 Meu texto</b> <span class="sub" style="margin:0">· ${r.linhas} linhas · ${pal} palavras</span></summary>
+ <details class="card red-card"><summary><b>${__ico('quebra')} Parágrafo a parágrafo</b></summary><table class="red-tab"><tr><th>§</th><th>Função</th><th>Funciona</th><th>Falta</th></tr>${r.par.map(p=>`<tr>${p.map(x=>`<td>${esc(x)}</td>`).join('')}</tr>`).join('')}</table></details>
+ <details class="card red-card"><summary><b>${__ico('livros')} Repertório</b></summary><p style="margin:8px 0 0">${esc(r.repIntro)}</p><ul class="red-ol">${r.rep.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></details>
+ <details class="card red-card"><summary><b>${__ico('pena')} Reescrita-modelo do ${esc(r.reescrita.par)}</b></summary><p style="margin:8px 0 0;line-height:1.65">${esc(r.reescrita.texto)}</p></details>
+ <details class="card red-card"><summary><b>${__ico('arquivo')} Meu texto</b> <span class="sub" style="margin:0">· ${r.linhas} linhas · ${pal} palavras</span></summary>
  <p style="margin:10px 0 0;font-weight:600">${esc(r.titulo)}</p><div class="red-txt">${r.texto.map((l,i)=>`<div class="${r.parInicio.includes(i+1)&&i?'np':''}"><i>${i+1}</i>${esc(l)}</div>`).join('')}</div></details>`}
 
 window.__redAbre=id=>{RS=id;render();scrollTo(0,0)};

@@ -261,3 +261,8 @@ Este link não vale mais|This link no longer works|Este enlace ya no funciona|Ce
 Peça um link novo a quem criou a nota.|Ask the note's owner for a new link.|Pide un enlace nuevo a quien creó la nota.|Demandez un nouveau lien au propriétaire de la note.|Bitten Sie den Besitzer der Notiz um einen neuen Link.|Chiedi un nuovo link al proprietario della nota.
 Seu acesso foi cancelado|Your access was removed|Tu acceso fue cancelado|Votre accès a été annulé|Ihr Zugang wurde aufgehoben|Il tuo accesso è stato annullato
 Quem criou a nota cancelou os links antigos.|The note's owner cancelled the old links.|Quien creó la nota canceló los enlaces anteriores.|Le propriétaire de la note a annulé les anciens liens.|Der Besitzer der Notiz hat die alten Links aufgehoben.|Il proprietario della nota ha annullato i vecchi link.
+Folhear|Flip through|Hojear|Feuilleter|Durchblättern|Sfoglia
+Página anterior|Previous page|Página anterior|Page précédente|Vorherige Seite|Pagina precedente
+Próxima página|Next page|Página siguiente|Page suivante|Nächste Seite|Pagina successiva
+^(\d+) e (\d+) de (\d+)$|$1 and $2 of $3|$1 y $2 de $3|$1 et $2 sur $3|$1 und $2 von $3|$1 e $2 di $3
+^(\d+) de (\d+)$|$1 of $2|$1 de $2|$1 sur $2|$1 von $2|$1 di $2

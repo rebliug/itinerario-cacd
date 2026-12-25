@@ -4,6 +4,12 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h21','O Painel ganhou uma cena que acompanha a hora do dia: amanhece, o sol cruza o céu, anoitece e as luzes do palácio acendem. A contagem para a prova virou um bilhete.','Você pediu um site mais vivo, com cor e movimento.'],
+ ['16h21','Cada área tem cor e azulejos próprios: Questões em amarelo, Note em coral, Aulas em telha, Horas em verde, e assim por diante. Nas páginas de leitura, questão e vídeo nada se mexe.','Assim dá para reconhecer a página pela cor sem tirar o foco.'],
+ ['16h21','As notas viraram cadernos com capa ilustrada, que abre quando você entra. São 21 desenhos e 12 paletas, em Capa, no menu da nota.','Você pediu os notes vivos, como caderno de verdade.'],
+ ['16h21','Folhear, no menu da nota, mostra o caderno aberto e vira as páginas com o dedo, o mouse ou as setas.','Para reler sem risco de escrever por cima.'],
+ ['16h21','Os emojis do menu, das questões, das horas e das aulas viraram ícones desenhados, na cor de cada área.','Os emojis mudavam de cara em cada aparelho.'],
+ ['16h21','Fundo parado, no botão de tema, desliga todo o movimento.','Para os dias em que você não quiser nada se mexendo.'],
  ['16h03','Compartilhar uma nota agora tem duas opções: só quem você aprovar, ou qualquer pessoa com o link. Nas duas você escolhe se a pessoa só lê ou se também edita.','Você pediu para dar a permissão antes de alguém entrar.'],
  ['16h03','O pedido aparece ao mesmo tempo em todos os seus aparelhos, em qualquer página do site. Quando um responde, some dos outros.','Assim você libera do aparelho que estiver na mão.'],
  ['16h03','Quem recebe o link diz o nome uma vez, e o site lembra. No cantinho dele ficam as notas que já abriu, o idioma, o tamanho das letras, o contraste e a opção de menos movimento.','Seus professores vão entrar mais de uma vez.'],

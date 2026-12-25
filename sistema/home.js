@@ -18,7 +18,7 @@ function dados(){const AI=window.__privOk&&window.__aulaK?(window.AULAS_INST||[]
   if(da&&m.t){R.mats.push(m);R.tot+=m.t;R.vistas+=m.v}});
  R.prox=and||pri;if(!R.prox){R.prox=R.outra;R.outra=null}
  return R}
-const botao=(x,cls)=>{const g=!/youtu\.?be/.test(x.a.u),c=x.r&&x.r.t>=60;return`<button type="button" class="b ${cls}" onclick="__salaIr(${x.ci},${x.ai})">▶ ${c?'Continuar em '+relog(x.r.t):'Assistir aula '+E(x.a.n)}${g?' (Gran)':''}</button>`};
+const botao=(x,cls)=>{const g=!/youtu\.?be/.test(x.a.u),c=x.r&&x.r.t>=60;return`<button type="button" class="b ${cls}" onclick="__salaIr(${x.ci},${x.ai})">${__ico('tocar')} ${c?'Continuar em '+relog(x.r.t):'Assistir aula '+E(x.a.n)}${g?' (Gran)':''}</button>`};
 function pagina(){
  const f=S.fontes||{},on=Object.keys(f).filter(k=>f[k]);
  if(on.length&&!(on.length===1&&on[0]==='cacd')&&on.length<Object.keys(f).length)return inicio(); /* outra prova escolhida no menu: painel dela */
@@ -38,7 +38,7 @@ function pagina(){
  <section class="card hm-cacd"><div><h2>Treino do CACD: ${E(foco)}</h2><p class="sub">${E(porq)}</p></div>
   <div class="hm-bt"><button type="button" class="b p" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar</button><button type="button" class="b" onclick="go('simulado')">Fazer simulado</button>${er?`<button type="button" class="b" onclick="go('erros')">Rever ${pl(er,'erro','erros')}</button>`:''}${fc?`<button type="button" class="b" onclick="go('flash')">Revisar ${pl(fc,'flashcard','flashcards')}</button>`:''}</div>
   ${D.outra?`<div class="hm-outra"><span>Aula parada: <b>${E(D.outra.a.t)}</b></span>${botao(D.outra,'')}</div>`:''}</section>
- <details class="mais" open><summary>📊 Meus números e gráfico</summary><div class="grid">
+ <details class="mais" open><summary>${__ico('grafico')} Meus números e gráfico</summary><div class="grid">
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
   <div class="card kpi"><small>Taxa de acerto</small><b>${st.tot?pct(st.taxa):'–'}</b><small>${st.c} certos · ${st.e} errados</small></div>
   <div class="card kpi"><small>Nota líquida (+1 / −0,25)</small><b>${fmt(st.nota)}</b><small>regra rigorosa (+1/−1): ${fmt(st.c-st.e)}</small></div>

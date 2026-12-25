@@ -221,7 +221,7 @@ const st=document.createElement('style');st.textContent=`
 #festa .ft-f{position:absolute;left:0;top:0;display:block}#festa .ft-baixo{top:auto;bottom:0}
 #festa .ft-c{position:absolute;left:0;top:0;width:min(30vw,210px);color:var(--ink);opacity:.5}#festa .ft-d{left:auto;right:0;transform:scaleX(-1)}
 #festa .ft-l0{animation:ftLuz 2.4s ease-in-out infinite}#festa .ft-l1{animation:ftLuz 2.4s ease-in-out -1.2s infinite}@keyframes ftLuz{50%{opacity:.4}}
-body:has(#salaFr,#ytPlayer,#app video,#tm,.dz-q,#rsc) #festa,body.digitando #festa{display:none}
+body:has(#salaFr,#ytPlayer,#app video,#tm,.dz-q,#rsc) #festa,body.digitando #festa{display:none}:root[data-gr]:not([data-gr=ini]) #festa>b{display:none}
 @media(max-width:760px){#festa{top:calc(64px + env(safe-area-inset-top));bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){#festa b{animation:none;transform:translateY(var(--y))}#festa .ft-l0,#festa .ft-l1{animation:none}}
 @media print{#festa{display:none}}`;document.head.appendChild(st);

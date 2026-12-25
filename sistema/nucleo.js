@@ -12,16 +12,16 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['rascunho','🗒️','Note'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['vespera','📝','Resumos'],['glossario','📖','Glossário'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
- ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
- ['Descanso',[['videos','📺','Vídeos'],['podcasts','🎧','Podcasts']]],
- ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
- ['Ajustes',[['backup','💾','Backup do progresso']]]];
+const MENU=[['Estudo',[['inicio',__ico('casa'),'Painel'],['questoes',__ico('questoes'),'Banco de questões'],['inst',__ico('banco'),'Questões do Instituto'],['slmb',__ico('cidade'),'São Luís de Montes Belos'],['deslizar',__ico('desliza'),'Modo deslizar'],['erros',__ico('cerebro'),'Revisão dos erros'],['salvas',__ico('estrela'),'Questões salvas'],['rascunho',__ico('note'),'Note'],['simulado',__ico('simulado'),'Simulados'],['discursivas',__ico('pena'),'Redação e discursivas'],['vespera',__ico('resumo'),'Resumos'],['glossario',__ico('glossario'),'Glossário'],['flash',__ico('cartas'),'Flashcards'],['aulas',__ico('aula'),'Minhas aulas'],['aovivo',__ico('vivo'),'Aulas ao vivo'],['materiais',__ico('livros'),'Materiais em PDF'],['documentos',__ico('docs'),'Documentos'],['provas',__ico('prova'),'Provas e editais']]],
+ ['Planejamento',[['horas',__ico('horas'),'Horas de estudo'],['agenda',__ico('agenda'),'Agenda'],['lista',__ico('lista'),'Lista de estudos'],['trilha',__ico('bussola'),'Trilha'],['desempenho',__ico('grafico'),'Desempenho'],['mapa',__ico('fogo'),'Mapa de calor']]],
+ ['Descanso',[['videos',__ico('tv'),'Vídeos'],['podcasts',__ico('fone'),'Podcasts']]],
+ ['Provas do Inep',[['enem',__ico('enem'),'Enem e Encceja'],['teste',__ico('alvo'),'Teste de nota']]],
+ ['Ajustes',[['backup',__ico('disco'),'Backup do progresso']]]];
 let page='inicio',F={ano:'',mat:'',turno:'',st:'',busca:'',pg:0};
 /* enquanto os módulos carregam ninguém desenha: menu e tela são montados uma vez só, no fim (partida.js) */
 window.__arranque=true;
 function side(){if(window.__arranque)return;const nE=window.__errosN?__errosN():0,nF=fcDue().length;
- document.getElementById('side').innerHTML=`<div class="logo">Itinerário <i>CACD</i></div>`+MENU.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(([k,ic,t])=>`<button class="${k==page?'on':''}" onclick="go('${k}')"><span class="ic">${ic}</span>${t}${k=='erros'&&nE?`<span class="badge">${nE}</span>`:''}${k=='flash'&&nF?`<span class="badge">${nF}</span>`:''}</button>`).join('')).join('')}
+ document.getElementById('side').innerHTML=`<div class="logo">Itinerário <i>CACD</i></div>`+MENU.map(([g,it])=>`<div class="grp">${g}</div>`+it.map(([k,ic,t])=>`<button class="${k==page?'on':''}" onclick="go('${k}')"><span class="ic" style="--ic:${window.__corPg?__corPg(k):''}">${ic}</span>${t}${k=='erros'&&nE?`<span class="badge">${nE}</span>`:''}${k=='flash'&&nF?`<span class="badge">${nF}</span>`:''}</button>`).join('')).join('')}
 function go(p,f){if(TICK&&page==='simulado'&&SIM&&!SIM.fim&&p!=='simulado'&&!confirm('Sair do simulado em andamento? Ele continua salvo e você pode voltar.'))return;page=p;if(f)F=Object.assign({ano:'',mat:'',turno:'',st:'',busca:'',pg:0},f);side();render();scrollTo(0,0)}
 /* a tela precisa dos textos das questões e eles ainda não chegaram: avisa que está carregando e desenha assim que chegarem */
 let esperando='';
@@ -56,7 +56,7 @@ function inicio(){const st=stats(Q),resp=Object.keys(S.resp).length,[foco,porq]=
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
   <div class="card kpi"><small>Taxa de acerto</small><b>${st.tot?pct(st.taxa):'–'}</b><small>${st.c} certos · ${st.e} errados</small></div>
   <div class="card kpi"><small>Nota líquida (+1 / −0,25)</small><b>${fmt(st.nota)}</b><small>regra rigorosa (+1/−1): ${fmt(st.c-st.e)}</small></div>
-  <div class="card kpi"><small>Dias seguidos</small><b>🔥 ${seguidos()}</b><small>${S.dias.length} ${S.dias.length===1?'dia':'dias'} de estudo no total</small></div>
+  <div class="card kpi"><small>Dias seguidos</small><b>${__ico('fogo')} ${seguidos()}</b><small>${S.dias.length} ${S.dias.length===1?'dia':'dias'} de estudo no total</small></div>
  </div>
  <div class="g2" style="margin-top:14px;grid-template-columns:1fr"><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div></div>`}
 /* ferramentas do painel: no computador, cartões com descrição nos mesmos grupos do menu; no celular, uma grade só de ícones (como a tela inicial do celular) */
@@ -72,7 +72,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')fechaTexto()});
 function qCard(q,modo){const r=S.resp[q.id];
  return `<div class="q" id="q${q.id}"><div class="meta"><span class="tag">${q.materia}</span><span>CACD ${q.ano} · ${q.turno} · ${q.ref}</span>${r&&modo!=='sim'&&r.chute?'<span class="pill">chute</span>':''}${r&&modo!=='sim'&&r.n>1?`<span class="pill">${r.n}× respondida</span>`:''}
  <button type="button" class="star ${S.fav[q.id]?'on':''}" title="Salvar" aria-label="Salvar questão" aria-pressed="${S.fav[q.id]?'true':'false'}" onclick="fav('${q.id}')">★</button></div>
- ${BL[q.b]?`<button class="b txtbtn" onclick="abreTexto('${q.id}')">📖 Ler o texto</button>`:''}
+ ${BL[q.b]?`<button class="b txtbtn" onclick="abreTexto('${q.id}')">${__ico('livro')} Ler o texto</button>`:''}
  <div class="txt">${esc(q.t)}</div>
  <div class="ans"><button class="b ${modo==='sim'?(SIM.r[q.id]==='C'?'sel':''):(r&&r.r==='C'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='C'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','C','${modo}')">Certo</button><button class="b ${modo==='sim'?(SIM.r[q.id]==='E'?'sel':''):(r&&r.r==='E'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='E'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','E','${modo}')">Errado</button>
  ${modo==='sim'&&SIM.r[q.id]?`<button class="b" onclick="limpa('${q.id}')">Deixar em branco</button>`:''}
@@ -103,7 +103,7 @@ function questoes(){const L=filtra(),POR=15,pgs=Math.max(1,Math.ceil(L.length/PO
  <select onchange="PIN.clear();F.turno=this.value;F.pg=0;render()">${opt('','Manhã e tarde',F.turno)}${opt('manhã','Manhã',F.turno)}${opt('tarde','Tarde',F.turno)}</select>
 
  <input placeholder="Buscar palavra (enunciado ou texto)" value="${esc(F.busca)}" onchange="F.busca=this.value;F.pg=0;render()" style="flex:1;min-width:200px"></div>
- <div class="chips rolo">${btFiltros([F.ano,F.mat,F.turno,F.busca].filter(Boolean).length)}${(()=>{const sv=F.st;F.st='';const B=filtra();F.st=sv;const R=q=>S.resp[q.id],cn={'':B.length,fei:B.filter(R).length,cert:B.filter(q=>R(q)&&R(q).ok).length,err:B.filter(q=>R(q)&&R(q).ok===false).length,nao:B.filter(q=>!R(q)).length,fav:B.filter(q=>S.fav[q.id]).length,anul:B.filter(q=>q.g==='X').length};return [['','Todos'],['fei','✋ Marcados'],['cert','✅ Certos'],['err','❌ Errados'],['nao','Não respondidos'],['fav','⭐ Salvos'],['anul','Anulados']].map(([v,t])=>`<button type="button" class="chip${F.st===v?' on':''}" ${F.st===v?'aria-pressed="true"':''} onclick="PIN.clear();F.st='${v}';F.pg=0;render()">${t} <span class="chip-n">${cn[v]}</span></button>`).join('')})()}</div></div>
+ <div class="chips rolo">${btFiltros([F.ano,F.mat,F.turno,F.busca].filter(Boolean).length)}${(()=>{const sv=F.st;F.st='';const B=filtra();F.st=sv;const R=q=>S.resp[q.id],cn={'':B.length,fei:B.filter(R).length,cert:B.filter(q=>R(q)&&R(q).ok).length,err:B.filter(q=>R(q)&&R(q).ok===false).length,nao:B.filter(q=>!R(q)).length,fav:B.filter(q=>S.fav[q.id]).length,anul:B.filter(q=>q.g==='X').length};return [['','Todos'],['fei',__ico('mao')+' Marcados'],['cert',__ico('certo')+' Certos'],['err',__ico('errado')+' Errados'],['nao','Não respondidos'],['fav',__ico('estrela')+' Salvos'],['anul','Anulados']].map(([v,t])=>`<button type="button" class="chip${F.st===v?' on':''}" ${F.st===v?'aria-pressed="true"':''} onclick="PIN.clear();F.st='${v}';F.pg=0;render()">${t} <span class="chip-n">${cn[v]}</span></button>`).join('')})()}</div></div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(q=>qCard(q,'q')).join('')||'<div class="empty">Nenhum item com esses filtros.</div>'}${pager(pgs)}`}
 function pager(pgs){return `<div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="F.pg--;render();scrollTo(0,0)">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="F.pg++;render();scrollTo(0,0)">Próxima ›</button></div>`}
 /* listas compridas (salvas e erros): 15 por página, cada uma lembra a sua */
@@ -121,15 +121,15 @@ function simulado(){if(SIM&&!SIM.fim)return simRun();
  const pc=s=>s.n?Math.round(s.nota/s.n*100):0,ul=H[0],u5=H.slice(0,5),med=u5.length?Math.round(u5.reduce((a,s)=>a+pc(s),0)/u5.length):0;
  const tm=seg=>{const m=Math.round((seg||0)/60);return m>=60?Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):''):m+'min'},tot=S.sims.reduce((a,s)=>a+(s.dur||0),0);
  const dt=d=>new Date(d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' ·');
- const vis=new Set(MENU.flatMap(g=>g[1]).map(x=>x[0])),outros=[['ssol','🤝','Simulado Solidário','CPA Bahia'],['teste','🎯','Teste de nota','Enem e Encceja']].filter(x=>vis.has(x[0]));
+ const vis=new Set(MENU.flatMap(g=>g[1]).map(x=>x[0])),outros=[['ssol',__ico('maos'),'Simulado Solidário','CPA Bahia'],['teste',__ico('alvo'),'Teste de nota','Enem e Encceja']].filter(x=>vis.has(x[0]));
  app.innerHTML=`<h1>Simulados</h1>
  ${ul?`<div class="card sim-res"><div><small>Último</small><b>${fmt(ul.nota)}</b><small>${pc(ul)}% da nota máxima</small></div><div><small>Média dos últimos ${u5.length}</small><b>${med}%</b><small>da nota máxima</small></div><div><small>Feitos</small><b>${H.length}</b><small>${tot?tm(tot)+' de prova':'simulados'}</small></div></div>`:''}
  <div class="sim-op">
-  <div class="card"><b>📄 Prova oficial completa</b>
+  <div class="card"><b>${__ico('arquivo')} Prova oficial completa</b>
    <div class="bar"><select id="oa" aria-label="Ano da prova">${ANOS.map(a=>`<option>${a}</option>`).join('')}</select><select id="ot" aria-label="Turno"><option>manhã</option><option>tarde</option></select></div>
    <label class="sim-chk"><input type="checkbox" id="otm" checked> Com tempo (5 h por turno)</label>
    <button type="button" class="b p sim-go" onclick="simOficial()">Começar prova</button></div>
-  <div class="card"><b>🧩 Montar simulado</b>
+  <div class="card"><b>${__ico('quebra')} Montar simulado</b>
    <div class="chips" id="chm">${MAT.map(m=>`<button type="button" class="chip" aria-pressed="false" onclick="this.classList.toggle('on');this.setAttribute('aria-pressed',this.classList.contains('on'))">${m}</button>`).join('')}</div>
    <div class="bar"><select id="sq" aria-label="Quantidade de itens">${[10,20,30,50,73,100].map(n=>`<option value="${n}">${n} itens</option>`).join('')}</select></div>
    <label class="sim-chk"><input type="checkbox" id="smeio" checked> Metade Certo, metade Errado</label>
@@ -138,7 +138,7 @@ function simulado(){if(SIM&&!SIM.fim)return simRun();
     <select id="sn" aria-label="Ordem dos itens"><option value="nao">Priorizar não respondidos</option><option value="err">Priorizar errados</option><option value="">Aleatório</option></select></div>
     <label class="sim-chk"><input type="checkbox" id="stm" checked> Cronômetro no ritmo da prova</label></details>
    <button type="button" class="b p sim-go" onclick="simStart()">Gerar simulado</button></div>
-  <div class="card"><b>❌ Refazer meus erros</b><p class="sub">${nE?`${nE} ${nE===1?'item que você errou e ainda não acertou':'itens que você errou e ainda não acertou'} de novo (até 60 por simulado).`:'Você ainda não tem itens errados para refazer.'}</p>
+  <div class="card"><b>${__ico('errado')} Refazer meus erros</b><p class="sub">${nE?`${nE} ${nE===1?'item que você errou e ainda não acertou':'itens que você errou e ainda não acertou'} de novo (até 60 por simulado).`:'Você ainda não tem itens errados para refazer.'}</p>
    <button type="button" class="b g sim-go" ${nE?'':'disabled'} onclick="simErros()">Gerar simulado dos erros</button></div>
  </div>
  ${outros.length?`<h2>Outros simulados</h2><div class="sim-outros">${outros.map(([k,ic,t,d])=>`<button type="button" class="card sim-outro" onclick="go('${k}')"><span aria-hidden="true">${ic}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div>`:''}
@@ -195,7 +195,7 @@ function fcStart(d){FCD=d;const fila=[...fcDue(d),...fcNovo(d).sort(()=>Math.ran
 function fcShow(){const c=FCI.fila[FCI.i];if(!c){FCI=null;side();return render()}
  app.innerHTML=`<div class="bar"><button class="b" onclick="FCI=null;render()">‹ Voltar</button><span class="sub" style="margin:0">${FCD} · cartão ${FCI.i+1} de ${FCI.fila.length}</span></div>
  <div class="flash"><div class="card fc" onclick="FCV=!FCV;fcShow()"><small>${esc(c.ctx)} · clique para ${FCV?'ver a frente':'virar'}</small>${esc(FCV?c.v:c.f)}</div>
- ${byId[c.id]&&BL[byId[c.id].b]?`<div style="text-align:center"><button class="b txtbtn" onclick="abreTexto('${c.id}')">📖 Ler o texto desta questão</button></div>`:''}
+ ${byId[c.id]&&BL[byId[c.id].b]?`<div style="text-align:center"><button class="b txtbtn" onclick="abreTexto('${c.id}')">${__ico('livro')} Ler o texto desta questão</button></div>`:''}
  ${FCV?`<div class="bar" style="justify-content:center;margin-top:14px"><button class="b" style="border-color:var(--bad)" onclick="fcRate(0)">Errei</button><button class="b" onclick="fcRate(1)">Bom</button><button class="b p" onclick="fcRate(2)">Fácil</button></div>`:''}</div>`}
 function fcRate(n){const c=FCI.fila[FCI.i],o=S.fc[c.id]||{iv:0};const dia=864e5;o.iv=n===0?1:n===1?Math.max(2,Math.round((o.iv||1)*2.2)):Math.max(4,Math.round((o.iv||1)*3.5));o.due=Date.now()+o.iv*dia-36e5;S.fc[c.id]=o;save();FCI.i++;FCV=false;fcShow()}
 
@@ -414,7 +414,7 @@ function aulas(){const A=D.aulas||[];
   const vids=c.arqs.filter(a=>/\.mp4$/i.test(a.n)),feitas=vids.filter(a=>S.aulaOk[c.pasta+'/'+a.n]).length;
   app.innerHTML=`<div class="bar"><button class="b" onclick="AC=null;AQ='';render()">‹ Voltar</button><b>${esc(c.nome)}</b><span class="pill">${feitas}/${vids.length} vídeos assistidos</span></div>
   <div class="bar" style="margin-top:8px"><input id="aq" placeholder="Buscar aula..." value="${esc(AQ)}" oninput="AQ=this.value;aulas();document.getElementById('aq').focus()" style="width:280px"></div>
-  <div id="ply"></div><div class="card" style="margin-top:10px"><table>${L.map(([a])=>{const k=c.pasta+'/'+a.n,v=/\.mp4$/i.test(a.n);return`<tr><td>${aTipo(a.n)}</td><td>${v?`<a href="#" onclick="tocar(${AC},'${esc(a.n).replace(/'/g,"\\'")}');return false">${esc(a.n)}</a>${(r=>r?` <span class="sub">⏱ ${__vtHm(r.t)}</span>`:'')(window.__vtGet&&__vtGet(k))}`:`<a href="${aUrl(c.pasta,a.n)}" target="_blank">${esc(a.n)}</a>`}</td><td>${a.s} MB</td><td>${v?`<label><input type="checkbox" ${S.aulaOk[k]?'checked':''} onchange="if(!__okMarca(this.checked,this))return;S.aulaOk['${k.replace(/'/g,"\\'")}']=this.checked;save();aulas()"> visto</label>`:''}</td></tr>`}).join('')}</table></div>`;return}
+  <div id="ply"></div><div class="card" style="margin-top:10px"><table>${L.map(([a])=>{const k=c.pasta+'/'+a.n,v=/\.mp4$/i.test(a.n);return`<tr><td>${aTipo(a.n)}</td><td>${v?`<a href="#" onclick="tocar(${AC},'${esc(a.n).replace(/'/g,"\\'")}');return false">${esc(a.n)}</a>${(r=>r?` <span class="sub">${__ico('relogio')} ${__vtHm(r.t)}</span>`:'')(window.__vtGet&&__vtGet(k))}`:`<a href="${aUrl(c.pasta,a.n)}" target="_blank">${esc(a.n)}</a>`}</td><td>${a.s} MB</td><td>${v?`<label><input type="checkbox" ${S.aulaOk[k]?'checked':''} onchange="if(!__okMarca(this.checked,this))return;S.aulaOk['${k.replace(/'/g,"\\'")}']=this.checked;save();aulas()"> visto</label>`:''}</td></tr>`}).join('')}</table></div>`;return}
  app.innerHTML=`<h1>Minhas aulas</h1>
  <div class="grid">${A.map((c,i)=>{const v=c.arqs.filter(a=>/\.mp4$/i.test(a.n)),f=v.filter(a=>S.aulaOk[c.pasta+'/'+a.n]).length,p=c.arqs.length-v.length;return`<div class="card" style="cursor:pointer" onclick="AC=${i};AQ='';render()"><b>${esc(c.nome)}</b><div class="sub" style="margin:6px 0">${v.length} vídeos · ${p} outros arquivos</div><div class="sub" style="margin:0">${f}/${v.length} assistidos</div></div>`}).join('')}</div>`}
 function tocar(i,n){const c=D.aulas[i];document.getElementById('ply').innerHTML=`<div class="card" style="margin-top:10px"><b>${esc(n)}</b><video controls autoplay data-vk="${esc(c.pasta+'/'+n)}" style="width:100%;margin-top:8px;max-height:70vh" src="${aUrl(c.pasta,n)}"></video></div>`;window.scrollTo(0,0)}

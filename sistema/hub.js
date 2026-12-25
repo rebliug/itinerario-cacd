@@ -36,7 +36,7 @@ if(!document.getElementById('fontecss')){const st=document.createElement('style'
 #fonteBox .row button:hover{border-color:var(--acc);color:var(--acc)}`;document.head.appendChild(st)}
 const btn=document.createElement('button');btn.id='fonteBtn';const box=document.createElement('div');box.id='fonteBox';
 document.body.appendChild(btn);document.body.appendChild(box);
-function fdraw(){const on=FT.filter(([k])=>fonteOk(k));btn.textContent='🎓 Provas: '+(on.length===FT.length?'todas':on.length?on.map(x=>x[1]).join(' + '):'nenhuma')+' ▾';
+function fdraw(){const on=FT.filter(([k])=>fonteOk(k));btn.innerHTML=__ico('chapeu')+' Provas: '+(on.length===FT.length?'todas':on.length?on.map(x=>x[1]).join(' + '):'nenhuma')+' ▾';
  box.innerHTML=`<b style="font-size:13px;color:var(--mut)">Quais provas mostrar</b>`+FT.map(([k,t])=>`<label><input type="checkbox" ${fonteOk(k)?'checked':''} onchange="fonteSet('${k}',this.checked)"> ${t}</label>`).join('')+`<div class="row"><button onclick="fonteTodas()">Todas</button>`+FT.map(([k,t])=>`<button onclick="fonteSo('${k}')">Só ${t}</button>`).join('')+`</div>`}
 
 /* ---------- tema por prova ---------- */

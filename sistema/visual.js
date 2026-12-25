@@ -2,7 +2,7 @@
 (function(){
 const TK='itinerario_tema',R=document.documentElement,MQ=matchMedia('(max-width:760px)');
 const ls={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{v?localStorage.setItem(k,v):localStorage.removeItem(k)}catch(e){}}};
-const OP=[['sistema','🖥️','Sistema'],['claro','☀️','Claro'],['escuro','🌙','Escuro']];
+const OP=[['sistema',__ico('tela'),'Sistema'],['claro',__ico('sol'),'Claro'],['escuro',__ico('lua'),'Escuro']];
 const atual=()=>{const t=ls.get(TK);return t==='claro'||t==='escuro'?t:'sistema'};
 const icone=()=>OP.find(o=>o[0]===atual())[1];
 
@@ -14,6 +14,7 @@ const css=document.createElement('style');css.id='visualcss';css.textContent=`
 #temaMenu{position:fixed;z-index:120;min-width:190px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:6px;box-shadow:0 12px 32px rgba(0,0,0,.25)}
 #temaMenu button{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;border:0;background:none;color:inherit;font:inherit;font-size:15px;padding:8px 12px;border-radius:10px;cursor:pointer;text-align:left}
 #temaMenu button:hover,#temaMenu button.on{background:var(--acc2)}#temaMenu button.on::after{content:"✓";margin-left:auto;color:var(--acc);font-weight:700}
+#temaMenu .tm-fd{border-top:1px solid var(--line);border-radius:0 0 10px 10px;margin-top:4px}#temaMenu .ico{width:21px;height:21px;color:var(--acc)}
 #topo,#veu{display:none}
 @media(max-width:760px){
  #topo{display:flex;position:sticky;top:0;z-index:70;align-items:center;gap:6px;height:56px;padding:0 8px 0 4px;background:var(--side);color:#fff;box-shadow:0 1px 0 rgba(0,0,0,.25)}
@@ -44,14 +45,14 @@ let menu=null;
 function fechaMenu(){if(menu){menu.remove();menu=null}}
 function abreMenu(btn){if(menu){fechaMenu();return}
  menu=document.createElement('div');menu.id='temaMenu';menu.setAttribute('role','menu');
- menu.innerHTML=OP.map(([k,ic,t])=>`<button type="button" role="menuitemradio" aria-checked="${k===atual()}" data-t="${k}" class="${k===atual()?'on':''}"><span>${ic}</span>${t}</button>`).join('');
+ menu.innerHTML=OP.map(([k,ic,t])=>`<button type="button" role="menuitemradio" aria-checked="${k===atual()}" data-t="${k}" class="${k===atual()?'on':''}"><span>${ic}</span>${t}</button>`).join('')+(window.__fundo?`<button type="button" role="menuitemcheckbox" aria-checked="${__fundo.get()==='parado'}" data-fd class="tm-fd${__fundo.get()==='parado'?' on':''}"><span>${__ico('quadro')}</span>Fundo parado</button>`:'');
  document.body.appendChild(menu);const r=btn.getBoundingClientRect(),w=menu.offsetWidth;
  menu.style.top=(r.bottom+8)+'px';menu.style.left=Math.max(8,Math.min(innerWidth-w-8,r.right-w))+'px';
- menu.onclick=e=>{const b=e.target.closest('button[data-t]');if(!b)return;escolhe(b.dataset.t);fechaMenu()};
+ menu.onclick=e=>{const fd=e.target.closest('[data-fd]');if(fd){__fundo.poe(__fundo.get()==='parado'?'vivo':'parado');fechaMenu();return}const b=e.target.closest('button[data-t]');if(!b)return;escolhe(b.dataset.t);fechaMenu()};
  const f=menu.querySelector('.on');f&&f.focus()}
 function escolhe(t){if(t==='sistema'){R.removeAttribute('data-tema');ls.set(TK,'')}else{R.setAttribute('data-tema',t);ls.set(TK,t)};try{corBarra()}catch(e){}
- document.querySelectorAll('.temaBtn').forEach(b=>{b.textContent=icone();b.title='Tema: '+OP.find(o=>o[0]===atual())[2]})}
-function botao(){const b=document.createElement('button');b.type='button';b.className='temaBtn';b.textContent=icone();
+ document.querySelectorAll('.temaBtn').forEach(b=>{b.innerHTML=icone();b.title='Tema: '+OP.find(o=>o[0]===atual())[2]})}
+function botao(){const b=document.createElement('button');b.type='button';b.className='temaBtn';b.innerHTML=icone();
  b.title='Tema: '+OP.find(o=>o[0]===atual())[2];b.setAttribute('aria-label','Escolher tema: sistema, claro ou escuro');b.onclick=e=>{e.stopPropagation();abreMenu(b)};return b}
 document.addEventListener('click',e=>{if(menu&&!menu.contains(e.target))fechaMenu()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){fechaMenu();fechaGaveta()}});

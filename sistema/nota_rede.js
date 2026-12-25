@@ -41,7 +41,7 @@ function solta(){if(FI.length&&!preso()){const L=FI;FI=[];for(const f of L)f()}}
 const quando2=f=>{if(preso())FI.push(f);else f()};
 
 /* ---------- nota: nome, matéria, modelo, páginas ---------- */
-const CP=['t','mt','mod','cor','x','dl','fav','mk','tg','lb','lk'],PX=q=>J([q.pdf||0,q.bk||0]);
+const CP=['t','mt','mod','cor','x','dl','fav','mk','tg','lb','lk','cp'],PX=q=>J([q.pdf||0,q.bk||0]);
 function prepN(n){if(n.mz)return n;if(!n.me){n.me={};for(const k of CP)if(n[k])n.me[k]=n.c||1}n.pm=n.pm||{};n.mz={};for(const k of CP)n.mz[k]=J(n[k]==null?null:n[k]);let i=0;for(const id of n.pgs||[]){i++;if(!n.pm[id])n.pm[id]={o:i*1024,e:n.c||1,mod:'',cor:''}}return n}
 function metas(){const n=I.N;if(!n)return;if(difN(n,I.P))saiuMeta(n)}
 /* o que mudou na nota desde a última vez */
