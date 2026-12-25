@@ -476,7 +476,7 @@ function escolhe(q,L){fechaSel();const fig=L.every(cxa),ade=L.every(s=>s.k==='n'
 function troca(n){const q=sel.q,M=new Map(sel.L.map((s,i)=>[s,n[i]])),b=soma([sel.b,...n.map(s=>s.b)]);muda(q,q.s.map(s=>M.get(s)||s));pinta(q,b);sel.L=n;sel.b=soma(n.map(s=>s.b));caixaSel();botoes()}
 function movV(){const m=sel.m,c=$('.nt-cx',sel.el),b=sel.b;$('.nt-ac',sel.el).style.visibility='hidden';if(!m)return;c.style.transformOrigin=`${(m.ox-b[0])*Z}px ${(m.oy-b[1])*Z}px`;c.style.transform=`translate(${m.dx*Z}px,${m.dy*Z}px) rotate(${m.g||0}rad) scale(${m.k||1})`;c.style.setProperty('--k',1/(m.k||1));if(NR())NR().movendo(sel)}
 function caixaSel(){const b=sel.b,y=topoPg(sel.i),c=$('.nt-cx',sel.el),a=$('.nt-ac',sel.el);c.style.cssText=`left:${b[0]*Z}px;top:${y+b[1]*Z}px;width:${(b[2]-b[0])*Z}px;height:${(b[3]-b[1])*Z}px`;a.style.visibility='';const w=a.offsetWidth||360,acima=vy+y+b[1]*Z>104;a.style.left=lim((b[0]+b[2])/2*Z-w/2,-vx+8,AW-vx-w-8)+'px';a.style.top=(acima?y+b[1]*Z-100:Math.min(y+b[3]*Z+22,-vy+AH-60))+'px'}
-function fechaSel(){if(!sel)return;sel.el.remove();sel=null}
+function fechaSel(){if(!sel)return;const v=sel.vt;sel.el.remove();sel=null;/* o laço só foi ligado para mostrar o que acabou de entrar na folha: volta a ferramenta de antes */if(v&&C.f==='laco')setTimeout(()=>{if(!sel&&C.f==='laco')ferr(v)},0)}
 function acaoSel(k,b){const q=sel.q,L=sel.L,S=new Set(L);
  if(k==='del'||k==='rec'){if(k==='rec')copiado=L.map(empac);const c=sel.b;fechaSel();muda(q,q.s.filter(s=>!S.has(s)));pinta(q,c);botoes()}
  else if(k==='cop'){copiado=L.map(empac);b.textContent='Copiado';setTimeout(()=>{b.textContent='Copiar'},900)}

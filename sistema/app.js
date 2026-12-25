@@ -3860,7 +3860,7 @@ window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>No
 const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 let rd=null;window.__trazRede=()=>rd||(rd=window.__rede?Promise.resolve():traz('rede.js'),rd.catch(()=>{rd=null}),rd);
 function carrega(){if(car)return car;
- car=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})).then(()=>traz('nota_mouse.js').catch(()=>{}).then(()=>traz('nota_capa.js').catch(()=>{}))),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
+ car=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})).then(()=>traz('nota_mouse.js').catch(()=>{}).then(()=>traz('nota_capa.js').catch(()=>{})).then(()=>traz('nota_calc.js').catch(()=>{}))),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
  car.catch(()=>{car=null});return car}
 window.__noteCarga=carrega;
 /* lembretes marcados nas notas: avisa na hora, em qualquer página do site */
@@ -5115,6 +5115,10 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h16','Escreva uma conta com a caneta e termine com = : a resposta aparece na sua letra','você pediu um solucionador que respondesse com o seu jeito de escrever'],
+ ['20h16','Escreva x = embaixo de uma equação ou de um sistema e o Note resolve','assim dá para resolver sem abrir nada'],
+ ['20h16','Calculadora no Note, com passo a passo, gráficos e fórmulas dos 100 assuntos da sua lista','você pediu calculadora e solução para tudo de matemática'],
+ ['20h16','Página da letra, com letra de forma e cursiva, maiúsculas e minúsculas','para a resposta sair cada vez mais parecida com a sua escrita'],
  ['19h59','Um dos servidores do Note saiu da lista','o Avast bloqueava esse endereço e mostrava um aviso no seu computador'],
  ['19h54','Soltou o botão da caneta, a borracha sai na mesma hora','antes ela continuava por quase meio segundo e o que você escrevia logo depois apagava em vez de riscar'],
  ['19h54','Uma palavra comprida em letra cursiva não vira mais uma forma quando a caneta para no fim','o reconhecimento de formas aceitava riscos que não eram forma'],

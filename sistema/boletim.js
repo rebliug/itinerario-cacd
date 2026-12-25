@@ -4,6 +4,10 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h16','Escreva uma conta com a caneta e termine com = : a resposta aparece na sua letra','você pediu um solucionador que respondesse com o seu jeito de escrever'],
+ ['20h16','Escreva x = embaixo de uma equação ou de um sistema e o Note resolve','assim dá para resolver sem abrir nada'],
+ ['20h16','Calculadora no Note, com passo a passo, gráficos e fórmulas dos 100 assuntos da sua lista','você pediu calculadora e solução para tudo de matemática'],
+ ['20h16','Página da letra, com letra de forma e cursiva, maiúsculas e minúsculas','para a resposta sair cada vez mais parecida com a sua escrita'],
  ['19h59','Um dos servidores do Note saiu da lista','o Avast bloqueava esse endereço e mostrava um aviso no seu computador'],
  ['19h54','Soltou o botão da caneta, a borracha sai na mesma hora','antes ela continuava por quase meio segundo e o que você escrevia logo depois apagava em vez de riscar'],
  ['19h54','Uma palavra comprida em letra cursiva não vira mais uma forma quando a caneta para no fim','o reconhecimento de formas aceitava riscos que não eram forma'],

@@ -281,3 +281,23 @@ Maiúscula|Capital letter|Mayúscula|Majuscule|Großschreibung|Maiuscola
 Repetição|Repetition|Repetición|Répétition|Wiederholung|Ripetizione
 Rever este trecho|Review this part|Revisar esta parte|Passage à revoir|Stelle überarbeiten|Rivedi questo passaggio
 Não consegui abrir essa imagem.|This image couldn't be opened.|No se pudo abrir esta imagen.|Impossible d'ouvrir cette image.|Dieses Bild konnte nicht geöffnet werden.|Impossibile aprire questa immagine.
+Calcular|Calculate|Calcular|Calculer|Rechnen|Calcola
+Fórmulas|Formulas|Fórmulas|Formules|Formeln|Formule
+Gráfico|Graph|Gráfico|Graphique|Graph|Grafico
+Letra|Handwriting|Letra|Écriture|Handschrift|Scrittura
+Passo a passo|Step by step|Paso a paso|Étape par étape|Schritt für Schritt|Passo per passo
+Pôr na folha|Put on page|Poner en la hoja|Mettre sur la page|Auf die Seite setzen|Metti sulla pagina
+Buscar|Search|Buscar|Rechercher|Suchen|Cerca
+Função|Function|Función|Fonction|Funktion|Funzione
+Centralizar|Center|Centrar|Centrer|Zentrieren|Centra
+Letra de forma|Print|Letra de imprenta|Script|Druckschrift|Stampatello
+Cursiva|Cursive|Cursiva|Cursive|Schreibschrift|Corsivo
+Números|Numbers|Números|Chiffres|Zahlen|Numeri
+Sinais|Symbols|Signos|Signes|Zeichen|Segni
+Minúsculas|Lowercase|Minúsculas|Minuscules|Kleinbuchstaben|Minuscole
+Maiúsculas|Uppercase|Mayúsculas|Majuscules|Großbuchstaben|Maiuscole
+Próxima|Next|Siguiente|Suivante|Weiter|Successiva
+Lendo…|Reading…|Leyendo…|Lecture…|Wird gelesen…|Lettura…
+Tudo|All|Todo|Tout|Alles|Tutto
+Fechar a calculadora|Close calculator|Cerrar la calculadora|Fermer la calculatrice|Taschenrechner schließen|Chiudi la calcolatrice
+Preencher a tela|Fill the screen|Llenar la pantalla|Remplir l'écran|Bildschirm füllen|Riempi lo schermo
