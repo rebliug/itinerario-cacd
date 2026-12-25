@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['14h01','Duas abas do site abertas gravavam uma atrás da outra: 92 vezes em uma hora. Agora são no máximo umas 30','O GitHub aceita cerca de 100 gravações por hora e, passando disso, manda esperar.'],
  ['13h46','Note: Histórico. Dá para ver qualquer nota em qualquer momento, até as apagadas para sempre, e voltar para ele. Fica cifrado na sua conta do GitHub: 1.500 traços ocupam uns 70 KB','Você pediu para nunca perder nada, nem quando fizer uma besteira.'],
  ['13h30','Note: canetas, roda e ícones redesenhados. Os ícones são do Phosphor, de uso livre','Você achou o desenho anterior feio, e tinha razão.'],
  ['13h18','Note ao vivo: o que você escreve num aparelho aparece no outro na hora, com a posição da caneta. A mesma nota aberta nos dois faz do tablet uma mesa digitalizadora','A anotação do tablet não aparecia no computador.'],

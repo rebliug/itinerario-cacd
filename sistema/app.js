@@ -2337,6 +2337,7 @@ async function api(p,o={}){const hd={'Accept':'application/vnd.github+json','Aut
    conta as deste navegador e espaça quando está perto; se passou, espera a hora que o GitHub informou */
 const GV='itinerario_gh_grav',PZ='itinerario_gh_pausa';
 const gravs=()=>{try{const h=Date.now()-36e5;return JSON.parse(ls.get(GV)||'[]').filter(t=>t>h)}catch(e){return []}};
+const ultGrav=()=>{const L=gravs();return L.length?L[L.length-1]:0};
 const contaGrav=()=>ls.set(GV,JSON.stringify([...gravs(),Date.now()]));
 const pausa=()=>{const t=+ls.get(PZ)||0;return t>Date.now()&&t<Date.now()+39e5?t:0};
 const intervalo=()=>{const n=gravs().length,m=rapido?20000:120000;return n>=50?Math.max(m,300000):n>=30?Math.max(m,150000):m};
@@ -2394,7 +2395,7 @@ function recebe(r){const rt=vs(r.t);if(vistos.has(rt))return false;vistos.add(rt
   /* o outro aparelho partiu da versão que tenho aqui: fico com a dele */
   aplica(r.o,r.t);fixaBase(rt);st('☁️ Atualizado de outro aparelho');return false}
  /* os dois aparelhos mudaram coisas: junta tudo, sem apagar nada */
- const m=junta(copia(),r.o);m.vt=juntaVT(S.vt,r.o.vt);fixaBase(rt);aplica(m,Date.now());pendente=true;rapido=true;st('✏️ Juntando com outro aparelho');return true}
+ const m=junta(copia(),r.o);m.vt=juntaVT(S.vt,r.o.vt);fixaBase(rt);aplica(m,Date.now());pendente=true;st('✏️ Juntando com outro aparelho');return true}
 
 async function envia(keep){if(!tok||!gid||parado)return;if(pausa()){stPausa();if(!keep)agenda();return}if(ocupado){denovo=true;return}ocupado=true;clearTimeout(tm);tm=null;tmAt=0;st('⏳ Salvando…');
  try{let c,t0;
@@ -2410,7 +2411,7 @@ async function envia(keep){if(!tok||!gid||parado)return;if(pausa()){stPausa();if
  catch(e){falhou(e)}
  finally{ocupado=false;if(denovo||pendente){denovo=false;if(pendente)agenda()}}}
 /* resposta de questão sobe em até 20 s; o minuto do vídeo, a cada 2 min (e na hora em que você fecha ou sai) */
-function agenda(){const pz=pausa(),espera=pz?pz-Date.now()+5000:Math.max(2000,intervalo()-(Date.now()-ultEnvio)),at=Date.now()+espera;
+function agenda(){const pz=pausa(),espera=pz?pz-Date.now()+5000:Math.max(2000,intervalo()-(Date.now()-Math.max(ultEnvio,ultGrav()))),at=Date.now()+espera;
  if(tm&&tmAt&&tmAt<=at)return;clearTimeout(tm);tmAt=at;tm=setTimeout(()=>{tm=null;tmAt=0;envia()},espera)}
 
 function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Chave do GitHub recusada: toque aqui')}
@@ -2425,7 +2426,8 @@ async function sincroniza(){if(!tok||!gid||parado||ocupado||!pronto||decidindo)r
  try{const r=await le(true);ultSync=Date.now();
   if(!r){envia();return}
   if(r==='igual'||vistos.has(vs(r.t))){if(pendente){if(!tm)agenda();if(pausa())stPausa()}else st('☁️ Salvo online');return}
-  if(recebe(r))envia()}
+  /* juntou com outra aba ou aparelho: sobe no próximo horário. Subir na hora fazia duas abas abertas ficarem respondendo uma à outra sem parar */
+  if(recebe(r))agenda()}
  catch(e){falhou(e)}}
 window.__ghAgora=sincroniza;
 window.__ghSync=()=>{if(aplicando)return;S._t=Date.now();if(!window.__ghLento)rapido=true;if(pronto&&tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
@@ -2438,14 +2440,14 @@ async function inicia(){
   const r=await le(false);ultSync=Date.now();pronto=true;
   if(!r){envia();return}
   const rt=vs(r.t);if(!base&&rt===vs(S._t))fixaBase(rt);
-  if(rt===base){vistos.add(rt);if(vs(S._t)!==base){pendente=true;rapido=true;envia()}else st('☁️ Salvo online');return}
+  if(rt===base){vistos.add(rt);if(vs(S._t)!==base){pendente=true;st('✏️ Salvando em instantes');agenda()}else st('☁️ Salvo online');return}
   if(!base){vistos.add(rt);
    /* primeira vez com esta versão do site: o mais novo vale, mas nenhum minuto de vídeo se perde */
    if((r.t||0)>(S._t||0)){/* tempo estudado neste aparelho antes de ligar também entra */const hr=r.o.horas=r.o.horas||{};let nh=0;for(const k in S.horas||{})if(k[0]!=='_'&&!hr[k]){hr[k]=S.horas[k];nh++}const nv=nh||temVTnovo(S.vt,r.o.vt);r.o.vt=juntaVT(S.vt,r.o.vt);aplica(r.o,r.t);fixaBase(rt);
     if(nv){S._t=Date.now();pendente=true;envia()}else st('☁️ Atualizado de outro aparelho')}
    else{const m=junta(copia(),r.o);m.vt=juntaVT(S.vt,r.o.vt);fixaBase(rt);aplica(m,Date.now());pendente=true;rapido=true;envia()}
    return}
-  if(recebe(r))envia()}
+  if(recebe(r))agenda()}
  catch(e){pronto=true;falhou(e)}}
 
 /* primeira conexão neste aparelho */
@@ -2530,7 +2532,7 @@ function escolhe(c){painel();const bx=pn.firstChild;bx.innerHTML='';
 setInterval(()=>{if(document.visibilityState==='visible')sincroniza()},20000);
 window.addEventListener('focus',()=>sincroniza());
 /* saiu da página ou trocou de app: manda na hora o que falta */
-const sai=()=>{if(pendente&&!ocupado&&tok&&gid&&!parado)envia(true)};
+const sai=()=>{if(pendente&&!ocupado&&tok&&gid&&!parado&&Date.now()-ultGrav()>(rapido?5000:45000))envia(true)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincroniza();else sai()});
 window.addEventListener('pagehide',sai);
 window.addEventListener('online',()=>sincroniza());
@@ -5039,6 +5041,7 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['14h01','Duas abas do site abertas gravavam uma atrás da outra: 92 vezes em uma hora. Agora são no máximo umas 30','O GitHub aceita cerca de 100 gravações por hora e, passando disso, manda esperar.'],
  ['13h46','Note: Histórico. Dá para ver qualquer nota em qualquer momento, até as apagadas para sempre, e voltar para ele. Fica cifrado na sua conta do GitHub: 1.500 traços ocupam uns 70 KB','Você pediu para nunca perder nada, nem quando fizer uma besteira.'],
  ['13h30','Note: canetas, roda e ícones redesenhados. Os ícones são do Phosphor, de uso livre','Você achou o desenho anterior feio, e tinha razão.'],
  ['13h18','Note ao vivo: o que você escreve num aparelho aparece no outro na hora, com a posição da caneta. A mesma nota aberta nos dois faz do tablet uma mesa digitalizadora','A anotação do tablet não aparecia no computador.'],
