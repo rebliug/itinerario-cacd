@@ -5039,6 +5039,7 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h30','Note: canetas, roda e ícones redesenhados. Os ícones são do Phosphor, de uso livre','Você achou o desenho anterior feio, e tinha razão.'],
  ['13h18','Note ao vivo: o que você escreve num aparelho aparece no outro na hora, com a posição da caneta. A mesma nota aberta nos dois faz do tablet uma mesa digitalizadora','A anotação do tablet não aparecia no computador.'],
  ['13h18','Note: link para outra pessoa só ver ou também editar, com várias ao mesmo tempo. Ela abre só a nota, não o resto do site','Seu professor vai poder corrigir a redação junto com você.'],
  ['13h18','Note: aviso quando a nota aberta é apagada em outro aparelho, com botão para recuperar','Você pediu para saber na hora.'],
