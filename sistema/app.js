@@ -3726,8 +3726,15 @@ try{
 let indo=null;const app=document.getElementById('app');
 window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>Note</h1><div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(indo)return;
  const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
- indo=Promise.all([traz('notas.js'),traz('rede.js').catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
+ indo=Promise.all([traz('notas.js').then(()=>traz('nota_mais.js').catch(()=>{})),traz('rede.js').catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
  indo.then(()=>{if(page==='rascunho')render()},()=>{indo=null;if(page==='rascunho')app.innerHTML='<h1>Note</h1><div class="card" role="alert"><b>As notas ainda não foram baixadas neste aparelho.</b><p class="sub">Confira a internet.</p><button type="button" class="b p" onclick="render()">Tentar de novo</button></div>'})}});
+/* lembretes marcados nas notas: avisa na hora, em qualquer página do site */
+const G=k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},P=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toca([t,id,nome]){const o=document.createElement('div');o.className='card';o.setAttribute('role','alertdialog');o.setAttribute('aria-label','Lembrete');o.style.cssText='position:fixed;right:16px;bottom:16px;z-index:620;width:min(360px,calc(100vw - 32px));display:grid;gap:10px;box-shadow:0 12px 40px rgba(0,0,0,.35);visibility:visible';o.innerHTML=`<b>Lembrete: ${esc(nome)}</b><div class="bar" style="margin:0"><button type="button" class="b p" data-a>Abrir a nota</button><button type="button" class="b" data-m>Daqui a 10 min</button><button type="button" class="b" data-f>Fechar</button></div>`;document.body.appendChild(o);
+ o.onclick=e=>{const b=e.target.closest('button');if(!b)return;o.remove();if('a'in b.dataset){if(window.__nt&&document.getElementById('rsc'))__nt.abre(id);else{__onde.rascunho.poe(id);if(typeof go==='function')go('rascunho')}}else if('m'in b.dataset){let L=[];try{L=JSON.parse(G('itin_nt_lb')||'[]')}catch(x){}L.push([Date.now()+6e5,id,nome]);P('itin_nt_lb',JSON.stringify(L))}};
+ try{if(window.Notification&&Notification.permission==='granted'){const n={body:nome,icon:'icone-180.png',tag:'note'+id};navigator.serviceWorker&&navigator.serviceWorker.getRegistration().then(r=>r?r.showNotification('Lembrete',n):new Notification('Lembrete',n)).catch(()=>{})}}catch(e){}}
+setInterval(()=>{let L;try{L=JSON.parse(G('itin_nt_lb')||'[]')}catch(e){L=[]}const ag=Date.now(),V=L.filter(x=>x[0]<=ag);if(!V.length)return;P('itin_nt_lb',JSON.stringify(L.filter(x=>x[0]>ag)));P('itin_nt_lbv',(G('itin_nt_lbv')+' '+V.map(x=>x[0]+x[1]).join(' ')).slice(-900));V.forEach(toca)},15000);
 if(typeof DESC!=='undefined')DESC.rascunho='Caderno para escrever com a caneta.';
 })();
 }catch(e){__falha('rascunho',e)}
@@ -5041,6 +5048,11 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['14h19','Note: menu "+" com câmera, digitalização, PDF, gravação de voz, áudio, nota adesiva e tabela','São as ferramentas do Samsung Notes que você mandou nas fotos.'],
+ ['14h19','Note: ao ouvir uma gravação, a escrita aparece no ritmo em que foi feita. No modo de leitura, tocar num traço leva o som para aquele momento','Serve para rever a aula do ponto em que você anotou.'],
+ ['14h19','Note: menu "⋮" com busca dentro da nota e do PDF, modo de leitura, favoritas, marcas, lembrete, bloqueio com senha ou digital, imprimir e salvar em Word, PowerPoint, PDF, imagem, texto ou arquivo do Note','Também estavam nas fotos.'],
+ ['14h19','Note: digitalizar acha os cantos da folha, endireita e tira a sombra','A foto de um papel vira uma página limpa.'],
+ ['14h19','Note: a escrita selecionada vira texto digitado, usando a IA ligada no site','É o "converter escrita" do Samsung Notes.'],
  ['14h01','Duas abas do site abertas gravavam uma atrás da outra: 92 vezes em uma hora. Agora são no máximo umas 30','O GitHub aceita cerca de 100 gravações por hora e, passando disso, manda esperar.'],
  ['13h46','Note: Histórico. Dá para ver qualquer nota em qualquer momento, até as apagadas para sempre, e voltar para ele. Fica cifrado na sua conta do GitHub: 1.500 traços ocupam uns 70 KB','Você pediu para nunca perder nada, nem quando fizer uma besteira.'],
  ['13h30','Note: canetas, roda e ícones redesenhados. Os ícones são do Phosphor, de uso livre','Você achou o desenho anterior feio, e tinha razão.'],

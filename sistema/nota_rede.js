@@ -41,12 +41,12 @@ function solta(){if(FI.length&&!preso()){const L=FI;FI=[];for(const f of L)f()}}
 const quando2=f=>{if(preso())FI.push(f);else f()};
 
 /* ---------- nota: nome, matéria, modelo, páginas ---------- */
-const CP=['t','mt','mod','cor','x','dl','fav','mk'];
+const CP=['t','mt','mod','cor','x','dl','fav','mk','tg','lb','lk'],PX=q=>J([q.pdf||0,q.bk||0]);
 function prepN(n){if(n.mz)return n;if(!n.me){n.me={};for(const k of CP)if(n[k])n.me[k]=n.c||1}n.pm=n.pm||{};n.mz={};for(const k of CP)n.mz[k]=J(n[k]==null?null:n[k]);let i=0;for(const id of n.pgs||[]){i++;if(!n.pm[id])n.pm[id]={o:i*1024,e:n.c||1,mod:'',cor:''}}return n}
 function metas(){const n=I.N;if(!n)return;if(difN(n,I.P))saiuMeta(n)}
 /* o que mudou na nota desde a última vez */
 function difN(n,P){prepN(n);let m=false;for(const k of CP){const v=J(n[k]==null?null:n[k]);if(v!==n.mz[k]){n.mz[k]=v;n.me[k]=st();m=true}}
- if(P){const vi=new Set();let a=0;P.forEach((q,i)=>{if(q.prov){if(!q.s.length)return;delete q.prov}vi.add(q.id);let r=n.pm[q.id];const mo=q.mod||'',co=q.cor||'';if(!r||r.x){r=n.pm[q.id]={o:0,e:0,mod:mo,cor:co}}let nv=!r.e||r.mod!==mo||r.cor!==co;if(r.o<=a){let b=0;for(let j=i+1;j<P.length&&!b;j++){const z=n.pm[P[j].id];if(z&&!z.x&&z.o>a)b=z.o}r.o=b?(a+b)/2:a+1024;nv=true}if(nv){r.mod=mo;r.cor=co;r.e=st();m=true}a=r.o});
+ if(P){const vi=new Set();let a=0;P.forEach((q,i)=>{if(q.prov){if(!q.s.length)return;delete q.prov}vi.add(q.id);let r=n.pm[q.id];const mo=q.mod||'',co=q.cor||'';if(!r||r.x){r=n.pm[q.id]={o:0,e:0,mod:mo,cor:co}}let nv=!r.e||r.mod!==mo||r.cor!==co||PX(r)!==PX(q);if(r.o<=a){let b=0;for(let j=i+1;j<P.length&&!b;j++){const z=n.pm[P[j].id];if(z&&!z.x&&z.o>a)b=z.o}r.o=b?(a+b)/2:a+1024;nv=true}if(nv){r.mod=mo;r.cor=co;r.pdf=q.pdf;r.bk=q.bk;r.e=st();m=true}a=r.o});
   for(const id in n.pm)if(!vi.has(id)&&!n.pm[id].x){n.pm[id].x=1;n.pm[id].e=st();m=true}}
  return m}
 const meta=n=>{const o={};for(const k of CP)if(n.me[k])o[k]=[n[k]==null?null:n[k],n.me[k]];return{f:o,p:n.pm,c:n.c,m:n.m}};
@@ -54,7 +54,7 @@ function fundeN(n,m){prepN(n);let mu=false;for(const k in m.f){const[v,e]=m.f[k]
  if(m.m>(n.m||0)){n.m=m.m;mu=true}if(pg)n.pgs=Object.keys(n.pm).filter(id=>!n.pm[id].x).sort((a,b)=>n.pm[a].o-n.pm[b].o||(a<b?-1:1));return pg?2:mu?1:0}
 function saiuMeta(n){if(HI())HI().meta(n);if(SN&&I.N===n)SN.vivo({a:'mt',m:meta(n)});n.sm=1;agendaM(n);indice(n)}
 /* páginas da nota aberta seguem a lista que chegou */
-function arrumaP(){const n=I.N,P=I.P,M=new Map(P.map(q=>[q.id,q]));if(!n.pgs.length)return;const L=n.pgs.map(id=>{const q=M.get(id)||{id,n:n.id,s:[]};M.delete(id);const r=n.pm[id];q.mod=r.mod||undefined;q.cor=r.cor||undefined;return prep(q)});for(const q of M.values())I.soltaPg(q);const au=P.auto;P.splice(0,P.length,...L);P.auto=au;for(const q of P){const o=ORF.get(q.id);if(o){ORF.delete(q.id);for(const c of o)funde(q,c.L,c.x,c.de)}}I.arruma();I.vista(true)}
+function arrumaP(){const n=I.N,P=I.P,M=new Map(P.map(q=>[q.id,q]));if(!n.pgs.length)return;const L=n.pgs.map(id=>{const q=M.get(id)||{id,n:n.id,s:[]};M.delete(id);const r=n.pm[id];q.mod=r.mod||undefined;q.cor=r.cor||undefined;q.pdf=r.pdf;q.bk=r.bk;return prep(q)});for(const q of M.values())I.soltaPg(q);const au=P.auto;P.splice(0,P.length,...L);P.auto=au;for(const q of P){const o=ORF.get(q.id);if(o){ORF.delete(q.id);for(const c of o)funde(q,c.L,c.x,c.de)}}I.arruma();I.vista(true)}
 const ORF=new Map();
 
 /* ---------- guardar nos servidores ---------- */
@@ -120,14 +120,14 @@ let tI=0;function indice(n,ja){indice.u=Date.now();clearTimeout(tI);tI=setTimeou
 async function indiceJa(n){if(CONV)return;prepN(n);if(!n.k){n.k=RD.nova();n.novo=1}if(HI()&&n.hb)HI().meta(n);const i={id:n.id,me:ME,k:n.k,kt:n.kt||0,mt:meta(n),mini:(n.mini||'').length<16000?n.mini:'',ap:AP,t:Date.now()};if(I.N!==n)await I.poe('n',limpa(n));if(SC){SC.vivo({a:'ix',i,ap:AP});SC.guarda('i'+n.id+'.'+ME,i)}}
 const limpa=n=>{const o=Object.assign({},n);delete o.mz;return o};
 const BX=new Map();
-async function item(i,ap,quieto){let n=I.N&&I.N.id===i.id?I.N:await I.pega('n',i.id),novo=false;if(!n){if(((i.mt.f.dl||[])[0]))return;novo=true;n={id:i.id,k:i.k,t:'Nota',c:i.mt.c,m:0,mt:'',mod:'pautado',cor:'#ffffff',pgs:[],pg:0,x:0,mini:i.mini||'',vd:1}}
+async function item(i,ap,quieto){let n=I.N&&I.N.id===i.id?I.N:await I.pega('n',i.id),novo=false;if(!n){if(((i.mt.f.dl||[])[0]))return;novo=true;n={id:i.id,k:i.k,t:'Nota',c:i.mt.c,m:0,mt:'',mod:'pautado',cor:'#ffffff',pgs:[],pg:0,x:0,mini:i.mini||'',vd:1,me:{}}}
  const ax=n.x,ad=n.dl,at=n.t,m0=n.m||0,r=fundeN(n,i.mt);if(i.mini&&i.mt.m>=m0)n.mini=i.mini;if(!n.k||(i.kt||0)>(n.kt||0)){const era=n.k;n.k=i.k;n.kt=i.kt||0;if(era){n.novo=1;if(I.N===n&&SN){const s=SN;SN=null;s.fecha();abriu()}}}if(I.N===n){if(r===2)arrumaP();if(r)I.mudaN();if((!ax&&n.x)||(!ad&&n.dl))apagada(n,ap);return}
  if(n.dl&&!ad){await I.some(n,1);if(!quieto)I.lista();return}
  if(novo||r){if(i.mt.m>(n.bx||0))BX.set(n.id,1);await I.poe('n',limpa(n));if(!quieto){I.lista();baixaTudo()}}}
 /* traz o conteúdo das notas que mudaram em outro aparelho, uma por vez */
 let bxd=false;async function baixaTudo(){if(bxd)return;bxd=true;try{for(const id of[...BX.keys()]){BX.delete(id);const n=await I.pega('n',id);if(!n||I.N&&I.N.id===id||!n.k)continue;await baixa(n)}}finally{bxd=false}if(BX.size)setTimeout(baixaTudo,400);else I.lista()}
 async function baixa(n){const m=n.m,K=await RD.chave(n.k),L=await RD.le(K);if(!L.length)return;for(const x of L)if(x.d[0]==='m')fundeN(n,x.c);const G=new Map();for(const x of L)if(x.d[0]==='p')x.c.de=x.d.split('.')[1],(G.get(x.c.g)||G.set(x.c.g,[]).get(x.c.g)).push(x.c);for(const x of L)if(x.d[0]==='b')await parteFoto(x.c);
- for(const id of n.pgs){let q=await I.pega('p',id);q=q||{id,n:n.id,s:[]};q.s=(q.s||[]).map(I.abrePac);for(const s of q.s)if(!s.b)I.fecho(s);prep(q);for(const c of G.get(id)||[])funde(q,c.L,c.x,c.de,n);const r=n.pm[id]||{};q.mod=r.mod||undefined;q.cor=r.cor||undefined;await I.gravaPg(q,n)}
+ for(const id of n.pgs){let q=await I.pega('p',id);q=q||{id,n:n.id,s:[]};q.s=(q.s||[]).map(I.abrePac);for(const s of q.s)if(!s.b)I.fecho(s);prep(q);for(const c of G.get(id)||[])funde(q,c.L,c.x,c.de,n);const r=n.pm[id]||{};q.mod=r.mod||undefined;q.cor=r.cor||undefined;q.pdf=r.pdf;q.bk=r.bk;await I.gravaPg(q,n)}
  const n2=I.N&&I.N.id===n.id?null:await I.pega('n',n.id);if(n2){n2.bx=m;fundeN(n2,meta(prepN(n)));await I.poe('n',limpa(n2))}}
 /* a nota que está aberta aqui foi apagada em outro lugar */
 function apagada(n,ap){const h=new Date(n.x||n.dl||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),j=I.janela(`<div class="nt-jc" style="max-width:440px" role="alertdialog"><h2>Esta nota foi apagada ${I.E(NO(ap))}</h2><p class="sub" style="margin:0 0 16px">“${I.E(n.t)}”, às ${h}.</p><div class="nt-jr"><button type="button" class="b" data-x>Fechar a nota</button><button type="button" class="b p" data-v>Recuperar</button></div></div>`);j.onclick=e=>{const b=e.target.closest('button');if(!b)return;j.remove();if('v'in b.dataset){n.x=0;n.dl=0;I.marca();setTimeout(()=>indiceJa(n),0);reg('voltou',n)}else I.sair()}}
@@ -145,5 +145,5 @@ function descarrega(){for(const[q,t]of[...TP]){clearTimeout(t.h);TP.delete(q);pu
 /* links antigos deixam de valer: a nota ganha chaves novas, e só os aparelhos da pessoa recebem */
 async function troca(){const n=I.N;if(!n)return;n.k=RD.nova();n.kt=Date.now();n.novo=1;I.marca();/* o que os convidados escreveram passa a ser guardado por este aparelho, na sala nova */for(const q of I.P){prep(q);for(const e of q.s){if(e.a!==ME){e.a=ME;e.j=parte(q,e)}q.sh.add(e.j||0)}q.dm=Object.assign({},q.del);q.sh.add('x');I.suja(q,1)}const s=SN;SN=null;if(s)s.fecha();await abriu();await indiceJa(n);reg('troca',n)}
 const link=(n,ed)=>{const b=(window.__SITE||'https://rebliug.github.io/itinerario-cacd/')+'note.html#';return RD.chave(n.k).then(K=>ed&&n.k.sk?b+'e.'+n.k.sk+'.'+n.k.ak:b+'v.'+RD.pkCurta(K)+'.'+n.k.ak)};
-return{ME,AP,mudou,descarrega,troca,abriu,fechou,risco,fimRisco,ponta,mexeu,caderno,indiceJa,reg,link,rotulo,prep,prepN,solta,estado,gente,get SN(){return SN},get SC(){return SC},semente,meta,difN,funde,P0,D0,NO,quem}
+return{pedeFoto,mandaFoto,ME,AP,mudou,descarrega,troca,abriu,fechou,risco,fimRisco,ponta,mexeu,caderno,indiceJa,reg,link,rotulo,prep,prepN,solta,estado,gente,get SN(){return SN},get SC(){return SC},semente,meta,difN,funde,P0,D0,NO,quem}
 })();

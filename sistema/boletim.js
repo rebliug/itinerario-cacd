@@ -4,6 +4,11 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['14h19','Note: menu "+" com câmera, digitalização, PDF, gravação de voz, áudio, nota adesiva e tabela','São as ferramentas do Samsung Notes que você mandou nas fotos.'],
+ ['14h19','Note: ao ouvir uma gravação, a escrita aparece no ritmo em que foi feita. No modo de leitura, tocar num traço leva o som para aquele momento','Serve para rever a aula do ponto em que você anotou.'],
+ ['14h19','Note: menu "⋮" com busca dentro da nota e do PDF, modo de leitura, favoritas, marcas, lembrete, bloqueio com senha ou digital, imprimir e salvar em Word, PowerPoint, PDF, imagem, texto ou arquivo do Note','Também estavam nas fotos.'],
+ ['14h19','Note: digitalizar acha os cantos da folha, endireita e tira a sombra','A foto de um papel vira uma página limpa.'],
+ ['14h19','Note: a escrita selecionada vira texto digitado, usando a IA ligada no site','É o "converter escrita" do Samsung Notes.'],
  ['14h01','Duas abas do site abertas gravavam uma atrás da outra: 92 vezes em uma hora. Agora são no máximo umas 30','O GitHub aceita cerca de 100 gravações por hora e, passando disso, manda esperar.'],
  ['13h46','Note: Histórico. Dá para ver qualquer nota em qualquer momento, até as apagadas para sempre, e voltar para ele. Fica cifrado na sua conta do GitHub: 1.500 traços ocupam uns 70 KB','Você pediu para nunca perder nada, nem quando fizer uma besteira.'],
  ['13h30','Note: canetas, roda e ícones redesenhados. Os ícones são do Phosphor, de uso livre','Você achou o desenho anterior feio, e tinha razão.'],

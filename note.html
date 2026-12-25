@@ -26,6 +26,8 @@ body.conv #rsc [data-a=sai],body.conv #rsc .nt-tp0{display:none}body.conv #rsc .
 </style>
 <link rel="stylesheet" href="sistema/tema.css?h=a0c704cae359">
 <link rel="itin-extra" data-arq="secp.js" href="sistema/secp.js?h=ff7157786dbf">
+<link rel="itin-extra" data-arq="pdfjs.js" href="sistema/pdfjs.js?h=44ec6f011027">
+<link rel="itin-extra" data-arq="pdfjs_w.js" href="sistema/pdfjs_w.js?h=bd88805178a2">
 <link rel="itin-extra" data-arq="qr.js" href="sistema/qr.js?h=18ae399f8118">
 </head>
 <body class="conv">
@@ -39,9 +41,10 @@ window.__conv=KM?{ed:KM[1]==='e'}:{ed:false};window.__contaSuf='_conv';window.__
 window.__arq=function(n){var l=document.querySelector('link[data-arq="'+n+'"]');return l?l.getAttribute('href'):'sistema/'+n};
 window.__qr=function(t,n){return new Promise(function(ok,no){var f=function(){var q=qrcode(0,'M');q.addData(t);q.make();ok(q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true}))};if(window.qrcode)return f();var s=document.createElement('script');s.src=__arq('qr.js');s.onload=f;s.onerror=no;document.head.appendChild(s)})};
 </script>
-<script src="sistema/notas.js?h=bd35ef778ea0"></script>
+<script src="sistema/notas.js?h=a22ee61ca19c"></script>
+<script src="sistema/nota_mais.js?h=69447563f479"></script>
 <script src="sistema/rede.js?h=61aeee109c8d"></script>
-<script src="sistema/nota_rede.js?h=e09834462ecd"></script>
+<script src="sistema/nota_rede.js?h=ea5a27a482b3"></script>
 <script>
 (function(){var app=document.getElementById('app'),K='itin_nt_nome';
 function erro(t,p){app.innerHTML='<div class="cv"><div><h1></h1><p></p></div></div>';app.querySelector('h1').textContent=t;app.querySelector('p').textContent=p}
