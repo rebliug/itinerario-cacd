@@ -4,6 +4,13 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['17h14','A borracha do botão da caneta agora desliza. Antes ela pulava de 12 em 12 pontos, como numa grade.','Você viu que ela andava em grade.'],
+ ['17h14','As duas marcas azuis de seleção somem na hora em que você levanta a caneta.','Elas ficavam alguns segundos na tela.'],
+ ['17h14','O leque de canetas anima na placa de vídeo, com todos os quadros.','Ele estava com poucos quadros por segundo.'],
+ ['17h14','O laser tem oito cores, a cor que você quiser e arco-íris. Toque no laser duas vezes para escolher.','Você pediu para mudar a cor dele.'],
+ ['17h14','Nuvens, pétalas, neve e luzes nunca recomeçam nem dão tranco, mesmo quando o Painel é redesenhado.','Você não queria perceber o começo nem o fim da animação.'],
+ ['17h14','As aulas que não estão no YouTube tocam do HD. Se o HD está em outro aparelho seu com o site aberto, o vídeo vem de lá. Sem HD, abre no Gran.','Você pediu essa ordem: YouTube, HD e Gran.'],
+ ['17h14','Saiu o botão de imagem em imagem.','Você achou inútil.'],
  ['16h27','Note com o mouse: o traço sai alisado e a espessura muda com a velocidade. Shift faz a reta e a forma certinha. Clique direito abre a roda da caneta, e arrastar com ele move a folha.','Seu professor só tem mouse e teclado.'],
  ['16h27','Dois cliques na folha para digitar ali. Colar e arrastar fotos e PDFs direto para a nota funciona.','É mais rápido do que procurar o botão.'],
  ['16h27','Marcas de correção: certo, errado, vírgula, crase, novo parágrafo, trocar a ordem e outras. É o botão de visto na barra, ou a tecla V.','Para corrigir redação sem escrever cada sinal à mão.'],

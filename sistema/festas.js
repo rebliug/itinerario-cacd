@@ -195,8 +195,8 @@ window.__festa=d=>festa(d||new Date());
 /* ---------- enfeites desenhados ---------- */
 const C=['#e23b3b','#f2b705','#2fa35a','#2f7fd6','#d653a5'];
 const teia='<svg class="ft-c" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6">'+[0,18,36,54,72,90].map(g=>{const r=g*Math.PI/180;return`<path d="M0 0L${(195*Math.cos(r)).toFixed(1)} ${(195*Math.sin(r)).toFixed(1)}"/>`}).join('')+[40,75,112,150,186].map(R=>'<path d="M'+[0,18,36,54,72,90].map((g,i)=>{const r=g*Math.PI/180,q=(g-9)*Math.PI/180;return(i?`Q${(R*.86*Math.cos(q)).toFixed(1)} ${(R*.86*Math.sin(q)).toFixed(1)} `:'')+(R*Math.cos(r)).toFixed(1)+' '+(R*Math.sin(r)).toFixed(1)}).join('')+'"/>').join('')+'</g></svg>';
-const faixa=(cls,w,h,c)=>`<svg class="ft-f ${cls}" width="100%" height="${h}"><defs><pattern id="ftP" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern></defs><rect width="100%" height="${h}" fill="url(#ftP)"/></svg>`;
-const luzes=()=>faixa('ft-luz',200,34,'<path d="M0 4Q100 24 200 4" fill="none" stroke="#2c6b45" stroke-width="2"/>'+C.map((c,i)=>{const x=20+i*40,t=x/200,y=4+40*t*(1-t);return`<g class="ft-l${i%2}"><ellipse cx="${x}" cy="${y+9}" rx="5" ry="7.5" fill="${c}"/><rect x="${x-3}" y="${y-1}" width="6" height="4" fill="#2c6b45"/></g>`}).join(''));
+let nFt=0;const faixa=(cls,w,h,c)=>`<svg class="ft-f ${cls}" width="100%" height="${h}"><defs><pattern id="ftP${++nFt}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern></defs><rect width="100%" height="${h}" fill="url(#ftP${nFt})"/></svg>`;
+const luz1=p=>C.map((c,i)=>{const x=20+i*40,t=x/200,y=4+40*t*(1-t);return i%2!==p?'':`<ellipse cx="${x}" cy="${y+9}" rx="5" ry="7.5" fill="${c}"/><rect x="${x-3}" y="${y-1}" width="6" height="4" fill="#2c6b45"/>`}).join(''),luzes=()=>faixa('ft-luz',200,34,'<path d="M0 4Q100 24 200 4" fill="none" stroke="#2c6b45" stroke-width="2"/>')+faixa('ft-luz ft-l0',200,34,luz1(0))+faixa('ft-luz ft-l1',200,34,luz1(1));/* cada metade das luzes é uma camada, e a placa de vídeo faz a troca sem redesenhar */
 const bandeiras=()=>faixa('',200,38,'<path d="M0 3Q100 15 200 3" fill="none" stroke="#8a6a3a" stroke-width="1.6"/>'+C.map((c,i)=>{const x=6+i*40,y=5+24*((x+14)/200)*(1-(x+14)/200);return`<path d="M${x} ${y}h28v26l-14-9l-14 9z" fill="${c}"/>`}).join(''));
 const grafismo=()=>faixa('',48,22,'<rect width="48" height="22" fill="#a5281b"/><path d="M0 11L12 2L24 11L36 2L48 11L36 20L24 11L12 20Z" fill="#16100c"/><path d="M6 11L12 6.5L18 11L12 15.5ZM30 11L36 6.5L42 11L36 15.5Z" fill="#f0dcae"/>');
 const ovo=(x,c,d,t)=>`<g transform="translate(${x} 4)"><path d="M17 0C27 0 34 15 34 26A17 17 0 0 1 0 26C0 15 7 0 17 0Z" fill="${c}"/>${t?`<path d="M1 20l5.500 5 5.500-5 5.500 5 5.500-5 5.500 5 4.500-4" fill="none" stroke="${d}" stroke-width="3"/>`:`<circle cx="11" cy="16" r="3" fill="${d}"/><circle cx="23" cy="20" r="3.600" fill="${d}"/><circle cx="13" cy="30" r="3.600" fill="${d}"/>`}</g>`;
@@ -207,7 +207,7 @@ const CORES={'Carnaval':C,'Ano-Novo':['#f2b705','#ffe08a','#c9d3d8'],'Réveillon
 /* ---------- o que cai ---------- */
 const partes=t=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('pt',{granularity:'grapheme'}).segment(t)].map(s=>s.segment):[...t].filter(c=>!/[\uFE0F\u200D]/.test(c));
 const ac=(a,b)=>a+Math.random()*(b-a);
-function cai(f,larg){const g=larg>760?1.8:1,L=[],um=(cls,tx,css)=>{const t=ac(11,22);L.push(`<b class="${cls}" style="left:${ac(0,98).toFixed(1)}%;--v:${ac(-50,50).toFixed(0)}px;animation-duration:${t.toFixed(1)}s;animation-delay:-${ac(0,t).toFixed(1)}s;--y:${ac(5,90).toFixed(0)}vh;${css}">${tx}</b>`)};
+function cai(f,larg){const g=larg>760?1.8:1,L=[],um=(cls,tx,css)=>{const t=ac(11,22);L.push(`<b class="${cls}" style="left:${ac(0,98).toFixed(1)}%;--v:${ac(-50,50).toFixed(0)}px;animation-duration:${t.toFixed(1)}s,${ac(3.4,5.6).toFixed(1)}s;animation-delay:-${ac(0,t).toFixed(1)}s,-${ac(0,5).toFixed(1)}s;--y:${ac(5,90).toFixed(0)}vh;${css}">${tx}</b>`)};
  if(f.n==='Natal')for(let i=0;i<34*g;i++){const s=ac(4,10).toFixed(1);um('ft-n','',`width:${s}px;height:${s}px;opacity:${ac(.55,1).toFixed(2)}`)}
  const cor=CORES[f.n];if(cor)for(let i=0;i<20*g;i++)um('ft-p','',`background:${cor[i%cor.length]}`);
  const P=partes(f.e);if(P.length)for(let i=0;i<(cor?5:10)*g;i++)um('ft-e',P[i%P.length],`font-size:${ac(17,28).toFixed(0)}px`);
@@ -215,12 +215,12 @@ function cai(f,larg){const g=larg>760?1.8:1,L=[],um=(cls,tx,css)=>{const t=ac(11
 
 const st=document.createElement('style');st.textContent=`
 #festa{position:fixed;inset:0;z-index:55;overflow:hidden;pointer-events:none;contain:strict;user-select:none;-webkit-user-select:none}
-#festa b{position:absolute;top:0;font-weight:700;line-height:1;color:var(--acc);will-change:transform;animation:ftCai linear infinite}
-@keyframes ftCai{0%{transform:translate3d(0,-8vh,0) rotate(-12deg)}50%{transform:translate3d(var(--v),50vh,0) rotate(14deg)}100%{transform:translate3d(0,108vh,0) rotate(-12deg)}}
+#festa b{position:absolute;top:0;font-weight:700;line-height:1;color:var(--acc);will-change:transform,translate;animation:ftCai linear infinite,ftSwy 4.3s ease-in-out infinite alternate}
+@keyframes ftCai{from{translate:0 -8vh}to{translate:0 108vh}}@keyframes ftSwy{from{transform:translateX(calc(var(--v)*-.5)) rotate(-12deg)}to{transform:translateX(calc(var(--v)*.5)) rotate(14deg)}}
 #festa .ft-e{opacity:.8}#festa .ft-n{border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(80,130,165,.4),0 0 5px rgba(120,170,205,.6)}#festa .ft-p{width:7px;height:12px;border-radius:2px;opacity:.85}
 #festa .ft-f{position:absolute;left:0;top:0;display:block}#festa .ft-baixo{top:auto;bottom:0}
 #festa .ft-c{position:absolute;left:0;top:0;width:min(30vw,210px);color:var(--ink);opacity:.5}#festa .ft-d{left:auto;right:0;transform:scaleX(-1)}
-#festa .ft-l0{animation:ftLuz 2.4s ease-in-out infinite}#festa .ft-l1{animation:ftLuz 2.4s ease-in-out -1.2s infinite}@keyframes ftLuz{50%{opacity:.4}}
+#festa .ft-l0,#festa .ft-l1{will-change:opacity;animation:ftLuz 2.4s ease-in-out infinite}#festa .ft-l1{animation-delay:-1.2s}@keyframes ftLuz{50%{opacity:.4}}
 body:has(#salaFr,#ytPlayer,#app video,#tm,.dz-q,#rsc) #festa,body.digitando #festa{display:none}:root[data-gr]:not([data-gr=ini]) #festa>b{display:none}
 @media(max-width:760px){#festa{top:calc(64px + env(safe-area-inset-top));bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){#festa b{animation:none;transform:translateY(var(--y))}#festa .ft-l0,#festa .ft-l1{animation:none}}

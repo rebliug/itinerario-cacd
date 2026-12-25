@@ -1028,6 +1028,62 @@ window.__durTxt=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Ma
 }catch(e){__falha('duracao',e)}
 
 try{
+/* hd.js: aula que não está no YouTube toca do HD; sem HD, abre no Gran.
+   O HD pode estar neste aparelho (servidor de aulas do PC, ou a pasta escolhida uma vez no Chrome) ou em outro aparelho da pessoa com o site aberto.
+   Nesse caso o vídeo vem pela ligação direta entre os dois, cifrada de ponta a ponta; só os aparelhos com a chave da conta entram na sala. */
+(function(){
+const UA=navigator.userAgent,WIN=/Windows NT/.test(UA),BASE='http://127.0.0.1:8777',ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},nk=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(),toks=t=>nk(t).split(' ').filter(w=>w.length>2);
+const RXN=/^(?:_curto\s+)?(?:N[ºo°]\.?\s*|Aula\s+)0*(\d+)\s*[-–]\s*(.*)$/i,EXT=/\.(mp4|m4v|webm|mov|mkv)$/i,MIME={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska'};
+let LOC=null,quando=0,SL=null,entrando=null,estado='';const OUV=new Set();
+/* ---------- onde está o HD ---------- */
+const bd=()=>new Promise((ok,no)=>{const r=indexedDB.open('itin-hd',1);r.onupgradeneeded=()=>r.result.createObjectStore('h');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}),guarda=async(k,v)=>{const d=await bd();return new Promise(ok=>{const t=d.transaction('h','readwrite');t.objectStore('h').put(v,k);t.oncomplete=()=>{d.close();ok()}})},pega=async k=>{try{const d=await bd();return await new Promise(ok=>{const q=d.transaction('h').objectStore('h').get(k);q.onsuccess=()=>{ok(q.result);d.close()};q.onerror=()=>{ok(null);d.close()}})}catch(e){return null}};
+async function servidor(){if(!WIN||navigator.maxTouchPoints>4&&/Android/.test(UA))return null;const c=new AbortController(),t=setTimeout(()=>c.abort(),2500);try{const j=await(await fetch(BASE+'/indice',{signal:c.signal})).json();if(!j||!j.ok||!j.arquivos.length)return null;return{tp:'srv',arq:prep(j.arquivos),url:r=>BASE+'/v/'+r.split('/').map(encodeURIComponent).join('/'),async tam(r){const x=await fetch(this.url(r),{method:'HEAD'});return+x.headers.get('content-length')},async le(r,a,n){const x=await fetch(this.url(r),{headers:{Range:`bytes=${a}-${a+n-1}`}});return x.arrayBuffer()}}}catch(e){return null}finally{clearTimeout(t)}}
+async function pasta(pede){const h=await pega('raiz');if(!h||!h.queryPermission)return null;let p='';try{p=await h.queryPermission({mode:'read'});if(p!=='granted'&&pede)p=await h.requestPermission({mode:'read'})}catch(e){}if(p!=='granted')return{pend:1};const F=new Map();let L;try{L=await anda(h,'',F)}catch(e){return{pend:1}}
+ return{tp:'dir',arq:prep(L),async url(r){return URL.createObjectURL(await F.get(r).getFile())},async tam(r){return(await F.get(r).getFile()).size},async le(r,a,n){return(await F.get(r).getFile()).slice(a,a+n).arrayBuffer()}}}
+async function anda(h,base,F){const L=[];for await(const[n,x]of h.entries()){if(/^[._$]/.test(n))continue;const r=base?base+'/'+n:n;if(x.kind==='directory')L.push(...await anda(x,r,F));else if(EXT.test(n)){F.set(r,x);const b=n.replace(EXT,''),m=RXN.exec(b);L.push({p:r.split('/')[0],rel:r,n:m?+m[1]:null,t:m?m[2]:b})}}return L}
+const prep=L=>{for(const f of L){f._t=toks(f.t);f._p=nk(f.rel.split('/').slice(0,-1).join(' '));f._k=nk(f.t)}return L};
+/* ---------- qual arquivo é a aula ---------- */
+const PASTAS=[[/sob medida|gran.*redac/,/^gran redac/],[/slmb/,/^gran slmb/],[/pilula|matematica para economia/,/^01/],[/ingles/,/^02/],[/frances/,/^03/],[/espanhol/,/^04/],[/capacita/,/^05/],[/geografia/,/^07/],[/economia/,/^08/],[/portugues/,/^11/],[/plantao/,/^13/],[/magna/,/^14/],[/historia do brasil/,/^15/],[/direito/,/^16/],[/politica internacional/,/^17/],[/historia mundial/,/^18/],[/mentoria/,/^mentoria/],[/simulado|correc/,/^(correcoes de simulado|simulado)/]];
+function acha(arq,i){const c=nk(i.curso),r=(PASTAS.find(([a])=>a.test(c))||[])[1];if(!r)return null;const slm=/slmb/.test(c),mat=slm?toks(c.replace(/^gran|slmb/g,'')):[],t=toks(i.t),k=nk(i.t);let b=null,bs=0;
+ for(const f of arq){if(!r.test(f._p))continue;if(slm&&mat.length&&mat.filter(w=>f._p.includes(w)).length<Math.ceil(mat.length*.6))continue;const e=t.filter(w=>f._t.includes(w)).length,j=e/((new Set([...t,...f._t])).size||1);let s=f._k===k&&k?2:j;if(f.n===i.n)s+=slm?.3:.9;if(s>bs){bs=s;b=f}}
+ return bs>=(slm?.62:.9)?b:null}
+const infoDe=(c,a)=>({curso:c.nome,n:a.n,t:a.t});
+/* ---------- estado ---------- */
+async function confere(pede){quando=Date.now();const era=LOC&&LOC.tp||'';LOC=await servidor();if(!LOC){const d=await pasta(pede);if(d&&d.pend)LOC={pend:1,arq:[]};else LOC=d}if(LOC&&!LOC.pend&&!SL)entra();else if(SL&&(LOC&&LOC.tp||'')!==era)SL.oi();avisa();return LOC}
+const temL=()=>LOC&&!LOC.pend,outro=()=>SL?SL.pares().find(p=>p.x&&p.x.hd&&p.ed):null;
+/* lista do que o outro aparelho tem: vem uma vez por visita */
+let ARL=null,pAR=null;function listaLonge(){const o=outro();if(!o||pAR===o)return;pAR=o;pedeTexto({q:'lista'}).then(t=>{ARL=prep(JSON.parse(t).map(([n,t,r])=>({n,t,rel:r,p:r.split('/')[0]})));for(const f of OUV)f(estado)}).catch(e=>{pAR=null;console.warn('hd lista',e.message)})}
+function avisa(){const e=temL()?'aqui':outro()?'longe':LOC&&LOC.pend?'pend':'';if(e==='longe')listaLonge();else if(e!=='aqui')ARL=pAR=null;if(e!==estado){estado=e;for(const f of OUV)f(e)}}
+/* ---------- sala dos aparelhos da pessoa ---------- */
+const nomeAp=()=>/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android/.test(UA)?(Math.min(screen.width,screen.height)>=600?'tablet':'celular'):'computador';
+function entra(){if(SL)return Promise.resolve(SL);if(entrando)return entrando;if(!ls('itinerario_gh_gist'))return Promise.resolve(null);return entrando=(async()=>{if(!window.__rede)await(window.__trazRede?window.__trazRede():Promise.reject());const R=window.__rede,K=await R.chave(await R.deSemente(ls('itinerario_gh_gist'),'-hd'));SL=await R.sala(K,{nome:nomeAp,ap:nomeAp(),x:()=>({hd:temL()?1:0}),chega:()=>{},pares:avisa,saiu:avisa,canalNovo:serve});return SL})().catch(e=>{console.warn('hd',e);entrando=null;return null})}
+/* este aparelho tem o HD: atende os pedidos dos outros */
+function serve(p,dc){if(!p.ed||dc.label!=='hd')return;dc.binaryType='arraybuffer';dc.bufferedAmountLowThreshold=1<<20;const par=new Set(),folga=()=>dc.bufferedAmount<5<<20?null:new Promise(r=>{const f=()=>{dc.removeEventListener('bufferedamountlow',f);r()};dc.addEventListener('bufferedamountlow',f);setTimeout(f,4000)});
+ dc.onmessage=async e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}const diz=o=>dc.readyState==='open'&&dc.send(JSON.stringify(Object.assign({i:m.i},o)));if(m.q==='para'){par.add(m.i);return}try{if(!temL())await confere();if(!temL()){diz({e:'sem'});return}
+   if(m.q==='acha'){const f=acha(LOC.arq,m.o);if(!f){diz({e:'nao'});return}diz({r:f.rel,t:await LOC.tam(f.rel),m:MIME[f.rel.split('.').pop().toLowerCase()]||'video/mp4'});return}
+   if(m.q==='lista'){const t=JSON.stringify(LOC.arq.map(f=>[f.n,f.t,f.rel]));for(let o=0;o<t.length;o+=40000){const z=folga();if(z)await z;dc.send(JSON.stringify({i:m.i,s:t.slice(o,o+40000)}))}diz({f:1});return}
+   if(m.q==='le'){const f=LOC.arq.find(x=>x.rel===m.r);if(!f||!(m.n>0&&m.n<=8<<20)){diz({e:'nao'});return}for(let a=0;a<m.n&&!par.has(m.i);){const n=Math.min(1<<20,m.n-a),b=new Uint8Array(await LOC.le(f.rel,m.a+a,n));for(let o=0;o<b.length&&!par.has(m.i);o+=60000){const z=folga();if(z)await z;if(dc.readyState!=='open')return;const c=b.subarray(o,o+60000),u=new Uint8Array(c.length+4);new DataView(u.buffer).setUint32(0,m.i);u.set(c,4);dc.send(u)}a+=n;if(!b.length)break}diz({f:1})}}catch(x){diz({e:'erro'})}}}
+/* este aparelho pede ao que tem o HD */
+let CN=null,nP=0;const PD=new Map();
+async function canal(){const p=outro();if(!p)throw new Error('sem hd');if(CN&&CN.p===p&&CN.dc.readyState==='open')return CN.dc;for(let i=0;i<60&&!(p.dc&&p.dc.readyState==='open');i++)await new Promise(r=>setTimeout(r,150));if(!p.pc||!p.dc)throw new Error('sem ligacao direta');const dc=p.pc.createDataChannel('hd');dc.binaryType='arraybuffer';dc.onmessage=e=>{if(typeof e.data==='string'){const m=JSON.parse(e.data),q=PD.get(m.i);if(!q)return;q.t=Date.now();if(m.s!=null){q.s=(q.s||'')+m.s;return}PD.delete(m.i);if(m.e)q.no(new Error(m.e));else if(m.f)q.ok(q.b?q.b.subarray(0,q.o).slice().buffer:q.s||'');else q.ok(m);return}const i=new DataView(e.data).getUint32(0),q=PD.get(i);if(q){const u=new Uint8Array(e.data,4);q.b.set(u,q.o);q.o+=u.length;q.t=Date.now()}};
+ await new Promise((ok,no)=>{dc.onopen=ok;setTimeout(()=>no(new Error('canal')),9000)});CN={p,dc};dc.onclose=()=>{if(CN&&CN.dc===dc)CN=null;for(const[i,q]of PD){PD.delete(i);q.no(new Error('caiu'))}};return dc}
+async function pede(o,n){const dc=await canal(),i=++nP;return new Promise((ok,no)=>{const q={ok,no,o:0,b:n?new Uint8Array(n):null,t:Date.now()};PD.set(i,q);dc.send(JSON.stringify(Object.assign({i},o)));const v=setInterval(()=>{if(!PD.has(i)){clearInterval(v);return}if(Date.now()-q.t>15000){clearInterval(v);PD.delete(i);no(new Error('demorou'))}},1000)})}
+const pedeTexto=o=>pede(o);
+/* o vídeo da página pede os pedaços ao service worker, que pede aqui */
+const AR=new Map();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',async e=>{const d=e.data||{};if(d.itin!=='hd'||!e.ports[0])return;const r=AR.get(d.id);let b=null;for(let v=0;v<2&&!b&&r;v++)try{b=await pede({q:'le',r,a:d.a,n:d.n},d.n)}catch(x){await new Promise(r=>setTimeout(r,700))}e.ports[0].postMessage(b,b?[b]:[])});
+const PRONTO=async()=>navigator.serviceWorker&&navigator.serviceWorker.controller||new Promise(r=>{if(!navigator.serviceWorker)return r(null);navigator.serviceWorker.addEventListener('controllerchange',()=>r(navigator.serviceWorker.controller),{once:true});setTimeout(()=>r(navigator.serviceWorker.controller),4000)});
+/* ---------- para a página de aulas ---------- */
+async function fonte(info){if(!temL()&&!outro()){await Promise.all([Date.now()-quando>8000?confere():0,entra()]);for(let i=0;i<14&&!temL()&&!outro();i++)await new Promise(r=>setTimeout(r,200))}
+ if(temL()){const f=acha(LOC.arq,info);if(f)return{url:await LOC.url(f.rel),de:'aqui'}}
+ if(outro()&&await PRONTO()){try{const r=await pede({q:'acha',o:info}),id=Math.random().toString(36).slice(2,10);AR.set(id,r.r);return{url:`hd-fluxo/${id}?t=${r.t}&m=${encodeURIComponent(r.m)}`,de:'longe',ap:outro()&&outro().ap}}catch(e){console.warn('hd',e.message)}}return null}
+async function escolhe(){try{const h=await showDirectoryPicker({id:'hd-aulas',mode:'read'});await guarda('raiz',h);const l=await confere(1);if(temL()&&!l.arq.length&&window.__aviso2)__aviso2('Não achei aulas nessa pasta.')}catch(e){}}
+window.__hd={get estado(){return estado},get arq(){return LOC&&LOC.arq||[]},tem:i=>temL()?!!acha(LOC.arq,i):!!(outro()&&ARL&&acha(ARL,i)),fonte,confere,escolhe,entra,ouve:f=>OUV.add(f),podePasta:'showDirectoryPicker'in window,infoDe,acha,get de(){const o=outro();return o?o.ap:''}};
+/* o aparelho que tem o HD fica disponível em qualquer página; os outros só entram na sala quando abrem Aulas */
+setTimeout(()=>confere(),3500);setInterval(()=>{if(!temL()&&(WIN||LOC&&LOC.pend)&&Date.now()-quando>55000)confere();else if(temL()&&Date.now()-quando>240000)confere()},60000);
+})();
+}catch(e){__falha('hd',e)}
+
+try{
 /* Minhas aulas na versão online: cada videoaula abre no YouTube */
 (function(){
 const nomeAula=n=>n.replace(/\.mp4$/i,'');
@@ -1063,7 +1119,8 @@ body.yt-on{overflow:hidden}
 .aulas-esc .chip{font-size:14px;padding:7px 14px}
 p.aulas-escola{margin:-4px 0 10px;font-size:14px}
 .sala-v.sala-fora{aspect-ratio:auto;height:auto;background:var(--hov);color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:28px 16px;text-align:center;border-radius:12px}
-.sala-v.sala-fora p{margin:0}
+.sala-v.sala-fora p{margin:0}.sala-v.sala-fora{aspect-ratio:16/9}.sala-v>video{position:absolute;inset:0;width:100%;height:100%;background:#000}.hd-pr{display:flex;align-items:center;gap:12px;font-weight:600}.hd-pr i{width:20px;height:20px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--acc);animation:hdG .8s linear infinite}@keyframes hdG{to{transform:rotate(1turn)}}
+#hdSelo{margin-left:auto}:root .hd-s{display:inline-flex;align-items:center;gap:8px;min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--mut);font:600 14px/1 var(--ui);box-shadow:none;cursor:pointer}.hd-s i{width:9px;height:9px;border-radius:50%;background:#a5b0b4}.hd-s.aqui i,.hd-s.longe i{background:#1f9d55}.hd-s.aqui,.hd-s.longe{color:var(--ink)}.hd-s.pend i{background:#e6a100}
 .gran-lista{display:grid;gap:24px;margin-top:20px}
 .card.gran-curso{padding:0;overflow:hidden;margin:0}
 .gran-curso header{padding:18px 20px 14px;background:var(--gc);color:var(--gt)}
@@ -1086,7 +1143,7 @@ window.__ytVer=i=>{const v=LV[i];if(!v)return;const id=vid(v.u);__ytFecha();cons
  const o=document.createElement('div');o.id='ytPlayer';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label',v.t);
  o.innerHTML=`<div class="yt-box"><div class="yt-hd"><b>${esc(v.t)}</b><button class="b" type="button" onclick="__ytFecha()">✕ Fechar</button></div>
  <div class="yt-v">${id?`<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(v.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:''}</div>
- <div class="yt-ft">${v.k?`<label><input type="checkbox" ${vistaK(v.k)?'checked':''} onchange="__ytMarca('${cod(v.k)}',this.checked,this)"> marcar como vista</label>`:'<span></span>'}${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">'+__ico('pip')+' Imagem em imagem</button>':''}<a href="${esc(v.u)}" target="_blank" rel="noopener">O vídeo não abriu aqui? Abrir no YouTube</a></div></div>`;
+ <div class="yt-ft">${v.k?`<label><input type="checkbox" ${vistaK(v.k)?'checked':''} onchange="__ytMarca('${cod(v.k)}',this.checked,this)"> marcar como vista</label>`:'<span></span>'}<a href="${esc(v.u)}" target="_blank" rel="noopener">O vídeo não abriu aqui? Abrir no YouTube</a></div></div>`;
  o.onclick=e=>{if(e.target===o)__ytFecha()};document.body.appendChild(o);document.body.classList.add('yt-on');const fr=o.querySelector('iframe');if(fr&&window.__ytOuvir)__ytOuvir(fr);o.querySelector('.yt-hd button').focus()};
 const busca=(ph)=>`<div class="bar" style="margin-top:8px"><input id="aq" placeholder="${ph}" value="${esc(AQ)}" oninput="AQ=this.value;window.__aulasFiltra&&__aulasFiltra()" style="width:280px;max-width:100%"></div>`;
 const vista=k=>`<td style="white-space:nowrap"><label><input type="checkbox" ${vistaK(k)?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label></td>`;
@@ -1101,6 +1158,10 @@ let ESC='inst';try{const e=localStorage.getItem('aulas_escola');ESC=['gran','ld'
 const guardaEsc=e=>{ESC=e;try{localStorage.setItem('aulas_escola',e)}catch(x){}};
 window.__aulasAbre=i=>{AC=i;AV=null;AQ='';render();window.scrollTo(0,0)};
 window.__aulasEsc=e=>{guardaEsc(['gran','ld'].includes(e)?e:'inst');render();window.scrollTo(0,0)};
+/* de onde vêm as aulas que não estão no YouTube */
+const DE={aqui:'HD neste aparelho',pend:'Liberar o HD'},seloHd=()=>{const h=window.__hd;if(!h)return'';const e=h.estado,t=e==='longe'?'HD no '+(h.de||'outro aparelho'):DE[e];return t?`<button type="button" class="hd-s ${e}" onclick="__hdMenu(this)"><i></i>${t}</button>`:h.podePasta?`<button type="button" class="hd-s" onclick="__hdMenu(this)"><i></i>Sem HD</button>`:''};
+window.__hdMenu=b=>{const h=window.__hd;if(h.estado==='pend'){h.confere(1);return}if(h.podePasta&&h.estado!=='aqui')h.escolhe();else h.confere()};
+if(window.__hd)__hd.ouve(()=>{const s=document.getElementById('hdSelo');if(s)s.innerHTML=seloHd();if(page==='aulas'&&!document.querySelector('.sala')&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){const y=scrollY;render();scrollTo(0,y)}});
 const botSala=(ci,ai,k)=>{const r=window.__vtGet&&window.__vtGet(k);return`<button class="b p" type="button" onclick="__salaIr(${ci},${ai})" style="white-space:nowrap">${r?__ico('relogio')+' Continuar '+__vtHm(r.t):__ico('tocar')+' Assistir'}</button>`};
 window.__ytOculta=(k,v)=>{if(!S.aulaNao)S.aulaNao={};for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaNao[x]=true;else delete S.aulaNao[x]}save();render()};
 window.__ytMostraO=()=>{SHOWO=!SHOWO;render()};
@@ -1119,11 +1180,11 @@ let MAPA=null;const mapa=()=>{if(MAPA)return MAPA;MAPA={};const Y=window.YT||{};
 const gid=u=>{const m=/^https:\/\/www\.grancursosonline\.com\.br\/aluno\/.*\/v\/([^\/?#]+)$/.exec(String(u||''));if(!m)return'';try{return decodeURIComponent(m[1])}catch(e){return m[1]}};
 const kaula=u=>{const id=vid(u),g=id?'':gid(u);if(g)return'gran:'+g;return['yt:'+id,...(mapa()[id]||[])].join(SEP)};
 /* para as Horas de estudo: o vídeo pertence a qual curso, qual é o número e o título da aula */
-let MI=null,MIn=-1;window.__aulaInfo=k=>{const id=(String(k||'').match(/yt:([\w-]{11})/)||[])[1];if(!id)return null;const AI=window.AULAS_INST||[];
- if(!MI||MIn!==AI.length){MI={};MIn=AI.length;for(const c of AI)for(const a of c.aulas||[]){if(!a.u)continue;const v=vid(a.u);if(v&&!MI[v])MI[v]={curso:c.nome,n:a.n,t:a.t}}}
+let MI=null,MIn=-1;window.__aulaInfo=k=>{const id=(String(k||'').match(/yt:([\w-]{11})/)||[])[1]||(String(k||'').match(/gran:[^\n]+/)||[])[0];if(!id)return null;const AI=window.AULAS_INST||[];
+ if(!MI||MIn!==AI.length){MI={};MIn=AI.length;for(const c of AI)for(const a of c.aulas||[]){if(!a.u)continue;const v=vid(a.u)||(gid(a.u)?'gran:'+gid(a.u):'');if(v&&!MI[v])MI[v]={curso:c.nome,n:a.n,t:a.t}}}
  return MI[id]||null};
 window.EXTRA=window.EXTRA||{};
-window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],qq=()=>String(AQ||'').toLowerCase();
+window.EXTRA.aulas=function(){if(window.__hd)__hd.entra();LV=[];window.__aulasFiltra=null;const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],qq=()=>String(AQ||'').toLowerCase();
  /* a busca só troca a lista (sem redesenhar a página), para o teclado do iPhone não bagunçar a tela */
  const liga=f=>{window.__aulasFiltra=()=>{const el=document.getElementById('aulasLista');if(el)el.innerHTML=f()};return`<div class="aulas-lista" id="aulasLista">${f()}</div>`};
  const vt=k=>window.__vtGet?window.__vtGet(k):null,
@@ -1135,7 +1196,7 @@ hm=window.__vtHm||(x=>x);
  const linha=(n,tt,u,k,sl,px)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
   const v=vistaK(k),r=vt(k);
   return`<div class="aula${v?' vista':''}${oculta(k)?' oculta':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${dur(k)}${esc(tt)}${px||''}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
-  <span class="aula-a">${!vid(u)&&gid(u)?botGran(u,sl):sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
+  <span class="aula-a">${!vid(u)&&gid(u)&&!(sl&&window.__hd&&__hd.estado&&__hd.estado!=='pend'&&__hd.tem(__hd.infoDe(AI[sl[0]],AI[sl[0]].aulas[sl[1]])))?botGran(u,sl):sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
  if(AC==='canal'){
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
   ${liga(()=>__fz.filtra(CN,x=>x.t,AQ).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
@@ -1146,18 +1207,18 @@ hm=window.__vtHm||(x=>x);
     const kk=kaula(x.u),v=vistaK(kk),r=vt(kk);return`<button type="button" class="sala-it${i===AV?' atual':''}${v?' vista':''}" id="si${i}" onclick="__salaVai(${i})"${i===AV?' aria-current="true"':''}><span class="n">${v?'✓':x.n}</span><span class="t">${dur(kk)}${esc(x.t)}${pdf(c,x.n)}${r&&!v?`<small>Parou em ${hm(r.t)}</small>`:''}</span></button>`}).join('');
   /* esta aula já está aberta: só atualiza a lista. O player nunca é recriado, para o vídeo não parar nem voltar */
   const viva=id&&document.querySelector('#app .sala[data-id="'+id+'"]');
-  if(viva&&window.__salaOn&&viva.querySelector('.sala-v iframe,.sala-v video')){const LL=document.getElementById('salaLista'),ck=document.getElementById('salaCk');if(LL){const y=LL.scrollTop;LL.innerHTML=itens();LL.scrollTop=y}if(ck)ck.checked=vistaK(k);return}
+  if((viva||!id&&document.querySelector('#app .sala[data-g="'+cod(k)+'"]'))&&window.__salaOn&&document.querySelector('#app .sala-v iframe,#app .sala-v video')){const LL=document.getElementById('salaLista'),ck=document.getElementById('salaCk');if(LL){const y=LL.scrollTop;LL.innerHTML=itens();LL.scrollTop=y}if(ck)ck.checked=vistaK(k);return}
   window.__ytFecha&&__ytFecha();window.__ytAtual={k,t:vr?vr.t:0,d:vr?vr.d:0};window.__salaOn=true;
   app.innerHTML=`<div class="bar"><button class="b" type="button" onclick="__salaSai()">‹ ${esc(rotulo(c))}</button><button class="b sala-tg" type="button" id="salaTg" onclick="__salaLado()" title="Mostrar ou esconder a lista de aulas" aria-label="Mostrar ou esconder a lista de aulas" aria-expanded="${LADO?'false':'true'}">☰</button></div>
-  <div class="sala${LADO?' fechada':''}" data-id="${id||''}"><div class="sala-main">
-   <div class="sala-v${id?'':' sala-fora'}">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`${botGran(a.u)}`}</div>
+  <div class="sala${LADO?' fechada':''}" data-id="${id||''}" data-g="${id?'':cod(k)}"><div class="sala-main">
+   <div class="sala-v${id?'':' sala-fora'}">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<div class="hd-pr" role="status"><i></i>Procurando no HD…</div>`}</div>
    <h1 class="aulas-h sala-t">Aula ${a.n} · ${esc(a.t)}</h1>
    <div class="sala-bar"><label class="aula-v"><input type="checkbox" id="salaCk" ${vistaK(k)?'checked':''} onchange="__salaMarca('${cod(k)}',${AV},this.checked,this)"> marcar como vista</label>
     <span>${ant?`<button class="b" type="button" onclick="__salaVai(${ant.i})">‹ Anterior</button>`:''}${prox?`<button class="b p" type="button" onclick="__salaVai(${prox.i})">Próxima ›</button>`:''}</span>
-    ${id?'<button class="b pip-bt" type="button" onclick="__pip(this)">'+__ico('pip')+' Imagem em imagem</button>':''}${id?`<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a>`:''}</div>
+    ${id?`<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a>`:''}</div>
    <div class="card sala-mat" id="salaMat"><p class="sub">⏳ PDFs…</p></div>
   </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${itens()}</div></div></div>`;
-  const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);
+  const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);if(!id){const bx=document.querySelector('.sala-v.sala-fora'),semHd=()=>{if(bx&&bx.isConnected)bx.innerHTML=botGran(a.u)};window.__ytAtual=null;(window.__hd?__hd.fonte(__hd.infoDe(c,a)):Promise.resolve(null)).then(f=>{if(!bx||!bx.isConnected)return;if(!f){semHd();return}const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk=k;if(vr&&vr.t>5)v.dataset.t0=vr.t;v.src=f.url;let er=0;v.onerror=()=>{if(++er>2){semHd();return}/* o aparelho do HD saiu ou voltou: tenta de novo de onde parou */const t=v.currentTime;setTimeout(()=>{if(!v.isConnected)return;__hd.fonte(__hd.infoDe(c,a)).then(g=>{if(!g){semHd();return}if(t>5)v.dataset.t0=t;delete v.dataset.vtOk;v.src=g.url;v.play().catch(()=>{})})},900)};bx.classList.remove('sala-fora');bx.innerHTML='';bx.appendChild(v)})}
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
   const meu=AV;
   window.__matIdx&&__matIdx().then(ix=>{const el=document.getElementById('salaMat');if(!el||AV!==meu)return;
@@ -1172,7 +1233,7 @@ hm=window.__vtHm||(x=>x);
  const ins=[],gra=[];AI.forEach((c,i)=>(ehGran(c)?gra:ins).push(i));
  const nVid=L=>L.reduce((n,i)=>n+AI[i].aulas.filter(a=>a.u).length,0),tI=nVid(ins),tG=nVid(gra);
  const E=ESC==='ld'&&window.__ldLista?'ld':gra.length&&ESC==='gran'?'gran':'inst',daE=c=>(ehGran(c)?'gran':'inst')===E;
- const abas=gra.length?`<div class="chips aulas-esc" role="group" aria-label="Escolher a escola">${[['inst','Instituto Diplomacia',tI],['gran','Gran Cursos Online',tG],...(window.__ldLista?[['ld','Linguagem Diplomática',__ldN]]:[])].map(([v,t,n])=>`<button type="button" class="chip${E===v?' on':''}" aria-pressed="${E===v}" onclick="__aulasEsc('${v}')">${t} <span class="chip-n">${n}</span></button>`).join('')}</div>`:'';
+ const abas=gra.length?`<div class="chips aulas-esc" role="group" aria-label="Escolher a escola">${[['inst','Instituto Diplomacia',tI],['gran','Gran Cursos Online',tG],...(window.__ldLista?[['ld','Linguagem Diplomática',__ldN]]:[])].map(([v,t,n])=>`<button type="button" class="chip${E===v?' on':''}" aria-pressed="${E===v}" onclick="__aulasEsc('${v}')">${t} <span class="chip-n">${n}</span></button>`).join('')}<span id="hdSelo">${seloHd()}</span></div>`:'';
  /* aulas começadas e não terminadas, da mais recente para a mais antiga (só da escola escolhida) */
  const cont=[],visto=new Set();AI.forEach(c=>{if(!daE(c))return;c.aulas.forEach(a=>{if(!a.u)return;const id=vid(a.u);if(visto.has(id))return;const k=kaula(a.u),r=vt(k);if(oculta(k))return;if(r&&!vistaK(k)){visto.add(id);cont.push({c,a,k,r})}})});
  cont.sort((x,y)=>(y.r.ts||0)-(x.r.ts||0));
@@ -4300,75 +4361,6 @@ if(P.run&&resta()<=0)termina();else{muda();if(P.run)acende()}
 }catch(e){__falha('pomodoro',e)}
 
 try{
-/* Imagem em imagem nas aulas (botão "📺 Imagem em imagem" embaixo do vídeo).
-   - Computador (Chrome, Edge, Brave): a aula vai para uma janelinha que fica por cima de tudo, no mesmo minuto.
-     O progresso e as Horas de estudo continuam contando, mesmo navegando pelo site. Fechou a janelinha, a aula volta para a página.
-   - iPhone e iPad: o vídeo passa a abrir na tela cheia do próprio aparelho, que é onde fica o botão de imagem em imagem.
-   - Outros navegadores: diz onde fica o botão do próprio navegador. */
-(function(){
-const temDoc='documentPictureInPicture' in window;
-const iOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-let W=null,ORIG=null;
-const manda=(fr,func,args)=>{try{fr.contentWindow.postMessage(JSON.stringify({event:'command',func,args:args||[],id:1,channel:'widget'}),'*')}catch(e){}};
-const idDe=fr=>{const m=String(fr&&fr.src||'').match(/\/embed\/([\w-]{11})/);return m?m[1]:''};
-window.__pipAberto=()=>!!W;
-
-/* recado curto logo embaixo da barra do vídeo */
-function nota(bt,txt){const lugar=bt&&bt.closest('.sala-bar,.yt-ft');let n=document.getElementById('pipNota');
- if(!n){n=document.createElement('p');n.id='pipNota';n.className='sub pip-nota';n.setAttribute('role','status')}
- if(lugar&&n.previousElementSibling!==lugar)lugar.after(n);n.textContent=txt}
-/* em cima do player da página, enquanto a aula toca na janelinha */
-function tampa(fr,on){const box=fr&&fr.parentElement;if(!box)return;let t=box.querySelector('.pip-tampa');
- if(!on){if(t)t.remove();return}
- if(!t){t=document.createElement('div');t.className='pip-tampa';
-  t.innerHTML='<p>📺 A aula está tocando na janelinha de imagem em imagem.</p><button type="button" class="b p">Trazer a aula de volta</button>';
-  t.querySelector('button').onclick=()=>fecha(false);box.appendChild(t)}}
-/* a janelinha fechou: a aula volta para a página no minuto em que parou (se a página da aula ainda estiver aberta) */
-function volta(){const a=window.__ytAtual,fr=ORIG;ORIG=null;tampa(fr,false);
- if(a&&fr&&fr.isConnected){if(window.__ytOuvir)__ytOuvir(fr);const t=Math.max(0,Math.floor(a.t||0));manda(fr,'seekTo',[t,true]);manda(fr,'playVideo')}
- else if(a&&window.__ytFecha)__ytFecha()}
-function fecha(semVolta){const w=W;if(!w)return;W=null;if(semVolta){tampa(ORIG,false);ORIG=null}else volta();try{w.close()}catch(e){}}
-/* trocou de aula ou fechou o player: a janelinha fecha junto */
-window.__pipFecha=semVolta=>fecha(!!semVolta);
-
-window.__pip=async function(bt){
- if(W){fecha(false);return}
- const a=window.__ytAtual,fr=a&&a.ifr;
- if(!a||!fr||!fr.isConnected){nota(bt,'Abra o vídeo da aula primeiro.');return}
- const id=idDe(fr);if(!id){nota(bt,'Este vídeo não abre em imagem em imagem.');return}
- /* o minuto em que está (se o player ainda não avisou, o minuto em que a aula abriu) */
- const t=Math.max(0,Math.floor(a.t||0))||+((fr.src.match(/[?&]start=(\d+)/)||[])[1]||0);
- if(temDoc){let w;
-  try{w=await documentPictureInPicture.requestWindow({width:480,height:270})}
-  catch(e){nota(bt,'O navegador não deixou abrir a janelinha agora. Toque no botão de novo.');return}
-  W=w;ORIG=fr;
-  const st=w.document.createElement('style');st.textContent='html,body{margin:0;height:100%;background:#000;overflow:hidden}iframe{position:fixed;inset:0;width:100%;height:100%;border:0}';
-  w.document.head.append(st);w.document.title='Aula';
-  const h=w.document.createElement('iframe');h.title='Aula';h.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';h.allowFullscreen=true;
-  h.src=new URL('sistema/pip.html?v='+id+'&t='+t,document.baseURI).href;
-  /* o player da janelinha passa a avisar o minuto para o site (progresso da aula e Horas de estudo) */
-  h.addEventListener('load',()=>{if(W!==w)return;let y=null;try{y=h.contentDocument.querySelector('iframe')}catch(e){}if(!y)return;
-   try{h.contentWindow.addEventListener('message',e=>{if(e.source===y.contentWindow)window.dispatchEvent(new MessageEvent('message',{data:e.data,origin:e.origin,source:e.source}))})}catch(e){}
-   if(window.__ytOuvir)__ytOuvir(y)});
-  w.document.body.append(h);
-  w.addEventListener('pagehide',()=>{if(W===w){W=null;volta()}});
-  manda(fr,'pauseVideo');tampa(fr,true);nota(bt,'');return}
- if(iOS){fr.src=fr.src.replace(/([?&])playsinline=1/,'$1playsinline=0').replace(/&start=\d+/,'')+'&start='+t;
-  nota(bt,'Pronto: toque no play. No iPhone o vídeo abre na tela cheia; lá, toque no botão de imagem em imagem (no canto de cima) ou saia do app com o vídeo tocando.');return}
- nota(bt,'Neste navegador, abra o vídeo em tela cheia e use o botão de imagem em imagem do próprio navegador.')};
-
-const css=document.createElement('style');css.textContent=`
-.pip-tampa{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;text-align:center;background:rgba(0,0,0,.88);color:#fff}
-.pip-tampa p{margin:0;font-size:15px;line-height:1.45;max-width:34ch}
-.pip-tampa .b{min-height:44px;cursor:pointer}
-.pip-nota{margin:8px 0 0;max-width:none}.pip-nota:empty{display:none}
-#ytPlayer .pip-nota{padding:0 12px 10px;margin:0}
-.pip-bt{cursor:pointer}`;
-document.head.appendChild(css);
-})();
-}catch(e){__falha('pip',e)}
-
-try{
 /* Datas comemorativas: cada tema aparece só no próprio dia (relógio do aparelho) e some à meia-noite.
    FIXAS: 'dia/mês|nome|o que cai na tela'. MOVEIS: datas que mudam de ano para ano.
    Os enfeites não recebem clique e somem durante vídeo, simulado e rodada de questões. */
@@ -4566,8 +4558,8 @@ window.__festa=d=>festa(d||new Date());
 /* ---------- enfeites desenhados ---------- */
 const C=['#e23b3b','#f2b705','#2fa35a','#2f7fd6','#d653a5'];
 const teia='<svg class="ft-c" viewBox="0 0 200 200"><g fill="none" stroke="currentColor" stroke-width="1.6">'+[0,18,36,54,72,90].map(g=>{const r=g*Math.PI/180;return`<path d="M0 0L${(195*Math.cos(r)).toFixed(1)} ${(195*Math.sin(r)).toFixed(1)}"/>`}).join('')+[40,75,112,150,186].map(R=>'<path d="M'+[0,18,36,54,72,90].map((g,i)=>{const r=g*Math.PI/180,q=(g-9)*Math.PI/180;return(i?`Q${(R*.86*Math.cos(q)).toFixed(1)} ${(R*.86*Math.sin(q)).toFixed(1)} `:'')+(R*Math.cos(r)).toFixed(1)+' '+(R*Math.sin(r)).toFixed(1)}).join('')+'"/>').join('')+'</g></svg>';
-const faixa=(cls,w,h,c)=>`<svg class="ft-f ${cls}" width="100%" height="${h}"><defs><pattern id="ftP" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern></defs><rect width="100%" height="${h}" fill="url(#ftP)"/></svg>`;
-const luzes=()=>faixa('ft-luz',200,34,'<path d="M0 4Q100 24 200 4" fill="none" stroke="#2c6b45" stroke-width="2"/>'+C.map((c,i)=>{const x=20+i*40,t=x/200,y=4+40*t*(1-t);return`<g class="ft-l${i%2}"><ellipse cx="${x}" cy="${y+9}" rx="5" ry="7.5" fill="${c}"/><rect x="${x-3}" y="${y-1}" width="6" height="4" fill="#2c6b45"/></g>`}).join(''));
+let nFt=0;const faixa=(cls,w,h,c)=>`<svg class="ft-f ${cls}" width="100%" height="${h}"><defs><pattern id="ftP${++nFt}" width="${w}" height="${h}" patternUnits="userSpaceOnUse">${c}</pattern></defs><rect width="100%" height="${h}" fill="url(#ftP${nFt})"/></svg>`;
+const luz1=p=>C.map((c,i)=>{const x=20+i*40,t=x/200,y=4+40*t*(1-t);return i%2!==p?'':`<ellipse cx="${x}" cy="${y+9}" rx="5" ry="7.5" fill="${c}"/><rect x="${x-3}" y="${y-1}" width="6" height="4" fill="#2c6b45"/>`}).join(''),luzes=()=>faixa('ft-luz',200,34,'<path d="M0 4Q100 24 200 4" fill="none" stroke="#2c6b45" stroke-width="2"/>')+faixa('ft-luz ft-l0',200,34,luz1(0))+faixa('ft-luz ft-l1',200,34,luz1(1));/* cada metade das luzes é uma camada, e a placa de vídeo faz a troca sem redesenhar */
 const bandeiras=()=>faixa('',200,38,'<path d="M0 3Q100 15 200 3" fill="none" stroke="#8a6a3a" stroke-width="1.6"/>'+C.map((c,i)=>{const x=6+i*40,y=5+24*((x+14)/200)*(1-(x+14)/200);return`<path d="M${x} ${y}h28v26l-14-9l-14 9z" fill="${c}"/>`}).join(''));
 const grafismo=()=>faixa('',48,22,'<rect width="48" height="22" fill="#a5281b"/><path d="M0 11L12 2L24 11L36 2L48 11L36 20L24 11L12 20Z" fill="#16100c"/><path d="M6 11L12 6.5L18 11L12 15.5ZM30 11L36 6.5L42 11L36 15.5Z" fill="#f0dcae"/>');
 const ovo=(x,c,d,t)=>`<g transform="translate(${x} 4)"><path d="M17 0C27 0 34 15 34 26A17 17 0 0 1 0 26C0 15 7 0 17 0Z" fill="${c}"/>${t?`<path d="M1 20l5.500 5 5.500-5 5.500 5 5.500-5 5.500 5 4.500-4" fill="none" stroke="${d}" stroke-width="3"/>`:`<circle cx="11" cy="16" r="3" fill="${d}"/><circle cx="23" cy="20" r="3.600" fill="${d}"/><circle cx="13" cy="30" r="3.600" fill="${d}"/>`}</g>`;
@@ -4578,7 +4570,7 @@ const CORES={'Carnaval':C,'Ano-Novo':['#f2b705','#ffe08a','#c9d3d8'],'Réveillon
 /* ---------- o que cai ---------- */
 const partes=t=>window.Intl&&Intl.Segmenter?[...new Intl.Segmenter('pt',{granularity:'grapheme'}).segment(t)].map(s=>s.segment):[...t].filter(c=>!/[\uFE0F\u200D]/.test(c));
 const ac=(a,b)=>a+Math.random()*(b-a);
-function cai(f,larg){const g=larg>760?1.8:1,L=[],um=(cls,tx,css)=>{const t=ac(11,22);L.push(`<b class="${cls}" style="left:${ac(0,98).toFixed(1)}%;--v:${ac(-50,50).toFixed(0)}px;animation-duration:${t.toFixed(1)}s;animation-delay:-${ac(0,t).toFixed(1)}s;--y:${ac(5,90).toFixed(0)}vh;${css}">${tx}</b>`)};
+function cai(f,larg){const g=larg>760?1.8:1,L=[],um=(cls,tx,css)=>{const t=ac(11,22);L.push(`<b class="${cls}" style="left:${ac(0,98).toFixed(1)}%;--v:${ac(-50,50).toFixed(0)}px;animation-duration:${t.toFixed(1)}s,${ac(3.4,5.6).toFixed(1)}s;animation-delay:-${ac(0,t).toFixed(1)}s,-${ac(0,5).toFixed(1)}s;--y:${ac(5,90).toFixed(0)}vh;${css}">${tx}</b>`)};
  if(f.n==='Natal')for(let i=0;i<34*g;i++){const s=ac(4,10).toFixed(1);um('ft-n','',`width:${s}px;height:${s}px;opacity:${ac(.55,1).toFixed(2)}`)}
  const cor=CORES[f.n];if(cor)for(let i=0;i<20*g;i++)um('ft-p','',`background:${cor[i%cor.length]}`);
  const P=partes(f.e);if(P.length)for(let i=0;i<(cor?5:10)*g;i++)um('ft-e',P[i%P.length],`font-size:${ac(17,28).toFixed(0)}px`);
@@ -4586,12 +4578,12 @@ function cai(f,larg){const g=larg>760?1.8:1,L=[],um=(cls,tx,css)=>{const t=ac(11
 
 const st=document.createElement('style');st.textContent=`
 #festa{position:fixed;inset:0;z-index:55;overflow:hidden;pointer-events:none;contain:strict;user-select:none;-webkit-user-select:none}
-#festa b{position:absolute;top:0;font-weight:700;line-height:1;color:var(--acc);will-change:transform;animation:ftCai linear infinite}
-@keyframes ftCai{0%{transform:translate3d(0,-8vh,0) rotate(-12deg)}50%{transform:translate3d(var(--v),50vh,0) rotate(14deg)}100%{transform:translate3d(0,108vh,0) rotate(-12deg)}}
+#festa b{position:absolute;top:0;font-weight:700;line-height:1;color:var(--acc);will-change:transform,translate;animation:ftCai linear infinite,ftSwy 4.3s ease-in-out infinite alternate}
+@keyframes ftCai{from{translate:0 -8vh}to{translate:0 108vh}}@keyframes ftSwy{from{transform:translateX(calc(var(--v)*-.5)) rotate(-12deg)}to{transform:translateX(calc(var(--v)*.5)) rotate(14deg)}}
 #festa .ft-e{opacity:.8}#festa .ft-n{border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(80,130,165,.4),0 0 5px rgba(120,170,205,.6)}#festa .ft-p{width:7px;height:12px;border-radius:2px;opacity:.85}
 #festa .ft-f{position:absolute;left:0;top:0;display:block}#festa .ft-baixo{top:auto;bottom:0}
 #festa .ft-c{position:absolute;left:0;top:0;width:min(30vw,210px);color:var(--ink);opacity:.5}#festa .ft-d{left:auto;right:0;transform:scaleX(-1)}
-#festa .ft-l0{animation:ftLuz 2.4s ease-in-out infinite}#festa .ft-l1{animation:ftLuz 2.4s ease-in-out -1.2s infinite}@keyframes ftLuz{50%{opacity:.4}}
+#festa .ft-l0,#festa .ft-l1{will-change:opacity;animation:ftLuz 2.4s ease-in-out infinite}#festa .ft-l1{animation-delay:-1.2s}@keyframes ftLuz{50%{opacity:.4}}
 body:has(#salaFr,#ytPlayer,#app video,#tm,.dz-q,#rsc) #festa,body.digitando #festa{display:none}:root[data-gr]:not([data-gr=ini]) #festa>b{display:none}
 @media(max-width:760px){#festa{top:calc(64px + env(safe-area-inset-top));bottom:calc(84px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){#festa b{animation:none;transform:translateY(var(--y))}#festa .ft-l0,#festa .ft-l1{animation:none}}
@@ -5123,6 +5115,13 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['17h14','A borracha do botão da caneta agora desliza. Antes ela pulava de 12 em 12 pontos, como numa grade.','Você viu que ela andava em grade.'],
+ ['17h14','As duas marcas azuis de seleção somem na hora em que você levanta a caneta.','Elas ficavam alguns segundos na tela.'],
+ ['17h14','O leque de canetas anima na placa de vídeo, com todos os quadros.','Ele estava com poucos quadros por segundo.'],
+ ['17h14','O laser tem oito cores, a cor que você quiser e arco-íris. Toque no laser duas vezes para escolher.','Você pediu para mudar a cor dele.'],
+ ['17h14','Nuvens, pétalas, neve e luzes nunca recomeçam nem dão tranco, mesmo quando o Painel é redesenhado.','Você não queria perceber o começo nem o fim da animação.'],
+ ['17h14','As aulas que não estão no YouTube tocam do HD. Se o HD está em outro aparelho seu com o site aberto, o vídeo vem de lá. Sem HD, abre no Gran.','Você pediu essa ordem: YouTube, HD e Gran.'],
+ ['17h14','Saiu o botão de imagem em imagem.','Você achou inútil.'],
  ['16h27','Note com o mouse: o traço sai alisado e a espessura muda com a velocidade. Shift faz a reta e a forma certinha. Clique direito abre a roda da caneta, e arrastar com ele move a folha.','Seu professor só tem mouse e teclado.'],
  ['16h27','Dois cliques na folha para digitar ali. Colar e arrastar fotos e PDFs direto para a nota funciona.','É mais rápido do que procurar o botão.'],
  ['16h27','Marcas de correção: certo, errado, vírgula, crase, novo parágrafo, trocar a ordem e outras. É o botão de visto na barra, ou a tecla V.','Para corrigir redação sem escrever cada sinal à mão.'],
@@ -5348,36 +5347,38 @@ const HX=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)
 const HR=[[0,'#0c1236','#1a2357','#2c3a78','#8792bb','#4d588a','#f7c860','#141d4d','#131b45'],[4.8,'#141a48','#3a3672','#a4577c','#8f92b8','#565a8c','#f7c860','#2b2a5e','#1d2050'],[5.8,'#33417f','#c56a80','#ffb27c','#e6c5b6','#a48a9c','#6b5a78','#a8657a','#4a3f69'],[7.5,'#1f6da3','#66acd0','#ffe2b8','#fff4e4','#d3cfc8','#4c7f92','#6fa9bd','#3f7a74'],[11,'#14629b','#3d97c6','#bfe6ef','#ffffff','#cfdadb','#2f6a80','#4b9cb8','#2f7d69'],[15,'#19639a','#4a98c1','#d2e8e6','#fffaf0','#d3d6cf','#336b7f','#4f99b0','#34795f'],[17,'#245f94','#7da3b9','#ffd694','#fff0d6','#d8c3a4','#3f6576','#7a9aa2','#466f5a'],[18.3,'#3b2c70','#d6587a','#ffb056','#ffd3ae','#b9788a','#5c3c62','#a8536f','#4b2c56'],[19.3,'#1a1c53','#73407c','#d2657c','#b69bb9','#655683','#ffce6b','#4c3368','#2a1f4e'],[20.6,'#0f1540','#1f2860','#38407f','#8b95bd','#515b8d','#f9cb64','#181f52','#151c49'],[24,'#0c1236','#1a2357','#2c3a78','#8792bb','#4d588a','#f7c860','#141d4d','#131b45']];
 const cores=h=>{let i=0;while(i<HR.length-2&&h>=HR[i+1][0])i++;const a=HR[i],b=HR[i+1],t=(h-a[0])/(b[0]-a[0]);return a.slice(1).map((c,j)=>HX(c,b[j+1],t))};
 let cn=null;
+/* nuvens, pétalas, brilhos e pássaros são camadas próprias, criadas uma vez só */
+const MOVEIS=`<i class="nv" style="--t:150s;--d:-40s;top:9%"></i><i class="nv" style="--t:210s;--d:-150s;top:24%;scale:.7"></i><i class="nv" style="--t:180s;--d:-95s;top:3%;scale:1.25"></i>${[0,1,2,3,4,5,6].map(i=>`<i class="pe" style="--x:${i*17-50}px;--t:${9+i*1.700}s;--d:-${i*2.900}s"></i>`).join('')}<i class="br" style="--d:0s;bottom:11%;right:9%"></i><i class="br" style="--d:-3s;bottom:5%;right:34%"></i><i class="br" style="--d:-5s;bottom:14%;right:52%"></i><i class="av"></i>`;
 function cena(){const mob=innerWidth<=760,h=window.__horaCena!=null?window.__horaCena:(d=>d.getHours()+d.getMinutes()/60)(new Date()),C=cores(h),dia=h>5.6&&h<18.6,f=dia?(h-5.6)/13:((h>18?h-18.6:h+5.4)/11),sx=mob?660+f*500:120+f*980,sy=236-Math.sin(Math.PI*Math.max(0,Math.min(1,f)))*188,{Q,C:B,D,L,rnd}=A,n=8,x0=652,v=62,w=46;
- if(!cn){cn=document.createElement('div');cn.className='cn';cn.setAttribute('aria-hidden','true')}
+ if(!cn){cn=document.createElement('div');cn.className='cn';cn.setAttribute('aria-hidden','true');cn.innerHTML=MOVEIS}
  let arc='',vid='';for(let i=0;i<n;i++){const x=x0+i*v;vid+=D(`M${x} 272V210A${w/2} ${w/2} 0 0 1 ${x+w} 210V272Z`,C[5])+Q(x,228,w,2.4,C[4],' opacity=".6"')+Q(x+w/2-.8,188,1.6,84,C[4],' opacity=".6"');arc+=`M${x-8} 166H${x+w+8}V272H${x+w}V210A${w/2} ${w/2} 0 0 0 ${x} 210V272H${x-8}Z`}
  const pr=vid+`<path d="${arc}" fill="${C[3]}"/>`+[...Array(n)].map((_,i)=>D(`M${x0+i*v+w} 272V210A${w/2} ${w/2} 0 0 0 ${x0+i*v+w-12} 190.500C${x0+i*v+w-5} 197 ${x0+i*v+w-5} 204 ${x0+i*v+w-5} 210V272Z`,C[4])).join('')+Q(x0-20,154,n*v+24,13,C[3])+Q(x0-20,167,n*v+24,3.500,C[4]),r=rnd(9);
  let es='';if(!dia||h<6.4||h>18)for(let i=0;i<(mob?90:60);i++)es+=B(mob?600+r()*600:r()*1200,mob?r()*560-400:r()*170,.6+r()*1.300,'#fff',` opacity="${(.35+r()*.6).toFixed(2)}"`);
  const ipe=x=>{let s=D(`M${x-4} 274C${x-2} 252 ${x-8} 240 ${x-22} 226L${x-19} 224C${x-10} 231 ${x-4} 236 ${x-1} 243C${x+1} 232 ${x+8} 224 ${x+20} 216L${x+23} 219C${x+12} 230 ${x+6} 242 ${x+7} 274Z`,HX(C[7],'#3a2415',.5));const q=rnd(5),am=dia?'#ffc62e':HX('#ffc62e',C[1],.42),a2=dia?'#ffdb6b':HX('#ffdb6b',C[1],.42);for(let i=0;i<44;i++){const a=q()*6.283,z=Math.sqrt(q());s+=B(x+Math.cos(a)*z*48,204+Math.sin(a)*z*30,5+q()*8,i%3?am:a2)}return s},
  planta=(x,y,k)=>`<g transform="translate(${x} ${y}) scale(${k})"><ellipse rx="44" ry="7" fill="${C[7]}"/>${[-58,-34,-10,16,42,62].map((a,i)=>`<path transform="rotate(${a})" d="M0 0C-7 -10 -6 -26 0 -${34+i%3*7}C6 -26 7 -10 0 0Z" fill="${HX(C[7],i%2?'#58b06a':'#1d6b4c',dia?.55:.22)}"/>`).join('')}</g>`;
- cn.innerHTML=`<svg viewBox="${mob?'622 -390 578 730':'0 0 1200 340'}" preserveAspectRatio="xMaxYMax slice"><defs><linearGradient id="cnC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient><linearGradient id="cnA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HX(C[6],C[2],.35)}"/><stop offset="1" stop-color="${C[6]}"/></linearGradient></defs><rect y="-600" width="1200" height="601" fill="${C[0]}"/><rect width="1200" height="274" fill="url(#cnC)"/>${es}${dia?B(sx,sy,58,'#fff3c4',' opacity=".22"')+B(sx,sy,27,h<7||h>17?'#ffb14a':'#ffe27a'):B(sx,sy,46,'#dfe6ff',' opacity=".12"')+D(`M${sx} ${sy-22}A22 22 0 1 0 ${sx+20} ${sy+9}A18 18 0 1 1 ${sx} ${sy-22}Z`,'#f4efd8')}
+ const sv=`<svg class="cn-s" viewBox="${mob?'622 -390 578 730':'0 0 1200 340'}" preserveAspectRatio="xMaxYMax slice"><defs><linearGradient id="cnC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C[0]}"/><stop offset=".55" stop-color="${C[1]}"/><stop offset="1" stop-color="${C[2]}"/></linearGradient><linearGradient id="cnA" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${HX(C[6],C[2],.35)}"/><stop offset="1" stop-color="${C[6]}"/></linearGradient></defs><rect y="-600" width="1200" height="601" fill="${C[0]}"/><rect width="1200" height="274" fill="url(#cnC)"/>${es}${dia?B(sx,sy,58,'#fff3c4',' opacity=".22"')+B(sx,sy,27,h<7||h>17?'#ffb14a':'#ffe27a'):B(sx,sy,46,'#dfe6ff',' opacity=".12"')+D(`M${sx} ${sy-22}A22 22 0 1 0 ${sx+20} ${sy+9}A18 18 0 1 1 ${sx} ${sy-22}Z`,'#f4efd8')}
  ${D('M0 274V246C90 226 170 240 260 250S430 232 520 246S640 258 720 250V274Z',HX(C[7],C[2],.38))}${D('M0 274V258C70 250 150 262 240 262S420 252 560 264V274Z',C[7])}${D('M1090 274C1120 244 1160 238 1200 236V274Z',HX(C[7],C[2],.25))}
- <rect y="272" width="1200" height="68" fill="url(#cnA)"/><g transform="translate(0 544) scale(1 -1)" opacity=".34">${pr}${ipe(mob?1184:586)}</g>${pr}${ipe(mob?1184:586)}<path d="M0 272.800H1200" stroke="${C[4]}" stroke-width="1.600" opacity=".7"/>${planta(520,306,1)}${planta(930,318,1.150)}${planta(1130,300,.8)}${planta(300,322,.9)}</svg>
- <i class="nv" style="--t:150s;--d:-40s;top:9%"></i><i class="nv" style="--t:210s;--d:-150s;top:24%;scale:.7"></i><i class="nv" style="--t:180s;--d:-95s;top:3%;scale:1.25"></i>${[0,1,2,3,4,5,6].map(i=>`<i class="pe" style="--x:${i*17-50}px;--t:${9+i*1.700}s;--d:-${i*2.900}s"></i>`).join('')}<i class="br" style="--d:0s;bottom:11%;right:9%"></i><i class="br" style="--d:-3s;bottom:5%;right:34%"></i><i class="br" style="--d:-5s;bottom:14%;right:52%"></i>${dia?'<i class="av"></i>':''}`;
+ <rect y="272" width="1200" height="68" fill="url(#cnA)"/><g transform="translate(0 544) scale(1 -1)" opacity=".34">${pr}${ipe(mob?1184:586)}</g>${pr}${ipe(mob?1184:586)}<path d="M0 272.800H1200" stroke="${C[4]}" stroke-width="1.600" opacity=".7"/>${planta(520,306,1)}${planta(930,318,1.150)}${planta(1130,300,.8)}${planta(300,322,.9)}</svg>`;const vh=cn.querySelectorAll('.cn-s');cn.insertAdjacentHTML('afterbegin',sv);/* o céu novo aparece aos poucos por cima do antigo */if(vh.length&&cn.isConnected&&!parado()){const nv=cn.firstChild;vh.forEach(x=>cn.insertBefore(x,nv));nv.animate([{opacity:0},{opacity:1}],{duration:2600,easing:'ease-in-out'}).finished.then(()=>vh.forEach(x=>x.remove()),()=>vh.forEach(x=>x.remove()))}else vh.forEach(x=>x.remove());cn.classList.toggle('noite',!dia);
  cn.style.setProperty('--nv',dia?(h<7||h>17?'.55':'.8'):'.16');cn.dataset.h=Math.round(h*6)+(mob?'m':'');return cn}
 /* a cena é uma só: quando o Painel é redesenhado ela volta para o lugar, sem recomeçar */
-let vi=null;function poeCena(){const t=document.querySelector('.hm-topo');if(!t)return;const h=(d=>Math.round((d.getHours()+d.getMinutes()/60)*6))(new Date())+(innerWidth<=760?'m':'');if(!cn||window.__horaCena!=null||cn.dataset.h!==h)cena();if(cn.parentNode!==t)t.prepend(cn);if(!vi&&window.IntersectionObserver){vi=new IntersectionObserver(L=>cn.classList.toggle('fora',!L[0].isIntersecting));vi.observe(cn)}}
+let vi=null;function poeCena(){const t=document.querySelector('.hm-topo');if(!t)return;const h=(d=>Math.round((d.getHours()+d.getMinutes()/60)*6))(new Date())+(innerWidth<=760?'m':'');if(!cn||window.__horaCena!=null||cn.dataset.h!==h)cena();if(cn.parentNode!==t){cn.style.setProperty('--ag',-(Date.now()/1000%86400).toFixed(2)+'s');t.prepend(cn)}if(!vi&&window.IntersectionObserver){vi=new IntersectionObserver(L=>cn.classList.toggle('fora',!L[0].isIntersecting));vi.observe(cn)}}
 setInterval(()=>{if(!document.hidden&&page==='inicio')poeCena()},120000);
 const nuv=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 64"><path d="M20 60a18 18 0 0 1 4-35a26 26 0 0 1 48-9a22 22 0 0 1 36 8a20 20 0 0 1 33 8a15 15 0 0 1 22 6a11 11 0 0 1 14 22z" fill="#fff"/></svg>')}")`,ave=`url("data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 90 40" fill="none" stroke="#12323a" stroke-width="2.4" stroke-linecap="round"><path d="M4 12q7-7 11 0q5-7 11 0M36 26q6-6 9 0q4-6 9 0M64 8q6-6 9 0q4-6 9 0"/></svg>')}")`;
 const st=document.createElement('style');st.textContent=`
 :root:not([data-tema=escuro]){--bg:var(--gb,#eceeed)}@media(prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0a161a}}
 #faixa{position:absolute;left:0;right:0;top:0;height:94px;z-index:-1;overflow:hidden;background:var(--g0);pointer-events:none}#faixa svg{position:absolute;right:0;top:0;height:100%;width:min(520px,44%);-webkit-mask-image:linear-gradient(90deg,transparent,#000 46%);mask-image:linear-gradient(90deg,transparent,#000 46%)}#faixa .tl{transform-box:fill-box;transform-origin:50% 50%;transition:transform 1.1s cubic-bezier(.5,0,.2,1)}
-:root[data-gr=ini] #faixa,body:has(#salaFr,#tm,.dz-q,#ytPlayer) #faixa,body.nt-on #faixa{display:none}
+:root[data-gr=ini] #faixa,body:has(.sala,#tm,.dz-q,#ytPlayer) #faixa,body.nt-on #faixa{display:none}
 :root[data-tema=escuro] #faixa{filter:brightness(.74) saturate(.92)}@media(prefers-color-scheme:dark){:root:not([data-tema=claro]) #faixa{filter:brightness(.74) saturate(.92)}}
-@media(min-width:761px){:root[data-gr]:not([data-gr=ini]) body:not(:has(#salaFr,#tm,.dz-q,#ytPlayer)) #app>h1:first-child{color:var(--gi);min-height:52px;margin-bottom:30px}
- :root[data-gr]:not([data-gr=ini]) body:not(:has(#salaFr,#tm,.dz-q,#ytPlayer)) #app>.sub-abas{border-bottom:0;margin:-6px 0 36px;gap:6px}:root[data-gr]:not([data-gr=ini]) body:not(:has(#salaFr,#tm,.dz-q,#ytPlayer)) .sub-abas button{border:0;border-radius:999px;padding:8px 15px;min-height:42px;color:var(--gi)}:root[data-gr]:not([data-gr=ini]) body:not(:has(#salaFr,#tm,.dz-q,#ytPlayer)) .sub-abas button:hover{background:color-mix(in srgb,var(--gi) 14%,transparent)}:root[data-gr]:not([data-gr=ini]) body:not(:has(#salaFr,#tm,.dz-q,#ytPlayer)) .sub-abas button[aria-current]{background:#fffdf6;color:#16262c}}
+@media(min-width:761px){:root[data-gr]:not([data-gr=ini]) body:not(:has(.sala,#tm,.dz-q,#ytPlayer)) #app>h1:first-child{color:var(--gi);min-height:52px;margin-bottom:30px}
+ :root[data-gr]:not([data-gr=ini]) body:not(:has(.sala,#tm,.dz-q,#ytPlayer)) #app>.sub-abas{border-bottom:0;margin:-6px 0 36px;gap:6px}:root[data-gr]:not([data-gr=ini]) body:not(:has(.sala,#tm,.dz-q,#ytPlayer)) .sub-abas button{border:0;border-radius:999px;padding:8px 15px;min-height:42px;color:var(--gi)}:root[data-gr]:not([data-gr=ini]) body:not(:has(.sala,#tm,.dz-q,#ytPlayer)) .sub-abas button:hover{background:color-mix(in srgb,var(--gi) 14%,transparent)}:root[data-gr]:not([data-gr=ini]) body:not(:has(.sala,#tm,.dz-q,#ytPlayer)) .sub-abas button[aria-current]{background:#fffdf6;color:#16262c}}
+@media(min-width:761px){:root[data-gr]:not([data-gr=ini]) body:not(:has(.sala,#tm,.dz-q,#ytPlayer)) #app>.bar:first-child{margin-bottom:44px}}
 @media(max-width:760px){#faixa{display:none}:root[data-gr]:not([data-gr=ini]) #topo{background:var(--g0);color:var(--gi)}:root[data-gr]:not([data-gr=ini]) #topo button{color:var(--gi)!important;background:color-mix(in srgb,var(--gi) 12%,transparent)!important;border-color:color-mix(in srgb,var(--gi) 24%,transparent)!important}:root[data-gr]:not([data-gr=ini]) #topo::after{opacity:.55}}
 .ico{display:inline-block;width:1.3em;height:1.3em;vertical-align:-.29em;flex:none}.ic>.ico,.temaBtn>.ico,.sim-outro .ico{display:block}aside .ic .ico{width:21px;height:21px;color:var(--ic,#ffc83d)}aside button .ic{display:grid;place-items:center;width:24px}aside button.on,aside button.on-grupo{box-shadow:inset 3px 0 0 var(--g0,var(--ipe))!important}.tq{display:inline-flex;align-items:center;gap:.4em}.tq .ico{width:1.25em;height:1.25em}
 .hm-topo{min-height:304px;align-items:start;padding-bottom:104px!important;background:#14629b!important;isolation:isolate}.hm-topo::after{display:none}.hm-topo>:not(.cn){position:relative;z-index:2}.hm-topo .hm-agora{text-shadow:0 1px 10px rgba(4,24,40,.42)}.hm-topo .hm-bt{text-shadow:none}.hm-topo p{color:#fff}
 .cn{position:absolute;inset:0;z-index:0;overflow:hidden}.cn svg{position:absolute;inset:0;width:100%;height:100%}.cn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,30,50,.62),rgba(5,30,50,.34) 42%,transparent 66%)}
-.cn i{position:absolute;pointer-events:none}.nv{left:-240px;width:200px;height:64px;background:${nuv} center/contain no-repeat;opacity:var(--nv);animation:cnV var(--t) linear var(--d) infinite}@keyframes cnV{to{transform:translateX(1900px)}}
-.pe{right:calc(var(--pr,49%) + var(--x)*-1);bottom:34%;width:7px;height:5px;border-radius:60% 40% 60% 40%;background:#ffc62e;opacity:0;animation:cnP var(--t) linear var(--d) infinite}@keyframes cnP{0%{transform:translate(0,-26px) rotate(0);opacity:0}12%{opacity:1}50%{transform:translate(20px,16px) rotate(200deg)}82%{opacity:1}100%{transform:translate(-8px,58px) rotate(420deg);opacity:0}}
-.br{width:64px;height:2px;border-radius:2px;background:#fff;opacity:0;animation:cnB 7s ease-in-out var(--d) infinite}@keyframes cnB{50%{opacity:.5;transform:translateX(26px) scaleX(1.3)}}.av{right:-120px;top:22%;width:78px;height:35px;background:${ave} center/contain no-repeat;opacity:.55;animation:cnW 70s linear infinite}@keyframes cnW{0%{transform:translateX(0)}45%,100%{transform:translateX(-1500px) translateY(-26px)}}
+.cn i{position:absolute;pointer-events:none;will-change:transform}.nv{left:-240px;width:200px;height:64px;background:${nuv} center/contain no-repeat;opacity:var(--nv);animation:cnV var(--t) linear calc(var(--d) + var(--ag,0s)) infinite}@keyframes cnV{to{transform:translateX(1900px)}}
+.pe{right:calc(var(--pr,49%) + var(--x)*-1);bottom:34%;width:7px;height:5px;border-radius:60% 40% 60% 40%;background:#ffc62e;opacity:0;animation:cnP var(--t) linear calc(var(--d) + var(--ag,0s)) infinite,cnQ 3.7s ease-in-out calc(var(--d) + var(--ag,0s)) infinite alternate}@keyframes cnP{0%{translate:0 -26px;rotate:0deg;opacity:0}12%{opacity:1}82%{opacity:1}100%{translate:0 58px;rotate:420deg;opacity:0}}@keyframes cnQ{from{transform:translateX(-11px)}to{transform:translateX(15px)}}
+.br{width:64px;height:2px;border-radius:2px;background:#fff;opacity:0;animation:cnB 7s ease-in-out calc(var(--d) + var(--ag,0s)) infinite}@keyframes cnB{50%{opacity:.5;transform:translateX(26px) scaleX(1.3)}}.av{right:-120px;top:22%;width:78px;height:35px;background:${ave} center/contain no-repeat;opacity:.55;animation:cnW 70s linear var(--ag,0s) infinite}.noite .av{visibility:hidden}@keyframes cnW{0%{transform:translateX(0)}45%,100%{transform:translateX(-1500px) translateY(-26px)}}
 .cn.fora i,.parado .cn i{animation-play-state:paused}@media(prefers-reduced-motion:reduce){.cn i{animation:none}.pe,.br,.av{display:none}#faixa .tl{transition:none}}
 .hm-topo .hm-conta{align-items:flex-start;text-align:left;width:196px;max-width:none;padding:12px 18px 14px 20px;border-radius:14px;background:#fff6df;color:#16343c;-webkit-mask:radial-gradient(circle at 0 92px,transparent 8px,#000 8.6px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 92px,transparent 8px,#000 8.6px) 100% 0/51% 100% no-repeat;mask:radial-gradient(circle at 0 92px,transparent 8px,#000 8.6px) 0 0/51% 100% no-repeat,radial-gradient(circle at 100% 92px,transparent 8px,#000 8.6px) 100% 0/51% 100% no-repeat}.hm-topo .hm-conta::before{content:'';position:absolute;left:14px;right:14px;top:91px;border-top:2px dashed #d9c79b}.hm-topo .hm-conta b{color:#c0431d;font-size:76px;line-height:.92}.hm-topo .hm-conta span{margin-top:23px;color:#2e4a52;font-size:13.5px}
 @media(max-width:760px){.hm-topo{min-height:0;padding-bottom:128px!important}.hm-topo .hm-conta{width:auto;padding:10px 18px;-webkit-mask:none;mask:none}.hm-topo .hm-conta::before{display:none}.hm-topo .hm-conta b{font-size:46px}.hm-topo .hm-conta span{margin:0}.pe{--pr:3%}.cn::after{background:linear-gradient(180deg,rgba(5,30,50,.5),rgba(5,30,50,.4) 55%,transparent 78%)}}`;document.head.appendChild(st);

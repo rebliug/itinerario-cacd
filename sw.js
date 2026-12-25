@@ -47,6 +47,12 @@ self.addEventListener('message',e=>{const d=e.data||{};if(d.itin!=='confere')ret
  if(andamento||Date.now()-quando>3000){const f=()=>diz({itin:'baixando'});if(baixando)f();else espera.push(f);try{await confere()}catch(x){}}
  const L=await guardada();if(L)diz({itin:'versao',v:L.v});if(d.extras)await extras()})())});
 
+/* vídeo que vem do HD de outro aparelho: a página (hd.js) busca cada pedaço pela ligação direta e devolve aqui */
+async function hdFluxo(e){const u=new URL(e.request.url),T=+u.searchParams.get('t'),m=/bytes=(\d+)-(\d*)/.exec(e.request.headers.get('range')||''),a=m?+m[1]:0,b=Math.min(m&&m[2]?+m[2]:T-1,a+(1<<20)-1,T-1);if(!(T>0)||a>=T)return new Response('',{status:416,headers:{'content-range':'bytes */'+T}});
+ const cl=await self.clients.get(e.clientId)||(await self.clients.matchAll({type:'window'})).find(c=>c.visibilityState==='visible');if(!cl)return new Response('',{status:503});
+ const c=new MessageChannel(),r=new Promise(ok=>{c.port1.onmessage=x=>ok(x.data);setTimeout(()=>ok(null),40000)});cl.postMessage({itin:'hd',id:u.pathname.split('/').pop(),a,n:b-a+1},[c.port2]);const d=await r;if(!d)return new Response('',{status:503});
+ return new Response(d,{status:206,headers:{'content-type':u.searchParams.get('m')||'video/mp4','content-range':`bytes ${a}-${a+d.byteLength-1}/${T}`,'content-length':String(d.byteLength),'accept-ranges':'bytes','cache-control':'no-store'}})}
+
 /* rede primeiro, com prazo: se demorar ou falhar, usa a cópia guardada */
 function redeOuCopia(e,chave,prazo){const p=(async()=>{const c=await caches.open(V),g=await c.match(chave);
   const rede=fetch(e.request).then(async r=>{if(inteira(r))await c.put(chave,r.clone());return r});
@@ -59,12 +65,11 @@ function copiaOuRede(e,chave){e.respondWith((async()=>{const c=await caches.open
      if(marca(chave)){const d=new Uint8Array(await crypto.subtle.digest('SHA-256',await k.clone().arrayBuffer()));if(![...d].map(n=>n.toString(16).padStart(2,'0')).join('').startsWith(marca(chave)))return}
      await c.put(chave,k)})().catch(()=>{}))}return r}
   catch(x){return await c.match(chave,{ignoreSearch:true})||new Response('',{status:504})}})())}
-self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||q.headers.has('range'))return;const u=new URL(q.url);if(u.origin!==location.origin)return;
+self.addEventListener('fetch',e=>{const q=e.request;if(q.method==='GET'&&q.url.startsWith(RAIZ+'hd-fluxo/')){e.respondWith(hdFluxo(e));return}if(q.method!=='GET'||q.headers.has('range'))return;const u=new URL(q.url);if(u.origin!==location.origin)return;
  const p=limpo(q.url);if(p===RAIZ+'sw.js')return;
  if(q.mode==='navigate'&&(p===RAIZ||p===PAG)){e.respondWith((async()=>await(await caches.open(V)).match(PAG)||fetch(q))());if(andamento||Date.now()-quando>3000)e.waitUntil(confere().catch(()=>{}));return}
  if(!p.startsWith(RAIZ)){if(p.includes(ARQS))redeOuCopia(e,p,6000);return}
  if(p.endsWith('/sistema/links.dat')){redeOuCopia(e,p,8000);return}
  if(p.endsWith('/sistema/podcasts.js')){redeOuCopia(e,p,2500);return}
- if(p.endsWith('/sistema/pip.html')){copiaOuRede(e,p);return}
  if(p.endsWith('/note.html')){redeOuCopia(e,p,4000);return}
  copiaOuRede(e,q.url)});
