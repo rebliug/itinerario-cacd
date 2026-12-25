@@ -66,4 +66,5 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method!=='GET'||q.heade
  if(p.endsWith('/sistema/links.dat')){redeOuCopia(e,p,8000);return}
  if(p.endsWith('/sistema/podcasts.js')){redeOuCopia(e,p,2500);return}
  if(p.endsWith('/sistema/pip.html')){copiaOuRede(e,p);return}
+ if(p.endsWith('/note.html')){redeOuCopia(e,p,4000);return}
  copiaOuRede(e,q.url)});

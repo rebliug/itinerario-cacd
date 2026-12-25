@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="pt-BR" data-tema="claro">
+<head>
+<meta charset="utf-8">
+<title>Note</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="icone.svg?h=19da92dc0277" type="image/svg+xml">
+<link rel="icon" href="icone-32.png?h=1b06e415aba2" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icone-180.png?h=b13a6b58e172">
+<style>
+:root{--bg:#f4f2ec;--side:#13261f;--side2:#1c3529;--sidet:#cfe0d6;--card:#fff;--ink:#1b2621;--mut:#69766f;--line:#e4e0d4;--acc:#1f6b4f;--acc2:#e4f0ea;--gold:#c9973a;--ok:#1f7a45;--okb:#e3f3e8;--bad:#b3362d;--badb:#fbe9e6;--warn:#9a6400;--warnb:#fff3d6;--sh:0 1px 2px rgba(0,0,0,.04),0 4px 14px rgba(0,0,0,.04)}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--bg:#0f1512;--side:#0a120e;--side2:#16241d;--card:#18211c;--ink:#e6ece8;--mut:#93a39a;--line:#2a3730;--acc:#5ec196;--acc2:#1b2e25;--ok:#5fcf8a;--okb:#15301f;--bad:#f08a80;--badb:#3a1c19;--warn:#f0b54a;--warnb:#382b12;--sh:none}}:root[data-tema=escuro]{--bg:#0f1512;--side:#0a120e;--side2:#16241d;--card:#18211c;--ink:#e6ece8;--mut:#93a39a;--line:#2a3730;--acc:#5ec196;--acc2:#1b2e25;--ok:#5fcf8a;--okb:#15301f;--bad:#f08a80;--badb:#3a1c19;--warn:#f0b54a;--warnb:#382b12;--sh:none}
+*{box-sizing:border-box}html,body{margin:0}body{font:15px/1.55 "Segoe UI",system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--ink);display:flex;min-height:100vh}
+h1{font-size:24px;margin:0 0 4px}h2{font-size:17px;margin:26px 0 10px}.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:var(--sh)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+select,input,textarea,button.b{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 11px}
+button.b{cursor:pointer}button.b:hover{border-color:var(--acc)}button.p{background:var(--acc);color:#fff;border-color:var(--acc)}button.p:hover{filter:brightness(1.08)}button.g{background:var(--gold);border-color:var(--gold);color:#1b1b1b}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{border:1px solid var(--line);border-radius:20px;padding:3px 11px;font-size:13px;cursor:pointer;background:var(--card)}.chip.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+body{display:block}main{max-width:none;padding:24px}.cv{min-height:100dvh;display:grid;place-items:center;padding:20px}.cv form,.cv>div{display:grid;gap:14px;width:min(380px,100%);padding:26px;border-radius:22px;background:#fff;border:1px solid var(--line)}.cv h1{margin:0;font-size:24px}.cv p{margin:0;color:var(--mut)}.cv input{font-size:17px;padding:12px 14px;border-radius:12px}.cv button{min-height:48px;border-radius:12px;font-weight:650;font-size:16px}
+body.conv #rsc [data-a=sai],body.conv #rsc .nt-tp0{display:none}body.conv #rsc .nt-top{padding-left:14px}
+</style>
+<link rel="stylesheet" href="sistema/tema.css?h=a0c704cae359">
+<link rel="itin-extra" data-arq="secp.js" href="sistema/secp.js?h=ff7157786dbf">
+<link rel="itin-extra" data-arq="qr.js" href="sistema/qr.js?h=18ae399f8118">
+</head>
+<body class="conv">
+<div id="app"></div>
+<script>
+/* Página de quem recebeu o link de uma nota: abre só a nota, sem o resto do site.
+   As chaves ficam depois do # do endereço, e o navegador nunca manda essa parte para servidor nenhum. */
+var page='rascunho',S={horas:{}},EXTRA={},KM=/^#([ev])\.([\w-]{42,44})\.([\w-]{21,23})/.exec(location.hash);
+var save=function(){},go=function(){},render=function(){},hoje=function(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+window.__conv=KM?{ed:KM[1]==='e'}:{ed:false};window.__contaSuf='_conv';window.__onde={};
+window.__arq=function(n){var l=document.querySelector('link[data-arq="'+n+'"]');return l?l.getAttribute('href'):'sistema/'+n};
+window.__qr=function(t,n){return new Promise(function(ok,no){var f=function(){var q=qrcode(0,'M');q.addData(t);q.make();ok(q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true}))};if(window.qrcode)return f();var s=document.createElement('script');s.src=__arq('qr.js');s.onload=f;s.onerror=no;document.head.appendChild(s)})};
+</script>
+<script src="sistema/notas.js?h=6be04d350f7f"></script>
+<script src="sistema/rede.js?h=61aeee109c8d"></script>
+<script src="sistema/nota_rede.js?h=c48c86cad60a"></script>
+<script>
+(function(){var app=document.getElementById('app'),K='itin_nt_nome';
+function erro(t,p){app.innerHTML='<div class="cv"><div><h1></h1><p></p></div></div>';app.querySelector('h1').textContent=t;app.querySelector('p').textContent=p}
+addEventListener('hashchange',function(){location.reload()});
+if(!KM){erro('Link incompleto','Peça o link de novo e abra o endereço inteiro.');return}
+if(!window.__nt||!window.__nr||!window.crypto||!crypto.subtle){erro('Não deu para abrir','Atualize o navegador ou abra o link em outro, como Chrome, Safari ou Edge.');return}
+async function entra(){var id='c'+KM[2].slice(0,16),I=__ntI,n=await I.pega('n',id)||{id:id,t:'Nota',c:Date.now(),m:0,mt:'',mod:'pautado',cor:'#ffffff',pgs:[],pg:0,x:0,mini:'',me:{}};
+ n.k=__conv.ed?{sk:KM[2],ak:KM[3]}:{pk:KM[2],ak:KM[3]};n.ver=!__conv.ed;n.x=0;await I.poe('n',n);await __nt.abre(id)}
+window.__voltaConv=entra;
+var nome='';try{nome=localStorage.getItem(K)||''}catch(e){}
+if(nome){entra();return}
+app.innerHTML='<div class="cv"><form><h1>'+(__conv.ed?'Editar uma nota':'Ver uma nota')+'</h1><input name="n" autocomplete="name" maxlength="30" placeholder="Seu nome" aria-label="Seu nome" required><button class="b p">Entrar</button></form></div>';
+app.querySelector('form').onsubmit=function(e){e.preventDefault();var v=e.target.n.value.trim();if(!v)return;try{localStorage.setItem(K,v)}catch(x){}app.innerHTML='';entra()};app.querySelector('input').focus()})();
+</script>
+</body>
+</html>

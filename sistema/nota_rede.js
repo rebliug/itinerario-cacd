@@ -1,0 +1,146 @@
+/* nota_rede.js: mantém as notas iguais nos aparelhos da pessoa e com quem foi convidado.
+   Cada traço, foto ou texto tem u (nome único), e (hora da última mudança), a (aparelho que mudou), o (ordem na folha) e j (parte em que é guardado).
+   Juntar: de cada elemento vale a versão mais nova; o que foi apagado deixa uma marca com a hora. Cada aparelho grava só as partes dele, então um nunca apaga o que o outro guardou.
+   Caderno = a lista das notas da pessoa, com a chave de cada uma e o registro de atividade. */
+window.__nr=(function(){
+const I=window.__ntI,RD=window.__rede,ls=I.ls,CONV=window.__conv||null,ME=(ls.get('itinerario_dev')||Math.random().toString(36).slice(2)).slice(0,6),UA=navigator.userAgent,DD=matchMedia('(pointer:coarse)').matches,MN=Math.min(screen.width,screen.height);
+const AP=/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android|Linux/.test(UA)&&DD?(MN>=600?'tablet':'celular'):'computador',NO=ap=>({tablet:'no tablet',computador:'no computador',celular:'no celular'}[ap]||'no '+(ap||'outro aparelho'));
+const quem=()=>ls.get('itin_nt_nome')||(CONV?'Convidado':'Guilber');
+let ul=0,cu=0;const st=()=>ul=Math.max(Date.now(),ul+1),uid=()=>ME.slice(0,4)+(++cu).toString(36)+Math.random().toString(36).slice(2,7),KN=new WeakSet(),J=JSON.stringify;
+/* ida e volta dos traços: números inteiros e só a diferença entre um ponto e o próximo, que comprime muito */
+const P0=s=>{const o={};for(const k in s)if(k[0]!=='_'&&k!=='b'&&k!=='j')o[k]=s[k];if(s.p){const a=[],p=s.p;let x=0,y=0,z=0;for(let i=0;i<p.length;i+=3){const u=Math.round(p[i]*10),v=Math.round(p[i+1]*10),w=Math.round(p[i+2]*100);a.push(u-x,v-y,w-z);x=u;y=v;z=w}o.p=a}return o};
+const D0=o=>{const s=Object.assign({},o);if(o.p){const a=[],p=o.p;let x=0,y=0,z=0;for(let i=0;i<p.length;i+=3){x+=p[i];y+=p[i+1];z+=p[i+2];a.push(x/10,y/10,z/100)}s.p=a}return I.fecho(s)};
+const peso=s=>40+(s.p?s.p.length*1.3:(s.t||'').length+40);
+let SN=null,SC=null,abrindo=null,LV=new Map(),FI=[];
+
+/* ---------- página ---------- */
+function parte(q,s){if(q.hc==null){q.hc=0;q.hn=0;for(const x of q.s)if(x.a===ME&&x.j!=null){if(x.j>q.hc){q.hc=x.j;q.hn=0}if(x.j===q.hc)q.hn+=peso(x)}}const w=peso(s);if(q.hn&&q.hn+w>23000){q.hc++;q.hn=0}q.hn+=w;return q.hc}
+function prep(q){if(q.z)return q;q.z=new Map();q.del=q.del||{};q.dm=q.dm||{};q.sh=new Set(q.sj||[]);let i=0;for(const s of q.s){i++;if(!s.u||q.z.has(s.u)){s.u=uid();s.e=st();s.a=ME;s.o=s.o||(I.N&&I.N.c||1)+i;s.j=parte(q,s);q.sh.add(s.j)}q.z.set(s.u,s);KN.add(s);if(s.o>(q.uo||0))q.uo=s.o}return q}
+const MUD=new Set();let mt=0;
+function mudou(q){if(!I.N||I.N.ver)return;if(q)MUD.add(q);if(!mt){mt=1;queueMicrotask(()=>{mt=0;const L=[...MUD];MUD.clear();for(const q of L)difere(q);metas()})}}
+/* compara a folha com a última versão conhecida e manda só a diferença */
+function difere(q){prep(q);const vi=new Set(),add=[],sai=[];let T=null;
+ for(const s of q.s){if(s.u&&!vi.has(s.u)&&q.z.get(s.u)===s){vi.add(s.u);continue}const an=s.u&&!vi.has(s.u)?q.z.get(s.u):null,volta=KN.has(s)&&s.u&&!vi.has(s.u)&&!an;
+  if(an&&!(T=T||new Set(q.s)).has(an)){s.j=an.a===ME&&an.j!=null?an.j:parte(q,s)}else{if(!volta){s.u=uid();s.o=q.uo=Math.max(Date.now(),(q.uo||0)+1)}s.j=parte(q,s)}
+  s.e=st();s.a=ME;q.sh.add(s.j);KN.add(s);vi.add(s.u);q.z.set(s.u,s);delete q.del[s.u];delete q.dm[s.u];add.push(s)}
+ for(const[u,s]of q.z)if(!vi.has(u))sai.push([u,s]);for(const[u,s]of sai){q.z.delete(u);q.del[u]=q.dm[u]=st();q.sh.add('x');if(s.a===ME&&s.j!=null)q.sh.add(s.j)}
+ if(!add.length&&!sai.length)return;SS.n+=add.length;SS.a+=sai.length;SS.t=Date.now();if(!SS.i)SS.i=SS.t;
+ if(SN){SN.vivo({a:'op',g:q.id,L:add.map(P0),x:sai.map(([u])=>[u,q.del[u]])});for(const s of add)if(s.k==='i')mandaFoto(s.id)}agenda(q)}
+/* o que veio de outro aparelho */
+function funde(q,L,x){prep(q);const sai=new Set(),ent=[],cx=[];
+ for(const o of L||[]){const c=q.z.get(o.u);if(c&&c.e>=o.e||(q.del[o.u]||0)>=o.e)continue;const s=D0(o);if(c&&c.a===ME&&s.a===ME)s.j=c.j;KN.add(s);if(c){sai.add(c);cx.push(c.b)}delete q.del[o.u];delete q.dm[o.u];q.z.set(o.u,s);ent.push(s);cx.push(s.b);ul=Math.max(ul,Math.min(o.e,Date.now()+6e4))}
+ for(const[u,e]of x||[]){const c=q.z.get(u);if((q.del[u]||0)>=e||c&&c.e>e)continue;q.del[u]=e;if(c){q.z.delete(u);sai.add(c);cx.push(c.b)}}
+ if(!sai.size&&!ent.length)return false;let n=sai.size?q.s.filter(s=>!sai.has(s)):q.s.slice();if(ent.length){ent.sort((a,b)=>a.o-b.o);const u=n.length?n[n.length-1].o||0:0;n=n.concat(ent);if(ent[0].o<u)n=n.map((s,i)=>[s,i]).sort((a,b)=>(a[0].o||0)-(b[0].o||0)||a[1]-b[1]).map(a=>a[0]);q.uo=Math.max(q.uo||0,n[n.length-1].o||0)}
+ q.s=n;const sl=I.sel;if(sl&&sl.q===q&&sl.L.some(s=>sai.has(s)))I.fechaSel();if(q.el)I.pinta(q,I.soma(cx));I.suja(q,1);for(const s of ent)if(s.k==='i')pedeFoto(s.id);return true}
+/* enquanto a borracha ou a seleção está em uso, o que chega espera um instante */
+const preso=()=>{const g=I.G;return g&&(g.t==='bor'||g.t==='esp')||I.apagando||I.sel&&I.sel.m};
+function solta(){if(FI.length&&!preso()){const L=FI;FI=[];for(const f of L)f()}}setInterval(()=>{if(FI.length)solta()},120);
+const quando2=f=>{if(preso())FI.push(f);else f()};
+
+/* ---------- nota: nome, matéria, modelo, páginas ---------- */
+const CP=['t','mt','mod','cor','x','dl','fav','mk'];
+function prepN(n){if(n.mz)return n;if(!n.me){n.me={};for(const k of CP)if(n[k])n.me[k]=n.c||1}n.pm=n.pm||{};n.mz={};for(const k of CP)n.mz[k]=J(n[k]==null?null:n[k]);let i=0;for(const id of n.pgs||[]){i++;if(!n.pm[id])n.pm[id]={o:i*1024,e:n.c||1,mod:'',cor:''}}return n}
+function metas(){const n=I.N;if(!n)return;if(difN(n,I.P))saiuMeta(n)}
+/* o que mudou na nota desde a última vez */
+function difN(n,P){prepN(n);let m=false;for(const k of CP){const v=J(n[k]==null?null:n[k]);if(v!==n.mz[k]){n.mz[k]=v;n.me[k]=st();m=true}}
+ if(P){const vi=new Set();let a=0;P.forEach((q,i)=>{if(q.prov){if(!q.s.length)return;delete q.prov}vi.add(q.id);let r=n.pm[q.id];const mo=q.mod||'',co=q.cor||'';if(!r||r.x){r=n.pm[q.id]={o:0,e:0,mod:mo,cor:co}}let nv=!r.e||r.mod!==mo||r.cor!==co;if(r.o<=a){let b=0;for(let j=i+1;j<P.length&&!b;j++){const z=n.pm[P[j].id];if(z&&!z.x&&z.o>a)b=z.o}r.o=b?(a+b)/2:a+1024;nv=true}if(nv){r.mod=mo;r.cor=co;r.e=st();m=true}a=r.o});
+  for(const id in n.pm)if(!vi.has(id)&&!n.pm[id].x){n.pm[id].x=1;n.pm[id].e=st();m=true}}
+ return m}
+const meta=n=>{const o={};for(const k of CP)if(n.me[k])o[k]=[n[k]==null?null:n[k],n.me[k]];return{f:o,p:n.pm,c:n.c,m:n.m}};
+function fundeN(n,m){prepN(n);let mu=false;for(const k in m.f){const[v,e]=m.f[k];if(e>(n.me[k]||0)){if(J(v)!==n.mz[k])mu=true;n[k]=v;n.me[k]=e;n.mz[k]=J(v)}}let pg=false;for(const id in m.p){const r=m.p[id],a=n.pm[id];if(!a||r.e>a.e){n.pm[id]=Object.assign({},r);pg=true}}
+ if(m.m>(n.m||0)){n.m=m.m;mu=true}if(pg)n.pgs=Object.keys(n.pm).filter(id=>!n.pm[id].x).sort((a,b)=>n.pm[a].o-n.pm[b].o||(a<b?-1:1));return pg?2:mu?1:0}
+function saiuMeta(n){if(SN&&I.N===n)SN.vivo({a:'mt',m:meta(n)});n.sm=1;agendaM(n);indice(n)}
+/* páginas da nota aberta seguem a lista que chegou */
+function arrumaP(){const n=I.N,P=I.P,M=new Map(P.map(q=>[q.id,q]));if(!n.pgs.length)return;const L=n.pgs.map(id=>{const q=M.get(id)||{id,n:n.id,s:[]};M.delete(id);const r=n.pm[id];q.mod=r.mod||undefined;q.cor=r.cor||undefined;return prep(q)});for(const q of M.values())I.soltaPg(q);const au=P.auto;P.splice(0,P.length,...L);P.auto=au;for(const q of P){const o=ORF.get(q.id);if(o){ORF.delete(q.id);for(const c of o)funde(q,c.L,c.x)}}I.arruma();I.vista(true)}
+const ORF=new Map();
+
+/* ---------- guardar nos servidores ---------- */
+const TP=new Map();let tM=0;
+function agenda(q,ja){const n=I.N;let t=TP.get(q);if(!t)TP.set(q,t={a:Date.now()});clearTimeout(t.h);t.h=setTimeout(()=>{TP.delete(q);pubPg(n,q)},ja?0:Math.max(300,Math.min(2200,9000-(Date.now()-t.a))));if(n&&(!indice.u||Date.now()-indice.u>15000))indice(n)}
+async function pubPg(n,q){if(!SN||!SN.K.sk||!n||I.N!==n&&!q.fora)return;const s=SN,L=[...q.sh];if(!L.length)return;estado(1);await Promise.all(L.map(async h=>{q.sh.delete(h);const c=h==='x'?{g:q.id,x:Object.entries(q.dm)}:{g:q.id,L:q.s.filter(s=>s.a===ME&&(s.j||0)===h).map(P0)};const ok=await s.guarda('p'+q.id+'.'+ME+'.'+h,c);if(!ok&&!q.sh.has(h)&&s.on)return;if(!ok)q.sh.add(h)}));estado(-1);I.suja(q,1)}
+function agendaM(n){clearTimeout(tM);tM=setTimeout(async()=>{if(SN&&SN.K.sk&&I.N===n){estado(1);if(await SN.guarda('m.'+ME,meta(n)))n.sm=0;estado(-1)}},700)}
+/* chegou algo guardado por outro aparelho */
+function guardado(x){const n=I.N;if(!n)return;if(x.d[0]==='m'){quando2(()=>{if(I.N!==n)return;const r=fundeN(n,x.c);if(r===2)arrumaP();if(r){I.mudaN();if(x.d!=='m.'+ME)avisaFim(n)}});return}
+ if(x.d[0]==='p'){quando2(()=>{if(I.N!==n)return;const q=I.P.find(p=>p.id===x.c.g);if(q){if(funde(q,x.c.L,x.c.x)&&SN)estado(0)}else if(!(n.pm[x.c.g]||{}).x){const o=ORF.get(x.c.g)||[];o.push(x.c);ORF.set(x.c.g,o)}});return}
+ if(x.d[0]==='b')parteFoto(x.c)}
+
+/* ---------- fotos ---------- */
+const FT=new Map(),PD=new Set();
+async function mandaFoto(id){const b=await I.pega('b',id);if(!b||!SN)return;const s=SN,u=new Uint8Array(await b.arrayBuffer()),T=30000,n=Math.ceil(u.length/T);for(let i=0;i<n;i++){const c={id,i,n,ty:b.type,s:RD.b64(u.subarray(i*T,(i+1)*T))};s.vivo(Object.assign({a:'ft'},c),n>40);s.guarda('b'+id+'.'+i,c,[['b',id]])}}
+async function parteFoto(c){if(await I.pega('b',c.id)){FT.delete(c.id);return}let a=FT.get(c.id);if(!a)FT.set(c.id,a=[]);a[c.i]=c.s;let k=0;for(const x of a)if(x)k++;if(k<c.n)return;FT.delete(c.id);PD.delete(c.id);const L=a.map(RD.ub);let t=0;for(const u of L)t+=u.length;const u=new Uint8Array(t);t=0;for(const x of L){u.set(x,t);t+=x.length}await I.poe('b',new Blob([u],{type:c.ty}),c.id);I.fotoPronta(c.id)}
+async function pedeFoto(id){if(PD.has(id)||await I.pega('b',id))return;PD.add(id);setTimeout(async()=>{if(!PD.has(id)||!SN)return;for(const x of await SN.busca({'#b':[id]}))await parteFoto(x.c);PD.delete(id)},1500)}
+
+/* ---------- ao vivo ---------- */
+function chega(m,p){const n=I.N;if(!n)return;if(m.a==='cu'){cursor(p,m);return}
+ if(!p.ed)return; /* quem só pode ver não muda nada */
+ if(m.a==='tr'){risca(p,m);return}if(m.a==='tf'){somR(p,m.i);return}
+ if(m.a==='op')quando2(()=>{const q=I.P.find(x=>x.id===m.g);if(q)funde(q,m.L,m.x);else{const o=ORF.get(m.g)||[];o.push(m);ORF.set(m.g,o)}});
+ else if(m.a==='mt')guardado({d:'m.'+p.id,c:m.m});else if(m.a==='ft')parteFoto(m)}
+/* traço que a outra pessoa está fazendo agora: linha simples, trocada pela tinta de verdade quando ela levanta a caneta */
+const RI=new Map(),NSV='http://www.w3.org/2000/svg';
+function camada(){let g=I.mundo&&I.mundo.querySelector('.nt-rs');if(!g&&I.mundo){g=document.createElementNS(NSV,'svg');g.setAttribute('class','nt-rs');I.mundo.appendChild(g)}return g}
+function risca(p,m){const n=I.P.findIndex(q=>q.id===m.g),c=camada();if(n<0||!c)return;let r=RI.get(m.i);if(!r){if(!m.w)return;const e=document.createElementNS(NSV,'path');e.setAttribute('fill','none');e.setAttribute('stroke-linecap','round');e.setAttribute('stroke-linejoin','round');e.setAttribute('stroke',I.tinta(m.c,I.corPg(I.P[n])));e.setAttribute('stroke-width',m.k==='m'?m.w:m.w*.92);if(m.k==='m')e.setAttribute('opacity','.4');c.appendChild(e);RI.set(m.i,r={e,d:'',g:m.g,x:0,y:0})}
+ const a=m.p;for(let i=0;i<a.length;i+=2){r.x+=a[i];r.y+=a[i+1];r.d+=(r.d?'L':'M')+(r.x/10)+' '+(r.y/10)}r.e.setAttribute('d',r.d+(r.d.indexOf('L')<0?'l.1 0':''));r.e.setAttribute('transform',`translate(0 ${I.topoPg(n)}) scale(${I.Z})`);r.t=Date.now();segue(p,n,r.x/10,r.y/10)}
+const somR=(p,i)=>{const r=RI.get(i);if(r){RI.delete(i);r.e.remove()}};
+/* rolou ou mudou o zoom: os traços em andamento acompanham */
+function mexeu(){for(const r of RI.values()){const n=I.P.findIndex(q=>q.id===r.g);if(n>=0)r.e.setAttribute('transform',`translate(0 ${I.topoPg(n)}) scale(${I.Z})`)}for(const c of CU.values())poeCu(c)}
+const CU=new Map(),CORP=['#0e7490','#b45309','#7c3aed','#be123c','#15803d','#1d4ed8'];const corDe=p=>CORP[parseInt(p.id.slice(0,4),16)%CORP.length];
+function cursor(p,m){const n=I.P.findIndex(q=>q.id===m.g);if(n<0||!I.mundo)return;let c=CU.get(p.id);if(!c||!c.el.isConnected){const el=I.cria('div','nt-cu',`<i></i><span></span>`);el.style.setProperty('--c',corDe(p));I.mundo.appendChild(el);CU.set(p.id,c={el,p})}c.el.lastChild.textContent=rotulo(p);c.n=n;c.x=m.x/10;c.y=m.y/10;poeCu(c);c.el.hidden=false;clearTimeout(c.h);c.h=setTimeout(()=>{c.el.hidden=true},2600)}
+const poeCu=c=>{c.el.style.transform=`translate(${c.x*I.Z}px,${I.topoPg(c.n)+c.y*I.Z}px)`};
+/* este aparelho está parado e a outra caneta foi para fora da tela: a folha vai atrás (é o que faz o tablet servir de mesa digitalizadora) */
+function segue(p,n,x,y){if(I.G||Date.now()-I.ultimo<5000||I.sel)return;const Y=I.vy+I.topoPg(n)+y*I.Z;if(Y<30||Y>I.AH-40)I.vai(n,x,y)}
+let tR=0;
+/* manda o traço enquanto ele é feito */
+function risco(g){if(!SN||!SN.K.sk||!SN.pares().length)return;const ag=performance.now();if(!g.ri){g.ri=uid();g.rn=0;g.rx=g.ry=0}if(ag-tR<22&&g.rn)return;tR=ag;const p=g.s.p,a=[];for(let i=g.rn*3;i<p.length;i+=3){const x=Math.round(p[i]*10),y=Math.round(p[i+1]*10);a.push(x-g.rx,y-g.ry);g.rx=x;g.ry=y}const m={a:'tr',g:g.q.id,i:g.ri,p:a};if(!g.rn){m.k=g.s.k;m.c=g.s.c;m.w=g.s.w}g.rn=p.length/3;if(a.length)SN.vivo(m,1)}
+const fimRisco=g=>{if(g.ri&&SN){const s=SN;queueMicrotask(()=>s.vivo({a:'tf',i:g.ri}))}};
+let tC=0;function ponta(g,x,y){if(!SN||!SN.pares().length)return;const ag=performance.now();if(ag-tC<70)return;tC=ag;SN.vivo({a:'cu',g,x:Math.round(x*10),y:Math.round(y*10)},1)}
+
+/* ---------- abrir e fechar ---------- */
+const SS={n:0,a:0,i:0,t:0},meu=p=>!CONV&&p.ed&&p.nm===quem();
+async function abriu(){const n=I.N;caderno();SS.n=SS.a=SS.i=0;for(const r of RI.values())r.e.remove();RI.clear();CU.clear();ORF.clear();prepN(n);I.P.forEach(prep);if(!n.k){n.k=RD.nova();n.novo=1;I.sujaN()}
+ try{const K=await RD.chave(n.k),s=await RD.sala(K,{nome:quem,ap:AP,confere:true,chega,pares:gente,entrou:p=>{if(meu(p))return;I.aviso(rotulo(p)+' entrou');reg('entrou',n,{q:rotulo(p)})},saiu:p=>{if(meu(p))return;I.aviso(rotulo(p)+' saiu');reg('saiu',n,{q:rotulo(p)})},ligou:()=>gente()});if(I.N!==n){s.fecha();return}SN=s;gente();estado(0);
+  /* o que estava guardado nos servidores e o que ficou faltando subir */
+  const L=await s.busca();if(I.N!==n)return;L.sort((a,b)=>(a.d[0]==='m'?0:1)-(b.d[0]==='m'?0:1));for(const x of L)guardado(x);s.acompanha(guardado);if(s.K.sk){if(n.novo||!L.length){for(const q of I.P){for(const e of q.s)if(e.a===ME)q.sh.add(e.j||0);for(const e of q.s)if(e.k==='i')mandaFoto(e.id)}delete n.novo}for(const q of I.P)if(q.sh.size)agenda(q,1);if(difN(n,I.P)||n.sm||!L.some(x=>x.d==='m.'+ME))agendaM(n)}
+  if(!CONV)indice(n);if(CONV&&!L.length)I.aviso('Ainda não encontrei esta nota. Confira a internet.')}catch(e){console.warn('nota ao vivo',e);estado(0)}}
+async function fechou(n,P){const s=SN;SN=null;for(const t of TP.values())clearTimeout(t.h);TP.clear();clearTimeout(tM);sessao(n);if(s){if(s.K.sk){difN(n,P);for(const q of P)for(const h of[...(q.sh||[])]){const c=h==='x'?{g:q.id,x:Object.entries(q.dm)}:{g:q.id,L:q.s.filter(s=>s.a===ME&&(s.j||0)===h).map(P0)};s.guarda('p'+q.id+'.'+ME+'.'+h,c).then(ok=>{if(ok)q.sh.delete(h)})}s.guarda('m.'+ME,meta(n))}setTimeout(()=>s.fecha(),1500)}gente();indice(n,1)}
+let nE=0;const estado=d=>{nE=Math.max(0,nE+d);const e=document.querySelector('.nt-rd0');if(e){const on=RD.abertos();e.dataset.e=!on?'off':nE?'indo':'ok';e.title=!on?'Sem internet: fica guardado neste aparelho e sobe depois':nE?'Guardando…':'Guardado online'}};RD.ouve(()=>estado(0));
+const rotulo=p=>meu(p)||!p.nm?p.ap||'outro aparelho':p.nm;
+function gente(){const e=document.querySelector('.nt-ge');if(!e)return;const L=SN?SN.pares().filter(p=>p.nm!=null):[];e.innerHTML=L.slice(0,5).map(p=>`<span style="--c:${corDe(p)}" title="${I.E(rotulo(p))}${p.dc?'':' (pela internet)'}">${I.E(rotulo(p).slice(0,16))}</span>`).join('')+(L.length>5?`<span>+${L.length-5}</span>`:'')}
+
+/* ---------- caderno: a lista de notas em todos os aparelhos ---------- */
+const semente=()=>CONV?'':ls.get('itinerario_gh_gist');let cad=null;
+async function caderno(){if(cad||!semente())return cad;return cad=(async()=>{const K=await RD.chave(await RD.deSemente(semente()));SC=await RD.sala(K,{nome:()=>AP,ap:AP,chega:m=>{if(m.a==='ix')item(m.i,m.ap);else if(m.a==='lg')poeLog(m.r)},pares:()=>I.lista()});const L=await SC.busca();const M=new Set();for(const x of L)if(x.d[0]==='i'){M.add(x.c.id+(x.d.endsWith('.'+ME)?'*':''));await item(x.c,x.c.ap,1)}else if(x.d[0]==='l')await poeLog(x.c,1);
+  SC.acompanha(x=>{if(x.d[0]==='i')item(x.c,x.c.ap);else if(x.d[0]==='l')poeLog(x.c)});
+  /* notas deste aparelho que ainda não estão na lista */
+  for(const n of await I.todos('n'))if(!M.has(n.id+'*')&&!(M.has(n.id)&&n.vd))await indiceJa(n);I.lista();baixaTudo()})().catch(e=>{console.warn('caderno',e);cad=null})}
+let tI=0;function indice(n,ja){indice.u=Date.now();clearTimeout(tI);tI=setTimeout(()=>indiceJa(n),ja?50:1200)}
+async function indiceJa(n){if(CONV)return;prepN(n);if(!n.k){n.k=RD.nova();n.novo=1}const i={id:n.id,k:n.k,kt:n.kt||0,mt:meta(n),mini:(n.mini||'').length<16000?n.mini:'',ap:AP,t:Date.now()};if(I.N!==n)await I.poe('n',limpa(n));if(SC){SC.vivo({a:'ix',i,ap:AP});SC.guarda('i'+n.id+'.'+ME,i)}}
+const limpa=n=>{const o=Object.assign({},n);delete o.mz;return o};
+const BX=new Map();
+async function item(i,ap,quieto){let n=I.N&&I.N.id===i.id?I.N:await I.pega('n',i.id),novo=false;if(!n){if(((i.mt.f.dl||[])[0]))return;novo=true;n={id:i.id,k:i.k,t:'Nota',c:i.mt.c,m:0,mt:'',mod:'pautado',cor:'#ffffff',pgs:[],pg:0,x:0,mini:i.mini||'',vd:1}}
+ const ax=n.x,ad=n.dl,at=n.t,m0=n.m||0,r=fundeN(n,i.mt);if(i.mini&&i.mt.m>=m0)n.mini=i.mini;if(!n.k||(i.kt||0)>(n.kt||0)){const era=n.k;n.k=i.k;n.kt=i.kt||0;if(era){n.novo=1;if(I.N===n&&SN){const s=SN;SN=null;s.fecha();abriu()}}}if(I.N===n){if(r===2)arrumaP();if(r)I.mudaN();if((!ax&&n.x)||(!ad&&n.dl))apagada(n,ap);return}
+ if(n.dl&&!ad){await I.some(n,1);if(!quieto)I.lista();return}
+ if(novo||r){if(i.mt.m>(n.bx||0))BX.set(n.id,1);await I.poe('n',limpa(n));if(!quieto){I.lista();baixaTudo()}}}
+/* traz o conteúdo das notas que mudaram em outro aparelho, uma por vez */
+let bxd=false;async function baixaTudo(){if(bxd)return;bxd=true;try{for(const id of[...BX.keys()]){BX.delete(id);const n=await I.pega('n',id);if(!n||I.N&&I.N.id===id||!n.k)continue;await baixa(n)}}finally{bxd=false}if(BX.size)setTimeout(baixaTudo,400);else I.lista()}
+async function baixa(n){const m=n.m,K=await RD.chave(n.k),L=await RD.le(K);if(!L.length)return;for(const x of L)if(x.d[0]==='m')fundeN(n,x.c);const G=new Map();for(const x of L)if(x.d[0]==='p')(G.get(x.c.g)||G.set(x.c.g,[]).get(x.c.g)).push(x.c);for(const x of L)if(x.d[0]==='b')await parteFoto(x.c);
+ for(const id of n.pgs){let q=await I.pega('p',id);q=q||{id,n:n.id,s:[]};q.s=(q.s||[]).map(I.abrePac);for(const s of q.s)if(!s.b)I.fecho(s);prep(q);for(const c of G.get(id)||[])funde(q,c.L,c.x);const r=n.pm[id]||{};q.mod=r.mod||undefined;q.cor=r.cor||undefined;await I.gravaPg(q,n)}
+ const n2=I.N&&I.N.id===n.id?null:await I.pega('n',n.id);if(n2){n2.bx=m;fundeN(n2,meta(prepN(n)));await I.poe('n',limpa(n2))}}
+/* a nota que está aberta aqui foi apagada em outro lugar */
+function apagada(n,ap){const h=new Date(n.x||n.dl||Date.now()).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),j=I.janela(`<div class="nt-jc" style="max-width:440px" role="alertdialog"><h2>Esta nota foi apagada ${I.E(NO(ap))}</h2><p class="sub" style="margin:0 0 16px">“${I.E(n.t)}”, às ${h}.</p><div class="nt-jr"><button type="button" class="b" data-x>Fechar a nota</button><button type="button" class="b p" data-v>Recuperar</button></div></div>`);j.onclick=e=>{const b=e.target.closest('button');if(!b)return;j.remove();if('v'in b.dataset){n.x=0;n.dl=0;I.marca();setTimeout(()=>indiceJa(n),0);reg('voltou',n)}else I.sair()}}
+function avisaFim(n){if(!CONV||!n.x&&!n.dl)return;I.janela(`<div class="nt-jc" style="max-width:420px" role="alertdialog"><h2>Esta nota foi apagada</h2><p class="sub" style="margin:0">Quem criou a nota apagou “${I.E(n.t)}”.</p></div>`)}
+
+/* ---------- registro de tudo o que acontece ---------- */
+const dia=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};let tL=0,LH=null;
+async function reg(tp,n,x){if(CONV)return;const t=Date.now(),id=dia(t)+'.'+ME;if(!LH||LH.id!==id)LH=await I.pega('l',id)||{id,d:dia(t),ap:AP,L:[]};LH.L.push([t,tp,n?n.id:'',n?n.t:'',...(x?[x]:[])]);await I.poe('l',LH);if(SC)SC.vivo({a:'lg',r:{id,d:LH.d,ap:AP,L:LH.L.slice(-1),p:1}});clearTimeout(tL);const r=LH;tL=setTimeout(()=>{if(SC)for(let i=0;i*350<r.L.length;i++)if((i+1)*350>=r.L.length-3||!r.e||!r.e[i]){SC.guarda('l'+r.id+'.'+i,{id:r.id,d:r.d,ap:r.ap,i,L:r.L.slice(i*350,(i+1)*350)});(r.e=r.e||{})[i]=1}},3500)}
+async function poeLog(r){if(r.id.endsWith('.'+ME)&&LH)return;const a=await I.pega('l',r.id)||{id:r.id,d:r.d,ap:r.ap,L:[]},V=new Set(a.L.map(x=>x[0]+x[1]));let n=0;for(const x of r.L)if(!V.has(x[0]+x[1])){a.L.push(x);n++}if(n){a.L.sort((p,q)=>p[0]-q[0]);await I.poe('l',a)}}
+/* uma sessão de escrita vira uma linha só */
+function sessao(n){if(SS.n||SS.a)reg('escreveu',n,{n:SS.n,a:SS.a,m:Math.max(1,Math.round((SS.t-SS.i)/60000))});SS.n=SS.a=SS.i=0}
+setInterval(()=>{if(I.N&&SS.i&&Date.now()-SS.t>300000)sessao(I.N)},60000);
+/* a tela apagou ou o site vai fechar: manda já o que falta */
+function descarrega(){for(const[q,t]of[...TP]){clearTimeout(t.h);TP.delete(q);pubPg(I.N,q)}if(I.N&&SS.t>Date.now()-60000)indiceJa(I.N)}
+/* links antigos deixam de valer: a nota ganha chaves novas, e só os aparelhos da pessoa recebem */
+async function troca(){const n=I.N;if(!n)return;n.k=RD.nova();n.kt=Date.now();n.novo=1;I.marca();/* o que os convidados escreveram passa a ser guardado por este aparelho, na sala nova */for(const q of I.P){prep(q);for(const e of q.s){if(e.a!==ME){e.a=ME;e.j=parte(q,e)}q.sh.add(e.j||0)}q.dm=Object.assign({},q.del);q.sh.add('x');I.suja(q,1)}const s=SN;SN=null;if(s)s.fecha();await abriu();await indiceJa(n);reg('troca',n)}
+const link=(n,ed)=>{const b=(window.__SITE||'https://rebliug.github.io/itinerario-cacd/')+'note.html#';return RD.chave(n.k).then(K=>ed&&n.k.sk?b+'e.'+n.k.sk+'.'+n.k.ak:b+'v.'+RD.pkCurta(K)+'.'+n.k.ak)};
+return{ME,AP,mudou,descarrega,troca,abriu,fechou,risco,fimRisco,ponta,mexeu,caderno,indiceJa,reg,link,rotulo,prep,prepN,solta,estado,gente,get SN(){return SN},get SC(){return SC},semente,meta,difN,funde,P0,D0,NO,quem}
+})();

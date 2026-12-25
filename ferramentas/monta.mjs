@@ -47,9 +47,11 @@ new vm.Script(app,{filename:'app.js'});grava('sistema/app.js',app);
 /* ---------- 3 e 4. página ---------- */
 let h=le('index.html');const falta=[];
 /* pip.html e fontes têm nome fixo (quando mudam, mudam de nome) */
-h=h.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^"?]+)(\?[^"]*)?(")/g,(t,a,u,q,b)=>{if(/^([a-z]+:|\/\/|#)/i.test(u))return t;if(!fs.existsSync(R+u)){falta.push(u);return t}
- return a+u+(/pip\.html$|\.woff2$/.test(u)?'':'?h='+hash(fs.readFileSync(R+u)))+b});
+const marca=h=>h.replace(/(<(?:script|link)\b[^>]*?\b(?:src|href)=")([^"?]+)(\?[^"]*)?(")/g,(t,a,u,q,b)=>{if(/^([a-z]+:|\/\/|#)/i.test(u))return t;if(!fs.existsSync(R+u)){falta.push(u);return t}
+ return a+u+(/pip\.html$|\.woff2$/.test(u)?'':'?h='+hash(fs.readFileSync(R+u)))+b});h=marca(h);
+/* página de quem recebe o link de uma nota */
+const nota=marca(le('note.html'));
 if(falta.length){console.error('não achei:',falta);process.exit(1)}
 h=h.replace(/(<meta name="versao" content=")[^"]*/,'$1');h=h.replace(/(<meta name="versao" content=")/,'$1'+hash(h));
-grava('index.html',h);
+grava('index.html',h);grava('note.html',nota);
 console.log('app.js',kb(app),'versão',(h.match(/name="versao" content="(\w+)/)||[])[1]);

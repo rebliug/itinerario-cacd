@@ -4,6 +4,10 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h18','Note ao vivo: o que você escreve num aparelho aparece no outro na hora, com a posição da caneta. A mesma nota aberta nos dois faz do tablet uma mesa digitalizadora','A anotação do tablet não aparecia no computador.'],
+ ['13h18','Note: link para outra pessoa só ver ou também editar, com várias ao mesmo tempo. Ela abre só a nota, não o resto do site','Seu professor vai poder corrigir a redação junto com você.'],
+ ['13h18','Note: aviso quando a nota aberta é apagada em outro aparelho, com botão para recuperar','Você pediu para saber na hora.'],
+ ['13h18','Note: Atividade, o registro de tudo o que aconteceu em cada aparelho','Guardar para sempre o que foi feito.'],
  ['12h52','Note: roda de opções com um clique no botão da caneta, com favoritas, cor e espessura. Arrastada até a borda, fica presa ali','No Samsung Notes o botão abre essa roda.'],
  ['12h52','Note: foto aumenta e diminui pelos quatro cantos ou com dois dedos, gira e anda sem travar','Mexer em fotos estava travado, e o tamanho não obedecia.'],
  ['12h52','Note: tempo parado não conta. Pausa de até 1 minuto conta quando você volta a escrever','Parado não é estudo.'],
