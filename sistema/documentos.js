@@ -24,12 +24,13 @@ const css=document.createElement('style');css.textContent=`
 @media(max-width:430px){.doc-top{flex-wrap:wrap}.doc-top input{flex-basis:100%;order:3}}
 @media(max-width:760px){.doc-ler{font-size:var(--doc-fs,17.5px);line-height:1.72;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}}`;document.head.appendChild(css);
 const ps=x=>x.split('\n').map(p=>`<p>${p}</p>`).join('');
-const hl=(h,q)=>{if(!q)return h;const r=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');return h.replace(/>([^<]+)</g,(m,t)=>'>'+t.replace(r,'<mark>$1</mark>')+'<')};
-function corpo(d){const q=DQ.trim(),qn=nk(q),num=/^(art(igo)?\.?\s*)?(\d{1,3})$/i.exec(q);
- let h='',n=0;
+const AC={a:'aáàâã',e:'eéê',i:'ií',o:'oóôõ',u:'uúü',c:'cç'},hl=(h,ws)=>{if(!ws||!ws.length)return h;const r=new RegExp('('+ws.map(w=>w.replace(/[^a-z0-9]/g,'').replace(/[aeiouc]/g,c=>'['+AC[c]+']')).filter(Boolean).join('|')+')','gi');return h.replace(/>([^<]+)</g,(m,t)=>'>'+t.replace(r,'<mark>$1</mark>')+'<')};
+const TXD=x=>x.x;const ARTS=new WeakMap();
+function corpo(d){let A=ARTS.get(d);if(!A)ARTS.set(d,A=d.caps.flatMap(c=>c.a));const q=DQ.trim(),num=/^(art(igo)?\.?\s*)?(\d{1,3})$/i.exec(q);
+ const ac=q&&!num?__fz.acha(A,TXD,q):null;let h='',n=0;
  if(!q)h+=`<h2 id="dc-pre">Preâmbulo</h2><p class="doc-pre">${esc(d.pre)}</p>`;
- d.caps.forEach(c=>{let a='';c.a.forEach(x=>{const ok=!q||(num?x.n==+num[3]:nk(x.x).includes(qn));if(!ok)return;n++;
-   a+=(x.s&&!q?`<h3>${esc(x.s)}</h3>`:'')+`<div class="doc-art" id="dc-a${x.n}"><b>Artigo ${x.n}</b>${hl(ps(esc(x.x)),num?'':q)}</div>`});
+ d.caps.forEach(c=>{let a='';c.a.forEach(x=>{const ok=!q||(num?x.n==+num[3]:!ac||ac.m.has(x));if(!ok)return;n++;
+   a+=(x.s&&!q?`<h3>${esc(x.s)}</h3>`:'')+`<div class="doc-art" id="dc-a${x.n}"><b>Artigo ${x.n}</b>${hl(ps(esc(x.x)),ac&&ac.ws)}</div>`});
   if(a)h+=`<h2 id="dc-c${c.c}"><small>Capítulo ${c.c}</small>${esc(c.t)}</h2>`+a});
  if(q&&!n)h='<p class="sub">Nenhum artigo encontrado.</p>';
  if(q&&n)h=`<p class="doc-sub">${n} artigo${n>1?'s':''} encontrado${n>1?'s':''}</p>`+h;

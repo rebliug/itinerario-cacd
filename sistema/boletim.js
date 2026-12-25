@@ -4,6 +4,14 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h32','O caderno agora se chama Note','Foi o nome que você escolheu.'],
+ ['12h32','Note: traço desenhado em quadros pequenos e ponta que se adianta à caneta','O atraso entre a caneta e a tela ainda era grande.'],
+ ['12h32','Note: zoom de dois dedos sem travar','A folha inteira era redesenhada a cada mudança de zoom.'],
+ ['12h32','Note: no tablet só a caneta escreve, o dedo move','Igual ao Samsung Notes.'],
+ ['12h32','Note: com o cadeado, só dois dedos juntos sobem ou descem a folha, e ela não vai para os lados','A folha escapava com um dedo só.'],
+ ['12h32','Note: espessuras 6, 10 e 24','São as que você usa no Samsung Notes.'],
+ ['12h32','Note: "Apagar" da seleção funciona com o toque e com a caneta, e o que foi apagado não volta mais ao mexer a folha','Dois defeitos que você encontrou.'],
+ ['12h32','A busca acha mesmo com erro de digitação','"abolissao" agora encontra "abolição".'],
  ['12h10','Notas no lugar do Rascunho: folhas com zoom de dois dedos, 5 canetas, marca-texto, borracha, laço, formas, fita, laser, texto, imagem e PDF','O rascunho antigo não parecia em nada com o Samsung Notes.'],
  ['12h10','14 modelos de folha e cor do fundo, com as duas folhas de redação que você mandou','Redação, caderno e tabela pedem folhas diferentes.'],
  ['12h10','Botão da caneta apaga, e o traço sai na hora em que a caneta encosta','Havia muito atraso entre encostar e aparecer.'],

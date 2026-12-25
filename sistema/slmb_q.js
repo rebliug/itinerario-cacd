@@ -5,7 +5,8 @@ const F={c:'',m:'',st:'',b:'',pg:0},LET=['A','B','C','D','E'],MEU='Fiscal de Tri
 const R=q=>S.slmb[q.id]!=null,OK=q=>R(q)&&S.slmb[q.id]===q.g,ER=q=>R(q)&&S.slmb[q.id]!==q.g,TESTE={fei:R,ok:OK,err:ER,nao:q=>!R(q)};
 const COD={'Legislação do Município':'LG','Direito Tributário':'DI','Direito Administrativo':'DI','Direito Constitucional':'DI','Direito Urbanístico':'DI','Contabilidade Pública':'EC','Raciocínio Lógico':'RL','Matemática':'MA','Informática':'IN','Língua Portuguesa':'LP','Língua Inglesa':'LI','Redação Oficial':'RD','Geografia':'GE','História':'HB','Biologia':'CN','Medicina':'CN','Saúde Pública':'CN','Enfermagem':'CN','Odontologia':'CN','Farmácia':'CN','Fisioterapia':'CN','Fonoaudiologia':'CN','Nutrição':'CN'};
 const puro=h=>h.replace(/<[^>]+>/g,' ').toLowerCase();
-const base=()=>{const b=F.b.trim().toLowerCase();return D.q.filter(q=>(!F.c||q.c.includes(F.c))&&(!F.m||q.m===F.m)&&(!b||puro(q.t+' '+q.a.join(' ')+' '+(q.x?D.p[q.x]:'')).includes(b)))};
+const TXS=q=>puro(q.t+' '+q.a.join(' ')+' '+(q.x?D.p[q.x]:''));
+const base=()=>{const b=F.b.trim()?__fz.acha(D.q,TXS,F.b):null;return D.q.filter(q=>(!F.c||q.c.includes(F.c))&&(!F.m||q.m===F.m)&&(!b||b.m.has(q)))};
 const mesmo=()=>{const y=scrollY;render();scrollTo(0,y)};
 window.slSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k==='c'&&F.m&&!D.q.some(q=>q.m===F.m&&(!v||q.c.includes(v))))F.m='';F.pg=0;render()};
 window.slPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};

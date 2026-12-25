@@ -12,7 +12,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['rascunho','🗒️','Notas'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['vespera','📝','Resumos'],['glossario','📖','Glossário'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
+const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['rascunho','🗒️','Note'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['vespera','📝','Resumos'],['glossario','📖','Glossário'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
  ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Descanso',[['videos','📺','Vídeos'],['podcasts','🎧','Podcasts']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
@@ -91,11 +91,12 @@ window.__filtTg=b=>{const f=b.closest('.filtros');f.classList.toggle('on');windo
 const btFiltros=n=>`<button type="button" class="chip filtros-bt" aria-expanded="${window.__filtOn?'true':'false'}" onclick="__filtTg(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filtros${n?` <span class="filtros-n">${n}</span>`:''}</button>`;
 
 /* ---------- banco ---------- */
-function filtra(){const b=F.busca.toLowerCase();return Q.filter(q=>(!F.ano||q.ano==F.ano)&&(!F.mat||q.materia===F.mat)&&(!F.turno||q.turno===F.turno)&&(!b||(q.t+' '+(BL[q.b]||'')).toLowerCase().includes(b))&&(
- !F.st||window.PIN.has(q.id)||(F.st==='fei'&&S.resp[q.id])||(F.st==='nao'&&!S.resp[q.id])||(F.st==='err'&&S.resp[q.id]&&S.resp[q.id].ok===false)||(F.st==='cert'&&S.resp[q.id]&&S.resp[q.id].ok)||(F.st==='fav'&&S.fav[q.id])||(F.st==='anul'&&q.g==='X')))}
+const TXQ=q=>(q.t||'')+' '+(BL[q.b]||''),buscaQ=()=>__fz.acha(Q,TXQ,F.busca,{v:window.__tem&&__tem('cacd')?1:0});
+function filtra(){const b=buscaQ(),L=Q.filter(q=>(!F.ano||q.ano==F.ano)&&(!F.mat||q.materia===F.mat)&&(!F.turno||q.turno===F.turno)&&(!b||b.m.has(q))&&(
+ !F.st||window.PIN.has(q.id)||(F.st==='fei'&&S.resp[q.id])||(F.st==='nao'&&!S.resp[q.id])||(F.st==='err'&&S.resp[q.id]&&S.resp[q.id].ok===false)||(F.st==='cert'&&S.resp[q.id]&&S.resp[q.id].ok)||(F.st==='fav'&&S.fav[q.id])||(F.st==='anul'&&q.g==='X')));return b&&b.ap?L.sort((x,y)=>b.m.get(x)-b.m.get(y)):L}
 const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
 function questoes(){const L=filtra(),POR=15,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);const s=stats(L);
- app.innerHTML=`<h1>Banco de questões</h1><p class="sub">${fmt(L.length)} ${L.length===1?'item':'itens'}${s.tot?` · ${fmt(s.c)} certos · ${fmt(s.e)} errados`:''}</p>
+ app.innerHTML=`<h1>Banco de questões</h1><p class="sub">${(d=>d?`Parecido com “${esc(d)}” · `:'')(F.busca?__fz.dica(Q,TXQ,F.busca,{v:window.__tem&&__tem('cacd')?1:0}):'')}${fmt(L.length)} ${L.length===1?'item':'itens'}${s.tot?` · ${fmt(s.c)} certos · ${fmt(s.e)} errados`:''}</p>
  <div class="filtros${window.__filtOn?' on':''}">
  <div class="bar filtros-c"><select onchange="PIN.clear();F.ano=this.value;F.pg=0;render()">${opt('','Todos os anos',F.ano)}${ANOS.map(a=>opt(a,a,F.ano)).join('')}</select>
  <select onchange="PIN.clear();F.mat=this.value;F.pg=0;render()">${opt('','Todas as matérias',F.mat)}${MAT.map(m=>opt(m,m,F.mat)).join('')}</select>

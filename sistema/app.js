@@ -40,7 +40,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['rascunho','🗒️','Notas'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['vespera','📝','Resumos'],['glossario','📖','Glossário'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
+const MENU=[['Estudo',[['inicio','🏠','Painel'],['questoes','📚','Banco de questões'],['inst','🏛️','Questões do Instituto'],['slmb','🏘️','São Luís de Montes Belos'],['deslizar','👆','Modo deslizar'],['erros','🧠','Revisão dos erros'],['salvas','⭐','Questões salvas'],['rascunho','🗒️','Note'],['simulado','⏱️','Simulados'],['discursivas','✍️','Redação e discursivas'],['vespera','📝','Resumos'],['glossario','📖','Glossário'],['flash','🧠','Flashcards'],['aulas','🎬','Minhas aulas'],['aovivo','📡','Aulas ao vivo'],['materiais','📚','Materiais em PDF'],['documentos','📜','Documentos'],['provas','📄','Provas e editais']]],
  ['Planejamento',[['horas','⏳','Horas de estudo'],['agenda','🗓️','Agenda'],['lista','📋','Lista de estudos'],['trilha','🧭','Trilha'],['desempenho','📈','Desempenho'],['mapa','🔥','Mapa de calor']]],
  ['Descanso',[['videos','📺','Vídeos'],['podcasts','🎧','Podcasts']]],
  ['Provas do Inep',[['enem','📝','Enem e Encceja'],['teste','🎯','Teste de nota']]],
@@ -119,11 +119,12 @@ window.__filtTg=b=>{const f=b.closest('.filtros');f.classList.toggle('on');windo
 const btFiltros=n=>`<button type="button" class="chip filtros-bt" aria-expanded="${window.__filtOn?'true':'false'}" onclick="__filtTg(this)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg>Filtros${n?` <span class="filtros-n">${n}</span>`:''}</button>`;
 
 /* ---------- banco ---------- */
-function filtra(){const b=F.busca.toLowerCase();return Q.filter(q=>(!F.ano||q.ano==F.ano)&&(!F.mat||q.materia===F.mat)&&(!F.turno||q.turno===F.turno)&&(!b||(q.t+' '+(BL[q.b]||'')).toLowerCase().includes(b))&&(
- !F.st||window.PIN.has(q.id)||(F.st==='fei'&&S.resp[q.id])||(F.st==='nao'&&!S.resp[q.id])||(F.st==='err'&&S.resp[q.id]&&S.resp[q.id].ok===false)||(F.st==='cert'&&S.resp[q.id]&&S.resp[q.id].ok)||(F.st==='fav'&&S.fav[q.id])||(F.st==='anul'&&q.g==='X')))}
+const TXQ=q=>(q.t||'')+' '+(BL[q.b]||''),buscaQ=()=>__fz.acha(Q,TXQ,F.busca,{v:window.__tem&&__tem('cacd')?1:0});
+function filtra(){const b=buscaQ(),L=Q.filter(q=>(!F.ano||q.ano==F.ano)&&(!F.mat||q.materia===F.mat)&&(!F.turno||q.turno===F.turno)&&(!b||b.m.has(q))&&(
+ !F.st||window.PIN.has(q.id)||(F.st==='fei'&&S.resp[q.id])||(F.st==='nao'&&!S.resp[q.id])||(F.st==='err'&&S.resp[q.id]&&S.resp[q.id].ok===false)||(F.st==='cert'&&S.resp[q.id]&&S.resp[q.id].ok)||(F.st==='fav'&&S.fav[q.id])||(F.st==='anul'&&q.g==='X')));return b&&b.ap?L.sort((x,y)=>b.m.get(x)-b.m.get(y)):L}
 const opt=(v,t,cur)=>`<option value="${v}" ${String(cur)===String(v)?'selected':''}>${t}</option>`;
 function questoes(){const L=filtra(),POR=15,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);const s=stats(L);
- app.innerHTML=`<h1>Banco de questões</h1><p class="sub">${fmt(L.length)} ${L.length===1?'item':'itens'}${s.tot?` · ${fmt(s.c)} certos · ${fmt(s.e)} errados`:''}</p>
+ app.innerHTML=`<h1>Banco de questões</h1><p class="sub">${(d=>d?`Parecido com “${esc(d)}” · `:'')(F.busca?__fz.dica(Q,TXQ,F.busca,{v:window.__tem&&__tem('cacd')?1:0}):'')}${fmt(L.length)} ${L.length===1?'item':'itens'}${s.tot?` · ${fmt(s.c)} certos · ${fmt(s.e)} errados`:''}</p>
  <div class="filtros${window.__filtOn?' on':''}">
  <div class="bar filtros-c"><select onchange="PIN.clear();F.ano=this.value;F.pg=0;render()">${opt('','Todos os anos',F.ano)}${ANOS.map(a=>opt(a,a,F.ano)).join('')}</select>
  <select onchange="PIN.clear();F.mat=this.value;F.pg=0;render()">${opt('','Todas as matérias',F.mat)}${MAT.map(m=>opt(m,m,F.mat)).join('')}</select>
@@ -453,6 +454,58 @@ function backup(){app.innerHTML=`<h1>Backup do progresso</h1>
  <p class="sub" style="margin:0">CACD ${Object.keys(S.resp).length} respondidas · Enem e Encceja ${Object.keys(S.er||{}).length} · CPA Bahia ${Object.keys(S.cpa||{}).length} · Simulado Solidário ${Object.keys(S.ssol||{}).length} · ${S.sims.length} simulados · ${Object.keys(S.fc).length} flashcards revisados.</p></div>`}
 function baixar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='backup-cacd-'+hoje()+'.json';a.click()}
 function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.resp)throw 0;if(confirm('Substituir o progresso atual pelo do arquivo?')){S=o;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];save();side();render()}}catch(e){alert('Arquivo de backup inválido.')}};r.readAsText(f)}
+
+try{
+/* Busca que perdoa erro de digitação, usada em todas as pesquisas do site.
+   1) procura as palavras como foram escritas (sem ligar para acento, maiúscula e ordem);
+   2) se não achar, troca cada palavra pela mais parecida que existe naquela lista. Trocas comuns custam menos: s/ç/z/x/ss, i/e, o/u, g/j, m/n, h mudo, letra dobrada, letra vizinha no teclado.
+   __fz.acha(lista, textoDoItem, digitado) devolve null (nada digitado) ou {m: Map(item → custo), ap: foi aproximado?, ws: palavras para destacar} */
+(function(){
+const nk=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),limpo=s=>nk(s).replace(/[^a-z0-9]+/g,' ').trim();
+const VZ=new Set('a o e as os de da do das dos em no na nos nas um uma para por com que ao aos'.split(' ')),palavras=q=>{const w=limpo(q).split(' ').filter(Boolean),u=w.filter(x=>!VZ.has(x));return u.length?u:w};
+/* ---------- custo de trocar uma letra pela outra ---------- */
+const A=26,SUB=new Float32Array(A*A).fill(1),ix=c=>c.charCodeAt(0)-97;
+const par=(a,b,v)=>{const i=ix(a),j=ix(b);SUB[i*A+j]=Math.min(SUB[i*A+j],v);SUB[j*A+i]=Math.min(SUB[j*A+i],v)};
+for(const l of['qwertyuiop','asdfghjkl','zxcvbnm'])for(let i=1;i<l.length;i++)par(l[i-1],l[i],.8);for(const[a,b]of['qaz','wsx','edc','rfv','tgb','yhn','ujm','ik','ol'].flatMap(l=>[[l[0],l[1]],[l[1],l[2]]]))if(a&&b)par(a,b,.8);
+for(const g of['sczx','eiy','ou','gj','mn','kqc','vwb','lu'])for(const a of g)for(const b of g)if(a!==b)par(a,b,.5);for(let i=0;i<A;i++)SUB[i*A+i]=0;
+/* letras parecidas contam como a mesma nesta conferência rápida, que descarta quase tudo antes da conta demorada */
+const CL='a:0 b:1 c:2 s:2 z:2 x:2 k:2 q:2 d:3 e:4 i:4 y:4 f:5 g:6 j:6 h:7 l:8 u:8 o:8 m:9 n:9 p:10 r:11 t:12 v:1 w:1'.split(' ').reduce((o,t)=>(o[ix(t)]=1<<+t.slice(2),o),new Int32Array(A)),mapa=w=>{let m=0;for(let i=0;i<w.length;i++){const c=w.charCodeAt(i)-97;if(c>=0&&c<26&&c!==7)m|=CL[c]}return m},bits=n=>{let c=0;while(n){n&=n-1;c++}return c};
+const lim=n=>n<3?0:n===3?.5:n<6?1:n<8?1.5:n<11?2:2.6,num=w=>/\d/.test(w);
+/* distância entre a palavra digitada e a palavra da lista; se a digitada for só o começo, também vale */
+const LN=[new Float32Array(40),new Float32Array(40),new Float32Array(40)];
+function custo(w,t,mx){const n=w.length,m=Math.min(t.length,n+4);if(n>36||t.length>38)return 9;let[p2,p,c]=LN;p[0]=0;const ins=j=>t.charCodeAt(j)===104||j&&t[j]===t[j-1]?.4:1,del=i=>w.charCodeAt(i)===104||i&&w[i]===w[i-1]?.4:1;for(let j=1;j<=m;j++)p[j]=p[j-1]+ins(j-1);
+ for(let i=1;i<=n;i++){const a=w.charCodeAt(i-1)-97;c[0]=p[0]+del(i-1);let me=c[0];for(let j=1;j<=m;j++){const b=t.charCodeAt(j-1)-97;let v=p[j-1]+(a===b?0:a>=0&&a<26&&b>=0&&b<26?SUB[a*A+b]:1);if(p[j]+del(i-1)<v)v=p[j]+del(i-1);if(c[j-1]+ins(j-1)<v)v=c[j-1]+ins(j-1);if(i>1&&j>1&&w[i-1]===t[j-2]&&w[i-2]===t[j-1]&&p2[j-2]+.6<v)v=p2[j-2]+.6;c[j]=v;if(v<me)me=v}if(me>mx)return 9;const z=p2;p2=p;p=c;c=z}
+ let r=t.length<=m?p[t.length]:9;if(n>=5)for(let j=n-2;j<=m;j++)if(j>0&&p[j]+.35<r)r=p[j]+.35;return r}
+/* singular, plural e terminações próximas */
+const raiz=w=>w.length<5?w:w.replace(/(oes|aes|aos)$/,'ao').replace(/ns$/,'m').replace(/([aeo])is$/,'$1l').replace(/(r|z|s)es$/,'$1').replace(/s$/,'');
+/* ---------- vocabulário de cada lista, montado uma vez ---------- */
+const TX=new WeakMap(),VC=new WeakMap(),UL=new WeakMap();
+const textos=(L,f,v)=>{let o=TX.get(L);if(!o||o.f!==f||o.n!==L.length||o.v!==v){o={f,v,n:L.length,t:L.map(x=>' '+limpo(f(x))+' ')};TX.set(L,o);VC.delete(L)}return o.t};
+const vocab=(L,T)=>{let v=VC.get(L);if(!v){const s=new Set();for(const t of T)for(const w of t.split(' '))if(w.length>2)s.add(w);v=[...s].map(w=>[w,mapa(w),raiz(w)]);VC.set(L,v)}return v};
+/* palavras da lista parecidas com a digitada: [palavra, custo] */
+function parecidas(w,V){const mx=lim(w.length);if(!mx||num(w))return[];const mw=mapa(w),r=raiz(w),o=[];for(const[t,mt,rt]of V){if(t.length<w.length-3)continue;if(rt===r&&t!==w){o.push([t,.1]);continue}if(bits(mw&~mt)>mx||num(t))continue;const c=custo(w,t,mx);if(c<=mx)o.push([t,c])}return o.sort((a,b)=>a[1]-b[1]||a[0].length-b[0].length).slice(0,40)}
+/* "riobranco" → rio + branco */
+function separa(w,V){if(w.length<7||num(w))return null;const S=V.s||(V.s=new Set(V.map(v=>v[0])));for(let i=3;i<=w.length-3;i++)if(S.has(w.slice(0,i))&&S.has(w.slice(i)))return[w.slice(0,i),w.slice(i)];return null}
+function acha(L,f,q,o){o=o||{};let w=palavras(q);if(!w.length||w.join('').length<(o.min||1))return null;const k=w.join(' ')+'|'+(o.exato?1:0),u=UL.get(L);if(u&&u.f===f&&u.k===k&&u.n===L.length&&u.v===o.v)return u.r;const T=textos(L,f,o.v),m=new Map();let r;
+ L.forEach((x,i)=>{const t=T[i];if(w.every(p=>t.includes(p)))m.set(x,0)});
+ if(m.size||o.exato)r={m,ap:false,ws:w,top:w};
+ else{const V=vocab(L,T);w=w.flatMap(p=>T.some(t=>t.includes(p))||(parecidas(p,V)[0]||[0,9])[1]<=1?[p]:separa(p,V)||[p]);const C=w.map(p=>parecidas(p,V)),US=new Map();
+  for(const falta of w.length>3?[0,1,2]:w.length===3?[0,1]:[0]){L.forEach((x,i)=>{const t=T[i];let c=0,z=0;const us=[];for(let j=0;j<w.length;j++){if(t.includes(w[j])){us.push(w[j]);continue}const g=C[j].find(g=>t.includes(' '+g[0]+' '));if(g){c+=g[1];us.push(g[0])}else if(++z>falta)return}m.set(x,c+z*1.5);US.set(x,us)});if(m.size)break}
+  /* duas palavras e nenhum item com as duas ("convenção de viena" numa lista que só diz "Viena 1969"): fica a mais rara, se ela apontar para poucos */
+  if(!m.size&&w.length===2){let b=null;for(let j=0;j<2;j++){const o=new Map();L.forEach((x,i)=>{const t=T[i],g=t.includes(w[j])?[w[j],0]:C[j].find(g=>g[1]<=.6&&t.includes(' '+g[0]+' '));if(g)o.set(x,g)});if(o.size&&w[j].length>3&&(!b||o.size<b.size))b=o}if(b&&b.size<=Math.max(12,L.length*.05))for(const[x,g]of b){m.set(x,1.5+g[1]);US.set(x,[g[0]])}}
+  /* fica só com o que chegou perto do melhor */
+  let top=[];if(m.size){let b=1e9;for(const[x,c]of m)if(c<b){b=c;top=US.get(x)}const fg=w.length>1?.6:.35;for(const[x,c]of m)if(c>b+fg)m.delete(x)}
+  r={m,ap:true,ws:[...new Set([...m.keys()].flatMap(x=>US.get(x)))],top}}
+ UL.set(L,{f,k,n:L.length,v:o.v,r});return r}
+/* a palavra que a lista tem, no lugar da digitada: “abolissao” → “abolição” */
+const dica=(L,f,q,o)=>{const r=acha(L,f,q,o);if(!r||!r.ap||!r.m.size)return'';let x=null,b=1e9;for(const[k,c]of r.m)if(c<b){b=c;x=k}return original(r.top,f(x)).join(' ')};
+/* filtra e, se foi aproximado, põe o mais parecido primeiro */
+const filtra=(L,f,q,v)=>{const r=acha(L,f,q,v);if(!r)return L;const o=L.filter(x=>r.m.has(x));return r.ap?o.map((x,i)=>[x,i]).sort((a,b)=>r.m.get(a[0])-r.m.get(b[0])||a[1]-b[1]).map(x=>x[0]):o};
+/* o texto como ele aparece na lista, com acento, para "Resultados para …" */
+const original=(ws,txt)=>{const t=String(txt||''),n=nk(t);if(n.length!==t.length)return ws;return ws.map(w=>{const i=(' '+n.replace(/[^a-z0-9]/g,' ')+' ').indexOf(' '+w);return i<0?w:t.slice(i,i+w.length).toLowerCase()})};
+window.__fz={nk,limpo,palavras,custo,acha,filtra,original,dica};
+})();
+}catch(e){__falha('aprox',e)}
 
 try{
 /* Módulo Enem: banco de questões + Teste de nota (CACD ou Enem) */
@@ -978,6 +1031,7 @@ const SEP='\n',chaves=k=>String(k).split(SEP).filter(Boolean),vistaK=k=>chaves(k
 const oculta=k=>{try{return chaves(k).some(x=>S.aulaNao&&S.aulaNao[x])}catch(e){return false}};
 /* minuto para abrir o vídeo: vale também para a aula que já contou como vista (aos 90%), senão ela reabria no começo */
 const ondeP=k=>{const r=window.__vtRec&&__vtRec(k);return r&&r.t>=5?r:null};
+const TXA=a=>'aula '+a.n+' '+a.t;
 let SHOWO=false,AV=null,LADO=false;try{LADO=localStorage.getItem('sala_lado')==='0'}catch(e){}
 /* escola escolhida na lista de cursos (fica guardada neste aparelho) */
 let ESC='inst';try{const e=localStorage.getItem('aulas_escola');ESC=['gran','ld'].includes(e)?e:'inst'}catch(e){}
@@ -1021,7 +1075,7 @@ hm=window.__vtHm||(x=>x);
   <span class="aula-a">${!vid(u)&&gid(u)?botGran(u,sl):sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
  if(AC==='canal'){
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
-  ${liga(()=>CN.filter(x=>x.t.toLowerCase().includes(qq())).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
+  ${liga(()=>__fz.filtra(CN,x=>x.t,AQ).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
 
  if(AC!==null&&AI[AC]&&AV!==null&&AI[AC].aulas[AV]&&AI[AC].aulas[AV].u){const c=AI[AC],a=c.aulas[AV],k=kaula(a.u),id=vid(a.u),vr=ondeP(k);
   const com=c.aulas.map((x,i)=>x.u&&(i===AV||!oculta(kaula(x.u)))?{x,i}:null).filter(Boolean),pos=com.findIndex(o=>o.i===AV),ant=com[pos-1],prox=com[pos+1],nv=com.filter(o=>vistaK(kaula(o.x.u))).length;
@@ -1050,7 +1104,7 @@ hm=window.__vtHm||(x=>x);
   return}
  if(AC!==null&&AI[AC]){const c=AI[AC],com=c.aulas.filter(a=>a.u&&!oculta(kaula(a.u))),f=com.filter(a=>vistaK(kaula(a.u))).length,nO=c.aulas.filter(a=>a.u&&oculta(kaula(a.u))).length;guardaEsc(ehGran(c)?'gran':'inst');
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">${esc(ehGran(c)?matDe(c):c.nome)}</h1><p class="sub aulas-escola">${escola(c)}</p>${prog(f,com.length)}${busca('Buscar aula...')}
-  ${liga(()=>c.aulas.filter(a=>a.t.toLowerCase().includes(qq())&&(SHOWO||!a.u||!oculta(kaula(a.u)))).map(a=>linha(a.n,a.t,a.u,a.u?kaula(a.u):'',[AC,c.aulas.indexOf(a)],pdf(c,a.n))).join('')||'<p class="empty">Nenhuma aula com esse nome.</p>')}${nO?`<p class="aulas-oc"><button type="button" class="b" onclick="__ytMostraO()">${SHOWO?'Esconder':'Mostrar'} ocultas (${nO})</button></p>`:''}`;return}
+  ${liga(()=>__fz.filtra(c.aulas,TXA,AQ).filter(a=>SHOWO||!a.u||!oculta(kaula(a.u))).map(a=>linha(a.n,a.t,a.u,a.u?kaula(a.u):'',[AC,c.aulas.indexOf(a)],pdf(c,a.n))).join('')||'<p class="empty">Nenhuma aula com esse nome.</p>')}${nO?`<p class="aulas-oc"><button type="button" class="b" onclick="__ytMostraO()">${SHOWO?'Esconder':'Mostrar'} ocultas (${nO})</button></p>`:''}`;return}
  /* cursos separados por escola, sem perder o índice de cada um em AULAS_INST */
  const ins=[],gra=[];AI.forEach((c,i)=>(ehGran(c)?gra:ins).push(i));
  const nVid=L=>L.reduce((n,i)=>n+AI[i].aulas.filter(a=>a.u).length,0),tI=nVid(ins),tG=nVid(gra);
@@ -1091,7 +1145,8 @@ const F={m:'',st:'',pg:0,b:''},LT={C:'Certo',E:'Errado'};
 const R=x=>S.inst[x.id]!=null,OK=x=>R(x)&&x.g&&S.inst[x.id]===x.g,ER=x=>R(x)&&x.g&&S.inst[x.id]!==x.g;
 const NOTA=x=>!!(x.ec&&x.ev&&x.ev!==x.g);
 const est=(x,k)=>k==='nota'?NOTA(x):k==='nao'?!R(x):k==='fei'?R(x):k==='ok'?OK(x):ER(x);
-function fil(){const q=F.b.trim().toLowerCase();return I.filter(x=>(!F.m||x.m===F.m)&&(!q||x.t.toLowerCase().includes(q)||(x.x!=null&&(P[x.x]||'').toLowerCase().includes(q)))&&(!F.st||window.PIN.has(x.id)||est(x,F.st)))}
+const TXI=x=>x.t+' '+(x.x!=null?P[x.x]||'':'');
+function fil(){const q=F.b.trim()?__fz.acha(I,TXI,F.b):null;return I.filter(x=>(!F.m||x.m===F.m)&&(!q||q.m.has(x))&&(!F.st||window.PIN.has(x.id)||est(x,F.st)))}
 window.instSet=(k,v)=>{window.PIN.clear();F[k]=v;F.pg=0;render()};
 window.instPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
 window.instResp=(id,r)=>{window.PIN.add(id);const x=I.find(i=>i.id===id);
@@ -1130,7 +1185,8 @@ const F={c:'',m:'',st:'',b:'',pg:0},LET=['A','B','C','D','E'],MEU='Fiscal de Tri
 const R=q=>S.slmb[q.id]!=null,OK=q=>R(q)&&S.slmb[q.id]===q.g,ER=q=>R(q)&&S.slmb[q.id]!==q.g,TESTE={fei:R,ok:OK,err:ER,nao:q=>!R(q)};
 const COD={'Legislação do Município':'LG','Direito Tributário':'DI','Direito Administrativo':'DI','Direito Constitucional':'DI','Direito Urbanístico':'DI','Contabilidade Pública':'EC','Raciocínio Lógico':'RL','Matemática':'MA','Informática':'IN','Língua Portuguesa':'LP','Língua Inglesa':'LI','Redação Oficial':'RD','Geografia':'GE','História':'HB','Biologia':'CN','Medicina':'CN','Saúde Pública':'CN','Enfermagem':'CN','Odontologia':'CN','Farmácia':'CN','Fisioterapia':'CN','Fonoaudiologia':'CN','Nutrição':'CN'};
 const puro=h=>h.replace(/<[^>]+>/g,' ').toLowerCase();
-const base=()=>{const b=F.b.trim().toLowerCase();return D.q.filter(q=>(!F.c||q.c.includes(F.c))&&(!F.m||q.m===F.m)&&(!b||puro(q.t+' '+q.a.join(' ')+' '+(q.x?D.p[q.x]:'')).includes(b)))};
+const TXS=q=>puro(q.t+' '+q.a.join(' ')+' '+(q.x?D.p[q.x]:''));
+const base=()=>{const b=F.b.trim()?__fz.acha(D.q,TXS,F.b):null;return D.q.filter(q=>(!F.c||q.c.includes(F.c))&&(!F.m||q.m===F.m)&&(!b||b.m.has(q)))};
 const mesmo=()=>{const y=scrollY;render();scrollTo(0,y)};
 window.slSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k==='c'&&F.m&&!D.q.some(q=>q.m===F.m&&(!v||q.c.includes(v))))F.m='';F.pg=0;render()};
 window.slPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
@@ -1209,7 +1265,7 @@ function tema(t){const r=RQ(),[f,c]=conta(t);
 
 /* ---------- glossário ---------- */
 const est=x=>{const g=GL()[x.n];return g?(g.n?'sei':'nao'):''};
-const lista=()=>{const n=nk(F.q.trim()).split(/\s+/).filter(Boolean);return TERMOS.filter(x=>(!F.m||x.m===F.m)&&(!F.st||(F.st==='sei'?est(x)==='sei':est(x)!=='sei'))&&n.every(w=>nk(x.n+' '+x.d).includes(w)))};
+const TXT=x=>x.n+' '+x.d,lista=()=>{const n=__fz.acha(TERMOS,TXT,F.q),L=TERMOS.filter(x=>(!F.m||x.m===F.m)&&(!F.st||(F.st==='sei'?est(x)==='sei':est(x)!=='sei'))&&(!n||n.m.has(x)));return n&&n.ap?L.sort((a,b)=>n.m.get(a)-n.m.get(b)):L};
 const linhas=()=>{const L=lista();return L.length?`<dl class="rs-dl card">${L.map(x=>`<div><dt>${esc(x.n)}${est(x)==='sei'?' <i class="gl-ok" title="Já sei">✓</i>':''}</dt><dd>${esc(x.d)}</dd></div>`).join('')}</dl>`:'<div class="empty">Nenhum termo encontrado.</div>'};
 window.__glF=(k,v)=>{F[k]=v;if(k==='q'){const e=document.getElementById('glL');if(e)e.innerHTML=linhas();cont()}else fica()};
 const cont=()=>{const b=document.getElementById('glT');if(b){const n=lista().length;b.textContent=`Testar ${n} ${n===1?'termo':'termos'}`;b.disabled=!n}};
@@ -1793,8 +1849,9 @@ window.__matDe=(ix,curso,n)=>{const c=ck(curso),L=LIG[c]||{},a=[],o=[];ix.forEac
 window.__matNome=n=>String(n).split(' / ').pop().replace(/^Material (?:DIP |PEB |PI )?\d+ - /,'').replace(/_/g,' ').trim();
 window.__matIdx=()=>idx?Promise.resolve(idx):(carr=carr||carrega()).then(()=>{carr=null;return idx},e=>{carr=null;throw e});
 window.__matFiltro=v=>{filtro=v;lista();const i=document.getElementById('matQ');if(i){i.focus();i.setSelectionRange(v.length,v.length)}};
-function lista(){const q=filtro.trim().toLowerCase();const g={};
- idx.forEach((it,i)=>{if(q&&!(it[0]+' '+it[1]).toLowerCase().includes(q))return;(g[it[0]]=g[it[0]]||[]).push(i)});
+const TXM=it=>it[0]+' '+it[1];
+function lista(){if(!idx)return'';const q=__fz.acha(idx,TXM,filtro),g={};
+ idx.forEach((it,i)=>{if(q&&!q.m.has(it))return;(g[it[0]]=g[it[0]]||[]).push(i)});
  const h=Object.keys(g).map(c=>`<h2>${esc(c)} <span class="sub" style="font-weight:400">· ${g[c].length}</span></h2><table>${g[c].map(i=>`<tr><td><a href="#" onclick="__matAbre(${i});return false">${esc(idx[i][1])}</a></td><td class="sub" style="white-space:nowrap">${(idx[i][3]/1048576).toFixed(1)} MB</td></tr>`).join('')}</table>`).join('');
  document.getElementById('matL').innerHTML=h||'<p class="sub">Nenhum PDF encontrado.</p>'}
 X.materiais=function(){
@@ -2610,7 +2667,8 @@ const st=document.createElement('style');st.textContent=`.fof{margin-top:34px}.f
 .fof ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.fof li{break-inside:avoid;border-bottom:1px solid var(--line)}
 .fof li a{display:flex;align-items:center;min-height:44px;padding:6px 2px;color:var(--ink);text-decoration:none;line-height:1.35}.fof li a:hover{color:var(--acc);background:var(--hov)}.fof li a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 @media(max-width:760px){.fof ul{columns:1}}@media(max-width:430px){.fof-f{flex-wrap:wrap}.fof-f>*{flex-basis:100%!important}}`;document.head.appendChild(st);
-function lista(){const n=nk(q.trim());let h='';D.forEach(([t,l],i)=>{if(m!==''&&+m!==i)return;const r=l.filter(x=>!n||nk(x[0]+' '+t).includes(n));
+const TUDO=D.flatMap(([t,l])=>l.map(x=>(x.t=t,x))),TXF=x=>x[0]+' '+x.t;
+function lista(){const n=__fz.acha(TUDO,TXF,q);let h='';D.forEach(([t,l],i)=>{if(m!==''&&+m!==i)return;const r=l.filter(x=>!n||n.m.has(x));
  if(r.length)h+=`<h3>${t} <small>${r.length}</small></h3><ul>${r.map(x=>`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul>`});
  return h||'<p class="sub">Nada encontrado.</p>'}
 const pinta=()=>{const e=document.getElementById('fofL');if(e)e.innerHTML=lista()};
@@ -2646,12 +2704,13 @@ const css=document.createElement('style');css.textContent=`
 @media(max-width:430px){.doc-top{flex-wrap:wrap}.doc-top input{flex-basis:100%;order:3}}
 @media(max-width:760px){.doc-ler{font-size:var(--doc-fs,17.5px);line-height:1.72;padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}}`;document.head.appendChild(css);
 const ps=x=>x.split('\n').map(p=>`<p>${p}</p>`).join('');
-const hl=(h,q)=>{if(!q)return h;const r=new RegExp('('+q.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','gi');return h.replace(/>([^<]+)</g,(m,t)=>'>'+t.replace(r,'<mark>$1</mark>')+'<')};
-function corpo(d){const q=DQ.trim(),qn=nk(q),num=/^(art(igo)?\.?\s*)?(\d{1,3})$/i.exec(q);
- let h='',n=0;
+const AC={a:'aáàâã',e:'eéê',i:'ií',o:'oóôõ',u:'uúü',c:'cç'},hl=(h,ws)=>{if(!ws||!ws.length)return h;const r=new RegExp('('+ws.map(w=>w.replace(/[^a-z0-9]/g,'').replace(/[aeiouc]/g,c=>'['+AC[c]+']')).filter(Boolean).join('|')+')','gi');return h.replace(/>([^<]+)</g,(m,t)=>'>'+t.replace(r,'<mark>$1</mark>')+'<')};
+const TXD=x=>x.x;const ARTS=new WeakMap();
+function corpo(d){let A=ARTS.get(d);if(!A)ARTS.set(d,A=d.caps.flatMap(c=>c.a));const q=DQ.trim(),num=/^(art(igo)?\.?\s*)?(\d{1,3})$/i.exec(q);
+ const ac=q&&!num?__fz.acha(A,TXD,q):null;let h='',n=0;
  if(!q)h+=`<h2 id="dc-pre">Preâmbulo</h2><p class="doc-pre">${esc(d.pre)}</p>`;
- d.caps.forEach(c=>{let a='';c.a.forEach(x=>{const ok=!q||(num?x.n==+num[3]:nk(x.x).includes(qn));if(!ok)return;n++;
-   a+=(x.s&&!q?`<h3>${esc(x.s)}</h3>`:'')+`<div class="doc-art" id="dc-a${x.n}"><b>Artigo ${x.n}</b>${hl(ps(esc(x.x)),num?'':q)}</div>`});
+ d.caps.forEach(c=>{let a='';c.a.forEach(x=>{const ok=!q||(num?x.n==+num[3]:!ac||ac.m.has(x));if(!ok)return;n++;
+   a+=(x.s&&!q?`<h3>${esc(x.s)}</h3>`:'')+`<div class="doc-art" id="dc-a${x.n}"><b>Artigo ${x.n}</b>${hl(ps(esc(x.x)),ac&&ac.ws)}</div>`});
   if(a)h+=`<h2 id="dc-c${c.c}"><small>Capítulo ${c.c}</small>${esc(c.t)}</h2>`+a});
  if(q&&!n)h='<p class="sub">Nenhum artigo encontrado.</p>';
  if(q&&n)h=`<p class="doc-sub">${n} artigo${n>1?'s':''} encontrado${n>1?'s':''}</p>`+h;
@@ -3660,9 +3719,9 @@ try{
 (function(){
 (window.__onde=window.__onde||{}).rascunho={v:null,le(){return this.v},poe(id){this.v=id}};
 let indo=null;const app=document.getElementById('app');
-window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>Notas</h1><div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(indo)return;
+window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>Note</h1><div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(indo)return;
  indo=new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq('notas.js');s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
- indo.then(()=>{if(page==='rascunho')render()},()=>{indo=null;if(page==='rascunho')app.innerHTML='<h1>Notas</h1><div class="card" role="alert"><b>As notas ainda não foram baixadas neste aparelho.</b><p class="sub">Confira a internet.</p><button type="button" class="b p" onclick="render()">Tentar de novo</button></div>'})}});
+ indo.then(()=>{if(page==='rascunho')render()},()=>{indo=null;if(page==='rascunho')app.innerHTML='<h1>Note</h1><div class="card" role="alert"><b>As notas ainda não foram baixadas neste aparelho.</b><p class="sub">Confira a internet.</p><button type="button" class="b p" onclick="render()">Tentar de novo</button></div>'})}});
 if(typeof DESC!=='undefined')DESC.rascunho='Caderno para escrever com a caneta.';
 })();
 }catch(e){__falha('rascunho',e)}
@@ -3751,7 +3810,7 @@ window.__encaixaTopo=encaixa;
  f.addEventListener('click',()=>{if(MQ.matches){bx.style.left=bx.style.top=bx.style.right='';return}
   const r=f.getBoundingClientRect(),sd=document.getElementById('side'),x=sd?sd.getBoundingClientRect().right:r.right;bx.style.right='auto';bx.style.left=Math.round(x+10)+'px';bx.style.top=Math.round(Math.max(8,Math.min(r.top,innerHeight-bx.offsetHeight-8)))+'px'})})();
 MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
-const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Notas'};
+const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Note'};
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 /* a cor da barra do iPhone (acima do site) acompanha a barra de cima, em qualquer tema ou prova */
 const metaCor=document.querySelector('meta[name=theme-color]');let corAnt='';
@@ -3771,7 +3830,7 @@ const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><pa
  deslizar:'<rect x="6.5" y="4" width="11" height="15" rx="2.5"/><path d="M3 9l-1 2 1 2M21 9l1 2-1 2"/>',aulas:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.3 9.4v5.2l4.5-2.6z"/>',
  simulado:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.8h5M12 2.8V6M18.3 6.9l1.5-1.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',outro:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/>'};
-const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'São Luís',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Rascunho',vespera:'Resumos',glossario:'Glossário'};
+const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'São Luís',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Note',vespera:'Resumos',glossario:'Glossário'};
 /* uma aba para cada coisa: painel, questões, deslizar, simulados e aulas (o banco do Instituto fica no menu e no modo deslizar) */
 const PREF=['inicio','questoes','deslizar','simulado','aulas'];
 const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');
@@ -4599,8 +4658,9 @@ async function temVideos(){if(VID)return;await script(__arq('videos.js'));const 
  for(const m in D.m)for(const x of D.m[m]){const o={id:x[0],t:x[1],c:D.c[x[2]],f:(D.f||[])[x[2]]||'',d:x[3],v:x[4],g:D.g[x[5]],pv:x[7]||0,l:x[6]||(m==='LI'?'en':m==='LE'?'es':'pt'),m,b:''};o.b=sem(o.t+' '+o.c+' '+MT[m]+' '+o.g+(o.l==='en'?' ingles english':o.l==='es'?' espanhol espanol':''));VID.push(o);POR[o.id]=o}}
 /* Inglês e Espanhol têm as aulas do idioma e também história, geopolítica etc. falados nele */
 const IDI={LI:'en',LE:'es'},naAba=(x,m)=>x.m===m||(IDI[m]&&x.l===IDI[m]),temaDe=(x,m)=>x.m===m?x.g:MT[x.m];
+const TXB=x=>x.b;
 function filtraV(){let L=VID;
- if(vB){const p=sem(vB).split(/\s+/).filter(Boolean);return L.filter(x=>p.every(w=>x.b.includes(w))).slice(0,300)}
+ if(vB)return __fz.filtra(L,TXB,vB).slice(0,300);
  if(vC)return L.filter(x=>x.c===vC).sort((a,b)=>b.v-a.v);
  if(vM==='salvos')return Object.entries(S.rxv||{}).filter(([,r])=>r.on).sort((a,b)=>b[1].t-a[1].t).map(([k])=>POR[k]).filter(Boolean);
  if(vM==='hist')return VID.map(x=>[x,reg(x.id)]).filter(x=>x[1]&&x[1].ts).sort((a,b)=>b[1].ts-a[1].ts).map(x=>x[0]);
@@ -4670,9 +4730,9 @@ const cartP=p=>`<div class="rp-c"><button type="button" class="rp-ab" data-p="${
 const linhaE=(p,e,i,cp)=>{const k=chp(p,e),r=rp(k),at=TOCA&&TOCA.k===k,to=at&&!AU.paused;return`<div class="rp-e${at?' rp-on':''}" data-k="${k}"><button type="button" class="rp-ep" data-e="${p.x}:${i}" aria-label="${to?'Pausar':'Tocar'}: ${E(e[0])}">${to?ICO.pausa:ICO.play}</button>${cp?`<button type="button" class="rp-mini" data-p="${p.x}" aria-label="Abrir ${E(p.n)}">${capaP(p)}</button>`:''}
  <div class="rp-tx"><b>${E(e[0])}</b><small>${cp?E(p.n)+' · ':''}${[dataE(e[1]),e[2]?falado(e[2]):''].filter(Boolean).join(' · ')}${r&&r.ok?' · ouvido':r&&r.p>30?' · parou em '+hms(r.p):''}</small>${!cp&&e[4]?`<p>${E(e[4])}</p>`:''}${r&&!r.ok&&r.p>30&&r.d?`<span class="rp-bar"><i style="width:${Math.min(100,r.p/r.d*100).toFixed(0)}%"></i></span>`:''}</div>
  <button type="button" class="rv-sv${salvo('rxp',k)?' on':''}" data-sp="${k}" aria-pressed="${salvo('rxp',k)}" aria-label="Salvar episódio" title="Salvar episódio">${ICO.marca}</button></div>`};
-const todosE=()=>{const o=[];POD.forEach(p=>p.e.forEach((e,i)=>o.push([p,e,i])));return o};
+let TE=null;const todosE=()=>{if(!TE){TE=[];POD.forEach(p=>p.e.forEach((e,i)=>TE.push([p,e,i])))}return TE},TXE=([p,e])=>e[0]+' '+p.n;
 function corpoP(){
- if(pB){const w=sem(pB).split(/\s+/).filter(Boolean),P=POD.filter(p=>w.every(x=>p.b.includes(x))),L=todosE().filter(([p,e])=>{const b=sem(e[0]+' '+p.n);return w.every(x=>b.includes(x))}).slice(0,60);FILA=L;
+ if(pB){const P0=__fz.acha(POD,TXB,pB),E0=__fz.acha(todosE(),TXE,pB),so=P0&&E0&&(!P0.ap||!E0.ap),P=P0&&!(so&&P0.ap)?__fz.filtra(POD,TXB,pB):[],L=(E0&&!(so&&E0.ap)?__fz.filtra(todosE(),TXE,pB):[]).slice(0,60);FILA=L;
   return (P.length?`<h2 class="rx-h">Programas</h2><div class="rp-gr">${P.map(cartP).join('')}</div>`:'')+(L.length?`<h2 class="rx-h">Episódios</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:'')+(!P.length&&!L.length?espera('Nada com essas palavras.'):'')}
  if(pP!==null){const p=POD[pP];FILA=p.e.map((e,i)=>[p,e,i]);return`<header class="rp-cab" style="--h:${cor(p.n)}">${capaP(p)}<div><small>Podcast · ${E(MT[p.m])}</small><h1>${E(p.n)}</h1><p>${E(p.d)}</p><small>${E(p.a)} · ${p.e.length} episódios</small></div></header>
   <div class="rp-ac"><button type="button" class="rp-gde" data-pt="${p.x}" aria-label="Tocar">${ICO.play}</button><button type="button" class="b" data-volta>‹ Todos os podcasts</button></div><div class="rp-lst">${p.e.slice(0,pN).map((e,i)=>linhaE(p,e,i)).join('')}</div>${p.e.length>pN?'<button type="button" class="b rp-mais" data-mais>Mostrar mais episódios</button>':''}`}
@@ -4925,17 +4985,23 @@ const GR=[
  ['ins','Questões do Instituto',()=>window.__privOk?((window.INST||{}).q||[]).map(q=>[nk(q.t),limpo(q.t),q.m,()=>{go('inst');instSet('m','');instSet('st','');instSet('b',q.t.slice(0,70))}]):[],()=>(window.__privOk?1:0)+'|'+((window.INST||{}).q||[]).length],
  ['slm','Questões de São Luís',()=>{const D=window.__slmb&&__slmb.dados();return D?D.q.map(q=>{const t=q.t.replace(/<[^>]+>/g,' ');return[nk(t),limpo(t),q.m,()=>{go('slmb');slSet('c','');slSet('m','');slSet('st','');slSet('b',t.trim().slice(0,70))}]}):[]},()=>!!(window.__slmb&&__slmb.dados())]];
 const pega=([k,,f,v])=>{const s=String(v());if(!C[k]||C[k].s!==s){try{C[k]={s,L:f()}}catch(e){C[k]={s:'',L:[]}}}return C[k].L};
-/* de, da, do, a, e… não contam quando há outra palavra */
-const VZ=new Set('a o e as os de da do das dos em no na nos nas um uma para por com'.split(' ')),palavras=t=>{const w=nk(t).split(/\s+/).filter(Boolean),u=w.filter(x=>!VZ.has(x));return u.length?u:w};
-function acha(txt){const w=palavras(txt);if(!w.length||w.join('').length<2)return null;
- return GR.map(g=>{const L=[];for(const x of pega(g)){if(!w.every(p=>x[0].includes(p)))continue;const t=x[4]||nk(x[1]);L.push([t.startsWith(nk(txt).trim())?0:w.every(p=>t.includes(p))?1:2,x])}return[g,L.sort((a,b)=>a[0]-b[0]).map(x=>x[1])]}).filter(x=>x[1].length)}
+const palavras=t=>__fz.palavras(t),TX=x=>x[0];
+/* primeiro como foi escrito; se quase nada aparecer, o mais parecido em cada grupo (abolissao → abolição) */
+let PAR='',WS=[];
+function acha(txt){const w=palavras(txt);PAR='';WS=w;if(!w.length||w.join('').length<2)return null;const n0=__fz.limpo(txt);
+ const ord=(g,m)=>[...m].map(([x,c])=>{const t=x[4]||nk(x[1]);return[c+(t.startsWith(n0)?0:w.every(p=>t.includes(p))?.01:.02),x]}).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ const G1=GR.map(g=>[g,__fz.acha(pega(g),TX,txt,{exato:1}).m]),n=G1.reduce((s,x)=>s+x[1].size,0);if(n>=3)return G1.map(([g,m])=>[g,ord(g,m)]).filter(x=>x[1].length);
+ const G2=G1.map(([g,m])=>m.size?[g,m,null]:(r=>[g,r.m,r])(__fz.acha(pega(g),TX,txt)));let b=1e9;for(const[,m]of G2)for(const c of m.values())if(c<b)b=c;const lg=n?.6:b+.6,ws=new Set(n?w:[]);
+ for(const x of G2){if(!x[2]||!x[2].ap)continue;for(const[k,c]of x[1])if(c>lg)x[1].delete(k);if(x[1].size)x[2].ws.forEach(a=>ws.add(a))}
+ if(!n){for(const[g,m,r]of G2)if(!PAR&&r&&r.ap&&m.size&&Math.min(...m.values())===b){let top=null;for(const[k,c]of m)if(c===b){top=k;break}PAR=__fz.original(r.top,top[1]+' '+top[2]).join(' ')}}
+ WS=[...ws];return G2.map(([g,m])=>[g,ord(g,m)]).filter(x=>x[1].length)}
 /* mostra o pedaço onde a palavra aparece */
 const marca=(s,w)=>{const n=nk(s);if(n.length!==s.length)return esc(s.slice(0,170));let i=-1;for(const p of w){i=n.indexOf(p);if(i>=0)break}const a=i>110?i-60:0,q=s.slice(a,a+170),m=n.slice(a,a+170),u=[];for(const p of w)for(let j=m.indexOf(p);j>=0;j=m.indexOf(p,j+p.length))u.push([j,j+p.length]);
  u.sort((x,y)=>x[0]-y[0]);let o=a?'… ':'',z=0;for(const[x,y]of u){if(x<z)continue;o+=esc(q.slice(z,x))+'<mark>'+esc(q.slice(x,y))+'</mark>';z=y}return o+esc(q.slice(z))+(a+170<s.length?' …':'')};
 let ACT=[];
-function pinta(){const v=bx.querySelector('input').value,o=bx.querySelector('.bg-r'),R=acha(v),w=palavras(v);ACT=[];
+function pinta(){const v=bx.querySelector('input').value,o=bx.querySelector('.bg-r'),R=acha(v),w=WS;ACT=[];
  if(!R){o.innerHTML='';return}if(!R.length){o.innerHTML=`<p class="bg-v">${__tem('cacd')?'Nada encontrado.':'Carregando as questões…'}</p>`;return}
- o.innerHTML=R.map(([g,L])=>{const n=mais[g[0]]?40:4;return`<section><h3>${g[1]} <small>${L.length}</small></h3>${L.slice(0,n).map(x=>{const i=ACT.push(x[3])-1;return`<button type="button" class="bg-i" data-i="${i}"><b>${marca(x[1],w)}</b>${x[2]?`<small>${marca(x[2],w)}</small>`:''}</button>`}).join('')}${L.length>n&&!mais[g[0]]?`<button type="button" class="b bg-m" data-m="${g[0]}">Ver mais</button>`:''}</section>`}).join('')}
+ o.innerHTML=(PAR?`<p class="bg-par">Resultados para <b>${esc(PAR)}</b></p>`:'')+R.map(([g,L])=>{const n=mais[g[0]]?40:4;return`<section><h3>${g[1]} <small>${L.length}</small></h3>${L.slice(0,n).map(x=>{const i=ACT.push(x[3])-1;return`<button type="button" class="bg-i" data-i="${i}"><b>${marca(x[1],w)}</b>${x[2]?`<small>${marca(x[2],w)}</small>`:''}</button>`}).join('')}${L.length>n&&!mais[g[0]]?`<button type="button" class="b bg-m" data-m="${g[0]}">Ver mais</button>`:''}</section>`}).join('')}
 function fecha(){if(!bx||bx.hidden)return;bx.hidden=true;document.body.classList.remove('bg-on');if(antes&&antes.isConnected)antes.focus({preventScroll:true})}
 function abre(){if(!bx){bx=document.createElement('div');bx.id='bg';bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');bx.setAttribute('aria-label','Busca geral');
   bx.innerHTML='<div class="bg-c"><div class="bg-t"><input type="search" placeholder="Buscar no site" aria-label="Buscar no site" autocomplete="off" autocorrect="off" enterkeyhint="search"><button type="button" class="b">Fechar</button></div><div class="bg-r" aria-live="polite"></div></div>';document.body.appendChild(bx);
@@ -4955,6 +5021,7 @@ const s0=window.side;window.side=function(){const r=s0.apply(this,arguments);poe
 const st=document.createElement('style');st.textContent=`#sideCtl:has(#bgBt) #fonteBtn{padding:0 8px;font-size:12.5px}#bgBt{flex:none;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0;border-radius:12px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);color:#fff;cursor:pointer}#bgBt:hover{background:rgba(255,255,255,.13)}#bgBt svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}#topo #bgBt{width:36px;height:36px;border-radius:50%;margin-left:auto}#bgBt:focus-visible{outline:3px solid var(--ipe);outline-offset:2px}
 #bg{position:fixed;inset:0;z-index:260;background:rgba(0,0,0,.55);display:flex;justify-content:center;align-items:flex-start;padding:8vh 16px 16px}#bg[hidden]{display:none}body.bg-on{overflow:hidden}
 .bg-c{width:min(720px,100%);max-height:84vh;display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:16px;overflow:hidden}.bg-t{display:flex;gap:8px;padding:12px;border-bottom:1px solid var(--line)}.bg-t input{flex:1;min-width:0;min-height:46px;font-size:17px;margin:0}.bg-t .b{flex:none}
+.bg-par{margin:6px 8px 0;font-size:14.5px;color:var(--mut)}.bg-par b{color:var(--ink)}
 .bg-r{overflow-y:auto;overscroll-behavior:contain;padding:0 12px}.bg-r section{padding:6px 0 12px}.bg-r h3{margin:10px 8px 4px;font-size:14px;color:var(--mut)}.bg-r h3 small{font-weight:500}
 .bg-i{display:block;width:100%;min-height:46px;padding:9px 8px;border:0;border-radius:10px;background:none;color:var(--ink);font:inherit;text-align:left;cursor:pointer;line-height:1.4}.bg-i:hover,.bg-i:focus-visible{background:var(--hov);outline:0}.bg-i:focus-visible{box-shadow:inset 0 0 0 2px var(--acc)}.bg-i b{display:block;font-weight:600;font-size:15.5px}.bg-i small{display:block;color:var(--mut);font-size:13.5px}.bg-i mark{background:#f5d76e;color:#111;border-radius:3px}.bg-m{margin:6px 8px}.bg-v{padding:18px 8px;color:var(--mut)}
 @media(max-width:760px){#bg{padding:0}.bg-c{width:100%;height:100%;max-height:none;border-radius:0;padding-top:env(safe-area-inset-top)}.bg-r{padding-bottom:calc(20px + env(safe-area-inset-bottom))}}`;document.head.appendChild(st);
@@ -4968,6 +5035,14 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h32','O caderno agora se chama Note','Foi o nome que você escolheu.'],
+ ['12h32','Note: traço desenhado em quadros pequenos e ponta que se adianta à caneta','O atraso entre a caneta e a tela ainda era grande.'],
+ ['12h32','Note: zoom de dois dedos sem travar','A folha inteira era redesenhada a cada mudança de zoom.'],
+ ['12h32','Note: no tablet só a caneta escreve, o dedo move','Igual ao Samsung Notes.'],
+ ['12h32','Note: com o cadeado, só dois dedos juntos sobem ou descem a folha, e ela não vai para os lados','A folha escapava com um dedo só.'],
+ ['12h32','Note: espessuras 6, 10 e 24','São as que você usa no Samsung Notes.'],
+ ['12h32','Note: "Apagar" da seleção funciona com o toque e com a caneta, e o que foi apagado não volta mais ao mexer a folha','Dois defeitos que você encontrou.'],
+ ['12h32','A busca acha mesmo com erro de digitação','"abolissao" agora encontra "abolição".'],
  ['12h10','Notas no lugar do Rascunho: folhas com zoom de dois dedos, 5 canetas, marca-texto, borracha, laço, formas, fita, laser, texto, imagem e PDF','O rascunho antigo não parecia em nada com o Samsung Notes.'],
  ['12h10','14 modelos de folha e cor do fundo, com as duas folhas de redação que você mandou','Redação, caderno e tabela pedem folhas diferentes.'],
  ['12h10','Botão da caneta apaga, e o traço sai na hora em que a caneta encosta','Havia muito atraso entre encostar e aparecer.'],

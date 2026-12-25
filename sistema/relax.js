@@ -46,8 +46,9 @@ async function temVideos(){if(VID)return;await script(__arq('videos.js'));const 
  for(const m in D.m)for(const x of D.m[m]){const o={id:x[0],t:x[1],c:D.c[x[2]],f:(D.f||[])[x[2]]||'',d:x[3],v:x[4],g:D.g[x[5]],pv:x[7]||0,l:x[6]||(m==='LI'?'en':m==='LE'?'es':'pt'),m,b:''};o.b=sem(o.t+' '+o.c+' '+MT[m]+' '+o.g+(o.l==='en'?' ingles english':o.l==='es'?' espanhol espanol':''));VID.push(o);POR[o.id]=o}}
 /* Inglês e Espanhol têm as aulas do idioma e também história, geopolítica etc. falados nele */
 const IDI={LI:'en',LE:'es'},naAba=(x,m)=>x.m===m||(IDI[m]&&x.l===IDI[m]),temaDe=(x,m)=>x.m===m?x.g:MT[x.m];
+const TXB=x=>x.b;
 function filtraV(){let L=VID;
- if(vB){const p=sem(vB).split(/\s+/).filter(Boolean);return L.filter(x=>p.every(w=>x.b.includes(w))).slice(0,300)}
+ if(vB)return __fz.filtra(L,TXB,vB).slice(0,300);
  if(vC)return L.filter(x=>x.c===vC).sort((a,b)=>b.v-a.v);
  if(vM==='salvos')return Object.entries(S.rxv||{}).filter(([,r])=>r.on).sort((a,b)=>b[1].t-a[1].t).map(([k])=>POR[k]).filter(Boolean);
  if(vM==='hist')return VID.map(x=>[x,reg(x.id)]).filter(x=>x[1]&&x[1].ts).sort((a,b)=>b[1].ts-a[1].ts).map(x=>x[0]);
@@ -117,9 +118,9 @@ const cartP=p=>`<div class="rp-c"><button type="button" class="rp-ab" data-p="${
 const linhaE=(p,e,i,cp)=>{const k=chp(p,e),r=rp(k),at=TOCA&&TOCA.k===k,to=at&&!AU.paused;return`<div class="rp-e${at?' rp-on':''}" data-k="${k}"><button type="button" class="rp-ep" data-e="${p.x}:${i}" aria-label="${to?'Pausar':'Tocar'}: ${E(e[0])}">${to?ICO.pausa:ICO.play}</button>${cp?`<button type="button" class="rp-mini" data-p="${p.x}" aria-label="Abrir ${E(p.n)}">${capaP(p)}</button>`:''}
  <div class="rp-tx"><b>${E(e[0])}</b><small>${cp?E(p.n)+' · ':''}${[dataE(e[1]),e[2]?falado(e[2]):''].filter(Boolean).join(' · ')}${r&&r.ok?' · ouvido':r&&r.p>30?' · parou em '+hms(r.p):''}</small>${!cp&&e[4]?`<p>${E(e[4])}</p>`:''}${r&&!r.ok&&r.p>30&&r.d?`<span class="rp-bar"><i style="width:${Math.min(100,r.p/r.d*100).toFixed(0)}%"></i></span>`:''}</div>
  <button type="button" class="rv-sv${salvo('rxp',k)?' on':''}" data-sp="${k}" aria-pressed="${salvo('rxp',k)}" aria-label="Salvar episódio" title="Salvar episódio">${ICO.marca}</button></div>`};
-const todosE=()=>{const o=[];POD.forEach(p=>p.e.forEach((e,i)=>o.push([p,e,i])));return o};
+let TE=null;const todosE=()=>{if(!TE){TE=[];POD.forEach(p=>p.e.forEach((e,i)=>TE.push([p,e,i])))}return TE},TXE=([p,e])=>e[0]+' '+p.n;
 function corpoP(){
- if(pB){const w=sem(pB).split(/\s+/).filter(Boolean),P=POD.filter(p=>w.every(x=>p.b.includes(x))),L=todosE().filter(([p,e])=>{const b=sem(e[0]+' '+p.n);return w.every(x=>b.includes(x))}).slice(0,60);FILA=L;
+ if(pB){const P0=__fz.acha(POD,TXB,pB),E0=__fz.acha(todosE(),TXE,pB),so=P0&&E0&&(!P0.ap||!E0.ap),P=P0&&!(so&&P0.ap)?__fz.filtra(POD,TXB,pB):[],L=(E0&&!(so&&E0.ap)?__fz.filtra(todosE(),TXE,pB):[]).slice(0,60);FILA=L;
   return (P.length?`<h2 class="rx-h">Programas</h2><div class="rp-gr">${P.map(cartP).join('')}</div>`:'')+(L.length?`<h2 class="rx-h">Episódios</h2><div class="rp-lst">${L.map(([p,e,i])=>linhaE(p,e,i,1)).join('')}</div>`:'')+(!P.length&&!L.length?espera('Nada com essas palavras.'):'')}
  if(pP!==null){const p=POD[pP];FILA=p.e.map((e,i)=>[p,e,i]);return`<header class="rp-cab" style="--h:${cor(p.n)}">${capaP(p)}<div><small>Podcast · ${E(MT[p.m])}</small><h1>${E(p.n)}</h1><p>${E(p.d)}</p><small>${E(p.a)} · ${p.e.length} episódios</small></div></header>
   <div class="rp-ac"><button type="button" class="rp-gde" data-pt="${p.x}" aria-label="Tocar">${ICO.play}</button><button type="button" class="b" data-volta>‹ Todos os podcasts</button></div><div class="rp-lst">${p.e.slice(0,pN).map((e,i)=>linhaE(p,e,i)).join('')}</div>${p.e.length>pN?'<button type="button" class="b rp-mais" data-mais>Mostrar mais episódios</button>':''}`}

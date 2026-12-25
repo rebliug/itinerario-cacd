@@ -45,8 +45,9 @@ window.__matDe=(ix,curso,n)=>{const c=ck(curso),L=LIG[c]||{},a=[],o=[];ix.forEac
 window.__matNome=n=>String(n).split(' / ').pop().replace(/^Material (?:DIP |PEB |PI )?\d+ - /,'').replace(/_/g,' ').trim();
 window.__matIdx=()=>idx?Promise.resolve(idx):(carr=carr||carrega()).then(()=>{carr=null;return idx},e=>{carr=null;throw e});
 window.__matFiltro=v=>{filtro=v;lista();const i=document.getElementById('matQ');if(i){i.focus();i.setSelectionRange(v.length,v.length)}};
-function lista(){const q=filtro.trim().toLowerCase();const g={};
- idx.forEach((it,i)=>{if(q&&!(it[0]+' '+it[1]).toLowerCase().includes(q))return;(g[it[0]]=g[it[0]]||[]).push(i)});
+const TXM=it=>it[0]+' '+it[1];
+function lista(){if(!idx)return'';const q=__fz.acha(idx,TXM,filtro),g={};
+ idx.forEach((it,i)=>{if(q&&!q.m.has(it))return;(g[it[0]]=g[it[0]]||[]).push(i)});
  const h=Object.keys(g).map(c=>`<h2>${esc(c)} <span class="sub" style="font-weight:400">· ${g[c].length}</span></h2><table>${g[c].map(i=>`<tr><td><a href="#" onclick="__matAbre(${i});return false">${esc(idx[i][1])}</a></td><td class="sub" style="white-space:nowrap">${(idx[i][3]/1048576).toFixed(1)} MB</td></tr>`).join('')}</table>`).join('');
  document.getElementById('matL').innerHTML=h||'<p class="sub">Nenhum PDF encontrado.</p>'}
 X.materiais=function(){

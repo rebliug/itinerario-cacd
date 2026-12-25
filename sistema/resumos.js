@@ -35,7 +35,7 @@ function tema(t){const r=RQ(),[f,c]=conta(t);
 
 /* ---------- glossário ---------- */
 const est=x=>{const g=GL()[x.n];return g?(g.n?'sei':'nao'):''};
-const lista=()=>{const n=nk(F.q.trim()).split(/\s+/).filter(Boolean);return TERMOS.filter(x=>(!F.m||x.m===F.m)&&(!F.st||(F.st==='sei'?est(x)==='sei':est(x)!=='sei'))&&n.every(w=>nk(x.n+' '+x.d).includes(w)))};
+const TXT=x=>x.n+' '+x.d,lista=()=>{const n=__fz.acha(TERMOS,TXT,F.q),L=TERMOS.filter(x=>(!F.m||x.m===F.m)&&(!F.st||(F.st==='sei'?est(x)==='sei':est(x)!=='sei'))&&(!n||n.m.has(x)));return n&&n.ap?L.sort((a,b)=>n.m.get(a)-n.m.get(b)):L};
 const linhas=()=>{const L=lista();return L.length?`<dl class="rs-dl card">${L.map(x=>`<div><dt>${esc(x.n)}${est(x)==='sei'?' <i class="gl-ok" title="Já sei">✓</i>':''}</dt><dd>${esc(x.d)}</dd></div>`).join('')}</dl>`:'<div class="empty">Nenhum termo encontrado.</div>'};
 window.__glF=(k,v)=>{F[k]=v;if(k==='q'){const e=document.getElementById('glL');if(e)e.innerHTML=linhas();cont()}else fica()};
 const cont=()=>{const b=document.getElementById('glT');if(b){const n=lista().length;b.textContent=`Testar ${n} ${n===1?'termo':'termos'}`;b.disabled=!n}};

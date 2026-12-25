@@ -9,7 +9,8 @@ const st=document.createElement('style');st.textContent=`.fof{margin-top:34px}.f
 .fof ul{list-style:none;margin:0;padding:0;columns:2;column-gap:28px}.fof li{break-inside:avoid;border-bottom:1px solid var(--line)}
 .fof li a{display:flex;align-items:center;min-height:44px;padding:6px 2px;color:var(--ink);text-decoration:none;line-height:1.35}.fof li a:hover{color:var(--acc);background:var(--hov)}.fof li a:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 @media(max-width:760px){.fof ul{columns:1}}@media(max-width:430px){.fof-f{flex-wrap:wrap}.fof-f>*{flex-basis:100%!important}}`;document.head.appendChild(st);
-function lista(){const n=nk(q.trim());let h='';D.forEach(([t,l],i)=>{if(m!==''&&+m!==i)return;const r=l.filter(x=>!n||nk(x[0]+' '+t).includes(n));
+const TUDO=D.flatMap(([t,l])=>l.map(x=>(x.t=t,x))),TXF=x=>x[0]+' '+x.t;
+function lista(){const n=__fz.acha(TUDO,TXF,q);let h='';D.forEach(([t,l],i)=>{if(m!==''&&+m!==i)return;const r=l.filter(x=>!n||n.m.has(x));
  if(r.length)h+=`<h3>${t} <small>${r.length}</small></h3><ul>${r.map(x=>`<li><a href="${esc(x[1])}" target="_blank" rel="noopener">${esc(x[0])}</a></li>`).join('')}</ul>`});
  return h||'<p class="sub">Nada encontrado.</p>'}
 const pinta=()=>{const e=document.getElementById('fofL');if(e)e.innerHTML=lista()};

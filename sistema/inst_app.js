@@ -6,7 +6,8 @@ const F={m:'',st:'',pg:0,b:''},LT={C:'Certo',E:'Errado'};
 const R=x=>S.inst[x.id]!=null,OK=x=>R(x)&&x.g&&S.inst[x.id]===x.g,ER=x=>R(x)&&x.g&&S.inst[x.id]!==x.g;
 const NOTA=x=>!!(x.ec&&x.ev&&x.ev!==x.g);
 const est=(x,k)=>k==='nota'?NOTA(x):k==='nao'?!R(x):k==='fei'?R(x):k==='ok'?OK(x):ER(x);
-function fil(){const q=F.b.trim().toLowerCase();return I.filter(x=>(!F.m||x.m===F.m)&&(!q||x.t.toLowerCase().includes(q)||(x.x!=null&&(P[x.x]||'').toLowerCase().includes(q)))&&(!F.st||window.PIN.has(x.id)||est(x,F.st)))}
+const TXI=x=>x.t+' '+(x.x!=null?P[x.x]||'':'');
+function fil(){const q=F.b.trim()?__fz.acha(I,TXI,F.b):null;return I.filter(x=>(!F.m||x.m===F.m)&&(!q||q.m.has(x))&&(!F.st||window.PIN.has(x.id)||est(x,F.st)))}
 window.instSet=(k,v)=>{window.PIN.clear();F[k]=v;F.pg=0;render()};
 window.instPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
 window.instResp=(id,r)=>{window.PIN.add(id);const x=I.find(i=>i.id===id);
