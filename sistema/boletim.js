@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h33','Tesourinha para riscar alternativas em todos os simulados e questões','Você pediu'],
  ['19h52','A ferramenta Note agora se chama Anotações','Você pediu'],
  ['18h24','Vídeos das aulas agora vêm só do YouTube','O HD deixou de servir vídeo'],
  ['18h17','Montar simulado de São Luís','você escolhe quantas questões, as matérias, o assunto e se corrige na hora ou só no final'],
