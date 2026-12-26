@@ -176,7 +176,7 @@ function qCard(q,modo){const r=S.resp[q.id];
  <div class="txt">${esc(q.t)}</div>
  <div class="ans"><button class="b ${modo==='sim'?(SIM.r[q.id]==='C'?'sel':''):(r&&r.r==='C'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='C'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','C','${modo}')">Certo</button><button class="b ${modo==='sim'?(SIM.r[q.id]==='E'?'sel':''):(r&&r.r==='E'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='E'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','E','${modo}')">Errado</button>
  ${modo==='sim'&&SIM.r[q.id]?`<button class="b" onclick="limpa('${q.id}')">Deixar em branco</button>`:''}
- ${modo==='sim'||!r?`<label class="chute"><input type="checkbox" id="ch${q.id}" ${modo==='sim'&&SIM.ch[q.id]?'checked':''}> <span>chutei ou não sabia</span></label>`:''}</div>
+ ${modo==='sim'||!r?`<label class="chute"><input type="checkbox" id="ch${q.id}" ${modo==='sim'&&SIM.ch[q.id]?'checked':''}> <span>chutei</span></label>`:''}</div>
  ${modo!=='sim'&&r?fb(q,r):''}</div>`}
 function fb(q,r){const note=`<textarea class="note" placeholder="Sua anotação sobre este item" onchange="S.nota['${q.id}']=this.value;if(!this.value)delete S.nota['${q.id}'];save()">${esc(S.nota[q.id]||'')}</textarea>`;
  if(q.g==='X')return`<div class="fb nul"><b>Item anulado pela banca (não conta ponto).</b>${esc(q.c)}${note}</div>`;
@@ -5991,15 +5991,15 @@ const poe=b=>{let s=b.querySelector('.eq-cut');
  if(!s){if(b.disabled)return;s=document.createElement('span');s.className='eq-cut';s.textContent='✂️';b.appendChild(s)}
  if(s.dataset.ts)return;s.dataset.ts='1';s.setAttribute('role','button');s.setAttribute('tabindex','0');s.title='Riscar esta alternativa';s.setAttribute('aria-label',s.title);
  const c=CORT.has(chave(b));b.classList.toggle('cut',c);s.setAttribute('aria-pressed',c)};
-/* "Chutei" e "Não sabia": uma marca por questão, para revisar depois. S.duv = {questão: {v:'c'|'n'|'', a: tentativa, t}} */
+/* "Chutei": uma marca por questão, para revisar depois. S.duv = {questão: {v:'c'|'', a: tentativa, t}} */
 const CAIXA='.ss-q,.q,.erz',h=t=>{let n=5381;for(let i=0;i<t.length;i++)n=(n*33^t.charCodeAt(i))>>>0;return n.toString(36)};
 const qk=q=>{if(q.dataset.duv)return q.dataset.duv;if(q.id)return q.id;const e=q.querySelector('.ss-e,.eq-txt');return'h'+h(String((e||q).textContent).slice(0,300))};
 const marcaDe=q=>{const r=typeof S==='object'&&S.duv&&S.duv[qk(q)];return r&&(!q.dataset.tent||String(r.a)===q.dataset.tent)?r.v:''};
-const pinta=(q,l)=>{const v=marcaDe(q);l.querySelectorAll('button').forEach(b=>{const on=b.dataset.duv===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
+const pinta=(q,l)=>{const v=marcaDe(q);l.querySelectorAll('button').forEach(b=>{const on=!!v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
 const linha=b=>{const q=b.closest(CAIXA);if(!q||q.querySelector('.duv'))return;const a=b.parentElement,ult=[...a.querySelectorAll(':scope>'+SEL.split(',').join(',:scope>'))].pop()||b;
- const l=document.createElement('div');l.className='duv';l.innerHTML='<button type="button" data-duv="c">Chutei</button><button type="button" data-duv="n">Não sabia</button>';ult.insertAdjacentElement('afterend',l);pinta(q,l)};
+ const l=document.createElement('div');l.className='duv';l.innerHTML='<button type="button" data-duv="c">Chutei</button>';ult.insertAdjacentElement('afterend',l);pinta(q,l)};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.duv button');if(!b||typeof S!=='object')return;const q=b.closest(CAIXA);e.preventDefault();e.stopPropagation();
- const v=marcaDe(q)===b.dataset.duv?'':b.dataset.duv;(S.duv=S.duv||{})[qk(q)]={v,a:q.dataset.tent||'',t:Date.now()};if(typeof save==='function')save();pinta(q,b.parentElement)},true);
+ const v=marcaDe(q)?'':'c';(S.duv=S.duv||{})[qk(q)]={v,a:q.dataset.tent||'',t:Date.now()};if(typeof save==='function')save();pinta(q,b.parentElement)},true);
 const varre=()=>document.querySelectorAll(SEL).forEach(b=>{poe(b);linha(b)});
 /* na captura: o toque na tesoura não chega na alternativa */
 const toca=e=>{const s=e.target.closest&&e.target.closest('.eq-cut');if(!s)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;const b=s.closest(SEL);if(!b)return;
@@ -6157,7 +6157,7 @@ if(!window.__soLe)try{
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
  ['20h39','Clicar de novo na alternativa marcada desmarca','Você pediu'],
- ['20h35','Marcar a questão como Chutei ou Não sabia','Você pediu; no simulado São Luís elas voltam para refazer'],
+ ['20h35','Marcar a questão como Chutei','Você pediu; no simulado São Luís elas voltam para refazer'],
  ['20h33','Tesourinha para riscar alternativas em todos os simulados e questões','Você pediu'],
  ['19h52','A ferramenta Note agora se chama Anotações','Você pediu'],
  ['18h24','Vídeos das aulas agora vêm só do YouTube','O HD deixou de servir vídeo'],

@@ -7,15 +7,15 @@ const poe=b=>{let s=b.querySelector('.eq-cut');
  if(!s){if(b.disabled)return;s=document.createElement('span');s.className='eq-cut';s.textContent='✂️';b.appendChild(s)}
  if(s.dataset.ts)return;s.dataset.ts='1';s.setAttribute('role','button');s.setAttribute('tabindex','0');s.title='Riscar esta alternativa';s.setAttribute('aria-label',s.title);
  const c=CORT.has(chave(b));b.classList.toggle('cut',c);s.setAttribute('aria-pressed',c)};
-/* "Chutei" e "Não sabia": uma marca por questão, para revisar depois. S.duv = {questão: {v:'c'|'n'|'', a: tentativa, t}} */
+/* "Chutei": uma marca por questão, para revisar depois. S.duv = {questão: {v:'c'|'', a: tentativa, t}} */
 const CAIXA='.ss-q,.q,.erz',h=t=>{let n=5381;for(let i=0;i<t.length;i++)n=(n*33^t.charCodeAt(i))>>>0;return n.toString(36)};
 const qk=q=>{if(q.dataset.duv)return q.dataset.duv;if(q.id)return q.id;const e=q.querySelector('.ss-e,.eq-txt');return'h'+h(String((e||q).textContent).slice(0,300))};
 const marcaDe=q=>{const r=typeof S==='object'&&S.duv&&S.duv[qk(q)];return r&&(!q.dataset.tent||String(r.a)===q.dataset.tent)?r.v:''};
-const pinta=(q,l)=>{const v=marcaDe(q);l.querySelectorAll('button').forEach(b=>{const on=b.dataset.duv===v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
+const pinta=(q,l)=>{const v=marcaDe(q);l.querySelectorAll('button').forEach(b=>{const on=!!v;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})};
 const linha=b=>{const q=b.closest(CAIXA);if(!q||q.querySelector('.duv'))return;const a=b.parentElement,ult=[...a.querySelectorAll(':scope>'+SEL.split(',').join(',:scope>'))].pop()||b;
- const l=document.createElement('div');l.className='duv';l.innerHTML='<button type="button" data-duv="c">Chutei</button><button type="button" data-duv="n">Não sabia</button>';ult.insertAdjacentElement('afterend',l);pinta(q,l)};
+ const l=document.createElement('div');l.className='duv';l.innerHTML='<button type="button" data-duv="c">Chutei</button>';ult.insertAdjacentElement('afterend',l);pinta(q,l)};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.duv button');if(!b||typeof S!=='object')return;const q=b.closest(CAIXA);e.preventDefault();e.stopPropagation();
- const v=marcaDe(q)===b.dataset.duv?'':b.dataset.duv;(S.duv=S.duv||{})[qk(q)]={v,a:q.dataset.tent||'',t:Date.now()};if(typeof save==='function')save();pinta(q,b.parentElement)},true);
+ const v=marcaDe(q)?'':'c';(S.duv=S.duv||{})[qk(q)]={v,a:q.dataset.tent||'',t:Date.now()};if(typeof save==='function')save();pinta(q,b.parentElement)},true);
 const varre=()=>document.querySelectorAll(SEL).forEach(b=>{poe(b);linha(b)});
 /* na captura: o toque na tesoura não chega na alternativa */
 const toca=e=>{const s=e.target.closest&&e.target.closest('.eq-cut');if(!s)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;const b=s.closest(SEL);if(!b)return;
