@@ -3576,7 +3576,7 @@ window.__hrMateria=n=>{try{if(memoHR&&memoHR.n===n&&Date.now()-memoHRt<3000)retu
  memoHR={n,o};memoHRt=Date.now();return o}catch(e){return null}};
 window.__hrDia=d=>{grava();const I=indice();return dia(d||hoje(),I)};
 /* o que a página Análise usa daqui */
-window.__hrK={H,grava,video:()=>videoAgora(),indice,dia,meta,horario:()=>horario(),diasDesde,dataDe,rotDia,rotDiaAno,hm,hk,fh,pc,h5De,MN,CR,hx:m=>hx(m),mc:c=>MC[c]||MC['']};
+window.__hrK={H,grava,video:()=>videoAgora(),info:v=>infoVideo(v),indice,dia,meta,horario:()=>horario(),diasDesde,dataDe,rotDia,rotDiaAno,hm,hk,fh,pc,h5De,MN,CR,hx:m=>hx(m),mc:c=>MC[c]||MC['']};
 
 /* ---------- pedaços da página ---------- */
 const cor=k=>`var(--h-${k})`;
@@ -4299,15 +4299,42 @@ const st=document.createElement('style');st.textContent=`
 }catch(e){__falha('analise',e)}
 
 try{
+/* agora.js: que aula está tocando agora, em qualquer aparelho da pessoa. Vai na hora, cifrado, direto entre os aparelhos dela (rede.js),
+   sem esperar o progresso subir. Quem usa: a matéria automática do Note e a tela do outro monitor. Só liga quando há vídeo tocando, nota aberta ou a tela do monitor */
+(function(){
+const K=window.__hrK;if(!K)return;
+const tem=()=>{try{return localStorage.getItem('itinerario_gh_gist')||''}catch(e){return''}};
+let SL=null,indo=null,eu=null,ant='',tEnv=0;const PR=new Map();
+const LIMITE=100000;
+/* a aula deste aparelho: guarda também a última que tocou, com a hora */
+function minha(){const v=K.video(),a=window.__ytAtual;if(!v||!v.toc){if(eu&&eu.on)eu=Object.assign({},eu,{on:0});return}
+ const i=K.info(v);if(!i||!i.m&&!i.n)return;eu={k:v.k,m:i.m||'',n:i.n||'',t:Math.round(a&&a.t||0),d:Math.round(v.dur||0),on:1,ts:Date.now()}}
+const chegou=L=>{const ag=Date.now(),V=new Set();for(const p of L){V.add(p.id);const l=p.x&&p.x.l;if(!l||typeof l!=='object')continue;const o=PR.get(p.id);if(!o||o.r!==l.r)PR.set(p.id,{m:String(l.m||'').slice(0,4),n:String(l.n||'').slice(0,160),t:+l.t||0,d:+l.d||0,on:l.on?1:0,r:l.r,ts:ag-Math.min(864e5,Math.max(0,+l.ha||0)),em:ag})}
+ for(const[k,o]of PR)if(!V.has(k)&&o.on)o.on=0;window.dispatchEvent(new Event('aula-agora'))};
+/* ha = há quanto tempo tocou: cada aparelho tem o seu relógio */
+const x=()=>eu?{l:{m:eu.m,n:eu.n,t:eu.t,d:eu.d,on:eu.on,ha:Date.now()-eu.ts,r:Date.now().toString(36)}}:{};
+const traz=()=>window.__rede?Promise.resolve():window.__trazRede?window.__trazRede():new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq('rede.js');s.onload=ok;s.onerror=()=>{s.remove();no(new Error('rede'))};document.head.appendChild(s)});
+function liga(){if(indo||!tem())return;indo=(async()=>{await traz();const R=window.__rede;SL=await R.sala(await R.chave(await R.deSemente(tem(),'-agora')),{nome:()=>'aula',ap:'',x,pares:chegou,chega(){}});ant='';})().catch(e=>{console.warn('agora',e);indo=null})}
+function passo(){minha();const nota=window.__ntI&&__ntI.N;if(!SL){if(eu&&eu.on||nota||window.__soLe)liga();return}
+ const s=eu?eu.k+eu.m+eu.on:'',ag=Date.now();if(s!==ant||eu&&eu.on&&ag-tEnv>25000){ant=s;tEnv=ag;try{SL.oi()}catch(e){}}}
+setInterval(passo,1000);
+/* a aula mais recente: a que está tocando ganha; se nenhuma toca, a última que tocou */
+window.__aulaViva=()=>{const ag=Date.now();let b=null;for(const o of[eu,...PR.values()]){if(!o||!o.m)continue;const on=o.on&&(o===eu||ag-o.em<LIMITE)?1:0;if(!b||on>b.on||on===b.on&&o.ts>b.ts)b={m:o.m,n:o.n,t:o.t+(on&&o!==eu?Math.round((ag-o.em)/1000):0),d:o.d,on,ts:o.ts,aqui:o===eu}}return b};
+window.__agora={get on(){return!!SL},get PR(){return PR},passo};
+})();
+}catch(e){__falha('agora',e)}
+
+try{
 /* tela_fundo.js: manda o andamento do dia para a tela do segundo monitor (sistema/tela.html), que só desenha.
    As duas janelas conversam por um canal do navegador. Sem tela aberta, nada roda */
 (function(){
 const K=window.__hrK;if(!K||!window.BroadcastChannel)return;
 const c=new BroadcastChannel('itin_tela'+(window.__contaSuf||''));let vista=0,rel=0,ult=-1,tC=0,tP=0;/* cada janela do site fala por si: a tela junta todas, senão a janela da nota apagava a aula da janela do vídeo */const ID=Math.random().toString(36).slice(2,9);
 const E=s=>String(s==null?'':s);
-function aulaAgora(){const a=window.__ytAtual;if(!a||!a.k)return deFora();let n='',m='';try{const i=window.__aulaInfo&&__aulaInfo(a.k);if(i){n=i.t||i.n||'';m=i.m||i.cod||''}}catch(e){}return{n:E(n),m:E(m),t:+a.t||0,d:+a.d||0}}
+function aulaAgora(){const v=window.__aulaViva?__aulaViva():null;if(v&&v.on&&!v.aqui)return deFora();const a=window.__ytAtual;if(!a||!a.k)return deFora();let n='',m='';try{const i=window.__aulaInfo&&__aulaInfo(a.k);if(i){n=i.t||i.n||'';m=i.m||i.cod||''}}catch(e){}return{n:E(n),m:E(m),t:+a.t||0,d:+a.d||0}}
 /* a aula que está sendo vista em outro aparelho (tablet, celular): o tempo dela chega de tempos em tempos */
-function deFora(){const h=S.horas||{},ag=Date.now();let m=null;for(const k in h){const r=h[k];if(r&&r.c==='aula'&&!r.x&&r.d===hoje()&&ag-(r.t||0)<330000&&(!m||r.t>m.t))m=r}if(!m)return null;const n=E(m.n).split(' · ');return{n:n.length>3?n.slice(3).join(' · '):n[n.length-1],m:E(m.m),t:+m.s||0,d:+m.dur||0,f:1}}
+function deFora(){const v=window.__aulaViva?__aulaViva():null;const nome=n=>{const q=E(n).split(' · ');return q.length>3?q.slice(3).join(' · '):q[q.length-1]};if(v&&!v.aqui&&(v.on||Date.now()-v.ts<330000))return v.on?{n:nome(v.n),m:v.m,t:v.t,d:v.d,f:1}:null;
+ const h=S.horas||{},ag=Date.now();let m=null;for(const k in h){const r=h[k];if(r&&r.c==='aula'&&!r.x&&r.d===hoje()&&ag-(r.t||0)<330000&&(!m||r.t>m.t))m=r}if(!m)return null;const n=E(m.n).split(' · ');return{n:n.length>3?n.slice(3).join(' · '):n[n.length-1],m:E(m.m),t:+m.s||0,d:+m.dur||0,f:1}}
 function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.tot>ult+.5){if(ult>=0)tC=ag;ult=o.tot}
  const mm={};for(const r of I.rec[d]||[]){if(r.x)continue;const g=K.h5De(r);if(g)for(const k in g)if(+g[k]>0&&(!mm[k]||mm[k][1]<+g[k]))mm[k]=[r.m,+g[k]]}
  const F=[];o.H.h.forEach((s,k)=>{if(s>=20)F.push([k,Math.round(s),K.mc(mm[k]?mm[k][0]:'')])});
@@ -4315,7 +4342,7 @@ function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.to
  let seq=0;for(let i=1;i<400;i++){const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()-i);const y=dstr(x);if(!(I.rec[y]||I.pres[y]||I.hist[y]))break;if(K.dia(y,I).tot<900)break;seq++}
  const[hi,hf]=K.horario(),a=aulaAgora();try{const v=K.video();if(v&&v.toc)tP=ag}catch(e){}
  return{tot:o.tot,meta:K.meta()*3600,F,M:Object.entries(o.M).filter(([c,v])=>K.MN[c]&&v>=60).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>[K.MN[c],Math.round(v),K.mc(c)]),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<150000||ag-tP<8000||!!(a&&a.f),id:ID,tp:tP,ts:ag}}
-window.__telaViva=()=>Date.now()-vista<40000;window.__telaManda=()=>manda();
+addEventListener('aula-agora',()=>{if(Date.now()-vista<40000)manda()});window.__telaViva=()=>Date.now()-vista<40000;window.__telaManda=()=>manda();
 const manda=()=>{try{c.postMessage(estado())}catch(e){}};
 c.onmessage=e=>{if(e.data!=='oi')return;vista=Date.now();manda();if(!rel)rel=setInterval(()=>{if(Date.now()-vista>40000){clearInterval(rel);rel=0;return}manda()},5000)};
 /* abre no outro monitor quando o navegador deixa; se não, abre numa janela que dá para arrastar */
@@ -5595,6 +5622,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h21','Note: a matéria automática troca na hora quando você muda de aula, em qualquer aparelho','Ela ficava presa na aula anterior'],
+ ['12h21','Tela do outro monitor: animação a 60 quadros por segundo, com as ondas em movimento','Estava travada'],
  ['12h15','Tela do outro monitor: atualiza sozinha com o estudo feito no tablet e no celular, mesmo com o site escondido ou fechado no computador','Ela congelava quando o site saía da frente'],
  ['11h12','Note mais leve: zoom com a roda do mouse, rolagem e reabertura de páginas cheias','O desenho de cada traço era pesado demais'],
  ['10h50','Note: palavras e siglas também valem na conta (Casa = 22, EV = 14, EV + A =)','Só funcionava com uma letra'],

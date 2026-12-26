@@ -34,7 +34,7 @@ window.DADOS={sig:I.sq,q:abre(I.q),blocos:{},dq:abre(I.dq),provas:I.provas,disc:
  console.log('dados conferidos: índice',kb(idx),'| textos',Object.keys(T).map(k=>k+' '+kb(JSON.stringify(T[k]))).join(', '))}
 
 /* ---------- 2. código ---------- */
-const ORDEM='conta_ini textos icones nucleo aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao hd aulas_pg inst_app slmb_q resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync conta simples fontes_of documentos livros redacoes horas analise tela_fundo rascunho visual pomodoro festas home relax atualiza menu_grupos busca boletim arrasta arte vivo porta partida'.split(' ');
+const ORDEM='conta_ini textos icones nucleo aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao hd aulas_pg inst_app slmb_q resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync conta simples fontes_of documentos livros redacoes horas analise agora tela_fundo rascunho visual pomodoro festas home relax atualiza menu_grupos busca boletim arrasta arte vivo porta partida'.split(' ');
 /* o que a tela do outro monitor não precisa */
 const PULA=new Set(['porta','pomodoro','hd','rascunho','boletim','atualiza','relax','arrasta','baixar','partida','arte','vivo','festas','busca']);
 let app=`/* gerado por ferramentas/monta.mjs: não editar aqui, editar os módulos em sistema/ */
