@@ -5643,6 +5643,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h59','Note: o que você escreve chega liso no outro aparelho, com a mesma tinta','Chegava em pedacinhos, com degraus'],
  ['12h54','Aulas: o vídeo pausa sozinho quando você vai para outra aba ou outro programa, e continua quando você volta','Contava tempo sem você estar olhando'],
  ['12h54','Site: animações mais leves e páginas compridas montadas aos poucos','Engasgava ao abrir'],
  ['12h46','Note: a borracha desliza sem degraus','Ela andava em bloquinhos'],
