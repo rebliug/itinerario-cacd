@@ -33,7 +33,10 @@ function confere(){return andamento||(andamento=(async()=>{
  await limpa(c,L);
 })().finally(()=>{andamento=null;baixando=false;espera=[]}))}
 const guardada=async()=>{const m=await(await caches.open(V)).match(PAG);return m?lista(await m.text()):null};
-async function extras(){const L=await guardada();if(!L)return;const c=await caches.open(V);for(const u of L.extra)try{await traz(u,c)}catch(e){}await limpa(c,L)}
+async function extras(){const L=await guardada();if(!L)return;const c=await caches.open(V);for(const u of L.extra)try{await traz(u,c)}catch(e){}
+ /* a lista dos materiais em PDF já fica pronta para quando faltar internet */
+ const i=new URL(ARQS+'materiais/idx.dat',RAIZ).href;try{if(!await c.match(i)){const r=await fetch(i);if(inteira(r))await c.put(i,r)}}catch(e){}
+await limpa(c,L)}
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(confere())});
 self.addEventListener('activate',e=>{e.waitUntil((async()=>{

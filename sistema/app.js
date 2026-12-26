@@ -5663,6 +5663,9 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h01','Botão e aviso de atualizar removidos; o site atualiza sozinho','Você pediu'],
+ ['16h01','Atualizar volta para a mesma aba, sem mostrar a página inicial; nunca recarrega com vídeo aberto ou tela cheia','Você reclamou'],
+ ['16h01','Lista dos materiais em PDF fica guardada para usar sem internet','Você pediu'],
  ['15h51','Atualizar no Note vai direto para a nota, sem passar por outra tela','Você pediu'],
  ['15h49','A tela de senha não pisca mais ao atualizar em Vídeos','Você reclamou'],
  ['15h47','Rolar com dois dedos ficou suave e não volta mais sozinho para o começo','Você reclamou'],
@@ -6118,48 +6121,30 @@ const guarda=()=>{if(mostrou)ss.set(AK,JSON.stringify(aqui()))};
 addEventListener('pagehide',guarda);addEventListener('beforeunload',guarda);
 /* volta para a altura em que estava; insiste um pouco, porque aulas e questões chegam depois. Para se ele mexer na tela */
 const rola=y=>{if(!y)return;let n=0;const f=()=>{if(mexeu||++n>40)return;const d=Math.abs(scrollY-y)>2;if(d)scrollTo(0,y);if(d||n<5)setTimeout(f,90)};requestAnimationFrame(f)};
-function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__arranque=false;setTimeout(aviso,0);
+function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__arranque=false;
  try{side()}catch(e){console.error(e);window.__erroGuarda&&__erroGuarda('partida, menu',e)}
  try{const s={p:page,F:JSON.parse(JSON.stringify(F))};if(page==='aulas'&&AC!=null)s.ac=AC;history.replaceState(s,'')}catch(e){}
  render();const q=document.getElementById('esq');
  /* quem estava numa nota não vê a página inicial nem o carregando: a tela fica lisa até a folha aparecer */
- if(q){if(q.classList.contains('nota')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else q.remove()};f()}else q.remove()}
+ if(q){if(q.classList.contains('lisa')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else q.remove()};f()}else q.remove()}
  if(volta)rola(volta.y);
- if(volta&&volta.b)recado('Site atualizado.');
  /* com a tela pronta: primeiro as aulas (já pedidas), depois os textos das questões do CACD, sem atrapalhar */
  Promise.resolve(window.__privCarga).catch(()=>{}).then(()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>__traz('cacd').catch(()=>{}),{timeout:1500}))}
 /* nada tocando, nada sendo escrito, nenhuma rodada, simulado ou janela aberta */
 const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')return false;
- if(document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q,#rsc'))return false;
+ if(document.fullscreenElement||document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q,#rsc'))return false;
  try{if(page==='teste'||page==='simulado'&&SIM&&!SIM.fim||page==='flash'&&FCI||page==='discursivas'&&DI!=null||page==='deslizar'&&!document.querySelector('.dz-ini'))return false}catch(e){}return true};
 /* só tenta uma vez cada versão, para nunca ficar recarregando em círculo */
 function troca(){if(!nova||!livre()||ss.get(TK)===alvo)return false;ss.set(TK,alvo);
  ss.set(VK,JSON.stringify(mostrou?aqui():Object.assign(volta||{p:page,F,y:0},{t:Date.now()})));location.reload();return true}
-/* botão de atualizar: busca a versão nova e volta para a mesma tela, no mesmo ponto */
-const bt=document.createElement('button');bt.type='button';bt.id='atuBtn';bt.title='Atualizar o site';bt.setAttribute('aria-label','Atualizar o site');
-bt.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5"/><path d="M3 4v5.5h5.5"/><path d="M4 13a8 8 0 0 0 14.3 4L21 14.5"/><path d="M21 20v-5.5h-5.5"/></svg>';
-let pedido=null,rc=null;
-function recado(t){if(!rc){rc=document.createElement('div');rc.id='atuMsg';rc.setAttribute('role','status');document.body.appendChild(rc)}rc.textContent=t;rc.classList.add('on');clearTimeout(rc._t);rc._t=setTimeout(()=>rc.classList.remove('on'),2600)}
-/* saiu versão nova: um aviso pequeno no canto de baixo, à esquerda, em qualquer tela, inclusive com a nota aberta. Tocou, atualiza e volta para o mesmo lugar */
-let av=null;function aviso(){const ver=nova&&mostrou&&!window.__soLe&&ss.get(TK)!==alvo;if(!ver){if(av){av.remove();av=null}return}if(av)return;av=document.createElement('div');av.id='atuAv';av.setAttribute('role','status');av.innerHTML='<b>Atualização pronta</b><button type="button">Atualizar</button>';
- const p=e=>e.stopPropagation();for(const n of['pointerdown','pointerup','click'])av.addEventListener(n,p);av.querySelector('button').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Atualizando';try{if(document.getElementById('rsc')&&window.__nt)await __nt.salva()}catch(x){}jaVai()};
- (document.fullscreenElement||document.body).appendChild(av)}
-document.addEventListener('fullscreenchange',()=>{if(av)(document.fullscreenElement||document.body).appendChild(av)});
-const marcaBt=()=>{aviso();bt.classList.toggle('tem',nova);bt.title=nova?'Versão nova: atualizar':'Atualizar o site';bt.setAttribute('aria-label',bt.title)};
-const solta=t=>{clearTimeout(pedido);pedido=null;bt.classList.remove('gira');bt.disabled=false;if(t)recado(t)};
-const jaVai=()=>{ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));location.reload()};
-bt.onclick=()=>{if(pedido)return;if(navigator.onLine===false)return recado('Sem internet.');if(!TEM||!SW.controller){ss.set(VK,JSON.stringify(aqui(true)));location.reload();return}
- bt.classList.add('gira');bt.disabled=true;pedido=setTimeout(()=>{if(nova)jaVai();else solta('Não deu para conferir agora.')},20000);pede(false)};
-/* com o menu lateral escondido (computador), o botão fica embaixo do ☰ */
-let ond=null;const poe=()=>{if(!ond)return;const[t,c,cel]=ond,d=cel?t:document.body.classList.contains('menu-fechado')?document.body:c;if(d&&bt.parentNode!==d)d.appendChild(bt)};
-window.__atuBt=(t,c,cel)=>{ond=[t,c,cel];poe()};new MutationObserver(poe).observe(document.body,{attributes:true,attributeFilter:['class']});window.__encaixaTopo&&__encaixaTopo();
+/* sem botão e sem aviso: a versão nova entra sozinha, nunca com vídeo aberto nem em tela cheia */
+window.__atuBt=()=>{};
 if(!TEM){mostra();return}
 const ate=ms=>{clearTimeout(segue);segue=setTimeout(mostra,Math.max(0,ms-performance.now()))};
 SW.addEventListener('message',e=>{const d=e.data||{};
  if(d.itin==='baixando'){if(!mostrou){ate(8000);const q=document.getElementById('esq');if(q)q.classList.add('nova')}return}
- if(d.itin!=='versao'||!d.v)return;nova=!!MINHA&&d.v!==MINHA;alvo=d.v;marcaBt();if(pedido&&mostrou){if(nova)jaVai();else solta('Já está na versão mais nova.');return}
- if(!mostrou){if(!(nova&&troca()))mostra()}
+ if(d.itin!=='versao'||!d.v)return;nova=!!MINHA&&d.v!==MINHA;alvo=d.v; if(!mostrou){if(!(nova&&troca()))mostra()}
  else if(nova&&!mexeu&&performance.now()<20000)troca()});
 if(SW.startMessages)SW.startMessages();
 const pede=x=>{pediu=Date.now();const m={itin:'confere',extras:!!x};if(SW.controller)SW.controller.postMessage(m);else SW.ready.then(r=>r.active&&r.active.postMessage(m)).catch(()=>{})};

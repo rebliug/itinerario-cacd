@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h01','Botão e aviso de atualizar removidos; o site atualiza sozinho','Você pediu'],
+ ['16h01','Atualizar volta para a mesma aba, sem mostrar a página inicial; nunca recarrega com vídeo aberto ou tela cheia','Você reclamou'],
+ ['16h01','Lista dos materiais em PDF fica guardada para usar sem internet','Você pediu'],
  ['15h51','Atualizar no Note vai direto para a nota, sem passar por outra tela','Você pediu'],
  ['15h49','A tela de senha não pisca mais ao atualizar em Vídeos','Você reclamou'],
  ['15h47','Rolar com dois dedos ficou suave e não volta mais sozinho para o começo','Você reclamou'],
