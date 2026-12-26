@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h23','Note: borracha com a opção Cortar no cruzamento','Tira só o pedaço da linha entre um cruzamento e o outro'],
+ ['13h23','Note: opções da figura se arrastam pelo título e abrem fora das pontas','Ficavam em cima das pontas'],
+ ['13h23','Note: leque menor, e tamanho ajustável nos três pontinhos','Estava muito grande'],
  ['13h16','Note: menu de figuras mais enxuto, com tabela só no retângulo','Seta e linha não precisam de tabela'],
  ['13h16','Note: figuras grudam no meio da folha, nas bordas, nos cantos e umas nas outras','Para centralizar arrastando'],
  ['13h10','Note: a borracha só apaga onde encosta','Ao levantar a caneta, ela apagava uma linha até um ponto errado'],
