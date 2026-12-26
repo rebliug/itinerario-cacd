@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['14h09','Correções: cor da caneta que podia sumir, favoritos que não guardavam e notas abertas em sequência','Achadas em testes automáticos'],
  ['13h44','Note: na ferramenta de figuras, desenhe à mão e o site reconhece a figura. Dá para escolher uma fixa, como a seta','Igual ao Samsung Notes'],
  ['13h44','Note: tocar numa figura mostra só uma barrinha; as opções abrem no lugar dela','Era muita coisa na tela do tablet'],
  ['13h38','Tela do monitor: a lista fica fixa','O Note entrava e saía'],
