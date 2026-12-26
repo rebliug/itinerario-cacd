@@ -22,8 +22,9 @@ function mudou(q){if(!I.N||I.N.ver)return;if(q)MUD.add(q);if(!mt){mt=1;queueMicr
 function difere(q){prep(q);const vi=new Set(),add=[],sai=[],DE=[];let T=null;
  for(const s of q.s){if(s.u&&!vi.has(s.u)&&q.z.get(s.u)===s){vi.add(s.u);continue}const an=s.u&&!vi.has(s.u)?q.z.get(s.u):null,volta=KN.has(s)&&s.u&&!vi.has(s.u)&&!an;
   if(an&&!(T=T||new Set(q.s)).has(an)){s.j=an.a===ME&&an.j!=null?an.j:parte(q,s)}else{if(!volta){s.u=uid();s.o=q.uo=Math.max(Date.now(),(q.uo||0)+1)}s.j=parte(q,s)}
-  s.e=st();s.a=ME;q.sh.add(s.j);KN.add(s);vi.add(s.u);q.z.set(s.u,s);delete q.del[s.u];delete q.dm[s.u];add.push(s);DE.push([s,an])}
- for(const[u,s]of q.z)if(!vi.has(u))sai.push([u,s]);for(const[u,s]of sai){q.z.delete(u);q.del[u]=q.dm[u]=st();q.sh.add('x');if(s.a===ME&&s.j!=null)q.sh.add(s.j)}
+  /* a mudança tem de ser mais nova que a versão anterior, mesmo que ela venha de um aparelho com o relógio adiantado */
+  s.e=Math.max(st(),(an&&an.e||0)+1,(s.e||0)+1,(q.del[s.u]||0)+1);s.a=ME;q.sh.add(s.j);KN.add(s);vi.add(s.u);q.z.set(s.u,s);delete q.del[s.u];delete q.dm[s.u];add.push(s);DE.push([s,an])}
+ for(const[u,s]of q.z)if(!vi.has(u))sai.push([u,s]);for(const[u,s]of sai){q.z.delete(u);q.del[u]=q.dm[u]=Math.max(st(),(s.e||0)+1);q.sh.add('x');if(s.a===ME&&s.j!=null)q.sh.add(s.j)}
  if(!add.length&&!sai.length)return;SS.n+=add.length;SS.a+=sai.length;SS.t=Date.now();if(!SS.i)SS.i=SS.t;
  const pk=add.map(P0),fo=sai.map(([u])=>[u,q.del[u]]);if(HI())HI().muda(I.N,q,pk,fo,DE);
  if(SN){SN.vivo({a:'op',g:q.id,de:ME,L:pk,x:fo});for(const s of add)if(s.k==='i')mandaFoto(s.id)}agenda(q)}
