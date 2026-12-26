@@ -16,6 +16,8 @@ async function atualiza(){if(!chaveLinks||lendo||!window.__privOk||document.hidd
   const f=document.activeElement;if((page==='aulas'||page==='inicio')&&!document.querySelector('#salaFr,#ytPlayer')&&!(f&&f.tagName==='INPUT'&&f.type!=='checkbox')){const y=scrollY;render();scrollTo(0,y)}
  }catch(e){}finally{lendo=false}}
 window.__linksAtualiza=atualiza;
+/* o mesmo, para arquivo inteiro (PDF das aulas) */
+window.__privAbre=async bf=>{const b=new Uint8Array(bf);if(!chaveLinks||String.fromCharCode(...b.slice(0,4))!=='ICL1')throw new Error('chave');const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chaveLinks),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(4,16)},k,b.slice(16))};
 /* outros arquivos protegidos com a mesma chave (questões de São Luís) */
 window.__privTraz=async n=>{const r=await fetch(__arq(n));if(!r.ok)throw new Error(n);const b=new Uint8Array(await r.arrayBuffer());if(!chaveLinks||String.fromCharCode(...b.slice(0,4))!=='ICL1')throw new Error('chave');
  const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chaveLinks),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);

@@ -1213,7 +1213,7 @@ hm=window.__vtHm||(x=>x);
  const botGran=(u,sl)=>`<a class="b p" href="${esc(u)}"${sl?` onclick="setTimeout(()=>__salaIr(${sl[0]},${sl[1]}),80)"`:''} target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none" title="Abre no site do Gran, com a sua conta">${__ico('tocar')} Assistir no Gran</a>`;
  /* aula sem link nenhum, mas com o vídeo no HD ligado: também toca aqui */
  if(window.__hd&&__hd.estado&&__hd.estado!=='pend')for(const c of AI)if(!ehGran(c))for(const a of c.aulas||[])if(!a.u&&__hd.tem(__hd.infoDe(c,a)))a.u='hd:'+c.nome.normalize('NFD').replace(/[^A-Za-z]+/g,'').slice(0,18)+':'+a.n,MI=null;
- const pdf=(c,n)=>window.__matTem&&__matTem(c.nome,n)?' <span class="tem-pdf">'+__ico('arquivo')+' PDF</span>':'';
+ const pdf=(c,n)=>window.__matTem&&__matTem(c.nome,n)||window.__gp&&__gp.selo(c,c.aulas.find(a=>a.n===n))?' <span class="tem-pdf">'+__ico('arquivo')+' PDF</span>':'';
  const dur=k=>{const v=(window.__durAula&&__durAula(k))||(vt(k)||{}).d||0;return v?`<span class="aula-d">${window.__durTxt(v)}</span> `:''};
  const linha=(n,tt,u,k,sl,px)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
   const v=vistaK(k),r=vt(k);
@@ -1245,10 +1245,10 @@ hm=window.__vtHm||(x=>x);
   const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);if(!yt){const bx=document.querySelector('.sala-v.sala-fora'),semHd=(t)=>{if(!bx||!bx.isConnected)return;if(id){bx.classList.remove('sala-fora');bx.innerHTML=ifr(Math.floor(t||(vr?vr.t:0)));window.__ytAtual={k,t:t||(vr?vr.t:0),d:vr?vr.d:0};window.__ytOuvir&&__ytOuvir(bx.firstChild)}else bx.innerHTML=/^hd:/.test(a.u)?'<p>Esta aula está no HD. Ligue o HD no computador.</p>':botGran(a.u)};window.__ytAtual=null;(window.__hd?__hd.fonte(__hd.infoDe(c,a)):Promise.resolve(null)).then(f=>{if(!bx||!bx.isConnected)return;if(!f){semHd();return}const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk=k;if(vr&&vr.t>5)v.dataset.t0=vr.t;v.src=f.url;let er=0;v.onerror=()=>{if(++er>2){semHd(v.currentTime);return}/* o aparelho do HD saiu ou voltou: tenta de novo de onde parou */const t=v.currentTime;setTimeout(()=>{if(!v.isConnected)return;__hd.fonte(__hd.infoDe(c,a)).then(g=>{if(!g){semHd(t);return}if(t>5)v.dataset.t0=t;delete v.dataset.vtOk;v.src=g.url;v.play().catch(()=>{})})},900)};bx.classList.remove('sala-fora');bx.innerHTML='';bx.appendChild(v)})}
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
   const meu=AV;
-  window.__matIdx&&__matIdx().then(ix=>{const el=document.getElementById('salaMat');if(!el||AV!==meu)return;
-   const{a:d,o:res}=__matDe(ix,c.nome,a.n);if(!d.length&&!res.length){el.remove();return}
+  window.__matIdx&&Promise.all([ehGran(c)?__matIdx().catch(()=>[]):__matIdx(),window.__gp?__gp.html(c,a).catch(()=>''):'']).then(([ix,gp])=>{const el=document.getElementById('salaMat');if(!el||AV!==meu)return;
+   const{a:d,o:res}=__matDe(ix,c.nome,a.n);if(!d.length&&!res.length&&!gp){el.remove();return}
    const li=o=>`<li><a href="#" onclick="__matAbre(${o.i});return false">${__ico('arquivo')} ${esc(__matNome(o.m[1]))}</a> <span class="sub">${(o.m[3]/1048576).toFixed(1)} MB</span></li>`;
-   el.innerHTML=(d.length?`<h2>PDF desta aula</h2><div class="mat-bt">${d.map(o=>`<button type="button" class="b p" onclick="__matAbre(${o.i})">${__ico('arquivo')} ${esc(__matNome(o.m[1]))}</button>`).join('')}</div>`:'')+(res.length?`<details><summary>Outros PDFs do curso (${res.length})</summary><ul class="sala-ul">${res.map(li).join('')}</ul></details>`:'')+'<div id="matM" class="sub"></div>'}).catch(()=>{const el=document.getElementById('salaMat');if(el)el.innerHTML='<p class="sub">⚠️ Não consegui carregar os PDFs agora.</p>'});
+   el.innerHTML=gp+(d.length?`<h2>PDF desta aula</h2><div class="mat-bt">${d.map(o=>`<button type="button" class="b p" onclick="__matAbre(${o.i})">${__ico('arquivo')} ${esc(__matNome(o.m[1]))}</button>`).join('')}</div>`:'')+(res.length?`<details><summary>Outros PDFs do curso (${res.length})</summary><ul class="sala-ul">${res.map(li).join('')}</ul></details>`:'')+'<div id="matM" class="sub"></div>'}).catch(()=>{const el=document.getElementById('salaMat');if(el)el.innerHTML='<p class="sub">⚠️ Não consegui carregar os PDFs agora.</p>'});
   return}
  if(AC!==null&&AI[AC]){const c=AI[AC],com=c.aulas.filter(a=>a.u&&!oculta(kaula(a.u))),f=com.filter(a=>vistaK(kaula(a.u))).length,nO=c.aulas.filter(a=>a.u&&oculta(kaula(a.u))).length;guardaEsc(ehGran(c)?'gran':'inst');
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">${esc(ehGran(c)?matDe(c):c.nome)}</h1><p class="sub aulas-escola">${escola(c)}</p>${prog(f,com.length)}${busca('Buscar aula...')}
@@ -1329,43 +1329,46 @@ try{
 /* Provas anteriores da Prefeitura de São Luís de Montes Belos (ITAME): dados protegidos, em sistema/slmb.dat */
 (function(){
 let D=null,indo=null,falhou=false;S.slmb=S.slmb||{};
-const F={c:'',m:'',st:'',b:'',pg:0},LET=['A','B','C','D','E'],MEU='Fiscal de Tributos Municipais';
+const F={c:'',m:'',st:'',b:'',l:'',pg:0},LET=['A','B','C','D','E'],MEU='Fiscal de Tributos Municipais';
 const R=q=>S.slmb[q.id]!=null,OK=q=>R(q)&&S.slmb[q.id]===q.g,ER=q=>R(q)&&S.slmb[q.id]!==q.g,TESTE={fei:R,ok:OK,err:ER,nao:q=>!R(q)};
-const COD={'Legislação do Município':'LG','Direito Tributário':'DI','Direito Administrativo':'DI','Direito Constitucional':'DI','Direito Urbanístico':'DI','Contabilidade Pública':'EC','Raciocínio Lógico':'RL','Matemática':'MA','Informática':'IN','Língua Portuguesa':'LP','Língua Inglesa':'LI','Redação Oficial':'RD','Geografia':'GE','História':'HB','Biologia':'CN','Medicina':'CN','Saúde Pública':'CN','Enfermagem':'CN','Odontologia':'CN','Farmácia':'CN','Fisioterapia':'CN','Fonoaudiologia':'CN','Nutrição':'CN'};
+const COD={'Legislação':'DI','Legislação do Município':'LG','Direito Tributário':'DI','Direito Administrativo':'DI','Direito Constitucional':'DI','Direito Urbanístico':'DI','Contabilidade Pública':'EC','Raciocínio Lógico':'RL','Matemática':'MA','Informática':'IN','Língua Portuguesa':'LP','Língua Inglesa':'LI','Redação Oficial':'RD','Geografia':'GE','História':'HB','Biologia':'CN','Medicina':'CN','Saúde Pública':'CN','Enfermagem':'CN','Odontologia':'CN','Farmácia':'CN','Fisioterapia':'CN','Fonoaudiologia':'CN','Nutrição':'CN'};
 const puro=h=>h.replace(/<[^>]+>/g,' ').toLowerCase();
 const TXS=q=>puro(q.t+' '+q.a.join(' ')+' '+(q.x?D.p[q.x]:''));
-const base=()=>{const b=F.b.trim()?__fz.acha(D.q,TXS,F.b):null;return D.q.filter(q=>(!F.c||q.c.includes(F.c))&&(!F.m||q.m===F.m)&&(!b||b.m.has(q)))};
+const base=()=>{const b=F.b.trim()?__fz.acha(D.q,TXS,F.b):null;return D.q.filter(q=>(!F.c||q.c.includes(F.c))&&(!F.m||q.m===F.m)&&(!F.l||q.l===F.l)&&(!b||b.m.has(q)))};
 const mesmo=()=>{const y=scrollY;render();scrollTo(0,y)};
-window.slSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k==='c'&&F.m&&!D.q.some(q=>q.m===F.m&&(!v||q.c.includes(v))))F.m='';F.pg=0;render()};
+/* só as questões de uma aula do Gran */
+window.slAula=k=>{window.PIN.clear();Object.assign(F,{c:'',m:'',st:'',b:'',l:k,pg:0});go('slmb');render();scrollTo(0,0)};
+window.slVer=k=>{const p=window.__gp&&__gp.aula(k);if(p)__salaIr(p[0],p[1])};
+window.slSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k!=='st')F.l='';if(k==='c'&&F.m&&!D.q.some(q=>q.m===F.m&&(!v||q.c.includes(v))))F.m='';F.pg=0;render()};
 window.slPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
 window.slResp=(id,i)=>{const q=D.q.find(x=>x.id===id);if(!q||R(q))return;window.PIN.add(id);S.slmb[id]=i;
  S.hist.push([Date.now(),i===q.g?1:0,COD[q.m]||'CU']);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();mesmo()};
 window.slLimpa=id=>{window.PIN.add(id);delete S.slmb[id];save();mesmo()};
 const css=document.createElement('style');css.textContent=`.sl-q .eq-txt p{margin:0 0 .7em}.sl-q .eq-txt p.dir{text-align:right;font-size:.88em;color:var(--mut)}
 .sl-q img{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;background:#fff}.sl-q .eq-alt img{margin:2px 0}
-.sl-q .tab{overflow-x:auto;margin:0 0 12px}.sl-q table{border-collapse:collapse}.sl-q td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}.sl-q td p{margin:0}
+.sl-k{grid-column:1/-1;margin:10px 0 0;padding:12px 16px;border-radius:12px;background:var(--hov);font-size:16px;line-height:1.55}.sl-q .tab{overflow-x:auto;margin:0 0 12px}.sl-q table{border-collapse:collapse}.sl-q td{border:1px solid var(--line);padding:6px 10px;vertical-align:top}.sl-q td p{margin:0}
 .sl-q details{margin:0 0 14px}.sl-q summary{cursor:pointer;font-weight:600;color:var(--acc);min-height:44px;display:flex;align-items:center}
 .fra{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.86em;line-height:1.25;margin:0 .15em}.fra i{font-style:normal;padding:0 .2em}.fra i+i{border-top:1px solid currentColor}`;document.head.appendChild(css);
 const pinta=h=>h.replace(/<img data-i="(\d+)">/g,(t,n)=>{const i=D.i[+n];return i?`<img src="${i[0]}" width="${i[1]}" height="${i[2]}" loading="lazy" alt="Figura da questão">`:''}).replace(/<table>/g,'<div class="tab"><table>').replace(/<\/table>/g,'</table></div>');
 function card(q){const r=S.slmb[q.id],f=r!=null,st=i=>!f?'':i===q.g?'ok':i===r?'bad':'';
  const alts=q.a.map((a,i)=>`<button class="eq-alt ${st(i)}" onclick="slResp('${q.id}',${i})"><span class="l">${LET[i]}</span><span class="tx">${pinta(a)}</span><span class="eq-cut" role="button" title="Riscar esta alternativa" onclick="event.stopPropagation();cpaCut(this)">${__ico('tesoura')}</span></button>`).join('');
- const side=f?`<div class="eq-side"><div class="eq-fb ${r===q.g?'ok':'bad'}"><div class="res">${r===q.g?'Você acertou! ✅':`Você marcou ${LET[r]}. A correta é ${LET[q.g]}. ❌`}</div></div><button class="eq-link" onclick="slLimpa('${q.id}')">↺ Limpar resposta</button></div>`:'';
+ const side=f?`<div class="eq-side"><div class="eq-fb ${r===q.g?'ok':'bad'}"><div class="res">${r===q.g?'Você acertou! ✅':`Você marcou ${LET[r]}. A correta é ${LET[q.g]}. ❌`}</div></div><button class="eq-link" onclick="slLimpa('${q.id}')">↺ Limpar resposta</button>${q.l&&window.__gp&&__gp.aula(q.l)?`<button class="eq-link" onclick="slVer('${q.l}')">${__ico('tocar')} ${esc(q.s)}</button>`:''}</div>${q.k?`<div class="sl-k">${q.k}</div>`:''}`:'';
  const cg=F.c||(q.c.includes(MEU)?MEU:q.c[0]);
- return `<div class="q eq txt sl-q" id="eq${q.id}"><div class="eq-hd"><span class="tag">${esc(q.m)}</span><span>ITAME ${q.y} · ${esc(cg)}</span></div><div class="eq-body"><div class="eq-main">${q.x?`<details open><summary>Texto da questão</summary><div class="eq-txt">${pinta(D.p[q.x])}</div></details>`:''}<div class="eq-txt" style="font-weight:600">${pinta(q.t)}</div><div class="eq-alts">${alts}</div></div>${side}</div></div>`}
+ return `<div class="q eq txt sl-q" id="eq${q.id}"><div class="eq-hd"><span class="tag">${esc(q.m)}</span><span>${q.l?`${esc(q.f)}${q.y?' · '+q.y:''}`:`ITAME ${q.y} · ${esc(cg)}`}</span></div><div class="eq-body"><div class="eq-main">${q.x?`<details open><summary>Texto da questão</summary><div class="eq-txt">${pinta(D.p[q.x])}</div></details>`:''}<div class="eq-txt" style="font-weight:600">${pinta(q.t)}</div><div class="eq-alts">${alts}</div></div>${side}</div></div>`}
 function pagina(){
  if(!D){app.innerHTML=`<h1>São Luís de Montes Belos</h1><p class="sub">${falhou?'Não consegui abrir as questões. Confira a internet.':'Abrindo as questões…'}</p>${falhou?'<button class="b p" onclick="slDenovo()">Tentar de novo</button>':''}`;if(!falhou)traz();return}
  const B=base(),L=B.filter(q=>!F.st||window.PIN.has(q.id)||TESTE[F.st](q)),POR=10,pgs=Math.max(1,Math.ceil(L.length/POR));F.pg=Math.min(F.pg,pgs-1);
  const fe=B.filter(R).length,ac=B.filter(OK).length,o=(v,t,c)=>`<option value="${esc(v)}" ${v===c?'selected':''}>${esc(t)}</option>`,n=(k,v)=>D.q.filter(q=>k==='c'?q.c.includes(v):q.m===v&&(!F.c||q.c.includes(F.c))).length;
  const cs=[...new Set(D.q.flatMap(q=>q.c))].sort((a,b)=>(b===MEU)-(a===MEU)||a.localeCompare(b,'pt')),ms=[...new Set(D.q.filter(q=>!F.c||q.c.includes(F.c)).map(q=>q.m))];
  const chips=[['','Todas',B.length],['fei',__ico('mao')+' Marcadas',fe],['ok',__ico('certo')+' Certas',ac],['err',__ico('errado')+' Erradas',fe-ac],['nao','Não respondidas',B.length-fe]].map(([k,t,c])=>`<button type="button" class="chip${F.st===k?' on':''}" ${F.st===k?'aria-pressed="true"':''} onclick="slSet('st','${k}')">${t} <span class="chip-n">${c}</span></button>`).join('');
- app.innerHTML=`<h1>São Luís de Montes Belos</h1><p class="sub">${L.length} questões · ${fe} ${fe===1?'respondida':'respondidas'}${fe?` · ${ac} ${ac===1?'certa':'certas'}`:''}</p>
+ app.innerHTML=`<h1>São Luís de Montes Belos</h1>${F.l?`<div class="bar"><button type="button" class="b" onclick="slVer('${F.l}')">‹ Voltar à aula</button><button type="button" class="b" onclick="slSet('l','')">Todas as questões</button></div>`:''}<p class="sub">${L.length} questões · ${fe} ${fe===1?'respondida':'respondidas'}${fe?` · ${ac} ${ac===1?'certa':'certas'}`:''}</p>
  <div class="filtros${window.__filtOn?' on':''}"><div class="bar filtros-c"><select aria-label="Cargo" onchange="slSet('c',this.value)">${o('','Todos os cargos',F.c)}${cs.map(c=>o(c,`${c} (${n('c',c)})`,F.c)).join('')}</select>
  <select aria-label="Matéria" onchange="slSet('m',this.value)">${o('','Todas as matérias',F.m)}${ms.map(m=>o(m,`${m} (${n('m',m)})`,F.m)).join('')}</select>
  <input placeholder="Buscar palavra" value="${esc(F.b)}" onchange="slSet('b',this.value)" style="flex:1;min-width:160px"></div>
  <div class="chips rolo">${btFiltros([F.c,F.m,F.b].filter(Boolean).length)}${chips}</div></div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhuma questão com esses filtros.</p>'}
  <div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="slPg(${F.pg-1})">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="slPg(${F.pg+1})">Próxima ›</button></div>`}
-const busca=()=>D?Promise.resolve():indo||(indo=Promise.resolve(window.__privCarga).then(()=>window.__privTraz('slmb.dat')).then(o=>{D=o}).finally(()=>{indo=null}));
+const busca=()=>D?Promise.resolve():indo||(indo=Promise.resolve(window.__privCarga).then(()=>Promise.all([window.__privTraz('slmb.dat'),window.__privTraz('gran_q.dat').catch(()=>null)])).then(([o,g])=>{if(g)o.q=o.q.concat(g.q);D=o}).finally(()=>{indo=null}));
 function traz(){if(indo||D)return;busca().catch(()=>{falhou=true}).finally(()=>{if(page==='slmb')render()})}
 /* a página de revisão usa as mesmas questões */
 window.__slmb={dados:()=>D,traz:busca,pinta,cod:m=>COD[m]||'CU',cod0:m=>COD[m]||''};
@@ -1374,6 +1377,30 @@ window.EXTRA=Object.assign(window.EXTRA||{},{slmb:pagina});
 if(typeof DESC!=='undefined')DESC.slmb='Provas anteriores do concurso da prefeitura, com gabarito.';
 })();
 }catch(e){__falha('slmb_q',e)}
+
+try{
+/* PDFs e questões das aulas de São Luís (Gran): protegidos com a mesma chave das aulas. O PDF abre pela aula; as questões entram na página São Luís */
+(function(){
+const ARQ='https://rebliug.github.io/itinerario-cacd-arquivos/gran/';let I=null,indo=null;
+const idA=a=>{if(!a)return'';if(a.g)return a.g;const m=/^https:\/\/www\.grancursosonline\.com\.br\/aluno\/.*\/v\/([^\/?#]+)$/.exec(String(a.u||''));if(m)try{return decodeURIComponent(m[1])}catch(e){}return''};
+const nm=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+/* aula já com o link do YouTube e sem o código do Gran: acha pelo nome, quando só há uma com ele na matéria */
+const acha=(c,a)=>{if(!I||!c||!/SLMB|São Luís/i.test(c.nome))return null;let k=idA(a);if(!I[k]){const t=nm(a.t),cn=nm(c.nome);let L=Object.keys(I).filter(x=>nm(I[x][4])===t);if(L.length>1)L=L.filter(x=>I[x][3].split(/[\s-]+/).some(w=>w.length>5&&cn.includes(nm(w))));k=L.length===1?L[0]:''}return k&&I[k]?{k,arq:I[k][0],tam:I[k][1],nq:I[k][2]}:null};
+const traz=()=>I?Promise.resolve(I):indo||(indo=Promise.resolve(window.__privCarga).then(()=>__privTraz('gran_idx.dat')).then(o=>I=o).catch(()=>null).finally(()=>{indo=null}));
+let ult=[];
+window.__gp={traz,acha,
+ selo:(c,a)=>{const x=acha(c,a);return!!(x&&x.arq)},
+ html:async(c,a)=>{if(!/SLMB|São Luís/i.test(c.nome))return'';await traz();const x=acha(c,a);if(!x||!x.arq&&!x.nq)return'';
+  return`<h2>${x.arq?'PDF':'Questões'} desta aula</h2><div class="mat-bt">${x.arq?`<button type="button" class="b p" onclick="__gp.abre('${x.arq}',this)">${__ico('arquivo')} Abrir PDF</button>`:''}${x.nq?`<button type="button" class="b" onclick="slAula('${x.k}')">${__ico('questoes')} ${x.nq===1?'1 questão':x.nq+' questões'} desta aula</button>`:''}</div>`},
+ abre:async(arq,el)=>{const w=window.open('','_blank'),t=el.innerHTML;el.disabled=true;el.textContent='Abrindo…';
+  try{const r=await fetch(ARQ+arq);if(!r.ok)throw 0;const u=URL.createObjectURL(new Blob([await __privAbre(await r.arrayBuffer())],{type:'application/pdf'}));if(w)w.location=u;else location.href=u;el.innerHTML=t}
+  catch(e){if(w)w.close();el.textContent='Não abriu. Toque para tentar de novo'}el.disabled=false},
+ /* da questão para a aula de onde ela veio */
+ aula:k=>{const L=window.AULAS_INST||[];for(let i=0;i<L.length;i++)for(let j=0;j<L[i].aulas.length;j++){const x=acha(L[i],L[i].aulas[j]);if(x&&x.k===k)return[i,j]}return null}};
+/* a lista de aulas mostra o selo do PDF assim que o índice chega */
+setTimeout(()=>traz().then(o=>{if(o&&page==='aulas'&&window.__aulasFiltra)__aulasFiltra()}),4000);
+})();
+}catch(e){__falha('gran_pdf',e)}
 
 try{
 /* Resumos de véspera e glossário com modo teste. Texto próprio, escrito a partir das fontes oficiais listadas em cada tema.
@@ -1469,7 +1496,7 @@ const BANCOS={
   ver:q=>({t:tx(q.t),ap:BL[q.b]?tx(liga(BL[q.b])):'',al:CE,ce:true,ex:q.c?tx(q.c):''}),poe:(q,i)=>marca(q.id,CEL[i],false)},
  s:{n:'São Luís',on:()=>true,L:()=>{const D=window.__slmb&&__slmb.dados();return D?D.q:[]},id:q=>q.id,
   r:q=>S.slmb&&S.slmb[q.id]!=null?1:null,ruim:q=>S.slmb[q.id]!==q.g,foi:()=>false,
-  pvs:q=>q.c,m:q=>q.m,meta:q=>`São Luís · ITAME ${q.y}`,res:q=>q.t.replace(/<[^>]+>/g,' '),g:q=>q.g,
+  pvs:q=>q.c,m:q=>q.m,meta:q=>q.l?`São Luís · ${q.f}`:`São Luís · ITAME ${q.y}`,res:q=>q.t.replace(/<[^>]+>/g,' '),g:q=>q.g,
   ver:q=>({cls:'sl-q',t:__slmb.pinta(q.t),ap:q.x?__slmb.pinta(__slmb.dados().p[q.x]):'',al:q.a.map(__slmb.pinta),ex:''}),
   poe:(q,i)=>{S.slmb[q.id]=i;S.hist.push([Date.now(),i===q.g?1:0,__slmb.cod(q.m)]);if(!S.dias.includes(hoje()))S.dias.push(hoje());save()}},
  i:{n:'Instituto',on:()=>true,L:()=>((window.INST||{}).q||[]).filter(x=>!x.d&&(x.g==='C'||x.g==='E')),id:q=>q.id,
@@ -2043,6 +2070,8 @@ async function atualiza(){if(!chaveLinks||lendo||!window.__privOk||document.hidd
   const f=document.activeElement;if((page==='aulas'||page==='inicio')&&!document.querySelector('#salaFr,#ytPlayer')&&!(f&&f.tagName==='INPUT'&&f.type!=='checkbox')){const y=scrollY;render();scrollTo(0,y)}
  }catch(e){}finally{lendo=false}}
 window.__linksAtualiza=atualiza;
+/* o mesmo, para arquivo inteiro (PDF das aulas) */
+window.__privAbre=async bf=>{const b=new Uint8Array(bf);if(!chaveLinks||String.fromCharCode(...b.slice(0,4))!=='ICL1')throw new Error('chave');const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chaveLinks),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(4,16)},k,b.slice(16))};
 /* outros arquivos protegidos com a mesma chave (questões de São Luís) */
 window.__privTraz=async n=>{const r=await fetch(__arq(n));if(!r.ok)throw new Error(n);const b=new Uint8Array(await r.arrayBuffer());if(!chaveLinks||String.fromCharCode(...b.slice(0,4))!=='ICL1')throw new Error('chave');
  const k=await crypto.subtle.importKey('raw',Uint8Array.from(atob(chaveLinks),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']);
@@ -6119,6 +6148,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['17h27','350 PDFs das aulas de São Luís','cada um abre dentro da própria aula'],
+ ['17h27','345 questões tiradas desses PDFs','para praticar logo depois de assistir, com o comentário do professor'],
  ['17h10','O Painel monta um roteiro para o tempo que você tem, com o que mais rende agora','Você pediu para saber o que fazer'],
  ['17h03','46 questões das leis de São Luís: Lei Orgânica, Estatuto e Código Tributário','Elas caem na prova e faltavam'],
  ['16h37','Simulado São Luís no formato do edital: 40 questões, 4 horas e 100 pontos','Você pediu questões prontas para treinar'],
