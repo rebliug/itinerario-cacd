@@ -301,3 +301,23 @@ Lendo…|Reading…|Leyendo…|Lecture…|Wird gelesen…|Lettura…
 Tudo|All|Todo|Tout|Alles|Tutto
 Fechar a calculadora|Close calculator|Cerrar la calculadora|Fermer la calculatrice|Taschenrechner schließen|Chiudi la calcolatrice
 Preencher a tela|Fill the screen|Llenar la pantalla|Remplir l'écran|Bildschirm füllen|Riempi lo schermo
+Fechar páginas|Close pages|Cerrar páginas|Fermer les pages|Seiten schließen|Chiudi pagine
+Sair da seleção|Leave selection|Salir de la selección|Quitter la sélection|Auswahl beenden|Esci dalla selezione
+Todas|All|Todas|Toutes|Alle|Tutte
+Nenhuma|None|Ninguna|Aucune|Keine|Nessuna
+Marcar|Bookmark|Marcar|Marquer|Markieren|Segna
+Desmarcar|Remove bookmark|Desmarcar|Retirer|Entfernen|Rimuovi
+Subir|Move up|Subir|Monter|Nach oben|Sposta su
+Descer|Move down|Bajar|Descendre|Nach unten|Sposta giù
+^Marcadas (\d+)$|Bookmarked $1|Marcadas $1|Marquées $1|Markiert $1|Segnate $1
+^(\d+) páginas$|$1 pages|$1 páginas|$1 pages|$1 Seiten|$1 pagine
+1 página|1 page|1 página|1 page|1 Seite|1 pagina
+^Marcar página (\d+)$|Bookmark page $1|Marcar página $1|Marquer la page $1|Seite $1 markieren|Segna pagina $1
+^Desmarcar página (\d+)$|Remove bookmark from page $1|Desmarcar página $1|Retirer le marque-page $1|Markierung von Seite $1 entfernen|Rimuovi segno da pagina $1
+^(\d+) páginas duplicadas$|$1 pages duplicated|$1 páginas duplicadas|$1 pages dupliquées|$1 Seiten dupliziert|$1 pagine duplicate
+1 página duplicada|1 page duplicated|1 página duplicada|1 page dupliquée|1 Seite dupliziert|1 pagina duplicata
+^(\d+) páginas apagadas$|$1 pages deleted|$1 páginas borradas|$1 pages supprimées|$1 Seiten gelöscht|$1 pagine eliminate
+1 página apagada|1 page deleted|1 página borrada|1 page supprimée|1 Seite gelöscht|1 pagina eliminata
+Fazendo o PDF…|Making the PDF…|Creando el PDF…|Création du PDF…|PDF wird erstellt…|Creazione del PDF…
+Não consegui fazer o PDF.|I could not make the PDF.|No pude crear el PDF.|Impossible de créer le PDF.|Das PDF konnte nicht erstellt werden.|Non sono riuscito a creare il PDF.
+Sem internet para abrir as páginas agora.|No internet to open the pages now.|Sin internet para abrir las páginas ahora.|Pas d'internet pour ouvrir les pages.|Kein Internet, um die Seiten zu öffnen.|Niente internet per aprire le pagine ora.

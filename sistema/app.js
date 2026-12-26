@@ -1198,10 +1198,10 @@ let MAPA=null;const mapa=()=>{if(MAPA)return MAPA;MAPA={};const Y=window.YT||{};
  for(const c of window.AULAS_INST||[])for(const a of c.aulas||[]){if(!a.g||!a.u)continue;const id=vid(a.u);if(id)(MAPA[id]=MAPA[id]||[]).push('gran:'+a.g)}return MAPA};
 /* aula que abre no site do Gran (sem cópia no YouTube): chave própria, para a marca de vista */
 const gid=u=>{const m=/^https:\/\/www\.grancursosonline\.com\.br\/aluno\/.*\/v\/([^\/?#]+)$/.exec(String(u||''));if(!m)return'';try{return decodeURIComponent(m[1])}catch(e){return m[1]}};
-const kaula=u=>{const id=vid(u),g=id?'':gid(u);if(g)return'gran:'+g;return['yt:'+id,...(mapa()[id]||[])].join(SEP)};
+const kaula=u=>{if(/^hd:/.test(u||''))return u;const id=vid(u),g=id?'':gid(u);if(g)return'gran:'+g;return['yt:'+id,...(mapa()[id]||[])].join(SEP)};
 /* para as Horas de estudo: o vídeo pertence a qual curso, qual é o número e o título da aula */
-let MI=null,MIn=-1;window.__aulaInfo=k=>{const id=(String(k||'').match(/yt:([\w-]{11})/)||[])[1]||(String(k||'').match(/gran:[^\n]+/)||[])[0];if(!id)return null;const AI=window.AULAS_INST||[];
- if(!MI||MIn!==AI.length){MI={};MIn=AI.length;for(const c of AI)for(const a of c.aulas||[]){if(!a.u)continue;const v=vid(a.u)||(gid(a.u)?'gran:'+gid(a.u):'');if(v&&!MI[v])MI[v]={curso:c.nome,n:a.n,t:a.t}}}
+let MI=null,MIn=-1;window.__aulaInfo=k=>{const id=(String(k||'').match(/yt:([\w-]{11})/)||[])[1]||(String(k||'').match(/gran:[^\n]+/)||String(k||'').match(/^hd:[^\n]+/)||[])[0];if(!id)return null;const AI=window.AULAS_INST||[];
+ if(!MI||MIn!==AI.length){MI={};MIn=AI.length;for(const c of AI)for(const a of c.aulas||[]){if(!a.u)continue;const v=vid(a.u)||(gid(a.u)?'gran:'+gid(a.u):/^hd:/.test(a.u)?a.u:'');if(v&&!MI[v])MI[v]={curso:c.nome,n:a.n,t:a.t}}}
  return MI[id]||null};
 window.EXTRA=window.EXTRA||{};
 window.EXTRA.aulas=function(){if(window.__hd)__hd.entra();LV=[];window.__aulasFiltra=null;const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],qq=()=>String(AQ||'').toLowerCase();
@@ -1211,6 +1211,8 @@ window.EXTRA.aulas=function(){if(window.__hd)__hd.entra();LV=[];window.__aulasFi
 hm=window.__vtHm||(x=>x);
  const prog=(f,t)=>`<div class="aulas-prog"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${f}"><i style="width:${t?Math.round(f/t*100):0}%"></i></div><span>${f}/${t} vistas</span></div>`;
  const botGran=(u,sl)=>`<a class="b p" href="${esc(u)}"${sl?` onclick="setTimeout(()=>__salaIr(${sl[0]},${sl[1]}),80)"`:''} target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none" title="Abre no site do Gran, com a sua conta">${__ico('tocar')} Assistir no Gran</a>`;
+ /* aula sem link nenhum, mas com o vídeo no HD ligado: também toca aqui */
+ if(window.__hd&&__hd.estado&&__hd.estado!=='pend')for(const c of AI)if(!ehGran(c))for(const a of c.aulas||[])if(!a.u&&__hd.tem(__hd.infoDe(c,a)))a.u='hd:'+c.nome.normalize('NFD').replace(/[^A-Za-z]+/g,'').slice(0,18)+':'+a.n,MI=null;
  const pdf=(c,n)=>window.__matTem&&__matTem(c.nome,n)?' <span class="tem-pdf">'+__ico('arquivo')+' PDF</span>':'';
  const dur=k=>{const v=(window.__durAula&&__durAula(k))||(vt(k)||{}).d||0;return v?`<span class="aula-d">${window.__durTxt(v)}</span> `:''};
  const linha=(n,tt,u,k,sl,px)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
@@ -1238,7 +1240,7 @@ hm=window.__vtHm||(x=>x);
     ${id?`<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a>`:''}</div>
    <div class="card sala-mat" id="salaMat"><p class="sub">⏳ PDFs…</p></div>
   </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${itens()}</div></div></div>`;
-  const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);if(!id){const bx=document.querySelector('.sala-v.sala-fora'),semHd=()=>{if(bx&&bx.isConnected)bx.innerHTML=botGran(a.u)};window.__ytAtual=null;(window.__hd?__hd.fonte(__hd.infoDe(c,a)):Promise.resolve(null)).then(f=>{if(!bx||!bx.isConnected)return;if(!f){semHd();return}const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk=k;if(vr&&vr.t>5)v.dataset.t0=vr.t;v.src=f.url;let er=0;v.onerror=()=>{if(++er>2){semHd();return}/* o aparelho do HD saiu ou voltou: tenta de novo de onde parou */const t=v.currentTime;setTimeout(()=>{if(!v.isConnected)return;__hd.fonte(__hd.infoDe(c,a)).then(g=>{if(!g){semHd();return}if(t>5)v.dataset.t0=t;delete v.dataset.vtOk;v.src=g.url;v.play().catch(()=>{})})},900)};bx.classList.remove('sala-fora');bx.innerHTML='';bx.appendChild(v)})}
+  const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);if(!id){const bx=document.querySelector('.sala-v.sala-fora'),semHd=()=>{if(bx&&bx.isConnected)bx.innerHTML=/^hd:/.test(a.u)?'<p>Esta aula está no HD. Ligue o HD no computador.</p>':botGran(a.u)};window.__ytAtual=null;(window.__hd?__hd.fonte(__hd.infoDe(c,a)):Promise.resolve(null)).then(f=>{if(!bx||!bx.isConnected)return;if(!f){semHd();return}const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk=k;if(vr&&vr.t>5)v.dataset.t0=vr.t;v.src=f.url;let er=0;v.onerror=()=>{if(++er>2){semHd();return}/* o aparelho do HD saiu ou voltou: tenta de novo de onde parou */const t=v.currentTime;setTimeout(()=>{if(!v.isConnected)return;__hd.fonte(__hd.infoDe(c,a)).then(g=>{if(!g){semHd();return}if(t>5)v.dataset.t0=t;delete v.dataset.vtOk;v.src=g.url;v.play().catch(()=>{})})},900)};bx.classList.remove('sala-fora');bx.innerHTML='';bx.appendChild(v)})}
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
   const meu=AV;
   window.__matIdx&&__matIdx().then(ix=>{const el=document.getElementById('salaMat');if(!el||AV!==meu)return;
@@ -5326,6 +5328,11 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['22h16','Note: as páginas agora abrem num painel ao lado da folha, e dá para continuar escrevendo com ele aberto','antes a lista de páginas cobria tudo'],
+ ['22h16','Marque uma página com a fita vermelha e filtre só as marcadas','para achar rápido o que importa numa nota longa'],
+ ['22h16','Escolha várias páginas para duplicar, mover, apagar ou virar um PDF só. Arrastar também muda de lugar, e um desfazer devolve tudo','faltava isso em relação ao Samsung Notes'],
+ ['22h16','Página apagada que volta pelo desfazer volta com as linhas do papel','ela voltava sem o papel'],
+ ['22h16','As duas aulas do Instituto que não tinham link tocam do HD','os arquivos já estavam lá'],
  ['22h04','A barra "Copiar, Selecionar tudo" não aparece mais em cima da nota quando você apaga com o botão da caneta','você mandou a foto; o pedido vinha de fora da folha e escapava do bloqueio'],
  ['21h54','Revisão geral: 31 páginas conferidas no computador e no celular, no claro e no escuro','para acabar com letra miúda, texto cortado e cor fraca'],
  ['21h54','Duas páginas que só funcionavam no computador antigo saíram do site','elas abriam vazias'],

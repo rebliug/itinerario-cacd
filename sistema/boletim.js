@@ -4,6 +4,11 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['22h16','Note: as páginas agora abrem num painel ao lado da folha, e dá para continuar escrevendo com ele aberto','antes a lista de páginas cobria tudo'],
+ ['22h16','Marque uma página com a fita vermelha e filtre só as marcadas','para achar rápido o que importa numa nota longa'],
+ ['22h16','Escolha várias páginas para duplicar, mover, apagar ou virar um PDF só. Arrastar também muda de lugar, e um desfazer devolve tudo','faltava isso em relação ao Samsung Notes'],
+ ['22h16','Página apagada que volta pelo desfazer volta com as linhas do papel','ela voltava sem o papel'],
+ ['22h16','As duas aulas do Instituto que não tinham link tocam do HD','os arquivos já estavam lá'],
  ['22h04','A barra "Copiar, Selecionar tudo" não aparece mais em cima da nota quando você apaga com o botão da caneta','você mandou a foto; o pedido vinha de fora da folha e escapava do bloqueio'],
  ['21h54','Revisão geral: 31 páginas conferidas no computador e no celular, no claro e no escuro','para acabar com letra miúda, texto cortado e cor fraca'],
  ['21h54','Duas páginas que só funcionavam no computador antigo saíram do site','elas abriam vazias'],
