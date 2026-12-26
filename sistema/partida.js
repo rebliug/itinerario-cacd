@@ -23,7 +23,7 @@ const guarda=()=>{if(mostrou)ss.set(AK,JSON.stringify(aqui()))};
 addEventListener('pagehide',guarda);addEventListener('beforeunload',guarda);
 /* volta para a altura em que estava; insiste um pouco, porque aulas e questões chegam depois. Para se ele mexer na tela */
 const rola=y=>{if(!y)return;let n=0;const f=()=>{if(mexeu||++n>40)return;const d=Math.abs(scrollY-y)>2;if(d)scrollTo(0,y);if(d||n<5)setTimeout(f,90)};requestAnimationFrame(f)};
-function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__arranque=false;
+function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__arranque=false;setTimeout(aviso,0);
  try{side()}catch(e){console.error(e);window.__erroGuarda&&__erroGuarda('partida, menu',e)}
  try{const s={p:page,F:JSON.parse(JSON.stringify(F))};if(page==='aulas'&&AC!=null)s.ac=AC;history.replaceState(s,'')}catch(e){}
  render();const q=document.getElementById('esq');if(q)q.remove();
@@ -44,7 +44,12 @@ const bt=document.createElement('button');bt.type='button';bt.id='atuBtn';bt.tit
 bt.innerHTML='<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.3-4L3 9.5"/><path d="M3 4v5.5h5.5"/><path d="M4 13a8 8 0 0 0 14.3 4L21 14.5"/><path d="M21 20v-5.5h-5.5"/></svg>';
 let pedido=null,rc=null;
 function recado(t){if(!rc){rc=document.createElement('div');rc.id='atuMsg';rc.setAttribute('role','status');document.body.appendChild(rc)}rc.textContent=t;rc.classList.add('on');clearTimeout(rc._t);rc._t=setTimeout(()=>rc.classList.remove('on'),2600)}
-const marcaBt=()=>{bt.classList.toggle('tem',nova);bt.title=nova?'Versão nova: atualizar':'Atualizar o site';bt.setAttribute('aria-label',bt.title)};
+/* saiu versão nova: um aviso pequeno no canto de baixo, à esquerda, em qualquer tela, inclusive com a nota aberta. Tocou, atualiza e volta para o mesmo lugar */
+let av=null;function aviso(){const ver=nova&&mostrou&&!window.__soLe&&ss.get(TK)!==alvo;if(!ver){if(av){av.remove();av=null}return}if(av)return;av=document.createElement('div');av.id='atuAv';av.setAttribute('role','status');av.innerHTML='<b>Atualização pronta</b><button type="button">Atualizar</button>';
+ const p=e=>e.stopPropagation();for(const n of['pointerdown','pointerup','click'])av.addEventListener(n,p);av.querySelector('button').onclick=async e=>{const b=e.currentTarget;b.disabled=true;b.textContent='Atualizando';try{if(document.getElementById('rsc')&&window.__nt)await __nt.salva()}catch(x){}jaVai()};
+ (document.fullscreenElement||document.body).appendChild(av)}
+document.addEventListener('fullscreenchange',()=>{if(av)(document.fullscreenElement||document.body).appendChild(av)});
+const marcaBt=()=>{aviso();bt.classList.toggle('tem',nova);bt.title=nova?'Versão nova: atualizar':'Atualizar o site';bt.setAttribute('aria-label',bt.title)};
 const solta=t=>{clearTimeout(pedido);pedido=null;bt.classList.remove('gira');bt.disabled=false;if(t)recado(t)};
 const jaVai=()=>{ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));location.reload()};
 bt.onclick=()=>{if(pedido)return;if(navigator.onLine===false)return recado('Sem internet.');if(!TEM||!SW.controller){ss.set(VK,JSON.stringify(aqui(true)));location.reload();return}
@@ -77,7 +82,7 @@ window.__versaoNova=()=>nova;
 let uToque=Date.now(),indo=false;for(const n of['pointerdown','pointermove','keydown','wheel','touchmove'])addEventListener(n,()=>{uToque=Date.now()},{capture:true,passive:true});
 const PV2='#salaFr,#ytPlayer,#app iframe,#app video';
 async function trocaNota(esc){if(indo||!nova||!mostrou||ss.get(TK)===alvo)return;const nt=window.__nt,na=document.getElementById('rsc');if(na){if(!nt||!nt.parada()||document.querySelector(PV2)||!esc&&document.fullscreenElement)return;indo=true;try{await nt.salva()}catch(e){indo=false;return}if(!esc&&Date.now()-uToque<9000){indo=false;return}ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));location.reload()}else if(!esc)troca()}
-setInterval(()=>{if(nova&&!document.hidden&&Date.now()-uToque>12000)trocaNota(false)},3000);
+setInterval(()=>{if(nova&&!document.hidden&&Date.now()-uToque>120000)trocaNota(false)},3000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&nova&&document.getElementById('rsc'))setTimeout(()=>{if(document.hidden)trocaNota(true)},1500)});
 /* que versão cada aparelho está usando: vai junto com o progresso da pessoa */
 (function(){if(window.__soLe||window.__conv)return;const UA=navigator.userAgent,nm=/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android/.test(UA)?(Math.min(screen.width,screen.height)>=600?'tablet':'celular'):'computador',nav=/SamsungBrowser/.test(UA)?'Samsung':/Firefox/.test(UA)?'Firefox':/Edg\//.test(UA)?'Edge':/Chrome\//.test(UA)?'Chrome':'Safari';

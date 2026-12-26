@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h35','Atualização pendente: aviso no canto de baixo, à esquerda, inclusive na nota','Você pediu para tocar e ficar no mesmo lugar'],
+ ['13h35','Horas acumuladas: comparar com ontem, anteontem, os últimos dias que você escolher ou qualquer data','Você pediu'],
+ ['13h35','Monitor: aula concluída sai da tela até a próxima começar','Ela ficava lá depois de terminar'],
  ['13h29','O site se atualiza sozinho também com a nota aberta, numa pausa, e volta para a mesma folha','As correções não chegavam ao tablet'],
  ['13h29','Monitor: Note, questões, redação e o resto com bolinha própria','Só as matérias apareciam'],
  ['13h23','Note: borracha com a opção Cortar no cruzamento','Tira só o pedaço da linha entre um cruzamento e o outro'],
