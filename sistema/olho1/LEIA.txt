@@ -1,0 +1,2 @@
+MediaPipe Tasks Vision 0.10.14 e modelo Face Landmarker, do Google (licença Apache 2.0: https://www.apache.org/licenses/LICENSE-2.0).
+Versão de propósito anterior às que mandam estatísticas de uso para o Google: aqui nada sai do aparelho.

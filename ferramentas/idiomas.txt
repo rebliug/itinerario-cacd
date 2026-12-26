@@ -331,3 +331,4 @@ Descer|Move down|Bajar|Descendre|Nach unten|Sposta giù
 Fazendo o PDF…|Making the PDF…|Creando el PDF…|Création du PDF…|PDF wird erstellt…|Creazione del PDF…
 Não consegui fazer o PDF.|I could not make the PDF.|No pude crear el PDF.|Impossible de créer le PDF.|Das PDF konnte nicht erstellt werden.|Non sono riuscito a creare il PDF.
 Sem internet para abrir as páginas agora.|No internet to open the pages now.|Sin internet para abrir las páginas ahora.|Pas d'internet pour ouvrir les pages.|Kein Internet, um die Seiten zu öffnen.|Niente internet per aprire le pagine ora.
+Câmera: olhar para a nota conta como estudo|Camera: looking at the note counts as study|Cámara: mirar la nota cuenta como estudio|Caméra : regarder la note compte comme étude|Kamera: Blick auf die Notiz zählt als Lernen|Fotocamera: guardare la nota conta come studio
