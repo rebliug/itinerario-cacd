@@ -2,6 +2,7 @@
    O caminho de um traço:
      filtra   cada ponto que a caneta manda: devagar, tira o tremor; depressa, não segura nada
      preve    para onde a ponta vai nos próximos ms, para descontar o atraso da tela
+     sentida  quanta força ele está fazendo, comparada com a mão dele: mais força, linha mais grossa
      curva    liga os pontos com curvas, nunca com retas emendadas
      acaba    ao levantar a caneta, passa o traço a limpo: solta as curvas e guarda os cantos das letras
    Os números de AJ saíram da escrita dele: 7 mil traços de três cadernos do Samsung Notes. */
@@ -39,6 +40,17 @@ function filtra(o,x,y,q,t,est){
  o.ex+=(vx-o.ex)*kv;o.ey+=(vy-o.ey)*kv;o.v=Math.hypot(o.ex,o.ey);
  const k=est<1?1:al((AJ.fc+AJ.fb*o.v)*30/est);
  o.x+=(x-o.x)*k;o.y+=(y-o.y)*k;o.q+=(q-o.q)*al(24);o.cx=x;o.cy=y;o.t=t;o.n++;return o}
+
+/* ---------- força ---------- */
+/* Cada pessoa aperta de um jeito, e a mesma pessoa muda (nos três cadernos dele a força do meio foi 0,30, 0,34 e 0,44). Por isso o Note observa a mão de quem escreve: m é a força de sempre, d o quanto ela costuma variar, n quantos traços já viu.
+   O que fica guardado no traço vai de 0 a 1, com 0,5 na força de sempre, e não muda mais quando a observação anda */
+const MAO={m:.36,d:.12,n:0};
+const sentida=(h,q)=>.5+.5*Math.tanh((q-h.m-h.d*.3)/(Math.max(.05,h.d)*1.4)*.55);
+function observa(h,L){const c=L.slice(5,-5);if(c.length<12)return h;const a=Math.max(.012,1/(h.n+12)),b=c.slice().sort((x,y)=>x-y)[c.length>>1];h.m+=(b-h.m)*a;let s=0;for(const q of c)s+=Math.abs(q-h.m);h.d+=(s/c.length-h.d)*a;h.n++;return h}
+/* quantas vezes a linha engrossa ou afina. fr é o ajuste Força da caneta (1 é o normal) */
+const engrossa=(q,fr)=>Math.exp(fr*1.9*(q-.5));
+/* pingo e risquinho: a caneta mal encosta e a força não chega a subir. Não podem sumir */
+function pingo(p){let d=0;const n=p.length;for(let i=3;i<n;i+=3)d+=Math.hypot(p[i]-p[i-3],p[i+1]-p[i-2]);if(d<5)for(let i=2;i<n;i+=3)p[i]=Math.max(p[i],.55);return p}
 
 /* ---------- previsão da ponta ---------- */
 /* A velocidade vem de duas médias, uma curta e uma mais longa. Quando elas discordam (freada, virada de letra) a previsão encolhe, e o giro recente curva a ponta */
@@ -81,4 +93,4 @@ function ajeita(b,p,feito,esc=1){const n=b.length/3;let i0=Math.max(0,feito-1),d
  let k=n-1;d=0;while(k>0&&k>=feito&&d<AJ.fr*esc){d+=Math.hypot(b[k*3]-b[k*3-3],b[k*3+1]-b[k*3-2]);k--}return k+1}
 /* perto da folha, a letra é menor e o tremor também: os alcances acompanham o zoom */
 const escala=z=>lim(1.28/z,.35,1.25);
-return{AJ,ajeita,escala,curva,naCurva,fino,novoF,filtra,novaP,sente,preve,acaba}})();
+return{AJ,MAO,sentida,observa,engrossa,pingo,ajeita,escala,curva,naCurva,fino,novoF,filtra,novaP,sente,preve,acaba}})();
