@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['10h04','Note: o círculo da borracha aparece assim que a caneta encosta com o botão apertado','O navegador do tablet só avisava quando a caneta já tinha andado'],
  ['09h55','Note: a câmera da frente pode conferir se você está olhando para a nota, e esse tempo conta como estudo mesmo sem escrever','Ler e pensar em cima da nota também é estudo'],
  ['09h47','Note: tentativa nova contra a barra "Copiar, Selecionar tudo", e o tablet passa a registrar os avisos da caneta para eu achar a causa se ela voltar','a correção das 9h42 não bastou'],
  ['09h47','Note: ao encostar com o botão apertado, o círculo entra na mesma hora no lugar da borrachinha','havia um intervalo sem nada na tela'],
