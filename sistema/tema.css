@@ -625,7 +625,8 @@ button.lin:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .esq-p i.a{height:200px;background:var(--side);opacity:.92}
 .esq-b{display:none}
 #esq p{display:none;position:absolute;left:0;right:0;top:46%;margin:0;text-align:center;color:var(--mut);font-size:15px}
-#esq.nova p{display:block}#esq.nova .esq-p{display:none}
+#esq.nova p{display:block}
+#esq.nota>:not(p){display:none}#esq.nova .esq-p{display:none}
 @media(max-width:760px){
  .esq-m{right:0;bottom:auto;width:auto;height:calc(64px + env(safe-area-inset-top))}
  .esq-p{margin:0;padding:calc(80px + env(safe-area-inset-top)) 14px 0}

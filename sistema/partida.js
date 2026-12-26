@@ -26,7 +26,9 @@ const rola=y=>{if(!y)return;let n=0;const f=()=>{if(mexeu||++n>40)return;const d
 function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__arranque=false;setTimeout(aviso,0);
  try{side()}catch(e){console.error(e);window.__erroGuarda&&__erroGuarda('partida, menu',e)}
  try{const s={p:page,F:JSON.parse(JSON.stringify(F))};if(page==='aulas'&&AC!=null)s.ac=AC;history.replaceState(s,'')}catch(e){}
- render();const q=document.getElementById('esq');if(q)q.remove();
+ render();const q=document.getElementById('esq');
+ /* quem estava numa nota não vê a página inicial nem o carregando: a tela fica lisa até a folha aparecer */
+ if(q){if(q.classList.contains('nota')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else q.remove()};f()}else q.remove()}
  if(volta)rola(volta.y);
  if(volta&&volta.b)recado('Site atualizado.');
  /* com a tela pronta: primeiro as aulas (já pedidas), depois os textos das questões do CACD, sem atrapalhar */

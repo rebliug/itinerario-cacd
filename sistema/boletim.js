@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h51','Atualizar no Note vai direto para a nota, sem passar por outra tela','Você pediu'],
  ['15h49','A tela de senha não pisca mais ao atualizar em Vídeos','Você reclamou'],
  ['15h47','Rolar com dois dedos ficou suave e não volta mais sozinho para o começo','Você reclamou'],
  ['15h47','Rolando a folha, um esbarrão em linha não prende mais o dedo nem mexe na figura; barra não aciona logo após a rolagem','Você reclamou'],

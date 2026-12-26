@@ -5663,6 +5663,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h51','Atualizar no Note vai direto para a nota, sem passar por outra tela','Você pediu'],
  ['15h49','A tela de senha não pisca mais ao atualizar em Vídeos','Você reclamou'],
  ['15h47','Rolar com dois dedos ficou suave e não volta mais sozinho para o começo','Você reclamou'],
  ['15h47','Rolando a folha, um esbarrão em linha não prende mais o dedo nem mexe na figura; barra não aciona logo após a rolagem','Você reclamou'],
@@ -6120,7 +6121,9 @@ const rola=y=>{if(!y)return;let n=0;const f=()=>{if(mexeu||++n>40)return;const d
 function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__arranque=false;setTimeout(aviso,0);
  try{side()}catch(e){console.error(e);window.__erroGuarda&&__erroGuarda('partida, menu',e)}
  try{const s={p:page,F:JSON.parse(JSON.stringify(F))};if(page==='aulas'&&AC!=null)s.ac=AC;history.replaceState(s,'')}catch(e){}
- render();const q=document.getElementById('esq');if(q)q.remove();
+ render();const q=document.getElementById('esq');
+ /* quem estava numa nota não vê a página inicial nem o carregando: a tela fica lisa até a folha aparecer */
+ if(q){if(q.classList.contains('nota')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else q.remove()};f()}else q.remove()}
  if(volta)rola(volta.y);
  if(volta&&volta.b)recado('Site atualizado.');
  /* com a tela pronta: primeiro as aulas (já pedidas), depois os textos das questões do CACD, sem atrapalhar */
