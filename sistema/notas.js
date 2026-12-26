@@ -531,9 +531,9 @@ let DE=[],tOut=0;const espB=()=>{const L=DE.slice(-20).sort((a,b)=>a-b);return L
 /* Ao encostar com o botão apertado, o navegador não avisa nada: só fala de novo quando a ponta já andou, de 0,3 a 1 segundo depois. Mas no ar a caneta manda sinal sem parar.
    Então silêncio curtinho = encostou, e o círculo entra. Se o sinal voltar, era só a caneta parada no ar: a borrachinha volta e a espera (LQ) aprende a ser um pouco maior */
 /* vH: velocidade da caneta no ar. Quem encosta chega quase parado: aí o círculo fica até ela levantar. Se ela sumiu correndo, foi embora, e ele sai logo */
-let vH=0,tQ=0,uQ=0,LQ=lim(+C.lq||46,46,110);
-const quieta=t=>{if(uQ){const d=t-uQ;uQ=0;if(d<400&&d+14>LQ){LQ=Math.min(110,d+14);C.lq=Math.round(LQ);lg('engano')}}clearTimeout(tQ);tQ=setTimeout(()=>{if(!gOn||G||gS||!uH||!uH.b)return;uQ=uH.t;tOut=uH.t;lg('quieta');bolinha(uH.x,uH.y,2);/* no ar a caneta não para de mandar sinal: se seguir calada, está encostada */const h=uH.t;tQ=setTimeout(()=>{if(gOn&&!G&&!gS&&uH&&uH.b&&uH.t===h)bolinha(uH.x,uH.y,3)},160)},LQ)};
-const falou=()=>{clearTimeout(tQ);if(uQ){uQ=0;LQ=Math.max(46,LQ-3);C.lq=Math.round(LQ)}};
+let vH=0,tQ=0,uQ=0,LQ=lim(+C.lq||34,34,110);
+const quieta=t=>{if(uQ){const d=t-uQ;uQ=0;if(d<400&&d+14>LQ){LQ=Math.min(110,d+14);C.lq=Math.round(LQ);lg('engano')}}clearTimeout(tQ);tQ=setTimeout(()=>{if(!gOn||G||gS||!uH||!uH.b)return;uQ=uH.t;tOut=uH.t;lg('quieta');/* no ar a caneta não para de mandar sinal: calou, encostou. O círculo entra já */bolinha(uH.x,uH.y,3)},LQ)};
+const falou=()=>{clearTimeout(tQ);if(uQ){uQ=0;LQ=Math.max(34,LQ-3);C.lq=Math.round(LQ)}};
 let tVs=0,tFim=0,nR=0,tR=0,tRs=0;function vigiaS(){tFim=agora();lg('fim');guardaLg();clearInterval(tVs);let k=0;const n0=nE;tVs=setInterval(()=>{if(!raiz||++k>16){clearInterval(tVs);return}if(gS||G)return;if(temSel())trocaM();if(k===3)sacode();if(nE!==n0&&k>1&&!temSel())clearInterval(tVs)},k?250:140)}
 /* ligada até a caneta voltar para o ar ou tocar sem o botão. Ficar parada em cima da folha não desliga nada */
 /* em que altura cada linha de letras está de verdade neste navegador: ele arredonda, e a borracha ficava alguns pontos fora da ponta */
