@@ -4,7 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
- ['20h35','Marcar a questão como Chutei ou Não sabia','Você pediu; elas voltam para refazer'],
+ ['20h35','Marcar a questão como Chutei ou Não sabia','Você pediu; no simulado São Luís elas voltam para refazer'],
  ['20h33','Tesourinha para riscar alternativas em todos os simulados e questões','Você pediu'],
  ['19h52','A ferramenta Note agora se chama Anotações','Você pediu'],
  ['18h24','Vídeos das aulas agora vêm só do YouTube','O HD deixou de servir vídeo'],
