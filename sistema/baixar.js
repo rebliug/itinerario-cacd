@@ -27,7 +27,7 @@ const guarda=async(id,bar,url,nome,ct,txt)=>{const r=await fetch(url,{signal:ct.
  const c=await ab();if(!c)throw new Error('o navegador não deixou guardar');
  await c.put(chave(id),new Response(r.body.pipeThrough(conta),{status:200,headers:h}));
  if(tot&&n<tot){await c.delete(chave(id));throw new Error('o download parou no meio')}};
-/* sem o HD: o programa do PC (servidor_youtube.py) baixa do YouTube e entrega aqui */
+/* o programa do PC (servidor_youtube.py) baixa do YouTube e entrega aqui */
 const peloPC=async(id,bar,ct)=>{let j=await jget(YT+'/yt/'+id+'/iniciar');if(!j)return false;
  ct.signal.addEventListener('abort',()=>{jget(YT+'/yt/'+id+'/cancelar')});
  while(j&&!['pronto','erro','cancelado'].includes(j.fase)){if(ct.signal.aborted)throw new DOMException('','AbortError');
@@ -37,11 +37,10 @@ const peloPC=async(id,bar,ct)=>{let j=await jget(YT+'/yt/'+id+'/iniciar');if(!j)
  await guarda(id,bar,YT+'/yt/'+id+'/arquivo',nomeAula(id),ct,'Guardando no site…');
  jget(YT+'/yt/'+id+'/apagar');return true};
 const baixa=async(id,bar)=>{
- pinta(bar,id,'busca');const f=window.__hdArquivo?await window.__hdArquivo(id):null;
+ pinta(bar,id,'busca');
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  const ct=new AbortController();BAIXANDO[id]=ct;
- try{if(f)await guarda(id,bar,f.url,f.nome,ct);
-  else if(!await peloPC(id,bar,ct)){delete BAIXANDO[id];
+ try{if(!await peloPC(id,bar,ct)){delete BAIXANDO[id];
    return pinta(bar,id,'erro',ios?'No iPhone ainda não dá para baixar.':'O PC não respondeu.')}
   delete BAIXANDO[id];pinta(bar,id,'ok')}
  catch(e){delete BAIXANDO[id];const c=await ab();if(c)await c.delete(chave(id));pinta(bar,id,'erro',e.name==='AbortError'?'Download cancelado.':'Não deu para baixar: '+(e.message||e))}};

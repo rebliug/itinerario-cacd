@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['18h24','Vídeos das aulas agora vêm só do YouTube','O HD deixou de servir vídeo'],
  ['18h17','Montar simulado de São Luís','você escolhe quantas questões, as matérias, o assunto e se corrige na hora ou só no final'],
  ['18h17','Simulado com mais de 650 questões','entraram as dos PDFs do Gran e as de provas anteriores da prefeitura'],
  ['18h17','Questões e simulados sem repetição','sete abas viraram quatro, e o deslizar e as salvas ficaram dentro delas'],

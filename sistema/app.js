@@ -1037,9 +1037,9 @@ window.__durTxt=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Ma
 }catch(e){__falha('duracao',e)}
 
 if(!window.__soLe)try{
-/* hd.js: aula que não está no YouTube toca do HD; sem HD, abre no Gran.
+/* hd.js: livros do HD. Os vídeos não passam por aqui: vêm só do YouTube.
    O HD pode estar neste aparelho (servidor de aulas do PC, ou a pasta escolhida uma vez no Chrome) ou em outro aparelho da pessoa com o site aberto.
-   Nesse caso o vídeo vem pela ligação direta entre os dois, cifrada de ponta a ponta; só os aparelhos com a chave da conta entram na sala. */
+   Nesse caso o livro vem pela ligação direta entre os dois, cifrada de ponta a ponta; só os aparelhos com a chave da conta entram na sala. */
 (function(){
 const UA=navigator.userAgent,WIN=/Windows NT/.test(UA),BASE='http://127.0.0.1:8777',ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}},nk=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim(),toks=t=>nk(t).split(' ').filter(w=>w.length>2);
 const RXN=/^(?:_curto\s+)?(?:N[ºo°]\.?\s*|Aula\s+)0*(\d+)\s*[-–]\s*(.*)$/i,EXT=/\.(mp4|m4v|webm|mov|mkv)$/i,MIME={mp4:'video/mp4',m4v:'video/mp4',mov:'video/quicktime',webm:'video/webm',mkv:'video/x-matroska'};
@@ -1060,19 +1060,15 @@ const infoDe=(c,a)=>({curso:c.nome,n:a.n,t:a.t});
 /* ---------- estado ---------- */
 async function confere(pede){quando=Date.now();const era=LOC&&LOC.tp||'';LOC=await servidor();if(!LOC){const d=await pasta(pede);if(d&&d.pend)LOC={pend:1,arq:[]};else LOC=d}if(LOC&&!LOC.pend&&!SL)entra();else if(SL&&(LOC&&LOC.tp||'')!==era)SL.oi();avisa();return LOC}
 const temL=()=>LOC&&!LOC.pend,outro=()=>SL?SL.pares().find(p=>p.x&&p.x.hd&&p.ed):null;
-/* lista do que o outro aparelho tem: vem uma vez por visita */
-let ARL=null,pAR=null;function listaLonge(){const o=outro();if(!o||pAR===o)return;pAR=o;pedeTexto({q:'lista'}).then(t=>{ARL=prep(JSON.parse(t).map(([n,t,r])=>({n,t,rel:r,p:r.split('/')[0]})));for(const f of OUV)f(estado)}).catch(e=>{pAR=null;console.warn('hd lista',e.message)})}
-function avisa(){const e=temL()?'aqui':outro()?'longe':LOC&&LOC.pend?'pend':'';if(e==='longe')listaLonge();else if(e!=='aqui')ARL=pAR=null;if(e!==estado){estado=e;for(const f of OUV)f(e)}}
+function avisa(){const e=temL()?'aqui':outro()?'longe':LOC&&LOC.pend?'pend':'';if(e!==estado){estado=e;for(const f of OUV)f(e)}}
 /* ---------- sala dos aparelhos da pessoa ---------- */
 const nomeAp=()=>/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android/.test(UA)?(Math.min(screen.width,screen.height)>=600?'tablet':'celular'):'computador';
 function entra(){if(SL)return Promise.resolve(SL);if(entrando)return entrando;if(!ls('itinerario_gh_gist'))return Promise.resolve(null);return entrando=(async()=>{if(!window.__rede)await(window.__trazRede?window.__trazRede():Promise.reject());const R=window.__rede,K=await R.chave(await R.deSemente(ls('itinerario_gh_gist'),'-hd'));SL=await R.sala(K,{nome:nomeAp,ap:nomeAp(),x:()=>({hd:temL()?1:0}),chega:()=>{},pares:avisa,saiu:avisa,canalNovo:serve});return SL})().catch(e=>{console.warn('hd',e);entrando=null;return null})}
 /* este aparelho tem o HD: atende os pedidos dos outros */
 function serve(p,dc){if(!p.ed||dc.label!=='hd')return;dc.binaryType='arraybuffer';dc.bufferedAmountLowThreshold=1<<20;const par=new Set(),folga=()=>dc.bufferedAmount<5<<20?null:new Promise(r=>{const f=()=>{dc.removeEventListener('bufferedamountlow',f);r()};dc.addEventListener('bufferedamountlow',f);setTimeout(f,4000)});
  dc.onmessage=async e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}const diz=o=>dc.readyState==='open'&&dc.send(JSON.stringify(Object.assign({i:m.i},o)));if(m.q==='para'){par.add(m.i);return}try{if(!temL())await confere();if(!temL()){diz({e:'sem'});return}
-   if(m.q==='acha'){const f=acha(LOC.arq,m.o);if(!f){diz({e:'nao'});return}diz({r:f.rel,t:await LOC.tam(f.rel),m:MIME[f.rel.split('.').pop().toLowerCase()]||'video/mp4'});return}
-   if(m.q==='lista'){const t=JSON.stringify(LOC.arq.map(f=>[f.n,f.t,f.rel]));for(let o=0;o<t.length;o+=40000){const z=folga();if(z)await z;dc.send(JSON.stringify({i:m.i,s:t.slice(o,o+40000)}))}diz({f:1});return}
    if(m.q==='livros'||m.q==='fala'){let t='';if(m.q==='livros'){const v=await livros();t=JSON.stringify(v?{L:v.L,voz:v.voz}:{})}else t=JSON.stringify(await fala(m.o));for(let o=0;o<t.length;o+=40000){const z=folga();if(z)await z;dc.send(JSON.stringify({i:m.i,s:t.slice(o,o+40000)}))}diz({f:1});return}
-   if(m.q==='le'){const f=m.k?{rel:m.r,k:m.k}:LOC.arq.find(x=>x.rel===m.r);if(!f||!(m.n>0&&m.n<=8<<20)){diz({e:'nao'});return}for(let a=0;a<m.n&&!par.has(m.i);){const n=Math.min(1<<20,m.n-a),b=new Uint8Array(await(f.k?pedaco(f.k,f.rel,m.a+a,n):LOC.le(f.rel,m.a+a,n)));for(let o=0;o<b.length&&!par.has(m.i);o+=60000){const z=folga();if(z)await z;if(dc.readyState!=='open')return;const c=b.subarray(o,o+60000),u=new Uint8Array(c.length+4);new DataView(u.buffer).setUint32(0,m.i);u.set(c,4);dc.send(u)}a+=n;if(!b.length)break}diz({f:1})}}catch(x){diz({e:'erro'})}}}
+   if(m.q==='le'){const f=m.k&&{rel:m.r,k:m.k};if(!f||!(m.n>0&&m.n<=8<<20)){diz({e:'nao'});return}for(let a=0;a<m.n&&!par.has(m.i);){const n=Math.min(1<<20,m.n-a),b=new Uint8Array(await pedaco(f.k,f.rel,m.a+a,n));for(let o=0;o<b.length&&!par.has(m.i);o+=60000){const z=folga();if(z)await z;if(dc.readyState!=='open')return;const c=b.subarray(o,o+60000),u=new Uint8Array(c.length+4);new DataView(u.buffer).setUint32(0,m.i);u.set(c,4);dc.send(u)}a+=n;if(!b.length)break}diz({f:1})}}catch(x){diz({e:'erro'})}}}
 /* este aparelho pede ao que tem o HD */
 let CN=null,nP=0;const PD=new Map();
 async function canal(){const p=outro();if(!p)throw new Error('sem hd');if(CN&&CN.p===p&&CN.dc.readyState==='open')return CN.dc;for(let i=0;i<60&&!(p.dc&&p.dc.readyState==='open');i++)await new Promise(r=>setTimeout(r,150));if(!p.pc||!p.dc)throw new Error('sem ligacao direta');const dc=p.pc.createDataChannel('hd');dc.binaryType='arraybuffer';dc.onmessage=e=>{if(typeof e.data==='string'){const m=JSON.parse(e.data),q=PD.get(m.i);if(!q)return;q.t=Date.now();if(m.s!=null){q.s=(q.s||'')+m.s;return}PD.delete(m.i);if(m.e)q.no(new Error(m.e));else if(m.f)q.ok(q.b?q.b.subarray(0,q.o).slice().buffer:q.s||'');else q.ok(m);return}const i=new DataView(e.data).getUint32(0),q=PD.get(i);if(q){const u=new Uint8Array(e.data,4);q.b.set(u,q.o);q.o+=u.length;q.t=Date.now()}};
@@ -1089,15 +1085,9 @@ async function livros(novo){if(!novo&&LVR&&Date.now()-LVt<60000&&(LVR.de==='aqui
 async function livro(k,r,n,prog){if(srv()){const x=await fetch(urlL(k,r));if(!x.ok)throw new Error('livro '+x.status);if(!prog||!x.body)return x.arrayBuffer();const u=new Uint8Array(n),l=x.body.getReader();let o=0;for(;;){const{done,value}=await l.read();if(done)break;u.set(value.subarray(0,n-o),o);o+=value.length;prog(Math.min(1,o/n))}return u.buffer}
  const u=new Uint8Array(n);for(let a=0;a<n;){const z=Math.min(2<<20,n-a);let b=null;for(let v=0;v<3&&!b;v++)try{b=await pede({q:'le',k,r,a,n:z},z)}catch(e){if(v===2)throw e;await new Promise(r=>setTimeout(r,900))}u.set(new Uint8Array(b),a);a+=z;if(prog)prog(a/n)}return u.buffer}
 async function fala(o){if(srv()){const x=await fetch(BASE+'/fala',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(o)});if(!x.ok)throw new Error('voz '+x.status);return x.json()}return JSON.parse(await pede({q:'fala',o}))}
-/* o vídeo da página pede os pedaços ao service worker, que pede aqui */
-const AR=new Map();if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',async e=>{const d=e.data||{};if(d.itin!=='hd'||!e.ports[0])return;const r=AR.get(d.id);let b=null;for(let v=0;v<2&&!b&&r;v++)try{b=await pede({q:'le',r,a:d.a,n:d.n},d.n)}catch(x){await new Promise(r=>setTimeout(r,700))}e.ports[0].postMessage(b,b?[b]:[])});
-const PRONTO=async()=>navigator.serviceWorker&&navigator.serviceWorker.controller||new Promise(r=>{if(!navigator.serviceWorker)return r(null);navigator.serviceWorker.addEventListener('controllerchange',()=>r(navigator.serviceWorker.controller),{once:true});setTimeout(()=>r(navigator.serviceWorker.controller),4000)});
 /* ---------- para a página de aulas ---------- */
-async function fonte(info){if(!temL()&&!outro()){await Promise.all([Date.now()-quando>8000?confere():0,entra()]);for(let i=0;i<14&&!temL()&&!outro();i++)await new Promise(r=>setTimeout(r,200))}
- if(temL()){const f=acha(LOC.arq,info);if(f)return{url:await LOC.url(f.rel),de:'aqui'}}
- if(outro()&&await PRONTO()){try{const r=await pede({q:'acha',o:info}),id=Math.random().toString(36).slice(2,10);AR.set(id,r.r);return{url:`hd-fluxo/${id}?t=${r.t}&m=${encodeURIComponent(r.m)}`,de:'longe',ap:outro()&&outro().ap}}catch(e){console.warn('hd',e.message)}}return null}
 async function escolhe(){try{const h=await showDirectoryPicker({id:'hd-aulas',mode:'read'});await guarda('raiz',h);const l=await confere(1);if(temL()&&!l.arq.length&&window.__aviso2)__aviso2('Não achei aulas nessa pasta.')}catch(e){}}
-window.__hd={livros,livro,fala,capa:r=>srv()?urlL('c',r):'',get estado(){return estado},get visto(){return quando},get arq(){return LOC&&LOC.arq||[]},tem:i=>temL()?!!acha(LOC.arq,i):!!(outro()&&ARL&&acha(ARL,i)),fonte,confere,escolhe,entra,ouve:f=>OUV.add(f),podePasta:'showDirectoryPicker'in window,infoDe,acha,get de(){const o=outro();return o?o.ap:''}};
+window.__hd={livros,livro,fala,capa:r=>srv()?urlL('c',r):'',get estado(){return estado},get visto(){return quando},get arq(){return LOC&&LOC.arq||[]},confere,escolhe,entra,ouve:f=>OUV.add(f),podePasta:'showDirectoryPicker'in window,infoDe,acha,get de(){const o=outro();return o?o.ap:''}};
 /* o aparelho que tem o HD fica disponível em qualquer página; os outros só entram na sala quando abrem Aulas */
 setTimeout(()=>confere(),3500);setInterval(()=>{if(!temL()&&(WIN||LOC&&LOC.pend)&&Date.now()-quando>55000)confere();else if(temL()&&Date.now()-quando>240000)confere()},60000);
 })();
@@ -1178,10 +1168,6 @@ let ESC='inst';try{const e=localStorage.getItem('aulas_escola');ESC=['gran','ld'
 const guardaEsc=e=>{ESC=e;try{localStorage.setItem('aulas_escola',e)}catch(x){}};
 window.__aulasAbre=i=>{AC=i;AV=null;AQ='';render();window.scrollTo(0,0)};
 window.__aulasEsc=e=>{guardaEsc(['gran','ld'].includes(e)?e:'inst');render();window.scrollTo(0,0)};
-/* de onde vêm as aulas que não estão no YouTube */
-const DE={aqui:'HD neste aparelho',pend:'Liberar o HD'},seloHd=()=>{const h=window.__hd;if(!h)return'';const e=h.estado,t=e==='longe'?'HD no '+(h.de||'outro aparelho'):DE[e];return t?`<button type="button" class="hd-s ${e}" onclick="__hdMenu(this)"><i></i>${t}</button>`:h.podePasta?`<button type="button" class="hd-s" onclick="__hdMenu(this)"><i></i>Sem HD</button>`:''};
-window.__hdMenu=b=>{const h=window.__hd;if(h.estado==='pend'){h.confere(1);return}if(h.podePasta&&h.estado!=='aqui')h.escolhe();else h.confere()};
-if(window.__hd)__hd.ouve(()=>{const s=document.getElementById('hdSelo');if(s)s.innerHTML=seloHd();if(page==='aulas'&&!document.querySelector('.sala')&&!/^(INPUT|TEXTAREA)$/.test((document.activeElement||{}).tagName||'')){const y=scrollY;render();scrollTo(0,y)}});
 const botSala=(ci,ai,k)=>{const r=window.__vtGet&&window.__vtGet(k);return`<button class="b p" type="button" onclick="__salaIr(${ci},${ai})" style="white-space:nowrap">${r?__ico('relogio')+' Continuar '+__vtHm(r.t):__ico('tocar')+' Assistir'}</button>`};
 window.__ytOculta=(k,v)=>{if(!S.aulaNao)S.aulaNao={};for(const x of chaves(decodeURIComponent(k))){if(v)S.aulaNao[x]=true;else delete S.aulaNao[x]}save();render()};
 window.__ytMostraO=()=>{SHOWO=!SHOWO;render()};
@@ -1204,21 +1190,19 @@ let MI=null,MIn=-1;window.__aulaInfo=k=>{const id=(String(k||'').match(/yt:([\w-
  if(!MI||MIn!==AI.length){MI={};MIn=AI.length;for(const c of AI)for(const a of c.aulas||[]){if(!a.u)continue;const v=vid(a.u)||(gid(a.u)?'gran:'+gid(a.u):/^hd:/.test(a.u)?a.u:'');if(v&&!MI[v])MI[v]={curso:c.nome,n:a.n,t:a.t}}}
  return MI[id]||null};
 window.EXTRA=window.EXTRA||{};
-window.EXTRA.aulas=function(){if(window.__hd)__hd.entra();LV=[];window.__aulasFiltra=null;const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],qq=()=>String(AQ||'').toLowerCase();
+window.EXTRA.aulas=function(){LV=[];window.__aulasFiltra=null;const AI=window.AULAS_INST||[],CN=window.YT_CANAL||[],qq=()=>String(AQ||'').toLowerCase();
  /* a busca só troca a lista (sem redesenhar a página), para o teclado do iPhone não bagunçar a tela */
  const liga=f=>{window.__aulasFiltra=()=>{const el=document.getElementById('aulasLista');if(el)el.innerHTML=f()};return`<div class="aulas-lista" id="aulasLista">${f()}</div>`};
  const vt=k=>window.__vtGet?window.__vtGet(k):null,
 hm=window.__vtHm||(x=>x);
  const prog=(f,t)=>`<div class="aulas-prog"><div class="meter" role="progressbar" aria-valuemin="0" aria-valuemax="${t}" aria-valuenow="${f}"><i style="width:${t?Math.round(f/t*100):0}%"></i></div><span>${f}/${t} vistas</span></div>`;
  const botGran=(u,sl)=>`<a class="b p" href="${esc(u)}"${sl?` onclick="setTimeout(()=>__salaIr(${sl[0]},${sl[1]}),80)"`:''} target="_blank" rel="noopener" style="white-space:nowrap;text-decoration:none" title="Abre no site do Gran, com a sua conta">${__ico('tocar')} Assistir no Gran</a>`;
- /* aula sem link nenhum, mas com o vídeo no HD ligado: também toca aqui */
- if(window.__hd&&__hd.estado&&__hd.estado!=='pend')for(const c of AI)if(!ehGran(c))for(const a of c.aulas||[])if(!a.u&&__hd.tem(__hd.infoDe(c,a)))a.u='hd:'+c.nome.normalize('NFD').replace(/[^A-Za-z]+/g,'').slice(0,18)+':'+a.n,MI=null;
  const pdf=(c,n)=>window.__matTem&&__matTem(c.nome,n)||window.__gp&&__gp.selo(c,c.aulas.find(a=>a.n===n))?' <span class="tem-pdf">'+__ico('arquivo')+' PDF</span>':'';
  const dur=k=>{const v=(window.__durAula&&__durAula(k))||(vt(k)||{}).d||0;return v?`<span class="aula-d">${window.__durTxt(v)}</span> `:''};
  const linha=(n,tt,u,k,sl,px)=>{if(!u)return`<div class="aula fora"><span class="aula-n">${n}</span><span class="aula-t">${esc(tt)}<small>Só no site do curso</small></span></div>`;
   const v=vistaK(k),r=vt(k);
   return`<div class="aula${v?' vista':''}${oculta(k)?' oculta':''}"><span class="aula-n">${v?'✓':n}</span><span class="aula-t">${dur(k)}${esc(tt)}${px||''}${r?`<small>Parou em ${hm(r.t)}${r.d?` de ${hm(r.d)}`:''}</small>`:''}</span>
-  <span class="aula-a">${!vid(u)&&gid(u)&&!(sl&&window.__hd&&__hd.estado&&__hd.estado!=='pend'&&__hd.tem(__hd.infoDe(AI[sl[0]],AI[sl[0]].aulas[sl[1]])))?botGran(u,sl):sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
+  <span class="aula-a">${!vid(u)&&gid(u)?botGran(u,sl):sl?botSala(sl[0],sl[1],k):bot(u,n?`Aula ${n} · ${tt}`:tt,k)}<label class="aula-v"><input type="checkbox" ${v?'checked':''} onchange="__ytMarca('${cod(k)}',this.checked,this)"> vista</label>${k.indexOf('yt:')===0||k?(oculta(k)?`<button type="button" class="aula-x rest" title="Mostrar de novo" aria-label="Mostrar de novo" onclick="__ytOculta('${cod(k)}',false)">↩</button>`:`<button type="button" class="aula-x" title="Não quero mais ver esta aula" aria-label="Não quero mais ver esta aula" onclick="__ytOculta('${cod(k)}',true)">✕</button>`):''}</span></div>`};
  if(AC==='canal'){
   app.innerHTML=`<div class="bar"><button class="b" onclick="__aulasAbre(null)">‹ Voltar</button></div><h1 class="aulas-h">Canal do Instituto Diplomacia</h1><p class="sub">${CN.length} vídeos públicos</p>${busca('Buscar vídeo...')}
   ${liga(()=>__fz.filtra(CN,x=>x.t,AQ).map(x=>linha('',x.t,x.u,'yt:'+vid(x.u))).join('')||'<p class="empty">Nenhum vídeo com esse nome.</p>')}`;return}
@@ -1230,19 +1214,19 @@ hm=window.__vtHm||(x=>x);
   /* esta aula já está aberta: só atualiza a lista. O player nunca é recriado, para o vídeo não parar nem voltar */
   const viva=id&&document.querySelector('#app .sala[data-id="'+id+'"]');
   if((viva||!id&&document.querySelector('#app .sala[data-g="'+cod(k)+'"]'))&&window.__salaOn&&document.querySelector('#app .sala-v iframe,#app .sala-v video')){const LL=document.getElementById('salaLista'),ck=document.getElementById('salaCk');if(LL){const y=LL.scrollTop;LL.innerHTML=itens();LL.scrollTop=y}if(ck)ck.checked=vistaK(k);return}
-  /* com o HD ligado o vídeo vem dele, mesmo havendo YouTube; no PC, na primeira abertura, espera saber se o HD está ligado */
-  const yt=id&&!(window.__hd&&(__hd.tem(__hd.infoDe(c,a))||/Windows NT/.test(navigator.userAgent)&&!__hd.visto))?id:'',ifr=t=>`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${t?'&start='+t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
+  /* o vídeo vem só do YouTube; aula sem cópia lá abre no Gran */
+  const ifr=t=>`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${t?'&start='+t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   window.__ytFecha&&__ytFecha();window.__ytAtual={k,t:vr?vr.t:0,d:vr?vr.d:0};window.__salaOn=true;
   app.innerHTML=`<div class="bar"><button class="b" type="button" onclick="__salaSai()">‹ ${esc(rotulo(c))}</button><button class="b sala-tg" type="button" id="salaTg" onclick="__salaLado()" title="Mostrar ou esconder a lista de aulas" aria-label="Mostrar ou esconder a lista de aulas" aria-expanded="${LADO?'false':'true'}">☰</button></div>
   <div class="sala${LADO?' fechada':''}" data-id="${id||''}" data-g="${id?'':cod(k)}"><div class="sala-main">
-   <div class="sala-v${yt?'':' sala-fora'}">${yt?ifr(vr?vr.t:0):`<div class="hd-pr" role="status"><i></i>Procurando no HD…</div>`}</div>
+   <div class="sala-v${id?'':' sala-fora'}">${id?ifr(vr?vr.t:0):botGran(a.u)}</div>
    <h1 class="aulas-h sala-t">Aula ${a.n} · ${esc(a.t)}</h1>
    <div class="sala-bar"><label class="aula-v"><input type="checkbox" id="salaCk" ${vistaK(k)?'checked':''} onchange="__salaMarca('${cod(k)}',${AV},this.checked,this)"> marcar como vista</label>
     <span>${ant?`<button class="b" type="button" onclick="__salaVai(${ant.i})">‹ Anterior</button>`:''}${prox?`<button class="b p" type="button" onclick="__salaVai(${prox.i})">Próxima ›</button>`:''}</span>
     ${id?`<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a>`:''}</div>
    <div class="card sala-mat" id="salaMat"><p class="sub">⏳ PDFs…</p></div>
   </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${itens()}</div></div></div>`;
-  const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);if(!yt){const bx=document.querySelector('.sala-v.sala-fora'),semHd=(t)=>{if(!bx||!bx.isConnected)return;if(id){bx.classList.remove('sala-fora');bx.innerHTML=ifr(Math.floor(t||(vr?vr.t:0)));window.__ytAtual={k,t:t||(vr?vr.t:0),d:vr?vr.d:0};window.__ytOuvir&&__ytOuvir(bx.firstChild)}else bx.innerHTML=/^hd:/.test(a.u)?'<p>Esta aula está no HD. Ligue o HD no computador.</p>':botGran(a.u)};window.__ytAtual=null;(window.__hd?__hd.fonte(__hd.infoDe(c,a)):Promise.resolve(null)).then(f=>{if(!bx||!bx.isConnected)return;if(!f){semHd();return}const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk=k;if(vr&&vr.t>5)v.dataset.t0=vr.t;v.src=f.url;let er=0;v.onerror=()=>{if(++er>2){semHd(v.currentTime);return}/* o aparelho do HD saiu ou voltou: tenta de novo de onde parou */const t=v.currentTime;setTimeout(()=>{if(!v.isConnected)return;__hd.fonte(__hd.infoDe(c,a)).then(g=>{if(!g){semHd(t);return}if(t>5)v.dataset.t0=t;delete v.dataset.vtOk;v.src=g.url;v.play().catch(()=>{})})},900)};bx.classList.remove('sala-fora');bx.innerHTML='';bx.appendChild(v)})}
+  const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);if(!id)window.__ytAtual=null;
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
   const meu=AV;
   window.__matIdx&&Promise.all([ehGran(c)?__matIdx().catch(()=>[]):__matIdx(),window.__gp?__gp.html(c,a).catch(()=>''):'']).then(([ix,gp])=>{const el=document.getElementById('salaMat');if(!el||AV!==meu)return;
@@ -1257,7 +1241,7 @@ hm=window.__vtHm||(x=>x);
  const ins=[],gra=[];AI.forEach((c,i)=>(ehGran(c)?gra:ins).push(i));
  const nVid=L=>L.reduce((n,i)=>n+AI[i].aulas.filter(a=>a.u).length,0),tI=nVid(ins),tG=nVid(gra);
  const E=ESC==='ld'&&window.__ldLista?'ld':gra.length&&ESC==='gran'?'gran':'inst',daE=c=>(ehGran(c)?'gran':'inst')===E;
- const abas=gra.length?`<div class="chips aulas-esc" role="group" aria-label="Escolher a escola">${[['inst','Instituto Diplomacia',tI],['gran','Gran Cursos Online',tG],...(window.__ldLista?[['ld','Linguagem Diplomática',__ldN]]:[])].map(([v,t,n])=>`<button type="button" class="chip${E===v?' on':''}" aria-pressed="${E===v}" onclick="__aulasEsc('${v}')">${t} <span class="chip-n">${n}</span></button>`).join('')}<span id="hdSelo">${seloHd()}</span></div>`:'';
+ const abas=gra.length?`<div class="chips aulas-esc" role="group" aria-label="Escolher a escola">${[['inst','Instituto Diplomacia',tI],['gran','Gran Cursos Online',tG],...(window.__ldLista?[['ld','Linguagem Diplomática',__ldN]]:[])].map(([v,t,n])=>`<button type="button" class="chip${E===v?' on':''}" aria-pressed="${E===v}" onclick="__aulasEsc('${v}')">${t} <span class="chip-n">${n}</span></button>`).join('')}</div>`:'';
  /* aulas começadas e não terminadas, da mais recente para a mais antiga (só da escola escolhida) */
  const cont=[],visto=new Set();AI.forEach(c=>{if(!daE(c))return;c.aulas.forEach(a=>{if(!a.u)return;const id=vid(a.u);if(visto.has(id))return;const k=kaula(a.u),r=vt(k);if(oculta(k))return;if(r&&!vistaK(k)){visto.add(id);cont.push({c,a,k,r})}})});
  cont.sort((x,y)=>(y.r.ts||0)-(x.r.ts||0));
@@ -2349,57 +2333,23 @@ window.render=function(){
 }catch(e){__falha('video_tempo',e)}
 
 try{
-/* Sem internet: o vídeo vem da cópia baixada no site; se não tiver, do servidor local do PC com o HD (127.0.0.1:8777) */
+/* Sem internet: toca a cópia que foi baixada no próprio site. O HD não entra. */
 (function(){
-const BASE='http://127.0.0.1:8777';
-const nk=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const toks=t=>nk(t).replace(/[^a-z0-9 ]+/g,' ').split(/\s+/).filter(w=>w.length>2);
-const PASTAS=[
- [/gran/,/sob medida|redacao/,/^gran reda/],[/gran/,/./,/^gran slmb/],
- [/pilula|matematica para economia/,0,/^01/],[/ingles/,0,/^02/],[/frances/,0,/^03/],[/espanhol/,0,/^04/],[/capacita/,0,/^05/],
- [/geografia/,0,/^07/],[/economia/,0,/^08/],[/portugues/,0,/^11/],[/plantao/,0,/^13/],[/magna/,0,/^14/],
- [/historia do brasil/,0,/^15/],[/direito/,0,/^16/],[/politica internacional/,0,/^17/],[/historia mundial/,0,/^18/],
- [/mentoria/,0,/^mentoria/],[/simulado|correc/,0,/^(correcoes de simulado|simulado)/]];
-const pastaDe=c=>{const n=nk(c);for(const [a,b,r] of PASTAS){if(a.test(n)&&(!b||b.test(n)))return r}return null};
-let IDX=null,TS=0;
-const carrega=()=>{if(IDX&&Date.now()-TS<60000)return Promise.resolve(IDX);
- const ct=new AbortController(),to=setTimeout(()=>ct.abort(),2500);
- return fetch(BASE+'/indice',{signal:ct.signal}).then(r=>r.json()).then(j=>{clearTimeout(to);IDX=j&&j.ok?j:null;if(IDX)for(const f of IDX.arquivos){f._ft=toks(f.t);f._pn=nk(f.p)}TS=Date.now();return IDX}).catch(()=>{clearTimeout(to);IDX=null;return null})};
-const dk=t=>{const s=nk(t),m=s.match(/(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{2,4})/);if(!m)return'';const y=m[3].length===2?'20'+m[3]:m[3];return(+m[1])+'-'+(+m[2])+'-'+y+((s.match(/manha|tarde|noite/)||[''])[0])};
-const acha=(idx,info)=>{const pf=pastaDe(info.curso);if(!pf)return null;const tt=toks(info.t);let best=null,bs=0;
- for(const f of idx.arquivos){if(!pf.test(f._pn))continue;const ft=f._ft,inter=tt.filter(w=>ft.includes(w)).length,jac=inter/((new Set([...tt,...ft])).size||1);
-  let s=jac;const cap=pf.source==='^05',d1=dk(info.t);if(d1&&d1===dk(f.t))s+=3;else if(f.n===info.n&&(!cap||jac>=0.2||!tt.length||!ft.length))s+=2;if(s>bs){bs=s;best=f}}
- return bs>=0.5?best:null};
-window.__hdCobertura=async()=>{const idx=await carrega();if(!idx)return null;const r={total:0,ok:0,falta:[]};for(const c of (window.AULAS_INST||[]))for(const a of c.aulas||[]){if(!a.u)continue;r.total++;const f=achaId(idx,vidDe(a.u),{curso:c.nome,n:a.n,t:a.t});if(f)r.ok++;else r.falta.push(c.nome+' Nº'+a.n)}return r};
-const vidDe=u=>{const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|\/embed\/)([\w-]{11})/);return m?m[1]:''};
-const achaId=(idx,id,base)=>{let f=base?acha(idx,base):null;if(f)return f;
- for(const c of (window.AULAS_INST||[]))for(const a of c.aulas||[]){if(!a.u||vidDe(a.u)!==id)continue;f=acha(idx,{curso:c.nome,n:a.n,t:a.t});if(f)return f}
- return null};
 const idDe=fr=>{const m=String(fr.src||'').match(/\/embed\/([\w-]{11})/);return m?m[1]:''};
-window.__hdArquivo=async id=>{const idx=await carrega();if(!idx)return null;const f=achaId(idx,id,window.__aulaInfo&&window.__aulaInfo('yt:'+id));if(!f)return false;
- return{url:BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/'),nome:f.rel.split('/').pop()}};
-/* o vídeo do YouTube está tocando? então não mexe nele, mesmo que a conferência da internet tenha falhado */
+/* o vídeo do YouTube está tocando? então não mexe nele */
 const tocando=fr=>{const a=window.__ytAtual;return !!a&&a.ifr===fr&&a.st===1&&Date.now()-(a.msg||0)<4000};
-const troca=(fr,f,id,src)=>{const box=fr.parentElement;if(!box||tocando(fr))return;const v=document.createElement('video');
+const troca=(fr,id,src)=>{const box=fr.parentElement;if(!box||tocando(fr))return;const v=document.createElement('video');
  const at=window.__ytAtual;if(at&&at.ifr===fr&&at.t>5)v.dataset.t0=String(at.t);
- v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk='yt:'+id;
- v.src=src||BASE+'/v/'+f.rel.split('/').map(encodeURIComponent).join('/');
- const ab=getComputedStyle(box).position!=='static';
- v.style.cssText=ab?'position:absolute;inset:0;width:100%;height:100%;background:#000':'display:block;width:100%;aspect-ratio:16/9;background:#000';
+ v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk='yt:'+id;v.src=src;
+ v.style.cssText=getComputedStyle(box).position!=='static'?'position:absolute;inset:0;width:100%;height:100%;background:#000':'display:block;width:100%;aspect-ratio:16/9;background:#000';
  box.replaceChild(v,fr)};
-const aviso=(fr,txt)=>{const box=fr.parentElement;if(!box||box.querySelector('.hd-av'))return;const d=document.createElement('div');d.className='hd-av';
- d.style.cssText='position:absolute;left:0;right:0;bottom:0;padding:8px 12px;font-size:13px;background:rgba(0,0,0,.75);color:#fff;z-index:2';d.textContent=txt;box.appendChild(d)};
 const semNet=()=>{if(navigator.onLine===false)return Promise.resolve(true);const ct=new AbortController(),to=setTimeout(()=>ct.abort(),3500);
  return fetch('https://www.youtube-nocookie.com/favicon.ico',{mode:'no-cors',cache:'no-store',signal:ct.signal}).then(()=>false,()=>true).then(x=>{clearTimeout(to);return x})};
-const trata=fr=>{if(fr.dataset.hdOk)return;fr.dataset.hdOk='1';const id=idDe(fr);if(!id||!window.__aulaInfo)return;
- const info=window.__aulaInfo('yt:'+id);if(!info&&!window.AULAS_INST)return;
- semNet().then(async sem=>{if(!sem||!fr.isConnected)return;const bx=window.__bxUrl&&await window.__bxUrl(id).catch(()=>null);if(bx){if(fr.isConnected)troca(fr,null,id,bx);return}
-  const idx=await carrega();if(!fr.isConnected)return;const f=idx&&achaId(idx,id,info);
-  if(f)troca(fr,f,id);else if(!tocando(fr))aviso(fr,idx?'Sem internet e esta aula não está no HD.':'Sem internet e o servidor do HD não está ligado neste PC.')})};
+const trata=fr=>{if(fr.dataset.off)return;fr.dataset.off='1';const id=idDe(fr);if(!id)return;
+ semNet().then(async sem=>{if(!sem||!fr.isConnected)return;const bx=window.__bxUrl&&await window.__bxUrl(id).catch(()=>null);if(bx&&fr.isConnected)troca(fr,id,bx)})};
 const varre=n=>{if(n.nodeType!==1)return;if(n.tagName==='IFRAME'&&/youtube-nocookie\.com\/embed\//.test(n.src||''))trata(n);else if(n.querySelectorAll)n.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(trata)};
 new MutationObserver(ms=>{for(const m of ms)m.addedNodes.forEach(varre)}).observe(document.documentElement,{childList:true,subtree:true});
-/* caiu a internet: o que já carregou continua tocando; só troca pelo HD quando o vídeo parar de verdade */
-let esperaOff=null;const semRede=()=>{clearTimeout(esperaOff);if(navigator.onLine!==false)return;document.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(fr=>{if(tocando(fr)){esperaOff=setTimeout(semRede,3000);return}delete fr.dataset.hdOk;trata(fr)})};
+let esperaOff=null;const semRede=()=>{clearTimeout(esperaOff);if(navigator.onLine!==false)return;document.querySelectorAll('iframe[src*="youtube-nocookie.com/embed/"]').forEach(fr=>{if(tocando(fr)){esperaOff=setTimeout(semRede,3000);return}delete fr.dataset.off;trata(fr)})};
 window.addEventListener('offline',()=>{esperaOff=setTimeout(semRede,8000)});
 })();
 }catch(e){__falha('local',e)}
@@ -2434,7 +2384,7 @@ const guarda=async(id,bar,url,nome,ct,txt)=>{const r=await fetch(url,{signal:ct.
  const c=await ab();if(!c)throw new Error('o navegador não deixou guardar');
  await c.put(chave(id),new Response(r.body.pipeThrough(conta),{status:200,headers:h}));
  if(tot&&n<tot){await c.delete(chave(id));throw new Error('o download parou no meio')}};
-/* sem o HD: o programa do PC (servidor_youtube.py) baixa do YouTube e entrega aqui */
+/* o programa do PC (servidor_youtube.py) baixa do YouTube e entrega aqui */
 const peloPC=async(id,bar,ct)=>{let j=await jget(YT+'/yt/'+id+'/iniciar');if(!j)return false;
  ct.signal.addEventListener('abort',()=>{jget(YT+'/yt/'+id+'/cancelar')});
  while(j&&!['pronto','erro','cancelado'].includes(j.fase)){if(ct.signal.aborted)throw new DOMException('','AbortError');
@@ -2444,11 +2394,10 @@ const peloPC=async(id,bar,ct)=>{let j=await jget(YT+'/yt/'+id+'/iniciar');if(!j)
  await guarda(id,bar,YT+'/yt/'+id+'/arquivo',nomeAula(id),ct,'Guardando no site…');
  jget(YT+'/yt/'+id+'/apagar');return true};
 const baixa=async(id,bar)=>{
- pinta(bar,id,'busca');const f=window.__hdArquivo?await window.__hdArquivo(id):null;
+ pinta(bar,id,'busca');
  try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
  const ct=new AbortController();BAIXANDO[id]=ct;
- try{if(f)await guarda(id,bar,f.url,f.nome,ct);
-  else if(!await peloPC(id,bar,ct)){delete BAIXANDO[id];
+ try{if(!await peloPC(id,bar,ct)){delete BAIXANDO[id];
    return pinta(bar,id,'erro',ios?'No iPhone ainda não dá para baixar.':'O PC não respondeu.')}
   delete BAIXANDO[id];pinta(bar,id,'ok')}
  catch(e){delete BAIXANDO[id];const c=await ab();if(c)await c.delete(chave(id));pinta(bar,id,'erro',e.name==='AbortError'?'Download cancelado.':'Não deu para baixar: '+(e.message||e))}};
@@ -6168,6 +6117,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['18h24','Vídeos das aulas agora vêm só do YouTube','O HD deixou de servir vídeo'],
  ['18h17','Montar simulado de São Luís','você escolhe quantas questões, as matérias, o assunto e se corrige na hora ou só no final'],
  ['18h17','Simulado com mais de 650 questões','entraram as dos PDFs do Gran e as de provas anteriores da prefeitura'],
  ['18h17','Questões e simulados sem repetição','sete abas viraram quatro, e o deslizar e as salvas ficaram dentro delas'],
