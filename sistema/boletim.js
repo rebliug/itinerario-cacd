@@ -4,6 +4,10 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h47','Rolar com dois dedos ficou suave e não volta mais sozinho para o começo','Você reclamou'],
+ ['15h47','Rolando a folha, um esbarrão em linha não prende mais o dedo nem mexe na figura; barra não aciona logo após a rolagem','Você reclamou'],
+ ['15h47','Desfazer e refazer continuam depois de atualizar','Você pediu'],
+ ['15h47','O site se atualiza sozinho numa pausa de uns 12 segundos (vídeo e tela cheia esperam)','Você pediu'],
  ['15h44','Aba Letra da calculadora não mexe mais na espessura da caneta (agora de verdade)','Os testes da caneta mostraram que ainda acontecia'],
  ['15h42','Atualizar (ou reabrir) a nota volta para a mesma altura em que você estava','Você pediu'],
  ['15h39','Calculadora: tocar num sinal na aba Letra não muda mais a espessura da caneta','Os testes automáticos acharam'],

@@ -5662,6 +5662,10 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h47','Rolar com dois dedos ficou suave e não volta mais sozinho para o começo','Você reclamou'],
+ ['15h47','Rolando a folha, um esbarrão em linha não prende mais o dedo nem mexe na figura; barra não aciona logo após a rolagem','Você reclamou'],
+ ['15h47','Desfazer e refazer continuam depois de atualizar','Você pediu'],
+ ['15h47','O site se atualiza sozinho numa pausa de uns 12 segundos (vídeo e tela cheia esperam)','Você pediu'],
  ['15h44','Aba Letra da calculadora não mexe mais na espessura da caneta (agora de verdade)','Os testes da caneta mostraram que ainda acontecia'],
  ['15h42','Atualizar (ou reabrir) a nota volta para a mesma altura em que você estava','Você pediu'],
  ['15h39','Calculadora: tocar num sinal na aba Letra não muda mais a espessura da caneta','Os testes automáticos acharam'],
@@ -6161,7 +6165,7 @@ SW.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* daqui a pouco adianta o que ainda não foi baixado (vídeos, imagem em imagem) */
 setTimeout(()=>pede(true),6000);
 /* com o site aberto, confere de 3 em 3 minutos: se saiu versão nova, o botão de atualizar ganha o ! */
-setInterval(()=>{if(!document.hidden&&!nova&&navigator.onLine!==false&&Date.now()-pediu>80000)pede(false)},20000);
+setInterval(()=>{if(!document.hidden&&!nova&&navigator.onLine!==false&&Date.now()-pediu>25000)pede(false)},10000);
 /* ao sair, já confere: se tiver versão nova, ela entra na volta */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saiu=Date.now();if(Date.now()-pediu>60000)pede(false);return}
  if(nova&&Date.now()-saiu>5000)troca();else if(Date.now()-pediu>300000)pede(false)});
@@ -6170,7 +6174,8 @@ window.__versaoNova=()=>nova;
 let uToque=Date.now(),indo=false;for(const n of['pointerdown','pointermove','keydown','wheel','touchmove'])addEventListener(n,()=>{uToque=Date.now()},{capture:true,passive:true});
 const PV2='#salaFr,#ytPlayer,#app iframe,#app video';
 async function trocaNota(esc){if(indo||!nova||!mostrou||ss.get(TK)===alvo)return;const nt=window.__nt,na=document.getElementById('rsc');if(na){if(!nt||!nt.parada()||document.querySelector(PV2)||!esc&&document.fullscreenElement)return;indo=true;try{await nt.salva()}catch(e){indo=false;return}if(!esc&&Date.now()-uToque<9000){indo=false;return}ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));location.reload()}else if(!esc)troca()}
-setInterval(()=>{if(nova&&!document.hidden&&Date.now()-uToque>120000)trocaNota(false)},3000);
+/* atualiza sozinho na primeira pausa: a tela volta no mesmo ponto, com o desfazer */
+setInterval(()=>{if(!nova||document.hidden||Date.now()-uToque<12000)return;if(document.getElementById('rsc'))trocaNota(false);else troca()},3000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&nova&&document.getElementById('rsc'))setTimeout(()=>{if(document.hidden)trocaNota(true)},1500)});
 /* que versão cada aparelho está usando: vai junto com o progresso da pessoa */
 (function(){if(window.__soLe||window.__conv)return;const UA=navigator.userAgent,nm=/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android/.test(UA)?(Math.min(screen.width,screen.height)>=600?'tablet':'celular'):'computador',nav=/SamsungBrowser/.test(UA)?'Samsung':/Firefox/.test(UA)?'Firefox':/Edg\//.test(UA)?'Edge':/Chrome\//.test(UA)?'Chrome':'Safari';
