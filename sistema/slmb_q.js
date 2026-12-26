@@ -13,8 +13,8 @@ window.slAula=k=>{window.PIN.clear();Object.assign(F,{c:'',m:'',st:'',b:'',l:k,p
 window.slVer=k=>{const p=window.__gp&&__gp.aula(k);if(p)__salaIr(p[0],p[1])};
 window.slSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k!=='st')F.l='';if(k==='c'&&F.m&&!D.q.some(q=>q.m===F.m&&(!v||q.c.includes(v))))F.m='';F.pg=0;render()};
 window.slPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
-window.slResp=(id,i)=>{const q=D.q.find(x=>x.id===id);if(!q||R(q))return;window.PIN.add(id);S.slmb[id]=i;
- S.hist.push([Date.now(),i===q.g?1:0,COD[q.m]||'CU']);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();mesmo()};
+window.slResp=(id,i)=>{const q=D.q.find(x=>x.id===id);if(!q)return;if(S.slmb[id]===i){S.hist=S.hist.filter(h=>h[4]!=='s:'+id||Date.now()-h[0]>864e5);slLimpa(id);return}if(R(q))return;window.PIN.add(id);S.slmb[id]=i;
+ S.hist.push([Date.now(),i===q.g?1:0,COD[q.m]||'CU',0,'s:'+id]);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();mesmo()};
 window.slLimpa=id=>{window.PIN.add(id);delete S.slmb[id];save();mesmo()};
 const css=document.createElement('style');css.textContent=`.sl-q .eq-txt p{margin:0 0 .7em}.sl-q .eq-txt p.dir{text-align:right;font-size:.88em;color:var(--mut)}
 .sl-q img{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;background:#fff}.sl-q .eq-alt img{margin:2px 0}

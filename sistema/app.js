@@ -685,7 +685,7 @@ window.eAlterna=id=>{const q=eById[id];S.eview[id]=view(q)==='img'?'txt':'img';s
 window.eResp=(id,l)=>{const q=eById[id],el=document.getElementById('eq'+id),modo=el?el.dataset.modo:'banco';if(!el)return;
  if(modo==='teste'){if(S.esim.r[id]===l)delete S.esim.r[id];else S.esim.r[id]=l;save();el.outerHTML=eCard(q,'teste');eCont();eMapaBtn(id);return}
  if(modo==='rev')return;
- window.PIN.add(id);S.er[id]={r:l,ok:q.g==='X'?null:l===q.g,t:Date.now(),n:(S.er[id]?.n||0)+1};if(!S.dias.includes(hoje()))S.dias.push(hoje());save();el.outerHTML=eCard(q,'banco')};
+ window.PIN.add(id);if(S.er[id]&&S.er[id].r===l){delete S.er[id];save();el.outerHTML=eCard(q,'banco');return}S.er[id]={r:l,ok:q.g==='X'?null:l===q.g,t:Date.now(),n:(S.er[id]?.n||0)+1};if(!S.dias.includes(hoje()))S.dias.push(hoje());save();el.outerHTML=eCard(q,'banco')};
 window.eLimpa=id=>{const el=document.getElementById('eq'+id),q=eById[id];if(el&&el.dataset.modo==='teste'){delete S.esim.r[id];save();el.outerHTML=eCard(q,'teste');eCont();eMapaBtn(id)}else{delete S.er[id];save();el.outerHTML=eCard(q,'banco')}};
 window.eZoom=(src,s)=>{let z=document.getElementById('ezoom');
  if(!z){z=document.createElement('div');z.id='ezoom';z.onclick=()=>z.classList.remove('on');document.body.appendChild(z);document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on')})}
@@ -1325,8 +1325,8 @@ window.slAula=k=>{window.PIN.clear();Object.assign(F,{c:'',m:'',st:'',b:'',l:k,p
 window.slVer=k=>{const p=window.__gp&&__gp.aula(k);if(p)__salaIr(p[0],p[1])};
 window.slSet=(k,v)=>{window.PIN.clear();F[k]=v;if(k!=='st')F.l='';if(k==='c'&&F.m&&!D.q.some(q=>q.m===F.m&&(!v||q.c.includes(v))))F.m='';F.pg=0;render()};
 window.slPg=n=>{window.PIN.clear();F.pg=n;render();scrollTo(0,0)};
-window.slResp=(id,i)=>{const q=D.q.find(x=>x.id===id);if(!q||R(q))return;window.PIN.add(id);S.slmb[id]=i;
- S.hist.push([Date.now(),i===q.g?1:0,COD[q.m]||'CU']);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();mesmo()};
+window.slResp=(id,i)=>{const q=D.q.find(x=>x.id===id);if(!q)return;if(S.slmb[id]===i){S.hist=S.hist.filter(h=>h[4]!=='s:'+id||Date.now()-h[0]>864e5);slLimpa(id);return}if(R(q))return;window.PIN.add(id);S.slmb[id]=i;
+ S.hist.push([Date.now(),i===q.g?1:0,COD[q.m]||'CU',0,'s:'+id]);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();mesmo()};
 window.slLimpa=id=>{window.PIN.add(id);delete S.slmb[id];save();mesmo()};
 const css=document.createElement('style');css.textContent=`.sl-q .eq-txt p{margin:0 0 .7em}.sl-q .eq-txt p.dir{text-align:right;font-size:.88em;color:var(--mut)}
 .sl-q img{display:block;max-width:100%;height:auto;margin:8px 0;border-radius:8px;background:#fff}.sl-q .eq-alt img{margin:2px 0}
@@ -5886,7 +5886,10 @@ window.__ss={
  mat:m=>comeca(juntaTx(tira(da(m),10)),MM[m][1],{ja:1}),
  erros:()=>{const e=lista(D().v);if(e.length)comeca(juntaTx(mistura(e).slice(0,20)),'Só as erradas',{ja:1})},
  vai:n=>{const a=D().at;a.i=Math.max(0,Math.min(a.ids.length-1,n));guarda();render();const c=document.querySelector('.ss-q');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})},
- resp:o=>{const a=D().at,i=a.i;if(a.ja&&a.r[i]!=null)return;a.r[i]=o;if(!a.t[i])a.t[i]=Date.now();guarda();if(a.ja){conta(a,i);save()}render()},
+ resp:o=>{const a=D().at,i=a.i;if(a.r[i]===o){/* clicar de novo na marcada desmarca */
+   if(a.ja){const id=a.ids[i],k=S.hist.findIndex(h=>h[0]===a.t[i]&&h[2]===COD[Q.get(id)[0]]);if(k>=0)S.hist.splice(k,1);const v=(a.ant||{})[i];if(v==null)delete D().v[id];else D().v[id]=v}
+   delete a.r[i];delete a.t[i];guarda();if(a.ja)save();render();return}
+  if(a.ja&&a.r[i]!=null)return;a.r[i]=o;if(a.ja)(a.ant=a.ant||{})[i]=D().v[a.ids[i]];if(!a.t[i])a.t[i]=Date.now();guarda();if(a.ja){conta(a,i);save()}render()},
  marca:()=>{const a=D().at;a.mk[a.i]=a.mk[a.i]?0:1;guarda();render()},
  entrega(ja){const a=D().at,f=a.ids.length-Object.keys(a.r).length;if(!ja&&f){pede=1;render();const e=document.querySelector('.ss-fim');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return}fecha()},
  volta:()=>{pede=0;const a=D().at;a.i=Math.max(0,a.ids.findIndex((x,i)=>a.r[i]==null));guarda();render()},
@@ -5951,12 +5954,12 @@ function inicio(){const d=D(),er=lista(d.v).length,dias=Math.ceil((new Date(2027
  <div class="ss-la"><button type="button" class="ss-p" onclick="__ss.prova()">${F1}<b>Prova completa</b><small>40 questões, 4 horas, 100 pontos${dias>0?`<br>Faltam ${dias} dias para a de verdade`:''}</small><span class="ss-bt">Começar</span></button>
  ${er?`<button type="button" class="ss-p r" onclick="__ss.erros()"><b>Refazer erradas e chutes</b><small>${er} ${er===1?'questão':'questões'}${er>20?', 20 por vez':''}</small></button>`:''}</div></div>
  ${d.h.length?`<h2>Resultados</h2>${d.h.map((h,k)=>`<button type="button" class="ss-h" onclick="__ss.abre(${h.d})"><span><b>${esc(h.tipo)}</b><small>${new Date(h.d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}, ${dur(h.s)}</small></span><b>${PC(h)?h.pt+' pts':h.c+' de '+h.n}</b></button>`).reverse().join('')}`:''}`}
-const alts=(q,o,r,f,cl)=>o.map((x,p)=>`<button type="button" class="ss-al${f?x===0?' ok':x===r?' no':'':x===r?' on':''}" ${f?'disabled':`onclick="__ss.resp(${x})"`}${x===r?' aria-pressed="true"':''}><i>${L[p]}</i><span>${q[3][x]}</span></button>`).join('');
+const alts=(q,o,r,f,volta)=>o.map((x,p)=>`<button type="button" class="ss-al${f?x===0?' ok':x===r?' no':'':x===r?' on':''}" ${f&&!(volta&&x===r)?'disabled':`onclick="__ss.resp(${x})"`}${x===r?' aria-pressed="true"':''}><i>${L[p]}</i><span>${q[3][x]}</span></button>`).join('');
 let ulR='';
 function corre(a){const n=a.ids.length,i=a.i,q=Q.get(a.ids[i]);if(!q){D().at=null;return inicio()}const m=MM[q[0]],r=a.r[i],f=a.ja&&r!=null,nr=Object.keys(a.r).length,k=a.ini+'.'+i,pop=f&&ulR!==k;if(f)ulR=k;const g=(x,j)=>{const z=a.r[j];return(z==null?'':a.ja?z===0?'ok':'no':'f')+(j===i?' on':'')+(a.mk[j]?' m':'')};
  app.innerHTML=`<h1>${esc(a.tipo)}</h1><div class="ss-top" style="--c:${m[4]}"><div class="ss-l1"><b>${i+1} de ${n}</b><span class="sub" style="margin:0">${nr} ${nr===1?'respondida':'respondidas'}</span><span class="ss-t"></span></div><div class="ss-g${n>40?' mt':''}">${a.ids.map((x,j)=>`<button type="button" class="${g(x,j)}" style="--c:${MM[Q.get(x)?Q.get(x)[0]:'LP'][4]}" aria-label="Questão ${j+1}" onclick="__ss.vai(${j})"><i></i></button>`).join('')}</div></div>
  ${pede?`<div class="ss-fim" role="alert"><b>${n-nr===1?'Falta 1 questão':`Faltam ${n-nr} questões`} sem resposta.</b><div class="bar"><button type="button" class="b p" onclick="__ss.volta()">Responder</button><button type="button" class="b" onclick="__ss.entrega(1)">Entregar assim</button></div></div>`:''}
- <div class="ss-q" data-duv="ss:${a.ids[i]}" data-tent="${a.ini}" data-mat="${COD[q[0]]}" style="--c:${m[4]}"><span class="ss-as">${m[1]}${a.ja?': '+esc(q[1]):''}</span>${q[6]?`<small class="ss-fo">${esc(q[6])}</small>`:''}${q[5]?`<div class="ss-tx">${B.T[q[5]]}</div>`:''}<div class="ss-e">${q[2]}</div>${alts(q,a.o[i],r,f)}
+ <div class="ss-q" data-duv="ss:${a.ids[i]}" data-tent="${a.ini}" data-mat="${COD[q[0]]}" style="--c:${m[4]}"><span class="ss-as">${m[1]}${a.ja?': '+esc(q[1]):''}</span>${q[6]?`<small class="ss-fo">${esc(q[6])}</small>`:''}${q[5]?`<div class="ss-tx">${B.T[q[5]]}</div>`:''}<div class="ss-e">${q[2]}</div>${alts(q,a.o[i],r,f,1)}
  ${f?`<div class="ss-x${pop?' pop':''}" role="status"><b>${r===0?'Certo!':'Errado.'}</b> ${q[4]}</div>`:''}
  <div class="ss-n"><button type="button" class="b" ${i?'':'disabled'} onclick="__ss.vai(${i-1})">Anterior</button>${a.ja?'':`<button type="button" class="b" aria-pressed="${!!a.mk[i]}" onclick="__ss.marca()">${a.mk[i]?'Desmarcar':'Rever depois'}</button>`}${i<n-1?`<button type="button" class="b p" onclick="__ss.vai(${i+1})">Próxima</button>`:`<button type="button" class="b p" onclick="__ss.entrega()">Ver resultado</button>`}</div>
  <div class="bar" style="margin:0 0 40px">${i<n-1&&!a.ja?`<button type="button" class="b" onclick="__ss.entrega()">Entregar prova</button>`:''}<button type="button" class="b" onclick="__ss.sai()">Desistir</button></div></div>`;tique()}
@@ -6153,6 +6156,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h39','Clicar de novo na alternativa marcada desmarca','Você pediu'],
  ['20h35','Marcar a questão como Chutei ou Não sabia','Você pediu; no simulado São Luís elas voltam para refazer'],
  ['20h33','Tesourinha para riscar alternativas em todos os simulados e questões','Você pediu'],
  ['19h52','A ferramenta Note agora se chama Anotações','Você pediu'],

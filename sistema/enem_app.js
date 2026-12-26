@@ -103,7 +103,7 @@ window.eAlterna=id=>{const q=eById[id];S.eview[id]=view(q)==='img'?'txt':'img';s
 window.eResp=(id,l)=>{const q=eById[id],el=document.getElementById('eq'+id),modo=el?el.dataset.modo:'banco';if(!el)return;
  if(modo==='teste'){if(S.esim.r[id]===l)delete S.esim.r[id];else S.esim.r[id]=l;save();el.outerHTML=eCard(q,'teste');eCont();eMapaBtn(id);return}
  if(modo==='rev')return;
- window.PIN.add(id);S.er[id]={r:l,ok:q.g==='X'?null:l===q.g,t:Date.now(),n:(S.er[id]?.n||0)+1};if(!S.dias.includes(hoje()))S.dias.push(hoje());save();el.outerHTML=eCard(q,'banco')};
+ window.PIN.add(id);if(S.er[id]&&S.er[id].r===l){delete S.er[id];save();el.outerHTML=eCard(q,'banco');return}S.er[id]={r:l,ok:q.g==='X'?null:l===q.g,t:Date.now(),n:(S.er[id]?.n||0)+1};if(!S.dias.includes(hoje()))S.dias.push(hoje());save();el.outerHTML=eCard(q,'banco')};
 window.eLimpa=id=>{const el=document.getElementById('eq'+id),q=eById[id];if(el&&el.dataset.modo==='teste'){delete S.esim.r[id];save();el.outerHTML=eCard(q,'teste');eCont();eMapaBtn(id)}else{delete S.er[id];save();el.outerHTML=eCard(q,'banco')}};
 window.eZoom=(src,s)=>{let z=document.getElementById('ezoom');
  if(!z){z=document.createElement('div');z.id='ezoom';z.onclick=()=>z.classList.remove('on');document.body.appendChild(z);document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on')})}
