@@ -41,8 +41,8 @@ async function canal(){const p=outro();if(!p)throw new Error('sem hd');if(CN&&CN
 async function pede(o,n){const dc=await canal(),i=++nP;return new Promise((ok,no)=>{const q={ok,no,o:0,b:n?new Uint8Array(n):null,t:Date.now()};PD.set(i,q);dc.send(JSON.stringify(Object.assign({i},o)));const v=setInterval(()=>{if(!PD.has(i)){clearInterval(v);return}if(Date.now()-q.t>(o.q==='fala'?45000:15000)){clearInterval(v);PD.delete(i);no(new Error('demorou'))}},1000)})}
 const pedeTexto=o=>pede(o);
 /* ---------- livros: lista, arquivo, capa e voz. Vêm do servidor deste PC ou, por ligação direta, do aparelho que tem o HD ---------- */
-let LVR=null,LVt=0;const urlL=(k,r)=>BASE+(k==='c'?'/capa/':'/l/')+r.split('/').map(encodeURIComponent).join('/'),srv=()=>temL()&&LOC.tp==='srv';
-const pedaco=async(k,r,a,n)=>{const x=await fetch(urlL(k,r),k==='c'?{}:{headers:{Range:`bytes=${a}-${a+n-1}`}});if(!x.ok)throw new Error('livro '+x.status);const b=await x.arrayBuffer();return k==='c'?b.slice(a,a+n):b};
+let LVR=null,LVt=0;const urlL=(k,r)=>BASE+({c:'/capa/',o:'/texto/'}[k]||'/l/')+r.split('/').map(encodeURIComponent).join('/'),srv=()=>temL()&&LOC.tp==='srv';
+const pedaco=async(k,r,a,n)=>{const x=await fetch(urlL(k,r),k!=='l'?{}:{headers:{Range:`bytes=${a}-${a+n-1}`}});if(!x.ok)throw new Error('livro '+x.status);const b=await x.arrayBuffer();return k!=='l'?b.slice(a,a+n):b};
 async function livros(novo){if(!novo&&LVR&&Date.now()-LVt<60000&&(LVR.de==='aqui'?srv():outro()))return LVR;let v=null;
  if(srv())try{const j=await(await fetch(BASE+'/livros')).json();if(j&&j.ok)v={de:'aqui',L:j.arquivos,voz:!!j.voz}}catch(e){}
  if(!v&&!temL()&&outro())try{const j=JSON.parse(await pede({q:'livros'}));if(j.L)v={de:'longe',L:j.L,voz:j.voz}}catch(e){console.warn('livros',e.message)}

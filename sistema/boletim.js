@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['21h43','Livro que é só foto das páginas também ganha voz: o seu computador reconhece o texto sozinho','4 dos seus livros não tinham texto nenhum'],
  ['21h31','Se o PDF do livro for só foto das páginas, o leitor passa sozinho para o EPUB, MOBI ou DOCX do mesmo livro','14 dos seus 172 PDFs não têm texto para a voz ler'],
  ['21h22','Livros: a estante do seu HD, com leitura em voz alta','você mandou os livros e o seu programa de voz'],
  ['21h22','A voz é natural, marca cada palavra e vai de 0,8 a 3 vezes a velocidade. Dá para mandar parar sozinha em 15, 30, 45 ou 60 minutos','para ler com os olhos, com os ouvidos ou com os dois'],
