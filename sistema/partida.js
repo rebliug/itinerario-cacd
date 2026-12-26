@@ -28,7 +28,7 @@ function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__ar
  try{const s={p:page,F:JSON.parse(JSON.stringify(F))};if(page==='aulas'&&AC!=null)s.ac=AC;history.replaceState(s,'')}catch(e){}
  render();const q=document.getElementById('esq');
  /* quem estava numa nota não vê a página inicial nem o carregando: a tela fica lisa até a folha aparecer */
- if(q){if(q.classList.contains('lisa')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else q.remove()};f()}else q.remove()}
+ if(q){if(q.classList.contains('lisa')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else setTimeout(()=>q.remove(),q.shadowRoot?350:0)/* o retrato só sai com a folha já desenhada */};f()}else q.remove()}
  if(volta)rola(volta.y);
  /* com a tela pronta: primeiro as aulas (já pedidas), depois os textos das questões do CACD, sem atrapalhar */
  Promise.resolve(window.__privCarga).catch(()=>{}).then(()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>__traz('cacd').catch(()=>{}),{timeout:1500}))}
@@ -37,9 +37,20 @@ const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')return false;
  if(document.fullscreenElement||document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q,#rsc'))return false;
  try{if(page==='teste'||page==='simulado'&&SIM&&!SIM.fim||page==='flash'&&FCI||page==='discursivas'&&DI!=null||page==='deslizar'&&!document.querySelector('.dz-ini'))return false}catch(e){}return true};
+/* no Note a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), com uma estrela girando no canto */
+const ESTRELA='<svg id="pvEst" viewBox="-12 -12 24 24" width="30" height="30" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;color:#d97a2b;animation:itinGira 1.1s linear infinite" aria-hidden="true"><path fill="currentColor" d="M0-11 2.4-2.4 11 0 2.4 2.4 0 11-2.4 2.4-11 0-2.4-2.4Z"/></svg><style>@keyframes itinGira{to{transform:rotate(360deg)}}</style>';
+function retrato(){const r=document.getElementById('rsc');if(!r)return;try{const c=r.cloneNode(true),A=r.querySelectorAll('canvas'),B=c.querySelectorAll('canvas');
+ A.forEach((a,i)=>{const b=B[i];if(!a.width||!a.height||!a.offsetWidth){b.remove();return}const m=document.createElement('img'),e=getComputedStyle(a);m.className=a.className;m.src=a.toDataURL('image/webp',.8);
+  for(const k of['position','left','top','width','height','zIndex','transform','transformOrigin','opacity','display','mixBlendMode','margin'])m.style[k]=e[k];b.replaceWith(m)});
+ c.querySelectorAll('script,iframe,video,audio').forEach(x=>x.remove());
+ let css='';for(const f of[...document.styleSheets,...(document.adoptedStyleSheets||[])])try{for(const g of f.cssRules)css+=g.cssText+'\n'}catch(e){}
+ /* dentro do retrato não existe html nem body: tira esses começos das regras que valem agora */
+ css=css.replace(/(?::root|html|body)(?:\[[^\]\s]*\]|\.[\w-]+|:not\([^)]*\))*\s+(?=[#.*])/g,m=>{try{return document.documentElement.matches(m.trim())||document.body.matches(m.trim())?'':m}catch(e){return m}});
+ ss.set('itin_foto','<style>'+css.replace(/<\//g,'<\\/')+'</style>'+c.outerHTML+ESTRELA);
+ const d=document.createElement('div');d.innerHTML=ESTRELA;(document.fullscreenElement||document.body).appendChild(d)}catch(e){ss.set('itin_foto',null)}}
 /* só tenta uma vez cada versão, para nunca ficar recarregando em círculo */
 function troca(){if(!nova||!livre()||ss.get(TK)===alvo)return false;ss.set(TK,alvo);
- ss.set(VK,JSON.stringify(mostrou?aqui():Object.assign(volta||{p:page,F,y:0},{t:Date.now()})));location.reload();return true}
+ ss.set(VK,JSON.stringify(mostrou?aqui():Object.assign(volta||{p:page,F,y:0},{t:Date.now()})));retrato();location.reload();return true}
 /* sem botão e sem aviso: a versão nova entra sozinha, nunca com vídeo aberto nem em tela cheia */
 window.__atuBt=()=>{};
 if(!TEM){mostra();return}
@@ -65,7 +76,7 @@ window.__versaoNova=()=>nova;
 /* com a nota aberta o site também se atualiza: espera uma pausa sem toque, guarda tudo e volta para a mesma folha. Vídeo aberto ou tela cheia: só quando a pessoa sai da tela */
 let uToque=Date.now(),indo=false;for(const n of['pointerdown','pointermove','keydown','wheel','touchmove'])addEventListener(n,()=>{uToque=Date.now()},{capture:true,passive:true});
 const PV2='#salaFr,#ytPlayer,#app iframe,#app video';
-async function trocaNota(esc){if(indo||!nova||!mostrou||ss.get(TK)===alvo)return;const nt=window.__nt,na=document.getElementById('rsc');if(na){if(!nt||!nt.parada()||document.querySelector(PV2)||!esc&&document.fullscreenElement)return;indo=true;try{await nt.salva()}catch(e){indo=false;return}if(!esc&&Date.now()-uToque<9000){indo=false;return}ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));location.reload()}else if(!esc)troca()}
+async function trocaNota(esc){if(indo||!nova||!mostrou||ss.get(TK)===alvo)return;const nt=window.__nt,na=document.getElementById('rsc');if(na){if(!nt||!nt.parada()||document.querySelector(PV2)||!esc&&document.fullscreenElement)return;indo=true;try{await nt.salva()}catch(e){indo=false;return}if(!esc&&Date.now()-uToque<9000){indo=false;return}ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));retrato();location.reload()}else if(!esc)troca()}
 /* atualiza sozinho na primeira pausa: a tela volta no mesmo ponto, com o desfazer */
 setInterval(()=>{if(!nova||document.hidden||Date.now()-uToque<12000)return;if(document.getElementById('rsc'))trocaNota(false);else troca()},3000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&nova&&document.getElementById('rsc'))setTimeout(()=>{if(document.hidden)trocaNota(true)},1500)});
