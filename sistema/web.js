@@ -11,7 +11,7 @@ const falta=(el,txt)=>{if(!el||el.dataset.wFalta)return;el.dataset.wFalta=1;cons
 document.addEventListener('error',e=>{const el=e.target;if(!el||!el.tagName)return;
  /* capa de podcast, vídeo ou livro que não carregou fica só com o fundo; o aviso é das questões */
  if(el.tagName==='IMG'){if(/^https?:/i.test(el.getAttribute('src')||'')||el.closest('button,a'))el.style.visibility='hidden';else falta(el,'🖼️ A imagem desta questão não carregou.')}
- else if(el.tagName==='VIDEO')falta(el,'🎬 Este vídeo fica só no seu PC.');
+ else if(el.tagName==='VIDEO'&&!el.dataset.vk/* aula: o próprio player tenta de novo ou volta para o YouTube */)falta(el,'🎬 Este vídeo fica só no seu PC.');
  else if(el.tagName==='SOURCE')falta(el.parentElement,'🎬 Este vídeo fica só no seu PC.')},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
  if(/^(https?:|#|mailto:|tel:|blob:|data:)/i.test(h))return;e.preventDefault();alert('📁 Esse arquivo fica só no seu PC.')},true);

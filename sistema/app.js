@@ -1097,7 +1097,7 @@ async function fonte(info){if(!temL()&&!outro()){await Promise.all([Date.now()-q
  if(temL()){const f=acha(LOC.arq,info);if(f)return{url:await LOC.url(f.rel),de:'aqui'}}
  if(outro()&&await PRONTO()){try{const r=await pede({q:'acha',o:info}),id=Math.random().toString(36).slice(2,10);AR.set(id,r.r);return{url:`hd-fluxo/${id}?t=${r.t}&m=${encodeURIComponent(r.m)}`,de:'longe',ap:outro()&&outro().ap}}catch(e){console.warn('hd',e.message)}}return null}
 async function escolhe(){try{const h=await showDirectoryPicker({id:'hd-aulas',mode:'read'});await guarda('raiz',h);const l=await confere(1);if(temL()&&!l.arq.length&&window.__aviso2)__aviso2('Não achei aulas nessa pasta.')}catch(e){}}
-window.__hd={livros,livro,fala,capa:r=>srv()?urlL('c',r):'',get estado(){return estado},get arq(){return LOC&&LOC.arq||[]},tem:i=>temL()?!!acha(LOC.arq,i):!!(outro()&&ARL&&acha(ARL,i)),fonte,confere,escolhe,entra,ouve:f=>OUV.add(f),podePasta:'showDirectoryPicker'in window,infoDe,acha,get de(){const o=outro();return o?o.ap:''}};
+window.__hd={livros,livro,fala,capa:r=>srv()?urlL('c',r):'',get estado(){return estado},get visto(){return quando},get arq(){return LOC&&LOC.arq||[]},tem:i=>temL()?!!acha(LOC.arq,i):!!(outro()&&ARL&&acha(ARL,i)),fonte,confere,escolhe,entra,ouve:f=>OUV.add(f),podePasta:'showDirectoryPicker'in window,infoDe,acha,get de(){const o=outro();return o?o.ap:''}};
 /* o aparelho que tem o HD fica disponível em qualquer página; os outros só entram na sala quando abrem Aulas */
 setTimeout(()=>confere(),3500);setInterval(()=>{if(!temL()&&(WIN||LOC&&LOC.pend)&&Date.now()-quando>55000)confere();else if(temL()&&Date.now()-quando>240000)confere()},60000);
 })();
@@ -1230,17 +1230,19 @@ hm=window.__vtHm||(x=>x);
   /* esta aula já está aberta: só atualiza a lista. O player nunca é recriado, para o vídeo não parar nem voltar */
   const viva=id&&document.querySelector('#app .sala[data-id="'+id+'"]');
   if((viva||!id&&document.querySelector('#app .sala[data-g="'+cod(k)+'"]'))&&window.__salaOn&&document.querySelector('#app .sala-v iframe,#app .sala-v video')){const LL=document.getElementById('salaLista'),ck=document.getElementById('salaCk');if(LL){const y=LL.scrollTop;LL.innerHTML=itens();LL.scrollTop=y}if(ck)ck.checked=vistaK(k);return}
+  /* com o HD ligado o vídeo vem dele, mesmo havendo YouTube; no PC, na primeira abertura, espera saber se o HD está ligado */
+  const yt=id&&!(window.__hd&&(__hd.tem(__hd.infoDe(c,a))||/Windows NT/.test(navigator.userAgent)&&!__hd.visto))?id:'',ifr=t=>`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${t?'&start='+t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`;
   window.__ytFecha&&__ytFecha();window.__ytAtual={k,t:vr?vr.t:0,d:vr?vr.d:0};window.__salaOn=true;
   app.innerHTML=`<div class="bar"><button class="b" type="button" onclick="__salaSai()">‹ ${esc(rotulo(c))}</button><button class="b sala-tg" type="button" id="salaTg" onclick="__salaLado()" title="Mostrar ou esconder a lista de aulas" aria-label="Mostrar ou esconder a lista de aulas" aria-expanded="${LADO?'false':'true'}">☰</button></div>
   <div class="sala${LADO?' fechada':''}" data-id="${id||''}" data-g="${id?'':cod(k)}"><div class="sala-main">
-   <div class="sala-v${id?'':' sala-fora'}">${id?`<iframe id="salaFr" src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&playsinline=1&modestbranding=1&enablejsapi=1${vr?'&start='+vr.t:''}&origin=${encodeURIComponent(location.origin)}" title="${esc(a.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>`:`<div class="hd-pr" role="status"><i></i>Procurando no HD…</div>`}</div>
+   <div class="sala-v${yt?'':' sala-fora'}">${yt?ifr(vr?vr.t:0):`<div class="hd-pr" role="status"><i></i>Procurando no HD…</div>`}</div>
    <h1 class="aulas-h sala-t">Aula ${a.n} · ${esc(a.t)}</h1>
    <div class="sala-bar"><label class="aula-v"><input type="checkbox" id="salaCk" ${vistaK(k)?'checked':''} onchange="__salaMarca('${cod(k)}',${AV},this.checked,this)"> marcar como vista</label>
     <span>${ant?`<button class="b" type="button" onclick="__salaVai(${ant.i})">‹ Anterior</button>`:''}${prox?`<button class="b p" type="button" onclick="__salaVai(${prox.i})">Próxima ›</button>`:''}</span>
     ${id?`<a href="${esc(a.u)}" target="_blank" rel="noopener">Não abriu? Abrir no YouTube</a>`:''}</div>
    <div class="card sala-mat" id="salaMat"><p class="sub">⏳ PDFs…</p></div>
   </div><div class="sala-lat"><h2>Aulas do curso</h2>${prog(nv,com.length)}<div class="sala-lista" id="salaLista">${itens()}</div></div></div>`;
-  const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);if(!id){const bx=document.querySelector('.sala-v.sala-fora'),semHd=()=>{if(bx&&bx.isConnected)bx.innerHTML=/^hd:/.test(a.u)?'<p>Esta aula está no HD. Ligue o HD no computador.</p>':botGran(a.u)};window.__ytAtual=null;(window.__hd?__hd.fonte(__hd.infoDe(c,a)):Promise.resolve(null)).then(f=>{if(!bx||!bx.isConnected)return;if(!f){semHd();return}const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk=k;if(vr&&vr.t>5)v.dataset.t0=vr.t;v.src=f.url;let er=0;v.onerror=()=>{if(++er>2){semHd();return}/* o aparelho do HD saiu ou voltou: tenta de novo de onde parou */const t=v.currentTime;setTimeout(()=>{if(!v.isConnected)return;__hd.fonte(__hd.infoDe(c,a)).then(g=>{if(!g){semHd();return}if(t>5)v.dataset.t0=t;delete v.dataset.vtOk;v.src=g.url;v.play().catch(()=>{})})},900)};bx.classList.remove('sala-fora');bx.innerHTML='';bx.appendChild(v)})}
+  const fr=document.getElementById('salaFr');if(fr&&window.__ytOuvir)__ytOuvir(fr);if(!yt){const bx=document.querySelector('.sala-v.sala-fora'),semHd=(t)=>{if(!bx||!bx.isConnected)return;if(id){bx.classList.remove('sala-fora');bx.innerHTML=ifr(Math.floor(t||(vr?vr.t:0)));window.__ytAtual={k,t:t||(vr?vr.t:0),d:vr?vr.d:0};window.__ytOuvir&&__ytOuvir(bx.firstChild)}else bx.innerHTML=/^hd:/.test(a.u)?'<p>Esta aula está no HD. Ligue o HD no computador.</p>':botGran(a.u)};window.__ytAtual=null;(window.__hd?__hd.fonte(__hd.infoDe(c,a)):Promise.resolve(null)).then(f=>{if(!bx||!bx.isConnected)return;if(!f){semHd();return}const v=document.createElement('video');v.controls=true;v.autoplay=true;v.playsInline=true;v.preload='metadata';v.dataset.vk=k;if(vr&&vr.t>5)v.dataset.t0=vr.t;v.src=f.url;let er=0;v.onerror=()=>{if(++er>2){semHd(v.currentTime);return}/* o aparelho do HD saiu ou voltou: tenta de novo de onde parou */const t=v.currentTime;setTimeout(()=>{if(!v.isConnected)return;__hd.fonte(__hd.infoDe(c,a)).then(g=>{if(!g){semHd(t);return}if(t>5)v.dataset.t0=t;delete v.dataset.vtOk;v.src=g.url;v.play().catch(()=>{})})},900)};bx.classList.remove('sala-fora');bx.innerHTML='';bx.appendChild(v)})}
   const at=document.getElementById('si'+AV),LL=document.getElementById('salaLista');if(at&&LL)LL.scrollTop=Math.max(0,at.offsetTop-LL.clientHeight/3);window.scrollTo(0,0);
   const meu=AV;
   window.__matIdx&&__matIdx().then(ix=>{const el=document.getElementById('salaMat');if(!el||AV!==meu)return;
@@ -2096,7 +2098,7 @@ const falta=(el,txt)=>{if(!el||el.dataset.wFalta)return;el.dataset.wFalta=1;cons
 document.addEventListener('error',e=>{const el=e.target;if(!el||!el.tagName)return;
  /* capa de podcast, vídeo ou livro que não carregou fica só com o fundo; o aviso é das questões */
  if(el.tagName==='IMG'){if(/^https?:/i.test(el.getAttribute('src')||'')||el.closest('button,a'))el.style.visibility='hidden';else falta(el,'🖼️ A imagem desta questão não carregou.')}
- else if(el.tagName==='VIDEO')falta(el,'🎬 Este vídeo fica só no seu PC.');
+ else if(el.tagName==='VIDEO'&&!el.dataset.vk/* aula: o próprio player tenta de novo ou volta para o YouTube */)falta(el,'🎬 Este vídeo fica só no seu PC.');
  else if(el.tagName==='SOURCE')falta(el.parentElement,'🎬 Este vídeo fica só no seu PC.')},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
  if(/^(https?:|#|mailto:|tel:|blob:|data:)/i.test(h))return;e.preventDefault();alert('📁 Esse arquivo fica só no seu PC.')},true);
@@ -5660,6 +5662,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h34','Com o HD ligado, a aula toca do HD em vez do YouTube. Sem HD (ou se o HD falhar), toca do YouTube','Você pediu'],
  ['15h20','O Note resolve a conta mesmo com o "1" de pé comprido (antes lia como L e não respondia)','Sua conta "10 = x+5 / x =" ficava sem resposta'],
  ['15h08','Note: figura automatica mostra a previa com o seu risco apagadinho, como no Samsung Notes','soltar confirma a figura; continuar andando volta ao risco normal'],
  ['15h03','Note: a borracha nao apaga mais longe da caneta depois de ficar parada','o toque longo selecionava a linha inteira da grade invisivel e a divisa entre linhas respondia comeco da linha'],

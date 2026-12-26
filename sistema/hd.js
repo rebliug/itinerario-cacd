@@ -58,7 +58,7 @@ async function fonte(info){if(!temL()&&!outro()){await Promise.all([Date.now()-q
  if(temL()){const f=acha(LOC.arq,info);if(f)return{url:await LOC.url(f.rel),de:'aqui'}}
  if(outro()&&await PRONTO()){try{const r=await pede({q:'acha',o:info}),id=Math.random().toString(36).slice(2,10);AR.set(id,r.r);return{url:`hd-fluxo/${id}?t=${r.t}&m=${encodeURIComponent(r.m)}`,de:'longe',ap:outro()&&outro().ap}}catch(e){console.warn('hd',e.message)}}return null}
 async function escolhe(){try{const h=await showDirectoryPicker({id:'hd-aulas',mode:'read'});await guarda('raiz',h);const l=await confere(1);if(temL()&&!l.arq.length&&window.__aviso2)__aviso2('Não achei aulas nessa pasta.')}catch(e){}}
-window.__hd={livros,livro,fala,capa:r=>srv()?urlL('c',r):'',get estado(){return estado},get arq(){return LOC&&LOC.arq||[]},tem:i=>temL()?!!acha(LOC.arq,i):!!(outro()&&ARL&&acha(ARL,i)),fonte,confere,escolhe,entra,ouve:f=>OUV.add(f),podePasta:'showDirectoryPicker'in window,infoDe,acha,get de(){const o=outro();return o?o.ap:''}};
+window.__hd={livros,livro,fala,capa:r=>srv()?urlL('c',r):'',get estado(){return estado},get visto(){return quando},get arq(){return LOC&&LOC.arq||[]},tem:i=>temL()?!!acha(LOC.arq,i):!!(outro()&&ARL&&acha(ARL,i)),fonte,confere,escolhe,entra,ouve:f=>OUV.add(f),podePasta:'showDirectoryPicker'in window,infoDe,acha,get de(){const o=outro();return o?o.ap:''}};
 /* o aparelho que tem o HD fica disponível em qualquer página; os outros só entram na sala quando abrem Aulas */
 setTimeout(()=>confere(),3500);setInterval(()=>{if(!temL()&&(WIN||LOC&&LOC.pend)&&Date.now()-quando>55000)confere();else if(temL()&&Date.now()-quando>240000)confere()},60000);
 })();

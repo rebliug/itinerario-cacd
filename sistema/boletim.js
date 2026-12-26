@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h34','Com o HD ligado, a aula toca do HD em vez do YouTube. Sem HD (ou se o HD falhar), toca do YouTube','Você pediu'],
  ['15h20','O Note resolve a conta mesmo com o "1" de pé comprido (antes lia como L e não respondia)','Sua conta "10 = x+5 / x =" ficava sem resposta'],
  ['15h08','Note: figura automatica mostra a previa com o seu risco apagadinho, como no Samsung Notes','soltar confirma a figura; continuar andando volta ao risco normal'],
  ['15h03','Note: a borracha nao apaga mais longe da caneta depois de ficar parada','o toque longo selecionava a linha inteira da grade invisivel e a divisa entre linhas respondia comeco da linha'],
