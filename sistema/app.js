@@ -3948,11 +3948,12 @@ const st=document.createElement('style');st.textContent=`
 .hr-mini>div{display:flex;flex-direction:column;gap:1px;min-width:0}.hr-mini small{font-size:12.5px;color:var(--mut);line-height:1.3}.hr-mini small:first-child{font-weight:650}
 .hr-mini b{font-size:22px;line-height:1.15}
 .hr-leg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px 18px}
-.hr-leg li{display:grid;grid-template-columns:10px minmax(0,1fr) 5.2em 6.4em;align-items:center;column-gap:8px;font-size:14px;min-width:0}
+.hr-leg li{display:grid;grid-template-columns:10px minmax(0,1fr) 5.2em 12.5em;align-items:center;column-gap:8px;font-size:14px;min-width:0}
 .hr-leg.hr-leg14m li{grid-template-columns:10px minmax(0,1fr) auto}.hr-leg li b{text-align:right}.hr-leg li em{text-align:right}
 .hr-leg li span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hr-leg li i,.hr-det-l i{flex:none;width:10px;height:10px;border-radius:3px;display:inline-block}
-.hr-leg li b{font-weight:650;white-space:nowrap}.hr-leg li em{font-style:normal;font-size:12.5px;color:var(--mut);white-space:nowrap;min-width:0}
+.hr-leg li b{font-weight:650;white-space:nowrap}.hr-leg li em{font-style:normal;font-size:12.5px;color:var(--mut);min-width:0;overflow-wrap:anywhere}
+@media(max-width:460px){.hr-leg li{grid-template-columns:10px minmax(0,1fr) auto}.hr-leg li em{grid-column:2/-1}.hr-leg li em:empty{display:none}}
 .hr-leg li.zero{color:var(--mut)}.hr-leg li.zero b{font-weight:500}
 .hr-leg .hr-lg-h{display:block;grid-column:1/-1;font-size:12.5px;font-weight:700;color:var(--mut);margin-top:4px}
 .hr-hoje .hr-leg{grid-template-columns:1fr}
@@ -6156,6 +6157,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h51','Horas: texto das questões respondidas fica dentro do cartão','Estava saindo para fora'],
  ['20h49','Anotações: conta armada (um número embaixo do outro, sinal ao lado e risco) e divisão com vírgula','A conta 728 ÷ 233 devolvia só a fração'],
  ['20h39','Clicar de novo na alternativa marcada desmarca','Você pediu'],
  ['20h35','Marcar a questão como Chutei','Você pediu; no simulado São Luís elas voltam para refazer'],
