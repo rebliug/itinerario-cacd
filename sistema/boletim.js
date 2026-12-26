@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h29','Note: no ar, a borracha aparece como uma borrachinha. Soltou o botão ou afastou a caneta, ela some na hora','a bolinha confundia e demorava para sair'],
+ ['09h29','Note: matéria Automática. A nota segue a aula que está aberta, mesmo em outro aparelho, e o tempo vai para a matéria dela','você não quer marcar a mesma coisa duas vezes'],
  ['08h52','Tela para o outro monitor: um círculo que enche até a sua meta, as horas do dia em volta na cor de cada matéria, a aula de agora e a que horas dá para bater a meta. O botão fica em Horas de estudo','você tem dois monitores e pediu uma tela de fundo com as horas'],
  ['08h48','Horas: com uma aula aberta, o que você escreve no Note só prova que você não estava parado. Entra na própria aula, na matéria dela, e nunca soma duas vezes','você estava vendo a aula e anotando ao mesmo tempo'],
  ['08h46','Note: toque com o dedo numa figura ou tabela e abre a configuração dela: cor, espessura, linha tracejada ou pontilhada, tipo da figura, linhas e colunas, e fundo (branco, preto ou outra cor)','você pediu para mudar tudo com um toque do dedo'],

@@ -203,6 +203,7 @@ Nada|None|Nada|Aucune|Keine|Nessuna
 Pouca|Low|Poca|Faible|Wenig|Poca
 Média|Medium|Media|Moyenne|Mittel|Media
 Muita|High|Mucha|Forte|Viel|Molta
+Automática|Automatic|Automática|Automatique|Automatisch|Automatica
 Matéria|Subject|Materia|Matière|Fach|Materia
 Força|Pressure|Presión|Pression|Druck|Pressione
 Estabilizar|Stabilize|Estabilizar|Stabiliser|Stabilisieren|Stabilizza
