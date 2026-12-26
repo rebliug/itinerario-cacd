@@ -127,7 +127,7 @@ const poeCu=c=>{c.el.style.transform=`translate(${c.x*I.Z}px,${I.topoPg(c.n)+c.y
 function segue(p,n,x,y){if(I.G||Date.now()-I.ultimo<5000||I.sel)return;const Y=I.vy+I.topoPg(n)+y*I.Z;if(Y<30||Y>I.AH-40)I.vai(n,x,y)}
 let tR=0;
 /* manda o traço enquanto ele é feito */
-function risco(g,ja){if(!SN||!SN.K.sk||g.mudo||!SN.pares().length)return;const ag=performance.now(),F=g.t==='for'||g.fo||g.reta,p=g.s.p,n=!F&&!ja&&g.b?Math.max(1,Math.min(g.ok,p.length/3)):p.length/3;if(!g.ri){g.ri=uid();g.rn=0}if(!ja&&g.rn&&ag-tR<(F?40:18)||!F&&g.rn>=n)return;tR=ag;
+function risco(g,ja){if(!SN||!SN.K.sk||g.mudo||!SN.pares().length)return;const ag=performance.now(),F=g.t==='for'||g.fo||g.reta||g.po,p=g.s.p,n=!F&&!ja&&g.b?Math.max(1,Math.min(g.ok,p.length/3)):p.length/3;if(!g.ri){g.ri=uid();g.rn=0}if(!ja&&g.rn&&ag-tR<(F?40:18)||!F&&g.rn>=n)return;tR=ag;
  const a=[],qs=[],pas=F?Math.max(1,Math.floor(n/150)):1;let X=0,Y=0;const poe=i=>{const x=Math.round(p[i*3]*10),y=Math.round(p[i*3+1]*10);a.push(x-X,y-Y);X=x;Y=y;if(!F)qs.push(Math.round(p[i*3+2]*100))};for(let i=F?0:Math.max(0,g.rn-1);i<n;i+=pas)poe(i);if(F&&(n-1)%pas)poe(n-1);
  g.rn=n;SN.vivo({a:'tr',g:g.q.id,i:g.ri,P:a,k:g.t==='las'?'las':g.s.k,c:g.s.c,w:g.s.w,...(g.t==='las'&&g.a0?{h:Math.round(g.a0)}:{}),...(F?{z:1}:g.t==='las'?{}:{q:qs,...(g.s.fr?{fr:g.s.fr}:{})})},1)}
 /* sai depois do traço pronto, para não piscar do outro lado */

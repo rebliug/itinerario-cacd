@@ -5563,6 +5563,11 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['08h46','Note: toque com o dedo numa figura ou tabela e abre a configuração dela: cor, espessura, linha tracejada ou pontilhada, tipo da figura, linhas e colunas, e fundo (branco, preto ou outra cor)','você pediu para mudar tudo com um toque do dedo'],
+ ['08h46','Note: figura e tabela são um todo. Apagar um pedaço apaga tudo, e Desmembrar solta as partes','você pediu'],
+ ['08h46','Note: fez uma reta e parou um instante, ela endireita e você continua o próximo lado sem levantar a caneta. Voltar ao começo fecha a figura','dá para fazer um quadrado torto com lados retos'],
+ ['08h46','Note: o segundo clique na ferramenta desmarca e volta para a caneta','você pediu'],
+ ['08h46','Note: linha, seta, retângulo, elipse e triângulo voltaram a aparecer no menu de formas','estavam invisíveis por um erro meu'],
  ['08h38','Note: a grossura da caneta-tinteiro foi ajustada para ficar igual à do Samsung Notes, comparando a mesma folha nos dois','você gosta do traço de lá e pediu bem parecido'],
  ['08h38','Note: Força da mão com Nada, Pouca, Média e Muita, e dois ajustes, Engrossar e Afinar, no menu da caneta. De fábrica vem em Pouca, e a grossura fica estável de uma palavra para a outra','a diferença estava grande demais'],
  ['08h38','Note: segure o botão da caneta e solte: a borracha continua até você apagar e levantar. O círculo some quando a caneta sai, e o "I" não aparece mais','o botão tinha que ficar apertado o tempo todo e o círculo ficava na tela'],
