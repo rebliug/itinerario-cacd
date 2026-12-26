@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['22h04','A barra "Copiar, Selecionar tudo" não aparece mais em cima da nota quando você apaga com o botão da caneta','você mandou a foto; o pedido vinha de fora da folha e escapava do bloqueio'],
  ['21h54','Revisão geral: 31 páginas conferidas no computador e no celular, no claro e no escuro','para acabar com letra miúda, texto cortado e cor fraca'],
  ['21h54','Duas páginas que só funcionavam no computador antigo saíram do site','elas abriam vazias'],
  ['21h54','Capa de podcast que não carrega não mostra mais um aviso de questão','o aviso era de outra parte do site'],

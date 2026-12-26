@@ -337,6 +337,8 @@ const botaoP=()=>uH&&sabeB()?!!uH.b&&agora()-uH.t<450:agora()-tBot<450;
 /* aparelhos que mostram o botão com a caneta no ar */
 const sabeB=()=>Object.keys(REG).some(k=>/^move \S*\/[1-9]\d*$/.test(k)&&REG[k]>12);
 function menuCan(e){if(!(agora()-uPen<900||gOn)||G||soVe())return;sinal(e);const x=e.clientX-R0.left,y=e.clientY-R0.top,t=agora();tBot=t;grade(true);
+ /* com um apagar em curso, o menu é o aviso de que a caneta saiu da folha: acaba o gesto e some a seleção. Se a caneta ainda andar, não era o fim */
+ if(gS){const n=nE;clearTimeout(gM);gM=setTimeout(()=>{if(gS&&n===nE)fimS();if(!gS)setTimeout(()=>{if(!gS)semSel()},220)},90);return}
  /* neles, o menu que chega com a caneta fora do ar é um toque na folha com o botão apertado: apaga ali e não abre a roda */
  if(sabeB()){if(!uH||t-uH.t<70)return;if(BT)BT.us=1;nE++;if(!gS&&Math.hypot(x-uH.x,y-uH.y)<60)toqueB(x,y);return}
  /* nos outros, o botão só chega como menu: sem outro sinal nem toque em seguida, foi um clique */const b=BT||(BT={t,x,y});b.mv=0;setTimeout(()=>{if(BT===b&&!b.mv&&!b.us&&!G&&!gS){BT=null;grade(false);clicou(b.x,b.y)}},420)}
@@ -404,7 +406,7 @@ function arrastaRd(e){let a=null,mexeu=false;e.addEventListener('pointerdown',ev
 /* ---------- botão da S Pen com a ponta na tela ----------
    No Android, caneta + botão + arrastar vira seleção de texto e a página não recebe o toque. Então, enquanto o botão está apertado,
    uma malha de letras invisíveis cobre a folha: a seleção do navegador diz por onde a caneta passou, e é ali que a borracha apaga. */
-let gOn=false,gT=0,gI=0,gS=null,gV='',nE=0,uH=null;const CEL=5;
+let gOn=false,gT=0,gI=0,gM=0,gS=null,gV='',nE=0,uH=null;const CEL=5;
 /* A malha é um campo de texto só de leitura e fora do foco: a seleção dele existe, mas o navegador não desenha nem o fundo nem as duas marcas azuis das pontas.
    Montada antes, com calma: ligar e desligar só muda a visibilidade. C.mg = aparelho em que o campo não responde; lá volta a ser texto comum */
 function malha(){if(!area)return null;let g=$('.nt-gd',area);const cp=!C.mg,c=Math.floor(AW/CEL),l=Math.floor(AH/CEL),k=c+'x'+l;if(g&&(g.tagName==='TEXTAREA')!==cp){g.remove();g=null}if(!g){g=cria(cp?'textarea':'pre','nt-gd');g.setAttribute('aria-hidden','true');if(cp){g.readOnly=true;g.tabIndex=-1;g.wrap='off';g.spellcheck=false;g.addEventListener('focus',foraF)}area.appendChild(g)}
@@ -615,6 +617,8 @@ async function fecha(quieto){clearInterval(rel);rel=null;clearTimeout(tG);if(!N)
 async function sair(){if(window.__conv){await fecha();app.innerHTML=`<div class="cv">${__topoConv()}<div class="cv-c"><h1>Você saiu da nota</h1><button type="button" class="b p" onclick="__voltaConv()">Voltar para a nota</button></div></div>`;return}if(document.fullscreenElement)try{document.exitFullscreen()}catch(e){}const era=aberta;aberta='';await fecha();if(page==='rascunho'){await lista();if(KP())KP().fechando(era)}}
 let espaco=false;addEventListener('keydown',e=>{if(!raiz||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||''))return;const k=e.key.toLowerCase();if(MO()&&!PO&&!$('.nt-jan',raiz)&&!$('.cd-lv',raiz)&&MO().tecla(e,k)){e.preventDefault();return}if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();e.shiftKey?volta(RED,PIL):volta(PIL,RED)}else if(k==='y'){e.preventDefault();volta(RED,PIL)}else if(k==='c'&&sel)copiado=sel.L.map(empac);else if(k==='v'&&copiado){e.preventDefault();cola(P[N.pg],W/2,(AH/2-vy-topoPg(N.pg))/Z)}else if(k==='0'){e.preventDefault();vaiZ(ajuste(AW))}return}
  if(k===' '){espaco=true;e.preventDefault()}else if((k==='delete'||k==='backspace')&&sel){e.preventDefault();acaoSel('del')}else if(k==='escape'){if(PO)fechaPop();else fechaSel()}else{const m={p:'can',m:'mar',e:'bor',l:'laco',t:'txt'}[k];if(m)ferr(m)}});addEventListener('keyup',e=>{if(e.key===' ')espaco=false});
+/* a barra "Copiar, Selecionar tudo" do navegador é pedida pelo elemento em foco, que pode estar fora da folha. Numa nota ela só vale onde se digita */
+document.addEventListener('contextmenu',e=>{if(!N||!raiz)return;const t=e.target,d=t&&t.closest?t.closest('input,textarea,[contenteditable=true]'):null;if(d&&!d.classList.contains('nt-gd')&&!gOn)return;if(gOn||agora()-uPen<4000||raiz.contains(t))e.preventDefault()},true);
 document.addEventListener('selectionchange',()=>{if(gOn)porSelecao();else if(N&&!(document.activeElement&&/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)))semSel()});addEventListener('resize',()=>{if(N&&area&&area.isConnected)requestAnimationFrame(mede)});
 const preparaM=()=>{if(!area||!/Android/.test(navigator.userAgent)||!(temPen||TABLET))return;(window.requestIdleCallback||setTimeout)(()=>{if(N&&area&&area.isConnected&&!G)malha()})};
 const solta=()=>{if(N){anota();grava();NR()&&NR().descarrega()}};document.addEventListener('visibilitychange',()=>{if(document.hidden)solta();else if(N)acorda()});addEventListener('pagehide',solta);
