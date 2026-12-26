@@ -16,7 +16,7 @@ function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.to
  let nq=0,cq=0;for(const x of I.hist[d]||[]){nq++;if(x[1]===1)cq++}
  let seq=0;for(let i=1;i<400;i++){const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()-i);const y=dstr(x);if(!(I.rec[y]||I.pres[y]||I.hist[y]))break;if(K.dia(y,I).tot<900)break;seq++}
  const[hi,hf]=K.horario(),a=aulaAgora();try{const v=K.video();if(v&&v.toc)tP=ag}catch(e){}
- return{tot:o.tot,meta:K.meta()*3600,F,M:legenda(d,I,o),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<150000||ag-tP<8000||!!(a&&a.f),id:ID,tp:tP,ts:ag}}
+ return{tot:o.tot,meta:K.meta()*3600,F,M:legenda(d,I,o),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<150000||ag-tP<8000||!!(a&&a.f),id:ID,lg:2,tp:tP,ts:ag}}
 addEventListener('aula-agora',()=>{if(Date.now()-vista<40000)manda()});window.__telaViva=()=>Date.now()-vista<40000;window.__telaManda=()=>manda();
 const manda=()=>{try{c.postMessage(estado())}catch(e){}};
 c.onmessage=e=>{if(e.data!=='oi')return;vista=Date.now();manda();if(!rel)rel=setInterval(()=>{if(Date.now()-vista>40000){clearInterval(rel);rel=0;return}manda()},5000)};

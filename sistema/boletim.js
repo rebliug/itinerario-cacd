@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h38','Tela do monitor: a lista fica fixa','O Note entrava e saía'],
  ['13h35','Atualização pendente: aviso no canto de baixo, à esquerda, inclusive na nota','Você pediu para tocar e ficar no mesmo lugar'],
  ['13h35','Horas acumuladas: comparar com ontem, anteontem, os últimos dias que você escolher ou qualquer data','Você pediu'],
  ['13h35','Monitor: aula concluída sai da tela até a próxima começar','Ela ficava lá depois de terminar'],

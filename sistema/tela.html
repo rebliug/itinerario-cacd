@@ -40,11 +40,15 @@ let D=null,vis=0,alvo=0,pe=0,dpr=1,W=0,H=0;
 try{D=JSON.parse(localStorage.getItem('itin_tela_u')||'null');if(D&&new Date(D.ts).toDateString()!==new Date().toDateString())D=null}catch(e){}
 /* podem estar abertas várias janelas do site (a do vídeo, a da nota). Vale o maior total, a aula de quem tocou por último, e está contando se alguma delas está.
    Janela escondida pode ficar até 1 minuto sem falar: o que ela disse vale por 75 segundos */
-const J={};let base=null;function junta(){const ag=Date.now();for(const k in J)if(ag-J[k].ts>75000)delete J[k];const L=Object.values(J);if(!L.length){if(D&&base){D=Object.assign({},D,{conta:false,aula:null});base=null}return}
- base=L.reduce((a,b)=>b.tot>a.tot+.5||Math.abs(b.tot-a.tot)<=.5&&b.ts>a.ts?b:a);const A=L.filter(x=>x.aula).sort((a,b)=>(b.tp||0)-(a.tp||0)||b.ts-a.ts)[0];D=Object.assign({},base,{aula:A?A.aula:null,conta:L.some(x=>x.conta)})}
+const J={};let base=null,dono='',atras=0;function junta(){const ag=Date.now();for(const k in J)if(ag-J[k].ts>75000)delete J[k];const L=Object.values(J);if(!L.length){if(D&&base){D=Object.assign({},D,{conta:false,aula:null});base=null}return}
+
+ /* quem manda nos números é uma janela só, e ela fica: trocar a cada aviso fazia itens da lista saírem e entrarem. Só muda se a escolhida sumir, se ficar para trás ou se aparecer uma de formato mais novo */
+ const fm=x=>x.lg||0,F1=Math.max(...L.map(fm)),C1=L.filter(x=>fm(x)===F1),mt=Math.max(...C1.map(x=>x.tot)),at=C1.find(x=>x.id===dono);if(at&&at.tot>=mt-20){base=at;atras=0}else if(at&&(atras=atras||ag)&&ag-atras<20000)base=at;else{base=C1.reduce((a,b)=>b.tot>a.tot?b:a);atras=0}dono=base.id;const A=L.filter(x=>x.aula).sort((a,b)=>(b.tp||0)-(a.tp||0)||b.ts-a.ts)[0];D=Object.assign({},base,{aula:A?A.aula:null,conta:L.some(x=>x.conta)})}
 ch.onmessage=e=>{if(!e.data||typeof e.data!=='object')return;const m=e.data;J[m.id||(m.aula?'a':'n')]=m;junta();try{localStorage.setItem('itin_tela_u',JSON.stringify(D))}catch(x){}textos()};
 /* a própria tela traz o site junto, escondido e só para leitura: assim ela se atualiza com o estudo feito no tablet ou no celular, mesmo com a aba do site escondida ou fechada */
 const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:absolute;left:-9999px;top:0;width:900px;height:600px;border:0;visibility:hidden;pointer-events:none';fr.src='../index.html'+location.search+'#tela';document.body.appendChild(fr);setInterval(()=>{fr.src='../index.html?r='+Date.now()+'#tela'},36e5*3);
+/* saiu versão nova do site: a parte que busca os dados troca na hora; a tela inteira só recarrega fora da tela cheia, para não sair dela */
+let vs='';const vv=async()=>{try{const v=((await(await fetch('../index.html?t='+Date.now(),{cache:'no-store'})).text()).match(/name="versao" content="([^"]+)"/)||[])[1]||'';if(vs&&v&&v!==vs){if(!document.fullscreenElement&&innerHeight<screen.height-4){location.reload();return}fr.src='../index.html?r='+Date.now()+'#tela'}if(v)vs=v}catch(e){}};vv();setInterval(vv,120000);
 /* esta tela em uso conta como estar no site */const fo=new BroadcastChannel('itin_foco'+C2);setInterval(()=>{if(!document.hidden&&document.hasFocus())fo.postMessage('aqui')},500);
 const oi=()=>ch.postMessage('oi');oi();setInterval(oi,12000);
 /* tempo de agora: enquanto está contando, anda junto com o relógio até o próximo aviso */
