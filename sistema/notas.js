@@ -377,6 +377,7 @@ const botaoP=()=>LB?true:uH&&sabeB()?!!uH.b&&agora()-uH.t<450:agora()-tBot<450;
 const sabeB=()=>Object.keys(REG).some(k=>/^move \S*\/[1-9]\d*$/.test(k)&&REG[k]>12);
 function menuCan(e){lg('menu'+(e.target&&e.target.className?'':'?'));if(!(agora()-uPen<900||gOn)||G||soVe())return;sinal(e);const x=e.clientX-R0.left,y=e.clientY-R0.top,t=agora();tBot=t;grade(true);
  /* com um apagar em curso, o menu é o aviso de que a caneta saiu da folha: acaba o gesto e some a seleção. Se a caneta ainda andar, não era o fim */
+ if(gS){/* a caneta levantou longe do último lugar que o navegador contou: ele parou de avisar no meio. Apaga o caminho até onde ela saiu */const ds=Math.hypot(x-gS.tx,y-gS.ty);lg('u'+(gS.c||0)+':'+Math.round(agora()-(gS.u||agora()))+':'+Math.round(ds));if(ds>10&&ds<1500){for(let i=1;i<=12;i++){const X=gS.tx+(x-gS.tx)*i/12,Y=gS.ty+(y-gS.ty)*i/12;gS.x=X-(x-gS.tx)/12;gS.y=Y-(y-gS.ty)/12;const ux=(X-vx)/Z,uy=(Y-vy-topoPg(gS.i))/Z;apagaEm(gS.q,gS.ux,gS.uy,ux,uy,C.bm);gS.ux=ux;gS.uy=uy}gS.x=gS.tx=x;gS.y=gS.ty=y}}
  recolhe();if(gS){const n=nE;clearTimeout(gM);gM=setTimeout(()=>{if(gS&&n===nE)fimS();if(!gS)setTimeout(()=>{if(!gS)semSel()},220)},90);return}
  /* neles, o menu que chega com a caneta fora do ar é um toque na folha com o botão apertado: apaga ali e não abre a roda */
  if(sabeB()){if(!uH||t-uH.t<70)return;if(BT)BT.us=1;nE++;if(!gS&&Math.hypot(x-uH.x,y-uH.y)<60)toqueB(x,y);return}
@@ -500,7 +501,7 @@ function porSelecao(){if(!gOn||G||!area)return;const g=malha(),[a,b]=pontas(g),v
  if(!gS&&a%g._c===0&&b-a===g._c-1){const h=uH;semSel();if(h)toqueB(h.x,h.y);return}
  let k=gS?a===gS.L?b:b===gS.L?a:-1:-1;
  if(k<0){/* começo: a ponta perto de onde a caneta estava no ar é a que fica parada */fimG();const p=lugar(g,a),q=lugar(g,b),h=uH,t=h&&Math.hypot(q[0]-h.x,q[1]-h.y)<Math.hypot(p[0]-h.x,p[1]-h.y),L=t?b:a,[x,y]=t?q:p,[i,ux,uy]=onde(x,y);k=t?a:b;gS={L,q:P[i],i,a:P[i].s,ux,uy,x,y,tx:x,ty:y,rq:0,n:0};apagaEm(gS.q,ux,uy,ux,uy,C.bm);bolinha(x,y);if(BT)BT.us=1;BT=null;C.mfa=0;toque()}
- gS.k=k;[gS.tx,gS.ty]=lugar(g,k);desliza();descansa()}
+ gS.k=k;{const t=agora();if(gS.u&&t-gS.u>300)lg('volta'+Math.round(t-gS.u));gS.u=t;gS.c=(gS.c||0)+1}[gS.tx,gS.ty]=lugar(g,k);desliza();descansa()}
 const fimG=()=>{const g=gS;if(!g)return;cancelAnimationFrame(g.rq);salvaG();gS=null};
 /* o botão estava apertado, a caneta tocou, andou e nenhuma seleção chegou: três vezes seguidas e a malha volta a ser texto comum neste aparelho */
 function confereM(x,y,t){const h=uH;if(!h||!h.b||C.mg||h.n!==nE||t-h.t<220||t-h.t>6000||Math.hypot(x-h.x,y-h.y)<18)return;C.mfa=(C.mfa||0)+1;if(C.mfa>2){C.mg=1;C.mfa=0;cfg();malha()}}

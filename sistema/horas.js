@@ -9,6 +9,7 @@ const CAT=[
  {k:'quest',n:'Questões',ic:__ico('questoes'),at:1},
  {k:'sim',n:'Simulados',ic:__ico('simulado'),at:1},
  {k:'red',n:'Redação',ic:__ico('pena'),at:1},
+ {k:'note',n:'Note',ic:__ico('nota'),at:1},
  {k:'rev',n:'Revisão',ic:__ico('cerebro'),at:1}];
 const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
 /* repertório: vídeo, podcast ou leitura que ajuda na prova mas não é aula. Fica guardado junto das horas, com conta própria, fora da meta */
@@ -229,17 +230,17 @@ function calcDia(d,I){const L={},B={},M={},R={},HR=novaH(d);let temR=false;for(c
  ev.sort((a,b)=>a[0]-b[0]);let p=0;for(const[t,m]of ev){const s=p&&t-p<=6*60000?(t-p)/1000:120;L.quest+=s;addM(m,s);HR.poe(t-s*1000,t,s);p=t}
  const HH=HR.fim();
  /* escrita no tablet: em cada 5 minutos vale o maior entre o que o computador mediu e o que foi escrito, para nada contar em dobro.
-    Com uma aula aberta, a escrita só serve de prova de que você não estava parado: entra na própria aula, na matéria dela, e no máximo o tempo em que a aula ficou pausada */
- const usou={};for(const r of I.pres[d]||[])for(const k in r.h5){let ex=Math.min(300,+r.h5[k]||0)-HH.h[k];const au=(I.rec[d]||[]).find(x=>!x.x&&x.c==='aula'&&MN[x.m]&&((x.h5||{})[k]>0||(x.q5||{})[k]>0));if(au){const cx=d+k;usou[cx]=usou[cx]||0;let pa=0;for(const x of I.rec[d])if(!x.x&&x.c==='aula'&&x.q5)pa+=+x.q5[k]||0;ex=Math.min(ex,pa-usou[cx]);if(ex<1)continue;usou[cx]+=ex;HH.h[k]+=ex;L.aula+=ex;addM(au.m,ex);continue}if(ex<1)continue;let q=null,qd=13;for(const x of I.rec[d]||[])if(!x.x&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<qd){qd=w;q=x}}
+    A aula vem sempre primeiro: enquanto o vídeo toca, o tempo é da aula (passivo). O que foi escrito fora disso, com a aula pausada ou sem aula, é do Note (ativo), na matéria da aula que estava aberta */
+ const usou={};for(const r of I.pres[d]||[])for(const k in r.h5){let ex=Math.min(300,+r.h5[k]||0)-HH.h[k];const au=(I.rec[d]||[]).find(x=>!x.x&&x.c==='aula'&&MN[x.m]&&((x.h5||{})[k]>0||(x.q5||{})[k]>0));if(au){const cx=d+k;usou[cx]=usou[cx]||0;let pa=0;for(const x of I.rec[d])if(!x.x&&x.c==='aula'&&x.q5)pa+=+x.q5[k]||0;ex=Math.min(ex,pa-usou[cx]);if(ex<1)continue;usou[cx]+=ex;HH.h[k]+=ex;L.note+=ex;/* a pausa já estava no bruto da aula: passa de um lado para o outro, sem somar duas vezes */B.aula=Math.max(L.aula,B.aula-ex);R.aula=Math.max(L.aula,R.aula-ex);addM(au.m,ex);continue}if(ex<1)continue;let q=null,qd=13;for(const x of I.rec[d]||[])if(!x.x&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<qd){qd=w;q=x}}
   /* escrita solta, sem matéria escolhida: a da aula do dia mais perto dela */if(!q&&!r.m){let dd=999;for(const x of I.rec[d]||[])if(!x.x&&x.c==='aula'&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<dd){dd=w;q={m:x.m,c:'aula'}}}}
-  const c=q?(q.c==='aula'?'rev':q.c):'quest';HH.h[k]+=ex;L[c]+=ex;addM(r.m||(q&&q.m)||'MA',ex)}
+  HH.h[k]+=ex;L.note+=ex;addM(r.m||(q&&q.m)||'MA',ex)}
  const o=resumo(L,B,M,temR?R:null);o.H=HH;return o}
 /* totR = o bruto que aparece na tela: sem o tempo parado. Só existe a partir de 23/12/2026, quando começou a ser medido.
    totB = tudo o que passou na tela, guardado no diário para não perder dado, mas nunca mostrado */
 function resumo(L,B,M,R){let totR=R?0:null,tot=0,totB=0,at=0,pa=0;for(const c of CAT){B[c.k]=Math.max(B[c.k],L[c.k]);if(R){R[c.k]=Math.min(B[c.k],Math.max(+R[c.k]||0,L[c.k]));totR+=R[c.k]}tot+=L[c.k];totB+=B[c.k];if(c.at)at+=L[c.k];else pa+=L[c.k]}return{L,B,M,R:R||null,tot,totB,totR,at,pa}}
 /* diário: cada dia fica anotado (líquido, bruto e matérias) e não muda mais, a não ser que chegue coisa nova daquele dia */
 const comp=o=>{const r={};for(const k in o){const v=Math.round(o[k]);if(v>0)r[k]=v}return r};
-function fp(d,I){const r=I.rec[d]||[];let mx=0;for(const x of r)if((x.t||0)>mx)mx=x.t;return[(I.hist[d]||[]).length,(I.er[d]||[]).length,(I.sims[d]||[]).length,r.length,mx].join('.')+(I.pres[d]?'p'+Math.max(...I.pres[d].map(x=>x.t||0)):'')}
+function fp(d,I){const r=I.rec[d]||[];let mx=0;for(const x of r)if((x.t||0)>mx)mx=x.t;return[(I.hist[d]||[]).length,(I.er[d]||[]).length,(I.sims[d]||[]).length,r.length,mx].join('.')+(I.pres[d]?'n'+Math.max(...I.pres[d].map(x=>x.t||0)):'')}
 const guardaH=(sn,H)=>{if(!H.certo)return;delete sn.h;delete sn.h2;sn.h5=comp(H.h);if(H.ap)sn.ha=1;if(H.sem)sn.hs=H.sem};
 function dia(d,I){const D=DI(),f=fp(d,I),sn=D[d];
  if(sn&&sn.f===f&&d!==hoje()){const L={},B={};for(const c of CAT){L[c.k]=+(sn.l&&sn.l[c.k])||0;B[c.k]=+(sn.b&&sn.b[c.k])||0}const o=resumo(L,B,Object.assign({},sn.m||{}),sn.r?Object.assign({},sn.r):null);
@@ -613,9 +614,9 @@ setInterval(()=>{const c=crono();if(!c)return;const a=rel(tempos(c).liq);
 
 /* ---------- visual ---------- */
 const st=document.createElement('style');st.textContent=`
-:root{--h-aula:#257de0;--h-leit:#f47230;--h-quest:#00b894;--h-sim:#f2a600;--h-red:#ee7fac;--h-rev:#008a17}
-:root[data-tema=escuro]{--h-aula:#338ced;--h-leit:#e76624;--h-quest:#00a888;--h-sim:#d28e05;--h-red:#e24d8b;--h-rev:#0aac23}
-@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--h-aula:#338ced;--h-leit:#e76624;--h-quest:#00a888;--h-sim:#d28e05;--h-red:#e24d8b;--h-rev:#0aac23}}
+:root{--h-aula:#257de0;--h-leit:#f47230;--h-quest:#00b894;--h-sim:#f2a600;--h-red:#ee7fac;--h-rev:#008a17;--h-note:#8a5cf0}
+:root[data-tema=escuro]{--h-aula:#338ced;--h-leit:#e76624;--h-quest:#00a888;--h-sim:#d28e05;--h-red:#e24d8b;--h-rev:#0aac23;--h-note:#9a72f5}
+@media (prefers-color-scheme:dark){:root:not([data-tema=claro]){--h-aula:#338ced;--h-leit:#e76624;--h-quest:#00a888;--h-sim:#d28e05;--h-red:#e24d8b;--h-rev:#0aac23;--h-note:#9a72f5}}
 .hr-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .hr-lab{font-weight:650;font-size:14.5px;color:var(--mut)}
 .hr-meta{display:inline-flex;align-items:center;gap:6px;font-size:13.5px;color:var(--mut)}.hr-meta b{color:var(--ink);font-size:15px;min-width:38px;text-align:center}

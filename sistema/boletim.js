@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h41','Horas: o Note tem o tempo dele, em Ativas. Enquanto o vídeo toca o tempo é da aula, e nada conta duas vezes','A escrita entrava em Aulas ou em Questões'],
+ ['12h41','Note: siglas como AB + CV respondem, mesmo com o sinal de igual desencontrado','Ficava sem resposta'],
  ['12h21','Note: a matéria automática troca na hora quando você muda de aula, em qualquer aparelho','Ela ficava presa na aula anterior'],
  ['12h21','Tela do outro monitor: animação a 60 quadros por segundo, com as ondas em movimento','Estava travada'],
  ['12h15','Tela do outro monitor: atualiza sozinha com o estudo feito no tablet e no celular, mesmo com o site escondido ou fechado no computador','Ela congelava quando o site saía da frente'],
