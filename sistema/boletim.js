@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h44','Aba Letra da calculadora não mexe mais na espessura da caneta (agora de verdade)','Os testes da caneta mostraram que ainda acontecia'],
  ['15h42','Atualizar (ou reabrir) a nota volta para a mesma altura em que você estava','Você pediu'],
  ['15h39','Calculadora: tocar num sinal na aba Letra não muda mais a espessura da caneta','Os testes automáticos acharam'],
  ['15h39','Apagar adesivo ou figura limpa a folha inteira, sem sobrar a sombra','Você pediu'],
