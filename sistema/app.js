@@ -112,7 +112,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio',__ico('casa'),'Painel'],['questoes',__ico('questoes'),'Banco de questões'],['inst',__ico('banco'),'Questões do Instituto'],['slmb',__ico('cidade'),'São Luís de Montes Belos'],['treino',__ico('questoes'),'Treino de Português'],['deslizar',__ico('desliza'),'Modo deslizar'],['erros',__ico('cerebro'),'Revisão dos erros'],['salvas',__ico('estrela'),'Questões salvas'],['rascunho',__ico('note'),'Note'],['simulado',__ico('simulado'),'Simulados'],['discursivas',__ico('pena'),'Redação e discursivas'],['vespera',__ico('resumo'),'Resumos'],['glossario',__ico('glossario'),'Glossário'],['flash',__ico('cartas'),'Flashcards'],['aulas',__ico('aula'),'Minhas aulas'],['aovivo',__ico('vivo'),'Aulas ao vivo'],['livros',__ico('livro'),'Livros'],['materiais',__ico('livros'),'Materiais em PDF'],['documentos',__ico('docs'),'Documentos'],['provas',__ico('prova'),'Provas e editais']]],
+const MENU=[['Estudo',[['inicio',__ico('casa'),'Painel'],['questoes',__ico('questoes'),'Banco de questões'],['inst',__ico('banco'),'Questões do Instituto'],['slmb',__ico('cidade'),'São Luís de Montes Belos'],['treino',__ico('questoes'),'Treino de Português'],['simsl',__ico('simulado'),'Simulado São Luís'],['deslizar',__ico('desliza'),'Modo deslizar'],['erros',__ico('cerebro'),'Revisão dos erros'],['salvas',__ico('estrela'),'Questões salvas'],['rascunho',__ico('note'),'Note'],['simulado',__ico('simulado'),'Simulados'],['discursivas',__ico('pena'),'Redação e discursivas'],['vespera',__ico('resumo'),'Resumos'],['glossario',__ico('glossario'),'Glossário'],['flash',__ico('cartas'),'Flashcards'],['aulas',__ico('aula'),'Minhas aulas'],['aovivo',__ico('vivo'),'Aulas ao vivo'],['livros',__ico('livro'),'Livros'],['materiais',__ico('livros'),'Materiais em PDF'],['documentos',__ico('docs'),'Documentos'],['provas',__ico('prova'),'Provas e editais']]],
  ['Planejamento',[['horas',__ico('horas'),'Horas de estudo'],['analise',__ico('ideia'),'Análise'],['agenda',__ico('agenda'),'Agenda'],['lista',__ico('lista'),'Lista de estudos'],['trilha',__ico('bussola'),'Trilha'],['desempenho',__ico('grafico'),'Desempenho'],['mapa',__ico('fogo'),'Mapa de calor']]],
  ['Descanso',[['videos',__ico('tv'),'Vídeos'],['podcasts',__ico('fone'),'Podcasts']]],
  ['Provas do Inep',[['enem',__ico('enem'),'Enem e Encceja'],['teste',__ico('alvo'),'Teste de nota']]],
@@ -3421,13 +3421,13 @@ const PARADO=60;let ultMov=Date.now(),mx0=-1,my0=-1;
 addEventListener('mousemove',e=>{if(e.screenX!==mx0||e.screenY!==my0){mx0=e.screenX;my0=e.screenY;ultMov=Date.now()}},{passive:true,capture:true});
 ['pointerdown','touchstart','keydown','wheel','scroll','input'].forEach(n=>addEventListener(n,()=>{ultAt=Date.now()},{passive:true,capture:true}));
 addEventListener('message',e=>{const a=window.__ytAtual;if(a&&a.ifr&&e.source===a.ifr.contentWindow)ultMsg=Date.now()});
-const PAG={questoes:'quest',deslizar:'quest',inst:'quest',slmb:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit',vespera:'leit',glossario:'rev'};
+const PAG={questoes:'quest',deslizar:'quest',inst:'quest',slmb:'quest',treino:'quest',simsl:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit',vespera:'leit',glossario:'rev'};
 /* matéria da questão que está no meio da tela */
 const HUM=new Map();
-function matTela(){const c=innerHeight/2;let b=null,bd=1e9;for(const e of document.querySelectorAll('#app .q,#app .dz-carta')){const r=e.getBoundingClientRect(),d=r.top>c?r.top-c:r.bottom<c?c-r.bottom:0;if(d<bd){bd=d;b=e}}
+function matTela(){const c=innerHeight/2;let b=null,bd=1e9;for(const e of document.querySelectorAll('#app .q,#app .ss-q,#app .dz-carta')){const r=e.getBoundingClientRect(),d=r.top>c?r.top-c:r.bottom<c?c-r.bottom:0;if(d<bd){bd=d;b=e}}
  if(!b)return'';let t=b.dataset.mat||'';if(!t){const g=b.querySelector('.tag');t=g?g.textContent.trim():''}
  if(t==='Ciências Humanas'){const id=b.id.replace(/^eq/,'');if(!HUM.size)for(const q of[...((window.ENEM||{}).q||[]),...((window.CPA||{}).q||[])])if(q.hu&&q.hu[0])HUM.set(q.id,q.hu[0][0]);t=HUM.get(id)||'História do Brasil'}
- return t?(window.__slmb&&__slmb.cod0(t))||codDe(t)||'CU':''}
+ return MN[t]?t:t?(window.__slmb&&__slmb.cod0(t))||codDe(t)||'CU':''}
 const CONTA={MA:1,RL:1,EC:1,CN:1};
 /* tempo em dúvida: guardado como registro próprio (c:'duv') até você responder Sim ou Não */
 function duvida(e){if(!(e.s>=180&&e.s<=3600*4))return;const h=H(),k=e.id||'dv_'+Date.now().toString(36)+DEV.slice(0,3);h[k]={c:'duv',d:hoje(),t:Date.now(),tp:e.tp,m:e.m||'',s:Math.round(e.s),h:Object.fromEntries(Object.entries(e.h).map(([a,b])=>[a,Math.round(b)])),...(e.k?{k:e.k,n:e.n||'',dur:e.dur||0}:{})};return k}
@@ -5586,13 +5586,281 @@ window.__tpQ=Q;
 }catch(e){__falha('treino_pt',e)}
 
 try{
+/* Simulado de São Luís: questões próprias, feitas a partir do conteúdo do edital 01/2026 (Verbena/UFG).
+   [matéria, assunto, enunciado, [certa, erradas...], explicação, texto] : a certa vem primeiro aqui e é embaralhada na tela */
+(function(){
+const T={
+a:'<p>Na repartição, o relógio de parede atrasava sete minutos. Ninguém o consertava, e todos já faziam a conta de cabeça: se marcava oito e cinquenta e três, eram nove horas. Um dia, um servidor novo acertou os ponteiros. Durante a semana inteira, os colegas chegaram à reunião com sete minutos de atraso, somando o que já não precisava ser somado. O chefe, irritado, mandou voltar o relógio ao erro antigo. "Agora sim", disse, "está tudo certo."</p>',
+b:'<p>Pagar imposto raramente agrada, mas a rua iluminada, a vacina no posto e a merenda na escola não nascem do acaso. O problema começa quando o cidadão paga e não enxerga o retorno. Transparência, <b>portanto</b>, não é favor do gestor: é a condição para que o tributo seja percebido como contribuição, e não como castigo. Sem ela, até a cobrança justa parece abuso.</p>'};
+const Q=[
+['LP','Interpretação','No texto, a ordem do chefe ao final é irônica porque:',['ele chama de certo o que está errado.','o relógio nunca esteve atrasado.','os colegas haviam pedido o conserto.','o servidor novo quebrou o relógio.'],'O "certo" passou a ser o relógio atrasado, ao qual todos se acostumaram: o sentido é o oposto do literal.','a'],
+['LP','Interpretação','Infere-se do texto que o grupo:',['adaptou-se ao erro a ponto de ele virar regra.','desconhecia o atraso do relógio.','desejava punir o servidor novo.','chegava cedo depois do conserto.'],'Todos faziam a conta de cabeça. O hábito passou a valer mais do que a hora certa.','a'],
+['LP','Tipologia textual','Predomina no texto a sequência:',['narrativa.','injuntiva.','argumentativa.','expositiva.'],'Há personagens, tempo e uma sucessão de fatos ("Um dia...", "Durante a semana...").','a'],
+['LP','Coesão','Em "Ninguém <b>o</b> consertava", o pronome retoma:',['relógio.','dia.','chefe.','servidor.'],'"O" é objeto direto e retoma "o relógio de parede".','a'],
+['LP','Interpretação','A tese defendida no texto é a de que a transparência:',['dá sentido e legitimidade à cobrança de tributos.','substitui a necessidade de cobrar tributos.','é um favor que o gestor concede ao cidadão.','elimina o desagrado de quem paga imposto.'],'O autor diz que ela é a condição para que o tributo seja visto como contribuição.','b'],
+['LP','Conectivos','A palavra destacada "portanto" pode ser trocada, sem mudar o sentido, por:',['logo','todavia','porquanto','conquanto'],'"Portanto" e "logo" indicam conclusão. "Porquanto" indica causa; "conquanto", concessão.','b'],
+['LP','Pressupostos','Em "<b>até</b> a cobrança justa parece abuso", a palavra "até":',['mostra que o efeito atinge inclusive o caso menos esperado.','marca o limite final de um prazo.','indica que a cobrança justa nunca existe.','equivale a "somente".'],'É um operador que inclui o extremo da escala: nem a cobrança justa escapa.','b'],
+['LP','Pontuação','Os dois-pontos em "não é favor do gestor<b>:</b> é a condição" introduzem:',['um esclarecimento do que foi dito.','a fala de um personagem.','uma enumeração de itens.','uma citação de lei.'],'O que vem depois corrige e explica a afirmação anterior.','b'],
+['LP','Acentuação','São acentuadas pela mesma regra as palavras:',['pública e lâmpada','café e fácil','saúde e médico','você e órgão'],'As duas são proparoxítonas, e toda proparoxítona recebe acento.'],
+['LP','Ortografia','Assinale a frase correta.',['Não sei por que ele faltou.','Não sei porque ele faltou.','Ele faltou por que estava doente.','Quero saber o por quê da falta.'],'"Por que" separado equivale a "por qual motivo". "Porque" responde. O substantivo é "o porquê".'],
+['LP','Formação de palavras','A palavra "infelizmente" é formada por:',['prefixação e sufixação','composição por justaposição','composição por aglutinação','derivação regressiva'],'in + feliz + mente. Sem um dos afixos ainda existe palavra (infeliz, felizmente), então não é parassíntese.'],
+['LP','Período composto','Em "Espero <b>que você passe</b>", a oração destacada é subordinada substantiva:',['objetiva direta','subjetiva','predicativa','completiva nominal'],'Esperar algo: a oração completa o verbo sem preposição.'],
+['LP','Período composto','Em "Estudou muito, <b>mas não passou</b>", a oração destacada é coordenada:',['adversativa','aditiva','conclusiva','explicativa'],'"Mas" liga ideias que se opõem.'],
+['LP','Pontuação','Assinale a frase pontuada corretamente.',['Ontem, o fiscal visitou a loja.','O fiscal, visitou a loja ontem.','O fiscal visitou, a loja ontem.','Ontem o fiscal, visitou a loja.'],'Não se separa por vírgula o sujeito do verbo nem o verbo do objeto. O adjunto antecipado pode levar vírgula.'],
+['LP','Variação linguística','A frase "A gente vai resolver isso rapidinho" é exemplo de:',['linguagem informal, adequada a situações descontraídas','erro, porque "a gente" não existe em português','linguagem técnica, própria de documentos oficiais','arcaísmo, porque caiu em desuso'],'A adequação depende da situação. Em documento oficial, o esperado seria "Resolveremos isso em breve".'],
+['LP','Ambiguidade','Qual frase é ambígua?',['O chefe falou com o servidor em sua sala.','O chefe falou com o servidor na sala dele, chefe.','O chefe recebeu o servidor às nove horas.','O chefe elogiou o trabalho do servidor.'],'"Sua sala" pode ser a do chefe ou a do servidor.'],
+
+['RL','Negação','A negação de "Todo fiscal é pontual" é:',['Algum fiscal não é pontual.','Nenhum fiscal é pontual.','Todo fiscal não é pontual.','Algum fiscal é pontual.'],'Para negar "todo", basta um caso contrário: "algum não".'],
+['RL','Negação','A negação de "Ana estuda e Beto trabalha" é:',['Ana não estuda ou Beto não trabalha.','Ana não estuda e Beto não trabalha.','Ana estuda ou Beto trabalha.','Se Ana estuda, Beto não estuda.'],'De Morgan: nega as duas partes e troca "e" por "ou".'],
+['RL','Negação','A negação de "Se chove, então a feira é cancelada" é:',['Chove e a feira não é cancelada.','Se não chove, a feira não é cancelada.','Não chove e a feira é cancelada.','Se chove, a feira não é cancelada.'],'Nega-se a condicional mantendo a primeira parte e negando a segunda: p e não q.'],
+['RL','Equivalência','"Se pago em dia, então não tenho multa" equivale a:',['Se tenho multa, então não pago em dia.','Se não pago em dia, então tenho multa.','Se não tenho multa, então pago em dia.','Pago em dia e tenho multa.'],'Contrapositiva: inverte a ordem e nega as duas partes.'],
+['RL','Equivalência','"Se estudo, então passo" equivale a:',['Não estudo ou passo.','Estudo e passo.','Estudo ou não passo.','Não estudo e não passo.'],'p → q equivale a "não p ou q".'],
+['RL','Tabela-verdade','Sendo p verdadeira e q falsa, é verdadeira a proposição:',['p ou q','p e q','se p, então q','p se, e somente se, q'],'O "ou" só é falso quando as duas são falsas.'],
+['RL','Tabela-verdade','A tabela-verdade de uma proposição com 3 proposições simples diferentes tem:',['8 linhas','6 linhas','9 linhas','3 linhas'],'2³ = 8.'],
+['RL','Tabela-verdade','É uma tautologia:',['p ou não p','p e não p','p ou q','se p, então q'],'Tautologia é sempre verdadeira. "p e não p" é contradição.'],
+['RL','Argumentação','Todo auditor é formado. João não é formado. Logo:',['João não é auditor.','João é auditor.','Todo formado é auditor.','Nenhum formado é auditor.'],'Se fosse auditor, seria formado. Como não é formado, não é auditor.'],
+['RL','Diagramas','Todo contador é organizado. Algum organizado é músico. Conclui-se com certeza que:',['algum músico é organizado.','algum contador é músico.','nenhum contador é músico.','todo músico é contador.'],'"Algum organizado é músico" vale nos dois sentidos. Sobre contador e músico, nada se garante.'],
+['RL','Verdade e mentira','Um dos três quebrou o vaso e só um deles fala a verdade. Ana: "Foi a Bia." Bia: "Não fui eu." Caio: "Não fui eu." Quem quebrou?',['Caio','Ana','Bia','Não é possível saber'],'Se foi Caio, só Bia diz a verdade. Se fosse Ana ou Bia, duas falas seriam verdadeiras.'],
+['RL','Progressão aritmética','Na PA 5, 9, 13, ..., o 20º termo é:',['81','85','80','77'],'5 + 19 × 4 = 81.'],
+['RL','Progressão aritmética','A soma dos 10 primeiros termos da PA 3, 7, 11, ... é:',['210','195','420','201'],'a₁₀ = 3 + 9 × 4 = 39. Soma = (3 + 39) × 10 ÷ 2 = 210.'],
+['RL','Sequências','O próximo termo de 2, 6, 12, 20, 30, ... é:',['42','40','44','38'],'As diferenças são 4, 6, 8, 10 e, em seguida, 12: 30 + 12 = 42.'],
+['RL','Regra de três','Seis fiscais fazem um levantamento em 10 dias. No mesmo ritmo, 4 fiscais farão em:',['15 dias','12 dias','8 dias','18 dias'],'Inversamente proporcional: 6 × 10 ÷ 4 = 15.'],
+['RL','Regra de três composta','Quatro servidores, 6 h por dia, analisam 300 processos em 5 dias. Seis servidores, 8 h por dia, analisarão 1.200 processos em:',['10 dias','8 dias','12 dias','15 dias'],'4 × 6 × 5 = 120 horas para 300: 2,5 por hora. 1.200 ÷ 2,5 = 480 horas. 480 ÷ (6 × 8) = 10.'],
+['RL','Porcentagem','Um IPTU de R$ 800,00 com 15% de desconto à vista fica em:',['R$ 680,00','R$ 685,00','R$ 720,00','R$ 785,00'],'800 × 0,85 = 680.'],
+['RL','Porcentagem','Um preço sobe 20% e depois cai 20%. Em relação ao inicial, ele:',['caiu 4%','não mudou','subiu 4%','caiu 2%'],'1,2 × 0,8 = 0,96, ou seja, 4% a menos.'],
+['RL','Porcentagem','A arrecadação passou de 120 mil para 150 mil reais. O aumento foi de:',['25%','30%','20%','80%'],'30 ÷ 120 = 0,25.'],
+['RL','Juros simples','R$ 2.000,00 a juros simples de 1,5% ao mês, por 8 meses, rendem:',['R$ 240,00','R$ 300,00','R$ 120,00','R$ 2.240,00'],'2.000 × 0,015 × 8 = 240. R$ 2.240,00 é o montante.'],
+['RL','Juros simples','Um capital de R$ 1.200,00 virou R$ 1.440,00 em 10 meses, a juros simples. A taxa mensal foi de:',['2%','20%','2,4%','1,2%'],'Juros de 240. 240 ÷ (1.200 × 10) = 0,02.'],
+['RL','Divisão proporcional','R$ 900,00 divididos em partes proporcionais a 2, 3 e 4. A maior parte é:',['R$ 400,00','R$ 300,00','R$ 450,00','R$ 360,00'],'900 ÷ 9 = 100. A maior parte é 4 × 100.'],
+['RL','Divisão proporcional','R$ 720,00 divididos em partes inversamente proporcionais a 2 e 4. A maior parte é:',['R$ 480,00','R$ 540,00','R$ 360,00','R$ 240,00'],'1/2 e 1/4 equivalem a 2 e 1. 720 ÷ 3 = 240, e a maior é 2 × 240.'],
+['RL','Médias','Nota 6 com peso 2 e nota 8 com peso 3. A média ponderada é:',['7,2','7,0','7,4','6,8'],'(12 + 24) ÷ 5 = 7,2.'],
+
+['GO','Formação de Goiás','A ocupação colonial de Goiás no século XVIII foi impulsionada principalmente:',['pela mineração do ouro','pelo cultivo do café','pela extração da borracha','pela indústria têxtil'],'As bandeiras, como a de Bartolomeu Bueno da Silva, o Anhanguera, buscavam ouro e indígenas para escravizar.'],
+['GO','Formação de Goiás','Com o declínio do ouro, no fim do século XVIII, a economia goiana voltou-se sobretudo para:',['a pecuária e a agricultura de subsistência','a exportação de açúcar','a produção de automóveis','a pesca comercial'],'Houve queda da população urbana e ruralização.'],
+['GO','Formação de Goiás','A Capitania de Goiás foi criada em 1748, separada da Capitania de:',['São Paulo','Minas Gerais','Bahia','Pernambuco'],'Até então, as minas de Goiás pertenciam a São Paulo.'],
+['GO','Goiânia','A construção de Goiânia, na década de 1930, está ligada ao interventor:',['Pedro Ludovico Teixeira','Mauro Borges Teixeira','Juscelino Kubitschek','Leopoldo de Bulhões'],'A pedra fundamental é de 24 de outubro de 1933, no governo Vargas.'],
+['GO','Goiânia','Antes de Goiânia, a capital do estado era:',['a Cidade de Goiás','Pirenópolis','Anápolis','Catalão'],'A antiga Vila Boa foi capital até a transferência, nos anos 1930.'],
+['GO','Política goiana','A mudança da capital, nos anos 1930, também serviu para:',['enfraquecer as oligarquias da antiga capital','atender a uma exigência da Coroa portuguesa','criar o estado do Tocantins','encerrar a pecuária no estado'],'O projeto se opunha ao poder dos Caiado e se ligava à modernização de Vargas.'],
+['GO','Território','O norte de Goiás foi desmembrado para formar o Tocantins:',['pela Constituição de 1988','pela Constituição de 1946','no governo de Getúlio Vargas','na Proclamação da República'],'A criação está no art. 13 do Ato das Disposições Constitucionais Transitórias.'],
+['GO','Marcha para o Oeste','A Colônia Agrícola Nacional de Goiás, criada na década de 1940, deu origem a:',['Ceres','Jataí','Catalão','Luziânia'],'Fez parte da Marcha para o Oeste, do governo Vargas.'],
+['GO','Conflitos sociais','A revolta de Trombas e Formoso, em meados do século XX, foi:',['um conflito de posseiros pela terra','uma greve de operários em Goiânia','uma disputa de garimpeiros por ouro','um levante militar contra Vargas'],'Posseiros do norte goiano, com José Porfírio entre os líderes, resistiram à grilagem.'],
+['GO','Saúde e meio ambiente','O acidente radiológico de Goiânia, em 1987, envolveu:',['o césio-137','o urânio-235','o mercúrio','o plutônio'],'Um aparelho de radioterapia abandonado foi aberto por catadores.'],
+['GO','Cultura','A Procissão do Fogaréu, na Semana Santa, é tradição:',['da Cidade de Goiás','de Caldas Novas','de Rio Verde','de Itumbiara'],'Os farricocos encapuzados percorrem as ruas com tochas.'],
+['GO','Cultura','As Cavalhadas, ligadas à Festa do Divino, são tradição famosa em:',['Pirenópolis','Anápolis','Goiânia','Mineiros'],'Encenam lutas entre mouros e cristãos.'],
+['GO','Cultura','Cora Coralina, autora ligada à Cidade de Goiás, destacou-se:',['na poesia','na escultura','na arquitetura','no cinema'],'Publicou o primeiro livro aos 75 anos e trabalhava como doceira.'],
+['GO','Patrimônio','O centro histórico reconhecido pela Unesco como Patrimônio Mundial em 2001 é o:',['da Cidade de Goiás','de Pirenópolis','de Corumbá de Goiás','de Jaraguá'],'Pirenópolis é tombada em nível nacional, mas não é Patrimônio Mundial.'],
+['GO','Diversidade','Os Kalunga, do nordeste goiano, são:',['uma comunidade quilombola','um povo indígena do Araguaia','imigrantes do século XX','um grupo de bandeirantes'],'O território fica em Cavalcante, Teresina de Goiás e Monte Alegre de Goiás.'],
+['GO','Aspectos físicos','O bioma predominante em Goiás é:',['o Cerrado','a Caatinga','o Pampa','o Pantanal'],'Vegetação com árvores retorcidas e raízes profundas; abriga nascentes de grandes bacias.'],
+['GO','Aspectos físicos','O clima predominante em Goiás tem:',['verão chuvoso e inverno seco','chuva bem distribuída no ano todo','inverno chuvoso e verão seco','frio intenso e neve ocasional'],'É o clima tropical, com duas estações bem marcadas.'],
+['GO','Economia','A modernização agrícola do Cerrado a partir dos anos 1970 está ligada:',['à correção do solo, à mecanização e à soja','ao fim do crédito rural','ao retorno da mineração colonial','à redução do uso de máquinas'],'A calagem corrigiu a acidez do solo. O processo também concentrou terras e acelerou o êxodo rural.'],
+['GO','Meio ambiente','Uma consequência do desmatamento do Cerrado é:',['a menor recarga das nascentes e dos aquíferos','o aumento da biodiversidade nativa','o fim da estação seca','a redução da erosão'],'A vegetação ajuda a água a se infiltrar no solo.'],
+['GO','São Luís de Montes Belos','São Luís de Montes Belos fica na região:',['oeste de Goiás','nordeste de Goiás','do Entorno do Distrito Federal','sudeste de Goiás'],'O município está no Oeste goiano.'],
+['GO','São Luís de Montes Belos','Uma atividade econômica tradicional de São Luís de Montes Belos é:',['a criação de gado','a pesca marítima','a extração de petróleo','o cultivo de cacau'],'A pecuária está na origem e na economia do município.'],
+
+['IN','Atalhos','No Windows, para abrir o Gerenciador de Tarefas diretamente, usa-se:',['Ctrl + Shift + Esc','Ctrl + Alt + Tab','Alt + F4','Windows + L'],'Alt + F4 fecha a janela; Windows + L bloqueia a tela.'],
+['IN','Atalhos','No Windows, a tecla Windows + E abre:',['o Explorador de Arquivos','as Configurações','a caixa Executar','a área de emojis'],'Windows + I abre Configurações; Windows + R, Executar.'],
+['IN','Arquivos','Ao mover um arquivo para outra pasta na mesma unidade, usando recortar e colar:',['ele deixa a pasta de origem.','ele fica nas duas pastas.','ele vai para a Lixeira.','ele vira um atalho.'],'Recortar move. Copiar é que duplica.'],
+['IN','Arquivos','No Windows, com configuração padrão, Shift + Delete em um arquivo do disco local:',['exclui sem passar pela Lixeira.','envia o arquivo à Lixeira.','apenas oculta o arquivo.','cria uma cópia de segurança.'],'Delete sozinho envia à Lixeira.'],
+['IN','Arquivos','Compactar uma pasta em formato ZIP serve para:',['reunir arquivos e, em geral, reduzir o tamanho','proteger o computador contra vírus','aumentar a resolução das imagens','converter documentos em PDF'],'Arquivos já comprimidos, como JPG, quase não diminuem.'],
+['IN','Excel','No Excel, a fórmula =SOMA(A1:A3) soma:',['A1, A2 e A3','apenas A1 e A3','A1 dividido por A3','três vezes A1'],'Dois-pontos indicam intervalo. Ponto e vírgula separa células: =SOMA(A1;A3).'],
+['IN','Excel','Na fórmula =$B$1*A2, os cifrões servem para:',['fixar a célula B1 ao copiar a fórmula','mostrar o valor em reais','bloquear a célula com senha','arredondar o resultado'],'É a referência absoluta. A2 muda ao copiar; B1, não.'],
+['IN','Excel','Com A1 = 7, a fórmula =SE(A1>=6;"Aprovado";"Reprovado") mostra:',['Aprovado','Reprovado','7','#VALOR!'],'O teste é verdadeiro, então aparece o segundo argumento.'],
+['IN','Excel','No Excel, o resultado de =2+3*2 é:',['8','10','12','7'],'A multiplicação vem antes da soma.'],
+['IN','Excel','O erro #DIV/0! no Excel indica:',['divisão por zero ou por célula vazia','coluna estreita demais','nome de função errado','referência excluída'],'Coluna estreita mostra ####; função errada, #NOME?; referência excluída, #REF!.'],
+['IN','Word','No Word, para repetir a mesma informação no alto de todas as páginas, usa-se:',['o cabeçalho','a nota de rodapé','a quebra de página','o hiperlink'],'O rodapé faz o mesmo na parte de baixo.'],
+['IN','Word','No Word em português, o atalho que coloca o texto selecionado em negrito é:',['Ctrl + N','Ctrl + B','Ctrl + I','Ctrl + S'],'No Word em português, Ctrl + N é negrito, Ctrl + I é itálico e Ctrl + S é sublinhado.'],
+['IN','PowerPoint','No PowerPoint, a tecla que inicia a apresentação desde o primeiro slide é:',['F5','F1','F7','F12'],'Shift + F5 começa do slide atual.'],
+['IN','Navegadores','A navegação anônima do navegador:',['não guarda o histórico no computador','esconde o usuário do provedor de internet','impede a entrada de vírus','bloqueia todos os sites falsos'],'O provedor, a rede e os sites ainda podem ver o acesso.'],
+['IN','Busca na web','No Google, escrever "fiscal de tributos" entre aspas busca:',['a expressão exata','qualquer uma das palavras','sinônimos das palavras','apenas arquivos PDF'],'Para só PDF, usa-se filetype:pdf.'],
+['IN','Segurança','Um e-mail que imita um banco e pede a senha em um link é exemplo de:',['phishing','backup','firewall','spooler'],'É a "pesca" de dados por engano. Não se clica: acessa-se o site oficial.'],
+['IN','Segurança','O programa malicioso que criptografa arquivos e cobra resgate é o:',['ransomware','spyware','adware','keylogger'],'Spyware espiona; adware exibe anúncios; keylogger registra teclas.'],
+['IN','Segurança','A melhor proteção para recuperar arquivos depois de um ransomware é:',['um backup atualizado e separado do computador','um monitor de maior resolução','trocar o nome das pastas','usar a navegação anônima'],'Se a cópia ficar conectada o tempo todo, também pode ser atingida.'],
+['IN','Segurança','A verificação em duas etapas:',['exige um segundo fator além da senha','pede a mesma senha duas vezes','dispensa o uso de senha forte','apaga a conta após um erro'],'Por exemplo, senha e código no celular.'],
+['IN','E-mail','Para que um destinatário receba a mensagem sem que os outros vejam o endereço dele, usa-se:',['Cco','Cc','Para','Assunto'],'Cco é cópia oculta; Cc é cópia visível.'],
+['IN','E-mail','No e-mail institucional, é boa prática:',['usar assunto claro e conferir os destinatários','compartilhar a senha com os colegas','enviar correntes a todos','abrir anexos de desconhecidos'],'O e-mail é ferramenta de trabalho e pode conter dados sigilosos.'],
+['IN','Nuvem','Guardar arquivos na nuvem, como no OneDrive ou no Google Drive, permite:',['acessá-los de vários aparelhos com internet','usar o computador sem sistema operacional','dispensar senha de acesso','eliminar qualquer risco de perda'],'Senha forte e backup continuam necessários.'],
+['IN','Redes','O equipamento que liga a rede local à internet e distribui a conexão é o:',['roteador','monitor','scanner','estabilizador'],'Ele encaminha os dados entre as redes.'],
+['IN','Redes','O endereço que começa com https indica que:',['a comunicação com o site é criptografada','o site é do governo','o conteúdo é verdadeiro','o site funciona sem internet'],'Sites falsos também podem usar https. É preciso conferir o endereço.'],
+
+['LG','Princípios','São princípios expressos no caput do art. 37 da Constituição:',['legalidade, impessoalidade, moralidade, publicidade e eficiência','legalidade, isonomia, moralidade, proporcionalidade e eficiência','legitimidade, impessoalidade, motivação, publicidade e economia','lealdade, impessoalidade, moralidade, prudência e eficiência'],'É o LIMPE.'],
+['LG','Princípios','Usar propaganda da prefeitura para promover a imagem pessoal do prefeito fere sobretudo:',['a impessoalidade','a eficiência','a continuidade','a autotutela'],'O art. 37, § 1º, proíbe nomes, símbolos ou imagens de promoção pessoal.'],
+['LG','Servidores','O servidor nomeado para cargo efetivo por concurso adquire estabilidade após:',['três anos de efetivo exercício','dois anos de efetivo exercício','um ano de efetivo exercício','cinco anos de efetivo exercício'],'Art. 41 da Constituição, com avaliação especial de desempenho.'],
+['LG','Servidores','O prazo de validade do concurso público é de:',['até dois anos, prorrogável uma vez por igual período','até três anos, prorrogável duas vezes','até um ano, sem prorrogação','até quatro anos, prorrogável uma vez'],'Art. 37, III, da Constituição.'],
+['LG','Servidores','Havendo compatibilidade de horários, a Constituição permite acumular:',['dois cargos de professor','três cargos de professor','dois cargos administrativos comuns','um cargo de fiscal e dois de professor'],'Também se admite um de professor com outro técnico ou científico e dois de profissionais de saúde.'],
+['LG','Servidores','Cargos em comissão destinam-se apenas a atribuições de:',['direção, chefia e assessoramento','limpeza e vigilância','fiscalização permanente','atendimento ao público'],'Art. 37, V, da Constituição.'],
+['LG','Direitos fundamentais','Para retificar dados pessoais em registro de órgão público, a ação adequada é:',['o habeas data','o habeas corpus','a ação popular','o mandado de injunção'],'O habeas corpus protege a liberdade de locomoção.'],
+['LG','Direitos fundamentais','Qualquer cidadão pode anular ato lesivo ao patrimônio público por meio de:',['ação popular','habeas data','habeas corpus','mandado de injunção'],'Art. 5º, LXXIII. O autor precisa ser cidadão, com direitos políticos.'],
+['LG','Direitos fundamentais','Entrar em uma casa sem consentimento, para cumprir ordem judicial, só é permitido:',['durante o dia','a qualquer hora','apenas à noite','aos fins de semana'],'Em flagrante, desastre ou para prestar socorro, pode ser a qualquer hora.'],
+['LG','Municípios','A lei orgânica do município é votada em dois turnos e aprovada por:',['dois terços dos membros da Câmara','maioria simples dos presentes','três quintos dos membros da Câmara','um terço dos membros da Câmara'],'Art. 29 da Constituição, com intervalo mínimo de dez dias entre os turnos.'],
+['LG','Municípios','Compete aos municípios:',['legislar sobre assuntos de interesse local','legislar sobre direito penal','emitir moeda','manter relações com Estados estrangeiros'],'Art. 30, I, da Constituição. As demais competências são da União.'],
+['LG','Improbidade','Depois da Lei nº 14.230/2021, o ato de improbidade exige:',['dolo','apenas culpa leve','culpa grave ou dolo','somente o resultado danoso'],'Não existe mais improbidade culposa.'],
+['LG','Improbidade','Receber propina para não autuar uma empresa é improbidade que:',['importa enriquecimento ilícito','apenas causa prejuízo ao erário','só atenta contra princípios','não se enquadra na lei'],'Art. 9º da Lei nº 8.429/1992: vantagem patrimonial indevida em razão do cargo.'],
+['LG','Improbidade','Frustrar, com dolo, a licitude de licitação e causar perda patrimonial efetiva é ato que:',['causa prejuízo ao erário','importa enriquecimento ilícito, sempre','é lícito se houver urgência','só gera advertência'],'Art. 10, VIII, da Lei nº 8.429/1992.'],
+['LG','Improbidade','A ação de improbidade prescreve, contados da ocorrência do fato, em:',['oito anos','cinco anos','três anos','vinte anos'],'Art. 23, com a redação da Lei nº 14.230/2021. Na infração permanente, conta-se do fim dela.'],
+['LG','Acesso à informação','Na Lei nº 12.527/2011, a regra é:',['a publicidade; o sigilo é exceção','o sigilo; a publicidade é exceção','a cobrança por qualquer pedido','o acesso só a advogados'],'Art. 3º, I, da Lei de Acesso à Informação.'],
+['LG','Acesso à informação','Não sendo possível dar acesso imediato, o órgão deve responder ao pedido em até:',['20 dias, prorrogáveis por mais 10','30 dias, prorrogáveis por mais 30','10 dias, sem prorrogação','15 dias, prorrogáveis por mais 15'],'Art. 11 da lei. A prorrogação precisa de justificativa.'],
+['LG','Acesso à informação','Quem pede informação de interesse público:',['não precisa justificar o motivo','deve provar interesse jurídico','precisa contratar advogado','deve pagar taxa de análise'],'O art. 10, § 3º, proíbe exigir os motivos. Só se cobra o custo da reprodução.'],
+['LG','Acesso à informação','Os prazos máximos de sigilo das informações reservada, secreta e ultrassecreta são, na ordem:',['5, 15 e 25 anos','5, 10 e 20 anos','10, 20 e 30 anos','2, 5 e 15 anos'],'Art. 24 da Lei nº 12.527/2011.'],
+['LG','Administração','Cassar a licença de quem deixou de cumprir as condições exigidas é exemplo de extinção do ato por:',['cassação','revogação','convalidação','caducidade'],'Revogação é por conveniência; anulação, por ilegalidade; caducidade, por lei nova incompatível.'],
+['LG','Administração','A Administração percebe que um ato seu é ilegal. Ela pode:',['anulá-lo por conta própria','apenas pedir ao juiz que o anule','revogá-lo por conveniência','mantê-lo, pois não pode rever atos'],'É a autotutela. Ato ilegal se anula; ato válido, mas inconveniente, se revoga.'],
+
+['TR','Conceito de tributo','Segundo o art. 3º do CTN, tributo é prestação pecuniária compulsória que:',['não constitua sanção de ato ilícito','constitua sanção de ato ilícito','dependa da vontade do contribuinte','seja cobrada de forma discricionária'],'Multa pune ilícito, por isso não é tributo. A cobrança é plenamente vinculada.'],
+['TR','Espécies','A natureza jurídica do tributo é determinada, segundo o CTN:',['pelo fato gerador da obrigação','pelo nome dado na lei','pelo destino da arrecadação','pelo valor cobrado'],'Art. 4º do CTN: nome e destinação são irrelevantes para isso.'],
+['TR','Espécies','O tributo cujo fato gerador independe de atividade estatal específica é:',['o imposto','a taxa','a contribuição de melhoria','o preço público'],'Art. 16 do CTN.'],
+['TR','Taxas','A taxa pode ser cobrada em razão:',['do exercício regular do poder de polícia','da valorização do imóvel por obra pública','da propriedade de imóvel urbano','da venda de mercadorias'],'Ou de serviço público específico e divisível, efetivo ou potencial (art. 77 do CTN).'],
+['TR','Taxas','A iluminação pública, segundo o STF, não pode ser custeada por taxa porque o serviço:',['não é específico nem divisível','é prestado por empresa privada','é facultativo','não tem custo'],'Súmula Vinculante 41. O município pode criar a contribuição do art. 149-A da Constituição.'],
+['TR','Contribuição de melhoria','A contribuição de melhoria tem como fato que a justifica:',['a valorização do imóvel decorrente de obra pública','a limpeza periódica das ruas','a simples publicação do edital da obra','a compra do imóvel'],'O limite total é a despesa da obra; o individual, a valorização de cada imóvel (art. 81 do CTN).'],
+['TR','Competência','São impostos de competência municipal:',['IPTU, ITBI e ISS','IPTU, IPVA e ISS','ITR, ITBI e ICMS','IPVA, ITCMD e ICMS'],'Art. 156 da Constituição. IPVA, ITCMD e ICMS são estaduais; ITR é da União.'],
+['TR','Competência','A competência tributária é:',['indelegável, salvo funções de arrecadar e fiscalizar','delegável por decreto','renunciável pelo não uso','transferida se não for exercida'],'Arts. 7º e 8º do CTN: o não exercício não a transfere a outro ente.'],
+['TR','Limitações','Exigir tributo sem lei que o estabeleça viola:',['a legalidade','a anterioridade','a capacidade contributiva','a uniformidade geográfica'],'Art. 150, I, da Constituição.'],
+['TR','Limitações','Lei publicada em 10 de dezembro aumenta a alíquota do ISS. Ela pode ser cobrada:',['90 dias após a publicação','em 1º de janeiro seguinte','no dia da publicação','só dois anos depois'],'Valem juntas a anterioridade anual e a de 90 dias. Vence a data mais distante.'],
+['TR','Limitações','Não precisa esperar os 90 dias, mas respeita a anterioridade anual, a lei que fixa:',['a base de cálculo do IPTU','a alíquota do ISS','a alíquota do ITBI','o valor de uma taxa'],'Exceção do art. 150, § 1º, da Constituição, que também vale para a base do IPVA.'],
+['TR','Imunidade','A prefeitura não pode cobrar IPTU do prédio onde funciona um órgão do estado por causa:',['da imunidade recíproca','da isenção','da remissão','da moratória'],'Art. 150, VI, "a", da Constituição. Imunidade vem da Constituição; isenção, da lei.'],
+['TR','Imunidade','A imunidade recíproca alcança:',['apenas os impostos','todos os tributos','impostos e taxas','apenas as taxas'],'O texto constitucional fala em impostos. A taxa de lixo, por exemplo, pode ser cobrada.'],
+['TR','IPTU','O fato gerador do IPTU é:',['a propriedade, o domínio útil ou a posse de imóvel urbano','a venda de imóvel urbano','a renda do aluguel do imóvel','a construção de imóvel rural'],'Art. 32 do CTN.'],
+['TR','IPTU','A base de cálculo do IPTU é o valor:',['venal do imóvel','do aluguel anual','da última venda, sempre','do seguro do imóvel'],'Art. 33 do CTN. Não entram os móveis mantidos no imóvel.'],
+['TR','IPTU','Além da progressividade no tempo, o IPTU pode:',['ser progressivo pelo valor e variar por localização e uso','ser cobrado sem lei','incidir sobre bens móveis','variar pela religião do dono'],'Art. 156, § 1º, da Constituição.'],
+['TR','ITBI','O ITBI incide sobre a transmissão de imóveis:',['entre vivos, por ato oneroso','por herança','por doação','por usucapião'],'Herança e doação são ITCMD, do estado. Usucapião é aquisição originária.'],
+['TR','ITBI','A competência para cobrar o ITBI é do município:',['onde está o imóvel','onde mora o comprador','onde mora o vendedor','onde fica o cartório'],'Art. 156, § 2º, II, da Constituição.'],
+['TR','ISS','A alíquota máxima do ISS é de:',['5%','2%','10%','3%'],'Art. 8º da LC nº 116/2003. A mínima, em regra, é 2%.'],
+['TR','ISS','O ISS incide sobre:',['serviços previstos em lista de lei complementar','venda de mercadorias em geral','exportação de serviços','salário de empregado'],'A lista está anexa à LC nº 116/2003. Exportação e trabalho com vínculo ficam de fora.'],
+['TR','Reforma tributária','Com a Emenda Constitucional nº 132/2023, o ISS e o ICMS serão substituídos:',['pelo IBS','pela CBS','pelo IPTU','pelo Imposto Seletivo'],'A transição termina com a extinção de ICMS e ISS em 2033. A CBS é federal.'],
+['TR','Obrigação','Emitir nota fiscal é exemplo de obrigação tributária:',['acessória','principal','subsidiária','natural'],'Principal é pagar tributo ou multa; acessória é fazer ou deixar de fazer algo (art. 113 do CTN).'],
+['TR','Obrigação','O descumprimento de obrigação acessória:',['converte-se em obrigação principal quanto à multa','não gera qualquer consequência','extingue o tributo devido','suspende a fiscalização'],'Art. 113, § 3º, do CTN.'],
+['TR','Sujeitos','Contribuinte é quem:',['tem relação pessoal e direta com o fato gerador','apenas arrecada o tributo para o Estado','é indicado em contrato particular','fiscaliza o pagamento'],'Sem essa relação, mas obrigado por lei, é responsável (art. 121 do CTN).'],
+['TR','Sujeitos','Contrato de aluguel diz que o inquilino pagará o IPTU. Perante o Fisco, o contrato:',['não muda quem é o sujeito passivo','transfere a obrigação ao inquilino','extingue o débito do dono','só vale se registrado'],'Art. 123 do CTN: convenções particulares não se opõem à Fazenda, salvo lei em contrário.'],
+['TR','Responsabilidade','A denúncia espontânea, acompanhada do pagamento do tributo e dos juros:',['exclui a responsabilidade pela infração','dobra o valor da multa','só vale depois do auto de infração','extingue o tributo sem pagamento'],'Art. 138 do CTN: precisa vir antes do início da fiscalização.'],
+['TR','Lançamento','O crédito tributário é constituído:',['pelo lançamento','pelo pagamento','pela inscrição em dívida ativa','pela sentença'],'Art. 142 do CTN: atividade privativa da autoridade, vinculada e obrigatória.'],
+['TR','Lançamento','O IPTU, em regra, é lançado:',['de ofício','por homologação','por declaração','por arbitragem'],'A prefeitura calcula com os dados do cadastro e notifica o contribuinte.'],
+['TR','Lançamento','No lançamento por homologação, o contribuinte:',['antecipa o pagamento sem exame prévio do Fisco','espera a guia calculada pela prefeitura','só paga depois de decisão judicial','fica livre de fiscalização'],'Art. 150 do CTN. É o caso comum do ISS das empresas.'],
+['TR','Suspensão','Suspendem a exigibilidade do crédito tributário:',['moratória e parcelamento','pagamento e compensação','isenção e anistia','prescrição e decadência'],'Art. 151 do CTN, com depósito integral, recursos administrativos e liminares.'],
+['TR','Extinção','Extinguem o crédito tributário:',['pagamento, compensação e remissão','moratória, parcelamento e anistia','isenção, anistia e depósito','liminar, recurso e moratória'],'Art. 156 do CTN. Remissão é o perdão da dívida.'],
+['TR','Exclusão','Excluem o crédito tributário:',['isenção e anistia','remissão e pagamento','moratória e depósito','decadência e prescrição'],'Art. 175 do CTN. Anistia perdoa a infração; remissão, o crédito.'],
+['TR','Prazos','O prazo para o Fisco constituir o crédito e o prazo para cobrá-lo são, na ordem:',['decadência e prescrição, de 5 anos cada','prescrição e decadência, de 5 anos cada','decadência de 5 e prescrição de 10 anos','prescrição de 3 e decadência de 5 anos'],'Decadência antes do lançamento (art. 173); prescrição depois da constituição definitiva (art. 174).'],
+['TR','Sigilo fiscal','O servidor que divulga a situação financeira de um contribuinte, obtida em razão do cargo, viola:',['o sigilo fiscal','o princípio da anterioridade','a imunidade recíproca','a competência residual'],'Art. 198 do CTN. Ordem judicial é uma das exceções.'],
+['TR','Sigilo fiscal','Não é vedada, segundo o CTN, a divulgação de informações sobre:',['inscrições na dívida ativa','o volume de vendas da empresa','os clientes do contribuinte','a renda do contribuinte'],'Art. 198, § 3º, do CTN.'],
+['TR','Fiscalização','Se o fiscal sofre embaraço ou desacato no exercício da função, ele pode:',['requisitar o auxílio da força pública','prender o contribuinte por até 30 dias','cobrar tributo em dobro','fechar a empresa para sempre'],'Art. 200 do CTN.'],
+['TR','Dívida ativa','A dívida regularmente inscrita tem presunção de certeza e liquidez:',['relativa, que admite prova em contrário','absoluta, que não admite prova','válida só por 30 dias','que depende de aceite do devedor'],'Art. 204 do CTN.'],
+['TR','Certidões','Tem o mesmo efeito da certidão negativa aquela em que consta crédito:',['com exigibilidade suspensa','vencido e não pago','em cobrança sem garantia','confessado e não parcelado'],'Art. 206 do CTN: é a positiva com efeitos de negativa.'],
+['TR','Poder de polícia','É atributo do poder de polícia que permite à Administração executar suas decisões sem ordem judicial prévia:',['a autoexecutoriedade','a vinculação','a impessoalidade','a publicidade'],'Vale quando a lei autoriza ou em urgência. A cobrança de multa não é autoexecutória.'],
+['TR','Responsabilidade fiscal','Na LRF, o limite de despesa total com pessoal do município é de:',['60% da receita corrente líquida','50% da receita corrente líquida','70% da receita corrente líquida','54% da receita total'],'Art. 19, III. Desses 60%, 54% são do Executivo e 6% do Legislativo.'],
+['TR','Responsabilidade fiscal','São requisitos essenciais da responsabilidade fiscal, segundo o art. 11 da LRF:',['instituir, prever e arrecadar os tributos do ente','criar isenções e anistias anuais','aumentar tributos todo ano','contratar operações de crédito'],'Quem não faz isso quanto aos impostos não recebe transferências voluntárias.'],
+['TR','Responsabilidade fiscal','Conceder isenção em caráter não geral é, para a LRF:',['renúncia de receita','despesa obrigatória','operação de crédito','receita de capital'],'Art. 14: exige estimativa do impacto e outras condições.'],
+['TR','Ética','Um amigo do fiscal pede que ele "segure" um auto de infração. O fiscal deve:',['recusar e seguir o procedimento legal','atender, se o valor for baixo','avisar o amigo e atrasar o auto','pedir algo em troca'],'O lançamento é vinculado e obrigatório, e a impessoalidade impede favorecer conhecidos.']];
+window.__slB={Q,T};
+})();
+}catch(e){__falha('sl_banco',e)}
+
+try{
+/* Simulado de São Luís: a prova do edital 01/2026 (Verbena/UFG), com 40 questões e pesos por matéria */
+(function(){
+const MT=[['LP','Língua Portuguesa',10,3,'#2f6fb0'],['RL','Raciocínio Lógico',5,1,'#8a4fb5'],['GO','Goiás e São Luís',5,2,'#2c8a4b'],['IN','Informática',5,1,'#0f8a99'],['LG','Legislação',5,2,'#b7791f'],['TR','Fiscal de Tributos',10,4,'#c2453a']],
+ MM=Object.fromEntries(MT.map(m=>[m[0],m])),COD={LP:'LP',RL:'RL',GO:'GE',IN:'IN',LG:'DI',TR:'DI'},L='ABCD',B=window.__slB,H4=4*3600;
+/* banco: as questões daqui e as do Treino de Português, no mesmo formato */
+const Q=new Map();B.Q.forEach((q,i)=>Q.set('s'+i,q));(window.__tpQ||[]).forEach((q,i)=>Q.set('t'+i,['LP',q[0],q[1],q[2],q[3]]));
+/* a prova em andamento fica neste aparelho; o que já foi feito vai junto com o progresso para os outros */
+let AT=null;const KA='itin_ss_at';try{AT=JSON.parse(localStorage.getItem(KA)||'null')}catch(e){}
+const D=()=>({get v(){return S.sslv=S.sslv||{}},get h(){S.sslh=S.sslh||[];return S.sslh.sort((a,b)=>a.d-b.d)},get at(){return AT},set at(x){AT=x;guarda()}});
+const guarda=()=>{try{AT?localStorage.setItem(KA,JSON.stringify(AT)):localStorage.removeItem(KA)}catch(e){}};
+const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* primeiro as que nunca viu, depois as que errou, por fim as que já acertou */
+const fila=ids=>{const v=D().v,n=i=>v[i]==null?0:v[i]?2:1;return mistura(ids.slice()).sort((a,b)=>n(a)-n(b))};
+const da=m=>[...Q.keys()].filter(i=>Q.get(i)[0]===m);
+/* sem repetir assunto enquanto houver outro */
+function tira(ids,n){const f=fila(ids),o=[],as=new Map();while(o.length<n&&f.length){let k=0,mn=1e9;f.slice(0,60).forEach((i,x)=>{const c=as.get(Q.get(i)[1])||0;if(c<mn){mn=c;k=x}});const i=f.splice(k,1)[0];as.set(Q.get(i)[1],(as.get(Q.get(i)[1])||0)+1);o.push(i)}return o}
+const juntaTx=l=>{const c=l.filter(i=>Q.get(i)[5]).sort((a,b)=>Q.get(a)[5]<Q.get(b)[5]?-1:1);return[...c,...l.filter(i=>!Q.get(i)[5])]};
+function prova(){const lp=da('LP'),tx=lp.filter(i=>Q.get(i)[5]),ks=[...new Set(tx.map(i=>Q.get(i)[5]))],kt=ks[Math.floor(Math.random()*ks.length)];
+ const a=[...tx.filter(i=>Q.get(i)[5]===kt).slice(0,4)],r=tira(lp.filter(i=>!Q.get(i)[5]&&i[0]==='s'),2);const g=tira(lp.filter(i=>i[0]==='t'),10-a.length-r.length);
+ return[...juntaTx([...a,...mistura([...r,...g])]),...MT.slice(1).flatMap(m=>tira(da(m[0]),m[2]))]}
+function comeca(ids,tipo,op){D().at={ids,o:ids.map(()=>mistura([0,1,2,3])),r:{},t:{},mk:{},i:0,tipo,ini:Date.now(),lim:op&&op.lim||0,ja:!!(op&&op.ja)};render();scrollTo(0,0)}
+window.__ss={
+ prova:()=>comeca(prova(),'Prova completa',{lim:H4}),
+ rapido:()=>comeca(juntaTx(mistura(MT.flatMap((m,k)=>tira(da(m[0]),k===0||k===5?3:1)))),'Treino rápido',{ja:1}),
+ mat:m=>comeca(juntaTx(tira(da(m),10)),MM[m][1],{ja:1}),
+ erros:()=>{const e=Object.keys(D().v).filter(i=>D().v[i]===0&&Q.has(i));if(e.length)comeca(juntaTx(mistura(e).slice(0,20)),'Só as erradas',{ja:1})},
+ vai:n=>{const a=D().at;a.i=Math.max(0,Math.min(a.ids.length-1,n));guarda();render();const c=document.querySelector('.ss-q');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})},
+ resp:o=>{const a=D().at,i=a.i;if(a.ja&&a.r[i]!=null)return;a.r[i]=o;if(!a.t[i])a.t[i]=Date.now();guarda();if(a.ja){conta(a,i);save()}render()},
+ marca:()=>{const a=D().at;a.mk[a.i]=a.mk[a.i]?0:1;guarda();render()},
+ entrega(ja){const a=D().at,f=a.ids.length-Object.keys(a.r).length;if(!ja&&f){pede=1;render();const e=document.querySelector('.ss-fim');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return}fecha()},
+ volta:()=>{pede=0;const a=D().at;a.i=Math.max(0,a.ids.findIndex((x,i)=>a.r[i]==null));guarda();render()},
+ sai:()=>{pede=0;D().at=null;ver=null;render();scrollTo(0,0)},
+ abre:k=>{ver=k;fil='err';render();scrollTo(0,0)},fil:k=>{fil=k;render()},fecha:()=>{ver=null;render();scrollTo(0,0)},Q};
+let pede=0,ver=null,fil='err',tk=0;
+function conta(a,i){const id=a.ids[i],q=Q.get(id),ok=a.r[i]===0?1:0;D().v[id]=ok;S.hist.push([a.t[i]||Date.now(),ok,COD[q[0]]]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}
+function fecha(){const a=D().at;pede=0;if(!a)return;if(!a.ja)a.ids.forEach((x,i)=>{if(a.r[i]!=null)conta(a,i)});
+ const p={};let pt=0,mx=0;a.ids.forEach((id,i)=>{const m=Q.get(id)[0],w=MM[m][3],k=p[m]=p[m]||[0,0];k[1]++;mx+=w;if(a.r[i]===0){k[0]++;pt+=w}});
+ D().h.push({d:Date.now(),tipo:a.tipo,n:a.ids.length,c:a.ids.filter((x,i)=>a.r[i]===0).length,pt,mx,p,s:Math.round((Date.now()-a.ini)/1000),ids:a.ids,r:a.r,o:a.o});
+ D().at=null;save();ver=D().h[D().h.length-1].d;fil='err';render();scrollTo(0,0)}
+const st=document.createElement('style');st.textContent=`
+.ss-go{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:0 0 26px}
+.ss-p{position:relative;overflow:hidden;border:0;border-radius:18px;padding:22px 24px;text-align:left;cursor:pointer;font:inherit;color:#fff;background:#14304a;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
+.ss-p b{font:750 clamp(23px,3.2vw,31px)/1.1 var(--ui)}.ss-p small{font-size:15.5px;color:#cfdde8}
+.ss-p svg{position:absolute;right:18px;top:16px;width:min(48%,230px);height:auto}
+.ss-p .ss-bt{align-self:flex-start;margin-top:12px;background:#ffd24a;color:#241b00;font-weight:750;border-radius:999px;padding:12px 22px}
+.ss-p.r{background:#0d6b57}.ss-p.r small{color:#cfeae2}.ss-p:focus-visible,.ss-m:focus-visible,.ss-al:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.ss-ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:10px;margin:0 0 26px}
+.ss-m{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:13px 15px;font:inherit;text-align:left;cursor:pointer;min-height:68px}
+.ss-m:hover{border-color:var(--c)}.ss-m b{display:block;font-size:16.5px}.ss-m small{color:var(--mut);font-size:14px}
+.ss-an{flex:none;width:44px;height:44px;border-radius:50%;background:conic-gradient(var(--c) var(--v),var(--line) 0);display:grid;place-items:center}.ss-an i{width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font:700 12.5px var(--ui);font-style:normal}
+.ss-top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 12px;margin:0 0 6px}
+.ss-l1{display:flex;align-items:center;gap:12px;margin:0 0 9px}.ss-l1 b{font-size:17px}.ss-l1 .ss-t{margin-left:auto;font:700 18px var(--ui);font-variant-numeric:tabular-nums}.ss-t.fim{color:#c2453a}
+.ss-g{display:flex;gap:4px}.ss-g button{flex:1;min-width:0;height:30px;border:0;padding:10px 0;background:none;cursor:pointer}.ss-g i{display:block;height:10px;border-radius:5px;background:var(--line)}
+.ss-g .f i{background:var(--c)}.ss-g .ok i{background:#1f9d57}.ss-g .no i{background:#d1443a}.ss-g .m i{box-shadow:0 0 0 2px #ffb300}.ss-g .on i{height:16px;margin-top:-3px;outline:2px solid var(--ink)}
+.ss-q{scroll-margin-top:90px;max-width:820px}.ss-as{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--c);color:#fff;font:650 14px var(--ui);margin:6px 0 12px}
+.ss-tx{border-left:4px solid var(--c);padding:4px 0 4px 18px;margin:0 0 18px;font-size:17.5px;line-height:1.65}.ss-tx p{margin:0}
+.ss-e{font-size:19.5px;line-height:1.5;font-weight:600;margin:0 0 16px}
+.ss-al{display:flex;gap:14px;align-items:center;width:100%;text-align:left;border:2px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font:inherit;font-size:17.5px;line-height:1.4;padding:13px 15px;margin:0 0 10px;min-height:58px;cursor:pointer;transition:transform .12s,border-color .12s}
+.ss-al:active{transform:scale(.985)}.ss-al i{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid currentColor;display:grid;place-items:center;font:700 15px var(--ui)}
+.ss-al.on{border-color:var(--c)}.ss-al.on i{background:var(--c);border-color:var(--c);color:#fff}.ss-al.ok{border-color:#1f9d57;background:rgba(31,157,87,.13)}.ss-al.ok i{background:#1f9d57;border-color:#1f9d57;color:#fff}.ss-al.no{border-color:#d1443a;background:rgba(209,68,58,.12)}.ss-al.no i{background:#d1443a;border-color:#d1443a;color:#fff}.ss-al:disabled{cursor:default;opacity:1}
+.ss-x{border-radius:14px;padding:14px 18px;margin:4px 0 14px;font-size:17px;line-height:1.55;background:var(--hov)}.ss-x.pop{animation:ssx .25s ease-out}@keyframes ssx{from{transform:translateY(8px);opacity:0}}
+.ss-n{display:flex;gap:10px;margin:16px 0 40px}.ss-n .b{min-height:52px;font-size:16.5px;padding:0 18px}.ss-n .p{flex:1}
+.ss-r{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin:0 0 20px}.ss-nt{width:168px;height:168px;border-radius:50%;background:conic-gradient(var(--c) var(--v),var(--line) 0);display:grid;place-items:center}.ss-nt>div{width:134px;height:134px;border-radius:50%;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center}.ss-nt b{font:800 42px/1 var(--ui)}.ss-nt small{color:var(--mut)}
+.ss-b{display:grid;grid-template-columns:minmax(110px,170px) 1fr auto;gap:12px;align-items:center;margin:0 0 9px;font-size:15.5px}.ss-b div{height:12px;border-radius:6px;background:var(--line);overflow:hidden}.ss-b div i{display:block;height:100%;background:var(--c);border-radius:6px}.ss-b span:last-child{font-variant-numeric:tabular-nums;font-weight:650}
+.ss-h{display:flex;width:100%;gap:12px;align-items:center;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:inherit;text-align:left;padding:13px 4px;min-height:58px;cursor:pointer}.ss-h b:last-child{margin-left:auto;font-size:19px}.ss-h small{display:block;color:var(--mut)}
+.ss-fim{border:2px solid #ffb300;border-radius:14px;padding:16px 18px;margin:0 0 14px;max-width:820px}.ss-fim .bar{margin:12px 0 0}
+@media(max-width:700px){.ss-go{grid-template-columns:1fr}.ss-p{min-height:164px}.ss-p svg{width:104px;top:auto;bottom:18px}.ss-r{grid-template-columns:1fr;justify-items:center}.ss-r>div:last-child{width:100%}.ss-b{grid-template-columns:104px 1fr auto}.ss-g{gap:2px}.ss-e{font-size:18.5px}}
+@media(prefers-reduced-motion:reduce){.ss-x.pop{animation:none}.ss-al{transition:none}}`;document.head.appendChild(st);
+const F1='<svg viewBox="0 0 230 130" aria-hidden="true"><g fill="none" stroke="#5f88a8" stroke-width="3">'+[0,1,2,3].map(l=>[0,1,2,3].map(c=>`<circle cx="${62+c*42}" cy="${20+l*30}" r="10"/>`).join('')).join('')+'</g><g fill="#ffd24a"><circle cx="104" cy="20" r="10"/><circle cx="188" cy="50" r="10"/><circle cx="62" cy="80" r="10"/><circle cx="146" cy="110" r="10"/></g></svg>',
+ F2='<svg viewBox="0 0 120 90" style="width:112px" aria-hidden="true"><path d="M66 6 30 50h24l-8 34 44-48H64z" fill="#ffd24a"/></svg>';
+const hm=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=x=>String(x).padStart(2,'0');return h?h+':'+z(m)+':'+z(s%60):z(m)+':'+z(s%60)};
+const dur=s=>s<60?s+' s':s<3600?Math.round(s/60)+' min':Math.floor(s/3600)+'h'+String(Math.round(s%3600/60)).padStart(2,'0');
+function inicio(){const d=D(),er=Object.keys(d.v).filter(i=>d.v[i]===0&&Q.has(i)).length,dias=Math.ceil((new Date(2027,0,24)-Date.now())/864e5);
+ app.innerHTML=`<h1>Simulado São Luís</h1>
+ <div class="ss-go"><button type="button" class="ss-p" onclick="__ss.prova()">${F1}<b>Prova completa</b><small>40 questões, 4 horas, 100 pontos${dias>0?`<br>Faltam ${dias} dias para a de verdade`:''}</small><span class="ss-bt">Começar</span></button>
+ <button type="button" class="ss-p r" onclick="__ss.rapido()">${F2}<b>Treino rápido</b><small>10 questões, corrigidas na hora</small><span class="ss-bt">Começar</span></button></div>
+ <h2>Por matéria</h2><div class="ss-ms">${MT.map(m=>{const l=da(m[0]),f=l.filter(i=>d.v[i]!=null),c=f.filter(i=>d.v[i]).length,p=f.length?Math.round(c/f.length*100):0;return`<button type="button" class="ss-m" style="--c:${m[4]}" onclick="__ss.mat('${m[0]}')"><span class="ss-an" style="--v:${p}%"><i>${f.length?p+'%':'0'}</i></span><span><b>${m[1]}</b><small>${f.length} de ${l.length} feitas</small></span></button>`}).join('')}</div>
+ ${er?`<button type="button" class="b p" style="min-height:50px;margin:0 0 26px" onclick="__ss.erros()">Refazer ${er===1?'a questão que errei':`as ${er} que errei`}</button>`:''}
+ ${d.h.length?`<h2>Resultados</h2>${d.h.map((h,k)=>`<button type="button" class="ss-h" onclick="__ss.abre(${h.d})"><span><b>${esc(h.tipo)}</b><small>${new Date(h.d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}, ${dur(h.s)}</small></span><b>${h.mx===100?h.pt+' pts':h.c+' de '+h.n}</b></button>`).reverse().join('')}`:''}`}
+const alts=(q,o,r,f,cl)=>o.map((x,p)=>`<button type="button" class="ss-al${f?x===0?' ok':x===r?' no':'':x===r?' on':''}" ${f?'disabled':`onclick="__ss.resp(${x})"`}${x===r?' aria-pressed="true"':''}><i>${L[p]}</i><span>${q[3][x]}</span></button>`).join('');
+let ulR='';
+function corre(a){const n=a.ids.length,i=a.i,q=Q.get(a.ids[i]);if(!q){D().at=null;return inicio()}const m=MM[q[0]],r=a.r[i],f=a.ja&&r!=null,nr=Object.keys(a.r).length,k=a.ini+'.'+i,pop=f&&ulR!==k;if(f)ulR=k;const g=(x,j)=>{const z=a.r[j];return(z==null?'':a.ja?z===0?'ok':'no':'f')+(j===i?' on':'')+(a.mk[j]?' m':'')};
+ app.innerHTML=`<h1>${esc(a.tipo)}</h1><div class="ss-top" style="--c:${m[4]}"><div class="ss-l1"><b>${i+1} de ${n}</b><span class="sub" style="margin:0">${nr} ${nr===1?'respondida':'respondidas'}</span><span class="ss-t"></span></div><div class="ss-g">${a.ids.map((x,j)=>`<button type="button" class="${g(x,j)}" style="--c:${MM[Q.get(x)?Q.get(x)[0]:'LP'][4]}" aria-label="Questão ${j+1}" onclick="__ss.vai(${j})"><i></i></button>`).join('')}</div></div>
+ ${pede?`<div class="ss-fim" role="alert"><b>${n-nr===1?'Falta 1 questão':`Faltam ${n-nr} questões`} sem resposta.</b><div class="bar"><button type="button" class="b p" onclick="__ss.volta()">Responder</button><button type="button" class="b" onclick="__ss.entrega(1)">Entregar assim</button></div></div>`:''}
+ <div class="ss-q" data-mat="${COD[q[0]]}" style="--c:${m[4]}"><span class="ss-as">${m[1]}${a.ja?': '+q[1]:''}</span>${q[5]?`<div class="ss-tx">${B.T[q[5]]}</div>`:''}<p class="ss-e">${q[2]}</p>${alts(q,a.o[i],r,f)}
+ ${f?`<div class="ss-x${pop?' pop':''}" role="status"><b>${r===0?'Certo!':'Errado.'}</b> ${q[4]}</div>`:''}
+ <div class="ss-n"><button type="button" class="b" ${i?'':'disabled'} onclick="__ss.vai(${i-1})">Anterior</button>${a.ja?'':`<button type="button" class="b" aria-pressed="${!!a.mk[i]}" onclick="__ss.marca()">${a.mk[i]?'Desmarcar':'Rever depois'}</button>`}${i<n-1?`<button type="button" class="b p" onclick="__ss.vai(${i+1})">Próxima</button>`:`<button type="button" class="b p" onclick="__ss.entrega()">Ver resultado</button>`}</div>
+ <div class="bar" style="margin:0 0 40px">${i<n-1&&!a.ja?`<button type="button" class="b" onclick="__ss.entrega()">Entregar prova</button>`:''}<button type="button" class="b" onclick="__ss.sai()">Desistir</button></div></div>`;tique()}
+function tique(){clearTimeout(tk);const a=D().at,e=document.querySelector('.ss-t');if(!a||!e)return;const s=Math.floor((Date.now()-a.ini)/1000);if(a.lim){const f=a.lim-s;if(f<=0){fecha();return}e.textContent=hm(f);e.classList.toggle('fim',f<600)}else e.textContent=hm(s);tk=setTimeout(tique,1000)}
+function result(h){const pc=Math.round(h.pt/h.mx*100),ok=pc>=50,w=h.ids.map((id,i)=>i).filter(i=>Q.has(h.ids[i])&&(fil==='tudo'||h.r[i]!==0)),ne=h.n-h.c;
+ app.innerHTML=`<h1>${esc(h.tipo)}</h1><div class="card ss-r"><div class="ss-nt" style="--c:${ok?'#1f9d57':'#d1443a'};--v:${pc}%"><div><b>${h.mx===100?h.pt:h.c}</b><small>${h.mx===100?'de 100 pontos':'de '+h.n}</small></div></div>
+ <div><p style="font-size:18px;margin:0 0 14px"><b>${h.mx===100?ok?'Acima do mínimo de 50 pontos.':`Faltaram ${50-h.pt} pontos para o mínimo de 50.`:`${h.c} ${h.c===1?'certa':'certas'} em ${h.n}.`}</b> Tempo: ${dur(h.s)}.</p>
+ ${MT.filter(m=>h.p[m[0]]).map(m=>{const[c,n]=h.p[m[0]];return`<div class="ss-b" style="--c:${m[4]}"><span>${m[1]}</span><div><i style="width:${c/n*100}%"></i></div><span>${c}/${n}</span></div>`}).join('')}</div></div>
+ <div class="bar" style="margin:0 0 20px"><button type="button" class="b p" onclick="__ss.fecha()">Fazer outro</button>${ne?`<button type="button" class="b" onclick="__ss.erros()">Refazer as que errei</button>`:''}</div>
+ <div class="chips" style="margin:0 0 14px">${[['err',`Erradas <span class="chip-n">${ne}</span>`],['tudo',`Todas <span class="chip-n">${h.n}</span>`]].map(([k,t])=>`<button type="button" class="chip${fil===k?' on':''}" aria-pressed="${fil===k}" onclick="__ss.fil('${k}')">${t}</button>`).join('')}</div>
+ ${w.map(i=>{const q=Q.get(h.ids[i]),m=MM[q[0]];return`<div class="ss-q" style="--c:${m[4]};margin:0 0 30px"><span class="ss-as">${i+1}. ${m[1]}: ${q[1]}</span>${q[5]?`<details class="ss-tx"><summary>Texto</summary>${B.T[q[5]]}</details>`:''}<p class="ss-e">${q[2]}</p>${alts(q,h.o[i],h.r[i],1)}<div class="ss-x">${h.r[i]==null?'<b>Em branco.</b> ':''}${q[4]}</div></div>`}).join('')||'<p class="sub">Nenhuma errada.</p>'}`}
+function pagina(){const d=D();if(d.at)return corre(d.at);const h=ver!=null&&d.h.find(x=>x.d===ver);if(h)return result(h);inicio()}
+window.EXTRA=Object.assign(window.EXTRA||{},{simsl:pagina});
+})();
+}catch(e){__falha('simulado_sl',e)}
+
+try{
 /* Menu unificado: páginas do mesmo assunto viram um item só no menu, com abas no alto da página.
    Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
 (function(){
 const GR=[
  {t:'Questões',ic:'questoes',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['treino','Português'],['deslizar','Modo deslizar'],['erros','Revisão'],['salvas','Salvas']]},
  {t:'Resumos',ic:'resumo',p:[['vespera','Resumos'],['glossario','Glossário'],['flash','Flashcards']]},
- {t:'Simulados e redação',ic:'pena',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
+ {t:'Simulados e redação',ic:'pena',p:[['simsl','São Luís'],['simulado','CACD'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'agenda',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
  {t:'Desempenho',ic:'grafico',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
  {t:'Horas e análise',ic:'horas',p:[['horas','Horas'],['analise','Análise']]},
@@ -5725,6 +5993,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h37','Simulado São Luís no formato do edital: 40 questões, 4 horas e 100 pontos','Você pediu questões prontas para treinar'],
+ ['16h37','149 questões novas de seis matérias, com explicação','O volume de questões era pequeno'],
  ['16h28','Note mostra Carregando e trava a folha até chegar o que você fez em outro aparelho','Você pediu'],
  ['16h25','O círculo da borracha entra quase na hora do toque','Você pediu instantâneo'],
  ['16h23','Encostou a caneta com o botão apertado, a borrachinha vira círculo mesmo sem mexer','Você reclamou'],

@@ -93,13 +93,13 @@ const PARADO=60;let ultMov=Date.now(),mx0=-1,my0=-1;
 addEventListener('mousemove',e=>{if(e.screenX!==mx0||e.screenY!==my0){mx0=e.screenX;my0=e.screenY;ultMov=Date.now()}},{passive:true,capture:true});
 ['pointerdown','touchstart','keydown','wheel','scroll','input'].forEach(n=>addEventListener(n,()=>{ultAt=Date.now()},{passive:true,capture:true}));
 addEventListener('message',e=>{const a=window.__ytAtual;if(a&&a.ifr&&e.source===a.ifr.contentWindow)ultMsg=Date.now()});
-const PAG={questoes:'quest',deslizar:'quest',inst:'quest',slmb:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit',vespera:'leit',glossario:'rev'};
+const PAG={questoes:'quest',deslizar:'quest',inst:'quest',slmb:'quest',treino:'quest',simsl:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit',vespera:'leit',glossario:'rev'};
 /* matéria da questão que está no meio da tela */
 const HUM=new Map();
-function matTela(){const c=innerHeight/2;let b=null,bd=1e9;for(const e of document.querySelectorAll('#app .q,#app .dz-carta')){const r=e.getBoundingClientRect(),d=r.top>c?r.top-c:r.bottom<c?c-r.bottom:0;if(d<bd){bd=d;b=e}}
+function matTela(){const c=innerHeight/2;let b=null,bd=1e9;for(const e of document.querySelectorAll('#app .q,#app .ss-q,#app .dz-carta')){const r=e.getBoundingClientRect(),d=r.top>c?r.top-c:r.bottom<c?c-r.bottom:0;if(d<bd){bd=d;b=e}}
  if(!b)return'';let t=b.dataset.mat||'';if(!t){const g=b.querySelector('.tag');t=g?g.textContent.trim():''}
  if(t==='Ciências Humanas'){const id=b.id.replace(/^eq/,'');if(!HUM.size)for(const q of[...((window.ENEM||{}).q||[]),...((window.CPA||{}).q||[])])if(q.hu&&q.hu[0])HUM.set(q.id,q.hu[0][0]);t=HUM.get(id)||'História do Brasil'}
- return t?(window.__slmb&&__slmb.cod0(t))||codDe(t)||'CU':''}
+ return MN[t]?t:t?(window.__slmb&&__slmb.cod0(t))||codDe(t)||'CU':''}
 const CONTA={MA:1,RL:1,EC:1,CN:1};
 /* tempo em dúvida: guardado como registro próprio (c:'duv') até você responder Sim ou Não */
 function duvida(e){if(!(e.s>=180&&e.s<=3600*4))return;const h=H(),k=e.id||'dv_'+Date.now().toString(36)+DEV.slice(0,3);h[k]={c:'duv',d:hoje(),t:Date.now(),tp:e.tp,m:e.m||'',s:Math.round(e.s),h:Object.fromEntries(Object.entries(e.h).map(([a,b])=>[a,Math.round(b)])),...(e.k?{k:e.k,n:e.n||'',dur:e.dur||0}:{})};return k}

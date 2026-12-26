@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h37','Simulado São Luís no formato do edital: 40 questões, 4 horas e 100 pontos','Você pediu questões prontas para treinar'],
+ ['16h37','149 questões novas de seis matérias, com explicação','O volume de questões era pequeno'],
  ['16h28','Note mostra Carregando e trava a folha até chegar o que você fez em outro aparelho','Você pediu'],
  ['16h25','O círculo da borracha entra quase na hora do toque','Você pediu instantâneo'],
  ['16h23','Encostou a caneta com o botão apertado, a borrachinha vira círculo mesmo sem mexer','Você reclamou'],
