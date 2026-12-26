@@ -6156,6 +6156,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h49','Anotações: conta armada (um número embaixo do outro, sinal ao lado e risco) e divisão com vírgula','A conta 728 ÷ 233 devolvia só a fração'],
  ['20h39','Clicar de novo na alternativa marcada desmarca','Você pediu'],
  ['20h35','Marcar a questão como Chutei','Você pediu; no simulado São Luís elas voltam para refazer'],
  ['20h33','Tesourinha para riscar alternativas em todos os simulados e questões','Você pediu'],

@@ -153,7 +153,7 @@ async function entende(z,r,K,M){const u=z.t.trim(),c=semE(u);let m;
  if(m=/^([a-zA-Z])\((.+)\)$/.exec(c)){const f=m[1],x0=Math.min(...K.map(s=>cx(s)[0])),L=await linhasAcima(r,x0,K.R),d=L.map(l=>new RegExp(`^${f}\\(([a-z])\\)=(.+)$`).exec(semE(l.t))).find(Boolean);if(d)try{const e=M.parse(d[2]),v=M.av(M.parse(m[2])),y=M.av(e,{[d[1]]:v});return{u:c,de:`${f}(${d[1]}) = ${d[2]}`,h:M.res(y).h,p:z.p,ver:M.html(e)}}catch(e){return null}if(/[fgh]/.test(f))return null}
  const nu=c.replace(FUN,'');if(!/[\dπ]/.test(c)||!/[+\-*/^!%|(]|sqrt|root|abs|sen|sin|cos|tan|tg|log|ln/.test(c.slice(1)))return null;const l=nu.match(LET)||[];if(l.length>5||new Set(l).size>2)return null;
  let o;try{o=M.calcula(c)}catch(e){return null}
- if(o.tipo==='num'){let h=o.h;/* quem dividiu com ":" ou "÷" espera o número com vírgula */if(z.S.some(s=>s.r===':')&&o.x&&/^[−\d]/.test(o.x))h=o.x;if(/^≈/.test(h))h=h.replace(/^≈ ?/,'').replace(/(,\d{4})\d+$/,'$1')+'…';return{u:c,h,o,p:z.p}}
+ if(o.tipo==='num'){let h=o.h;/* quem dividiu com ":" ou "÷" espera o número com vírgula */if(z.S.some(s=>s.r===':')&&o.x&&/^[≈−\d]/.test(o.x))h=o.x;if(/^≈/.test(h))h=h.replace(/^≈ ?/,'').replace(/(,\d{4})\d+$/,'$1')+'…';return{u:c,h,o,p:z.p}}
  if(o.tipo==='func'||o.tipo==='simp'){const n=t=>semE(t).replace(/[·*×()]/g,'').replace(/−/g,'-');if(n(o.t)===n(c))return null;return{u:c,h:o.h,o,p:z.p*.8}}return null}
 async function responde(r,K,so){const n=r.n=(r.n||0)+1,R=K.R;if(K.length>110)K=K.slice(-110);let M;try{M=await motor()}catch(e){return}let b=null;
  const DV=await valores(r,Math.min(...K.map(s=>cx(s)[0])),R);if(r.n!==n)return;if(DV.length)for(const k of cortes(K,R)){if(!k.length)continue;k.R=R;const a=await comLetras(r,k,DV,M);if(r.n!==n)return;if(a){b=a;break}}
@@ -165,7 +165,7 @@ const semT=h=>h.replace(/<[^>]+>/g,'|');
 /* altura, linha de baixo e inclinação dos números da conta, para a resposta continuar a linha */
 function medida(b,r){const ey=mY(r.E);/* com letras no lugar dos números, o tamanho é o dos números que ele escreveu lá em cima */if(b.va&&b.vh){const H=lim(b.vh,12,110);return{H,y:ey+H*.46,g:0,N:[]}}const D=b.z.S.filter(s=>/^\d$/.test(s.r)&&alt(s.b)>4),hs=D.map(s=>alt(s.b)).sort((a,b)=>a-b);let H=hs.length?hs[Math.floor(hs.length*.6)]:0;const N=D.filter(s=>Math.abs(mY(s.b)-ey)<H*.62&&alt(s.b)>H*.68);if(!N.length){if(!H){const L=b.z.S.map(s=>alt(s.b)).filter(h=>h>8);H=L.length?Math.max(...L)*1.25:larg(r.E)*1.2}H=lim(H,12,110);return{H,y:ey+H*.46,g:0,N:[]}}
  H=lim(med(N.map(s=>alt(s.b))),12,110);const P=N.slice().sort((a,b)=>a.b[0]-b.b[0]).slice(-5),x0=P.reduce((a,s)=>a+mX(s.b),0)/P.length,y0=P.reduce((a,s)=>a+s.b[3],0)/P.length;let g=0;if(P.length>2){let u=0,v=0;for(const s of P){u+=(mX(s.b)-x0)*(s.b[3]-y0);v+=(mX(s.b)-x0)**2}g=v?lim(u/v,-.07,.07):0}return{H,g,y:y0+g*(r.E[2]-x0),N}}
-function escreve(r,b){const q=r.q,u=b.K[b.K.length-1],m={k:u.k==='g'||u.k==='p'?u.k:u.k,c:u.c,w:u.w},d=medida(b,r),bl=bloco(b.h);let H=d.H,x=r.E[2]+H*.34,y=d.y;if(!bl.L.length)return;const sobra=W-14-x;if(bl.w*H>sobra){const k=sobra/(bl.w*H);if(k>.66)H*=k;else{x=lim(r.E[0]-bl.w*H*.5,14,Math.max(14,W-14-bl.w*H));y+=H*1.75;if(bl.w*H>W-28)H*=(W-28)/(bl.w*H)}}
+function escreve(r,b){const q=r.q,u=b.K[b.K.length-1],m={k:u.k==='g'||u.k==='p'?u.k:u.k,c:u.c,w:u.w},d=medida(b,r),bl=bloco(b.h);let H=d.H,x=r.E[2]+H*.34,y=d.y;if(!bl.L.length)return;if(b.pos){x=Math.max(14,b.pos.x-bl.w*H);y=b.pos.y}const sobra=W-14-x;if(bl.w*H>sobra){const k=sobra/(bl.w*H);if(k>.66)H*=k;else{x=lim(r.E[0]-bl.w*H*.5,14,Math.max(14,W-14-bl.w*H));y+=H*1.75;if(bl.w*H>W-28)H*=(W-28)/(bl.w*H)}}
  const S=traços(bl,m,x,y,H,d.g);if(d.N.length>1){const G=d.N.slice().sort((a,b)=>a.b[0]-b.b[0]).map((s,i,L)=>i?(s.b[0]-L[i-1].b[2])/d.H:1).filter(g=>g>-.05&&g<.45);if(G.length){I.C.nesp=+((I.C.nesp||med(G))*.6+med(G)*.4).toFixed(3)}}I.C.nch=Math.round(d.H);I.cfg();
  anima(q,S,()=>{if(!I.P.includes(q))return;const V=new Set(r.an),cxa=I.soma([...S,...r.an].map(s=>s.b));r.an=S;r.b=b;I.muda(q,[...q.s.filter(s=>!V.has(s)),...S]);I.pinta(q,cxa);I.botoes();clearTimeout(r.ta);r.ta=setTimeout(()=>aprende(r),9000)})}
 /* a pessoa deixou a resposta ficar: a leitura estava certa, então dá para guardar como ela escreve cada sinal */
@@ -177,10 +177,29 @@ function pilula(r,O,M,breve){tiraPl();const el=cria('div','nc-pl'+(breve?' br':'
  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.i;tiraPl();if(i==='x'){r.nao=1;return}const o=O[+i];if(breve){abre(o.de&&!o.ver?bonito(o.de):bonito(o.u));return}escreve(r,o)};tP=setTimeout(tiraPl,breve?3200:14000)}
 /* mudou o valor de uma letra lá em cima: a conta é refeita */
 const acima=(r,K)=>sig(fileiras(r,Math.min(...K.map(s=>cx(s)[0])),K.R).flatMap(g=>g.L.map(o=>o.s)));
+/* conta armada: números um embaixo do outro, o sinal à esquerda e um risco embaixo */
+async function armada(q,ln){const E0=cx(ln),w=larg(E0),ly=mY(E0),ja=new Set(RS.flatMap(r=>r.an));
+ const todos=q.s.filter(s=>s!==ln&&s.p&&PENA.has(s.k)&&!s.r&&!ja.has(s)).map(s=>({s,b:cx(s)}));
+ let V=todos.filter(o=>mX(o.b)>E0[0]-w*1.5&&mX(o.b)<E0[2]+w*.2&&mY(o.b)<ly&&mY(o.b)>ly-w*3);const hs=V.map(o=>alt(o.b)).filter(h=>h>8).sort((a,b)=>a-b);if(hs.length<2)return;const H=hs[Math.floor(hs.length*.75)];
+ V=V.filter(o=>mY(o.b)>ly-H*5&&mX(o.b)>E0[0]-H*3).sort((a,b)=>a.b[0]-b.b[0]);if(V.length<3||w<H*1.1)return;
+ /* já tem algo escrito embaixo do risco */if(todos.some(o=>mX(o.b)>E0[0]&&mX(o.b)<E0[2]&&mY(o.b)>ly+H*.2&&mY(o.b)<ly+H*1.8))return;
+ let fim=V[0].b[2],n=1;while(n<V.length&&V[n].b[0]-fim<=H*.25){fim=Math.max(fim,V[n].b[2]);n++}const S=V.slice(0,n),N=V.slice(n);if(!N.length||fim-S[0].b[0]>H*1.4)return;
+ const G=[];for(const o of N.filter(o=>alt(o.b)>=H*.55).sort((a,b)=>mY(a.b)-mY(b.b))){const g=G.find(g=>Math.min(g.y1,o.b[3])-Math.max(g.y0,o.b[1])>Math.min(g.y1-g.y0,alt(o.b))*.4);if(g){g.L.push(o);g.y0=Math.min(g.y0,o.b[1]);g.y1=Math.max(g.y1,o.b[3])}else G.push({y0:o.b[1],y1:o.b[3],L:[o]})}
+ if(G.length<2||G.length>4||ly-G[G.length-1].y1>H*1.2)return;
+ for(const o of N.filter(o=>alt(o.b)<H*.55)){const d=g=>Math.abs((g.y0+g.y1)/2-mY(o.b)),g=G.slice().sort((a,b)=>d(a)-d(b))[0];if(d(g)<H*.8)g.L.push(o)}
+ const orig=L=>q.s.filter(s=>L.some(o=>o.s===s)),deit=S.filter(o=>alt(o.b)<=larg(o.b)*.4&&larg(o.b)>H*.2),ping=S.filter(o=>Math.max(alt(o.b),larg(o.b))<H*.25);let op='';
+ if(ping.length&&ping.length+deit.length===S.length&&deit.length<=1&&(deit.length||ping.length===2))op='/';else if(S.length===1&&deit.length===1)op='-';
+ else if(S.length===2&&deit.length===1&&S.some(o=>o!==deit[0]&&larg(o.b)<=alt(o.b)*.45&&mX(o.b)>deit[0].b[0]&&mX(o.b)<deit[0].b[2]&&mY(deit[0].b)>o.b[1]&&mY(deit[0].b)<o.b[3]))op='+';
+ else{const z=await le(orig(S).map(xy)),t=z&&z.t?semE(z.t):'';op=/^\+/.test(t)?'+':/^(x|X|×|\*x?)$/.test(t)?'*':/^[:÷]$/.test(t)?'/':/^[-−]$/.test(t)?'-':''}
+ if(!op)return;const nums=[];for(const g of G){const z=await leP(orig(g.L)),t=z&&z.t?semE(z.t):'';if(!/^\d+([.,]\d+)?$/.test(t))return;nums.push(t)}
+ let M,o;try{M=await motor();o=M.calcula(nums.join(op))}catch(e){return}if(o.tipo!=='num'||!I.P.includes(q)||RS.some(r=>r.e.includes(ln)))return;
+ let h=op==='/'&&o.x&&/^[≈−\d]/.test(o.x)?o.x:o.h;if(/^≈/.test(h))h=h.replace(/^≈ ?/,'').replace(/(,\d{4})\d+$/,'$1')+'…';
+ const K=orig(V),b={u:nums.join(op),h,o,p:1,va:1,vh:H,pos:{x:Math.max(...N.map(o=>o.b[2])),y:E0[3]+H*1.3},z:{S:[]},K},r={q,e:[ln],E:E0,an:[],arm:1,sig:'',b};RS.push(r);if(RS.length>40)RS.shift();escreve(r,b);pilula(r,[b],M,1)}
 async function olha(q){tT=0;if(!I.N||!I.P.includes(q)||!ligado())return;if(I.G&&I.G.t!=='pan'&&I.G.t!=='pin'){tT=setTimeout(()=>olha(q),320);return}const T=new Set(q.s);
  for(const r of RS.filter(r=>r.q===q)){if(r.e.some(s=>!T.has(s))){RS.splice(RS.indexOf(r),1);if(PL&&PL.r===r)tiraPl();continue}if(r.an.length&&r.an.some(s=>!T.has(s))){/* desfez ou apagou a resposta: não insiste enquanto a conta for a mesma */r.an=[];r.nao=1;if(PL&&PL.r===r)tiraPl()}
-  const K=pega(q,r.E,new Set([...r.e,...r.an])),g=sig(K)+'|'+(K.length?acima(r,K):'');if(g!==r.sig){const so=g.split('|')[0]===r.sig.split('|')[0];r.sig=g;if(so&&r.nao)continue;r.nao=0;if(K.length)await responde(r,K,so)}}
- const S=q.s.filter(s=>s.p&&PENA.has(s.k)&&!s.r),U=S.slice(-4);for(let i=U.length-1;i>0;i--){const a=U[i-1],b=U[i];if(RS.some(r=>r.e.includes(a)||r.e.includes(b)||r.an.includes(b)))continue;const G=igual(a,b);if(!G)continue;const K=pega(q,G,new Set([a,b]));if(!K.length)continue;const R=K.R,y=mY(G);/* já tem algo depois do "=" */if(S.some(s=>{const c=cx(s);return s!==a&&s!==b&&c[0]>G[2]-R*.2&&c[0]<G[2]+R*1.7&&Math.abs(mY(c)-y)<R*.8}))continue;
+  if(r.arm)continue;const K=pega(q,r.E,new Set([...r.e,...r.an])),g=sig(K)+'|'+(K.length?acima(r,K):'');if(g!==r.sig){const so=g.split('|')[0]===r.sig.split('|')[0];r.sig=g;if(so&&r.nao)continue;r.nao=0;if(K.length)await responde(r,K,so)}}
+ const S=q.s.filter(s=>s.p&&PENA.has(s.k)&&!s.r),U=S.slice(-4);
+ for(const s of S.slice(-6).reverse()){const b=cx(s),lw=larg(b);if(lw>=34&&alt(b)<=lw*.3&&compr(s.p)<lw*1.35&&!RS.some(r=>r.e.includes(s)||r.an.includes(s)))await armada(q,s)}for(let i=U.length-1;i>0;i--){const a=U[i-1],b=U[i];if(RS.some(r=>r.e.includes(a)||r.e.includes(b)||r.an.includes(b)))continue;const G=igual(a,b);if(!G)continue;const K=pega(q,G,new Set([a,b]));if(!K.length)continue;const R=K.R,y=mY(G);/* já tem algo depois do "=" */if(S.some(s=>{const c=cx(s);return s!==a&&s!==b&&c[0]>G[2]-R*.2&&c[0]<G[2]+R*1.7&&Math.abs(mY(c)-y)<R*.8}))continue;
   const r={q,e:[a,b],E:G,an:[]};r.sig=sig(K)+'|'+acima(r,K);RS.push(r);if(RS.length>40)RS.shift();await responde(r,K);break}}
 /* chamado quando um traço termina e quando algo é apagado */
 function traco(q,s){if(!ligado()||!s||!s.p||!PENA.has(s.k)||s.r)return;const r=PL&&PL.r;if(r&&PL.el.classList.contains('br')&&r.q===q&&cx(s)[0]>r.E[2])tiraPl();clearTimeout(tT);tT=setTimeout(()=>olha(q),620)}
