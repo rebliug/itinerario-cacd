@@ -370,7 +370,7 @@ const botaoP=()=>LB?true:uH&&sabeB()?!!uH.b&&agora()-uH.t<450:agora()-tBot<450;
 const sabeB=()=>Object.keys(REG).some(k=>/^move \S*\/[1-9]\d*$/.test(k)&&REG[k]>12);
 function menuCan(e){lg('menu'+(e.target&&e.target.className?'':'?'));if(!(agora()-uPen<900||gOn)||G||soVe())return;sinal(e);const x=e.clientX-R0.left,y=e.clientY-R0.top,t=agora();tBot=t;grade(true);
  /* com um apagar em curso, o menu é o aviso de que a caneta saiu da folha: acaba o gesto e some a seleção. Se a caneta ainda andar, não era o fim */
- if(gS){const n=nE;clearTimeout(gM);gM=setTimeout(()=>{if(gS&&n===nE)fimS();if(!gS)setTimeout(()=>{if(!gS)semSel()},220)},90);return}
+ recolhe();if(gS){const n=nE;clearTimeout(gM);gM=setTimeout(()=>{if(gS&&n===nE)fimS();if(!gS)setTimeout(()=>{if(!gS)semSel()},220)},90);return}
  /* neles, o menu que chega com a caneta fora do ar é um toque na folha com o botão apertado: apaga ali e não abre a roda */
  if(sabeB()){if(!uH||t-uH.t<70)return;if(BT)BT.us=1;nE++;if(!gS&&Math.hypot(x-uH.x,y-uH.y)<60)toqueB(x,y);return}
  /* nos outros, o botão só chega como menu: sem outro sinal nem toque em seguida, foi um clique */const b=BT||(BT={t,x,y});b.mv=0;setTimeout(()=>{if(BT===b&&!b.mv&&!b.us&&!G&&!gS){BT=null;grade(false);clicou(b.x,b.y)}},420)}
@@ -447,20 +447,22 @@ let gOn=false,gT=0,gI=0,gM=0,gS=null,gV='',nE=0,uH=null;const CEL=5;
 function malha(){if(!area)return null;let g=$('.nt-gd',area);const cp=!C.mg,c=Math.floor(AW/CEL),l=Math.floor(AH/CEL),k=c+'x'+l;if(g&&(g.tagName==='TEXTAREA')!==cp){g.remove();g=null}if(!g){g=cria(cp?'textarea':'pre','nt-gd');g.setAttribute('aria-hidden','true');if(cp){g.readOnly=true;g.tabIndex=-1;g.wrap='off';g.spellcheck=false;g.addEventListener('focus',foraF)}area.appendChild(g)}
  if(g.dataset.k!==k){g.dataset.k=k;g._c=c+1;const t=Array(l).fill('x'.repeat(c)).join('\n');if(cp)g.value=t;else g.textContent=t}return g}
 /* o foco fica em outro lugar qualquer: é isso que deixa a seleção invisível */
-function foraF(){if(!raiz)return;let f=$('.nt-fz',raiz);if(!f){f=cria('i','nt-fz');f.tabIndex=-1;f.setAttribute('aria-hidden','true');raiz.prepend(f)}f.focus({preventScroll:true})}
+let sFo=0;function foraF(){if(!raiz||sFo)return;let f=$('.nt-fz',raiz);if(!f){f=cria('i','nt-fz');f.tabIndex=-1;f.setAttribute('aria-hidden','true');raiz.prepend(f)}f.focus({preventScroll:true})}
 const semF=g=>{const f=document.activeElement;if(g.tagName==='TEXTAREA'&&(!f||f===document.body||f===g))foraF()};
 const semSel=()=>{const g=area&&$('.nt-gd',area),s=getSelection();gV='';/* nunca levar a seleção para o começo do texto: a barra do navegador ia junto e ficava presa no canto de cima. A malha sai com a seleção dentro */if(g&&g.tagName==='TEXTAREA'&&g.selectionStart!==g.selectionEnd){trocaM();return}if(s&&s.rangeCount&&s.anchorNode&&area&&area.contains(s.anchorNode))s.removeAllRanges()};
 /* A barra "Copiar, Selecionar tudo" do navegador fica na tela enquanto existir um texto selecionado. Desmarcar nem sempre basta: ele seleciona de novo depois que a caneta sai, sem avisar.
    Por isso, no fim de cada gesto, a malha usada é jogada fora e entra uma igual no lugar: sem o texto, a barra não tem o que mostrar. E um vigia confere por alguns segundos */
 function trocaM(){const g=area&&$('.nt-gd',area);if(!g)return;const n=g.cloneNode(false);n.className=g.className;if(g.tagName==='TEXTAREA'){n.value=g.value;n.readOnly=true;n.tabIndex=-1;n.wrap='off';n.spellcheck=false;n.addEventListener('focus',foraF)}else n.textContent=g.textContent;n._c=g._c;n.dataset.k=g.dataset.k;const s=getSelection();g.replaceWith(n);if(s&&s.rangeCount&&!digita())s.removeAllRanges();gV='';semF(n)}
 /* escrevendo de verdade num campo: nada disso mexe na seleção dele */
+/* A caneta levantou: o texto selecionado vira só um ponto, na mesma hora, antes de o navegador decidir se mostra a barra. É a única forma de ele ficar sabendo que não sobrou nada selecionado: tirar o campo da página não avisa */
+function recolhe(){const g=area&&$('.nt-gd',area);if(!g||g.tagName!=='TEXTAREA'||g.selectionStart===g.selectionEnd)return;const k=gS&&gS.k||g.selectionEnd;sFo=1;try{g.focus({preventScroll:true});g.setSelectionRange(k,k)}finally{sFo=0}foraF();gV='';if(gS)gS.L=k;lg('recolhe')}
 const digita=()=>{const a=document.activeElement;return!!a&&/^(INPUT|TEXTAREA)$/.test(a.tagName)&&!a.classList.contains('nt-gd')||!!a&&a.isContentEditable};
 const temSel=()=>{const g=area&&$('.nt-gd',area);if(g&&g.tagName==='TEXTAREA'&&g.selectionStart!==g.selectionEnd)return true;const s=getSelection();return!digita()&&!!s&&!s.isCollapsed&&!!raiz&&(raiz.contains(s.anchorNode)||s.anchorNode===document.body)};
 /* o navegador pode ter guardado o último texto selecionado mesmo sem ele existir mais: uma seleção de mentira, feita e desfeita, avisa que acabou */
 function sacode(){if(!raiz||digita()||gS||G||uH&&uH.b&&agora()-uH.t<200)return;const t=cria('textarea');t.readOnly=true;t.value=' ';t.setAttribute('inputmode','none');t.setAttribute('aria-hidden','true');t.style.cssText='position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none';raiz.prepend(t);t.focus({preventScroll:true});t.setSelectionRange(0,1);requestAnimationFrame(()=>{t.blur();t.remove();const s=getSelection();if(s&&s.rangeCount&&!digita())s.removeAllRanges();foraF();lg('sacode')})}
 /* registro do que a caneta e o navegador avisaram nos últimos gestos: vai junto com o progresso, para eu achar defeito sem supor. Só nomes de aviso e tempos, nada do que está escrito */
 let LG=[],tLg=0,nSl=0,ultLg=0;const lg=x=>{const t=agora();if(t-ultLg>4000)LG.push('|');LG.push(Math.round(Math.min(9999,t-ultLg))+x);ultLg=t;if(LG.length>150)LG.splice(0,LG.length-150)};
-const guardaLg=()=>{clearTimeout(tLg);tLg=setTimeout(()=>{if(CONV0||typeof S==='undefined')return;try{const v=(document.querySelector('meta[name=versao]')||{}).content||'';S.ntLg={v,t:Date.now(),l:LG.join(' ').slice(-1800),d:DE.slice(-20).map(Math.round),q:Math.round(LQ)};window.__ghLento=true;try{save()}finally{window.__ghLento=false}}catch(e){}},6000)};
+const guardaLg=()=>{clearTimeout(tLg);tLg=setTimeout(()=>{if(CONV0||typeof S==='undefined')return;try{const v=(document.querySelector('meta[name=versao]')||{}).content||'';S.ntLg={v,t:Date.now(),l:LG.join(' ').slice(-1800),d:DE.slice(-20).map(Math.round),q:Math.round(LQ),...(window.__olhar&&__olhar.on?{c:Object.assign({e:__olhar.est,a:__olhar.teste.A},__olhar.inf)}:{})};window.__ghLento=true;try{save()}finally{window.__ghLento=false}}catch(e){}},6000)};
 /* quanto demora entre a caneta encostar com o botão e o navegador começar a avisar por onde ela anda: medido aqui, para o círculo esperar o tempo certo */
 let DE=[],tOut=0;const espB=()=>{const L=DE.slice(-20).sort((a,b)=>a-b);return L.length<4?600:lim(L[Math.floor(L.length*.85)]+60,250,750)};
 /* Ao encostar com o botão apertado, o navegador não avisa nada: só fala de novo quando a ponta já andou, de 0,3 a 1 segundo depois. Mas no ar a caneta manda sinal sem parar.
@@ -491,7 +493,7 @@ function porSelecao(){if(!gOn||G||!area)return;const g=malha(),[a,b]=pontas(g),v
  if(!gS&&a%g._c===0&&b-a===g._c-1){const h=uH;semSel();if(h)toqueB(h.x,h.y);return}
  let k=gS?a===gS.L?b:b===gS.L?a:-1:-1;
  if(k<0){/* começo: a ponta perto de onde a caneta estava no ar é a que fica parada */fimG();const p=lugar(g,a),q=lugar(g,b),h=uH,t=h&&Math.hypot(q[0]-h.x,q[1]-h.y)<Math.hypot(p[0]-h.x,p[1]-h.y),L=t?b:a,[x,y]=t?q:p,[i,ux,uy]=onde(x,y);k=t?a:b;gS={L,q:P[i],i,a:P[i].s,ux,uy,x,y,tx:x,ty:y,rq:0,n:0};apagaEm(gS.q,ux,uy,ux,uy,C.bm);bolinha(x,y);if(BT)BT.us=1;BT=null;C.mfa=0;toque()}
- [gS.tx,gS.ty]=lugar(g,k);desliza();descansa()}
+ gS.k=k;[gS.tx,gS.ty]=lugar(g,k);desliza();descansa()}
 const fimG=()=>{const g=gS;if(!g)return;cancelAnimationFrame(g.rq);salvaG();gS=null};
 /* o botão estava apertado, a caneta tocou, andou e nenhuma seleção chegou: três vezes seguidas e a malha volta a ser texto comum neste aparelho */
 function confereM(x,y,t){const h=uH;if(!h||!h.b||C.mg||h.n!==nE||t-h.t<220||t-h.t>6000||Math.hypot(x-h.x,y-h.y)<18)return;C.mfa=(C.mfa||0)+1;if(C.mfa>2){C.mg=1;C.mfa=0;cfg();malha()}}

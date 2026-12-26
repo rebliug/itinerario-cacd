@@ -5588,6 +5588,9 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['10h32','Note: a conta com letras (A = 20, B = 30, A + B =) responde mesmo com as linhas coladas e o B feito em outra posição','Ficava sem resposta'],
+ ['10h32','Note: a câmera procura o rosto de longe, com imagem maior e a lente mais aberta','Ela só achava quem estava bem perto'],
+ ['10h32','Note: a seleção do navegador é desfeita no instante em que a caneta levanta','A barra Copiar, Selecionar tudo continuava aparecendo'],
  ['10h17','Tela do outro monitor: a aula de agora não some mais quando há mais de uma janela do site aberta','A janela da nota apagava a aula da janela do vídeo'],
  ['10h12','Note: a folha abre no tamanho em que você deixou, com o cadeado do mesmo jeito','Para não ter que ajustar toda vez'],
  ['10h12','Note: o círculo da borracha fica na tela enquanto a caneta está parada no papel','Ele sumia depois de um tempo sem mexer'],
