@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h23','Encostou a caneta com o botão apertado, a borrachinha vira círculo mesmo sem mexer','Você reclamou'],
  ['16h19','Treino de Português com 40 questões (pronomes oblíquos, colocação, crase, concordância, regência)','Você pediu'],
  ['16h16','Corrigido erro ao escolher cor depois de apagar a seleção','Achado pela simulação da caneta'],
  ['16h10','No Note, a atualização congela a tela, gira uma estrela no canto e volta como estava','Você pediu'],

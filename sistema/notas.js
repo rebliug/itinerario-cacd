@@ -315,8 +315,8 @@ const BOR='<svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><g
 /* bolinha que mostra o tamanho da borracha */
 let tBo=0;/* encostada na folha: círculo do tamanho do que apaga. No ar (ar=1): uma borrachinha, com a ponta onde a caneta está */
 function bolinha(x,y,ar){const b=$('.nt-bo',area);clearTimeout(tBo);if(x==null){b.hidden=true;return}
- /* o tablet nem sempre avisa que a caneta foi embora: sem sinal dela, o círculo sai sozinho e volta quando ela se mexe */if(gS||agora()-uPen<1500){const f=()=>{if(G||gS){tBo=setTimeout(f,900);return}if(area)$('.nt-bo',area).hidden=true};tBo=setTimeout(f,ar===2?vH<.3?1500:espB():ar?260:900)}
- b.hidden=false;const no=!!ar;/* 2 = silêncio com o botão apertado: pode ter encostado ou só parado no ar, então continua a borrachinha; o círculo é só de quando a ponta anda */if(b.classList.contains('ar')!==no){b.classList.toggle('ar',no);b.innerHTML=no?BOR:''}if(no){b.style.cssText=`transform:translate(${x-3}px,${y-27}px)`;return}const d=modoB()==='trim'?12:C.bw*Z;b.style.cssText=`width:${d}px;height:${d}px;transform:translate(${x-d/2}px,${y-d/2}px)`}
+ /* o tablet nem sempre avisa que a caneta foi embora: sem sinal dela, o círculo sai sozinho e volta quando ela se mexe */if(gS||agora()-uPen<1500){const f=()=>{if(G||gS){tBo=setTimeout(f,900);return}if(area)$('.nt-bo',area).hidden=true};tBo=setTimeout(f,ar===2||ar===3?vH<.3?1500:espB():ar?260:900)}
+ b.hidden=false;const no=!!ar&&ar!==3;/* 3 = o silêncio continuou: é toque, entra o círculo. 2 = silêncio com o botão apertado: pode ter encostado ou só parado no ar, então continua a borrachinha; o círculo é só de quando a ponta anda */if(b.classList.contains('ar')!==no){b.classList.toggle('ar',no);b.innerHTML=no?BOR:''}if(no){b.style.cssText=`transform:translate(${x-3}px,${y-27}px)`;return}const d=modoB()==='trim'?12:C.bw*Z;b.style.cssText=`width:${d}px;height:${d}px;transform:translate(${x-d/2}px,${y-d/2}px)`}
 
 /* ---------- gestos ---------- */
 /* com a roda aberta, um risco curto fora dela serve só para fechar; um risco grande fecha e fica na folha */
@@ -532,7 +532,7 @@ let DE=[],tOut=0;const espB=()=>{const L=DE.slice(-20).sort((a,b)=>a-b);return L
    Então silêncio curtinho = encostou, e o círculo entra. Se o sinal voltar, era só a caneta parada no ar: a borrachinha volta e a espera (LQ) aprende a ser um pouco maior */
 /* vH: velocidade da caneta no ar. Quem encosta chega quase parado: aí o círculo fica até ela levantar. Se ela sumiu correndo, foi embora, e ele sai logo */
 let vH=0,tQ=0,uQ=0,LQ=lim(+C.lq||46,46,110);
-const quieta=t=>{if(uQ){const d=t-uQ;uQ=0;if(d<400&&d+14>LQ){LQ=Math.min(110,d+14);C.lq=Math.round(LQ);lg('engano')}}clearTimeout(tQ);tQ=setTimeout(()=>{if(!gOn||G||gS||!uH||!uH.b)return;uQ=uH.t;tOut=uH.t;lg('quieta');bolinha(uH.x,uH.y,2)},LQ)};
+const quieta=t=>{if(uQ){const d=t-uQ;uQ=0;if(d<400&&d+14>LQ){LQ=Math.min(110,d+14);C.lq=Math.round(LQ);lg('engano')}}clearTimeout(tQ);tQ=setTimeout(()=>{if(!gOn||G||gS||!uH||!uH.b)return;uQ=uH.t;tOut=uH.t;lg('quieta');bolinha(uH.x,uH.y,2);/* no ar a caneta não para de mandar sinal: se seguir calada, está encostada */const h=uH.t;tQ=setTimeout(()=>{if(gOn&&!G&&!gS&&uH&&uH.b&&uH.t===h)bolinha(uH.x,uH.y,3)},160)},LQ)};
 const falou=()=>{clearTimeout(tQ);if(uQ){uQ=0;LQ=Math.max(46,LQ-3);C.lq=Math.round(LQ)}};
 let tVs=0,tFim=0,nR=0,tR=0,tRs=0;function vigiaS(){tFim=agora();lg('fim');guardaLg();clearInterval(tVs);let k=0;const n0=nE;tVs=setInterval(()=>{if(!raiz||++k>16){clearInterval(tVs);return}if(gS||G)return;if(temSel())trocaM();if(k===3)sacode();if(nE!==n0&&k>1&&!temSel())clearInterval(tVs)},k?250:140)}
 /* ligada até a caneta voltar para o ar ou tocar sem o botão. Ficar parada em cima da folha não desliga nada */
