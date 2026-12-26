@@ -3572,7 +3572,7 @@ window.__hrMateria=n=>{try{if(memoHR&&memoHR.n===n&&Date.now()-memoHRt<3000)retu
  memoHR={n,o};memoHRt=Date.now();return o}catch(e){return null}};
 window.__hrDia=d=>{grava();const I=indice();return dia(d||hoje(),I)};
 /* o que a página Análise usa daqui */
-window.__hrK={H,grava,indice,dia,meta,horario:()=>horario(),diasDesde,dataDe,rotDia,rotDiaAno,hm,hk,fh,pc,h5De,MN,CR,hx:m=>hx(m),mc:c=>MC[c]||MC['']};
+window.__hrK={H,grava,video:()=>videoAgora(),indice,dia,meta,horario:()=>horario(),diasDesde,dataDe,rotDia,rotDiaAno,hm,hk,fh,pc,h5De,MN,CR,hx:m=>hx(m),mc:c=>MC[c]||MC['']};
 
 /* ---------- pedaços da página ---------- */
 const cor=k=>`var(--h-${k})`;
@@ -4299,7 +4299,7 @@ try{
    As duas janelas conversam por um canal do navegador. Sem tela aberta, nada roda */
 (function(){
 const K=window.__hrK;if(!K||!window.BroadcastChannel)return;
-const c=new BroadcastChannel('itin_tela'+(window.__contaSuf||''));let vista=0,rel=0,ult=-1,tC=0;
+const c=new BroadcastChannel('itin_tela'+(window.__contaSuf||''));let vista=0,rel=0,ult=-1,tC=0,tP=0;/* cada janela do site fala por si: a tela junta todas, senão a janela da nota apagava a aula da janela do vídeo */const ID=Math.random().toString(36).slice(2,9);
 const E=s=>String(s==null?'':s);
 function aulaAgora(){const a=window.__ytAtual;if(!a||!a.k)return null;let n='',m='';try{const i=window.__aulaInfo&&__aulaInfo(a.k);if(i){n=i.t||i.n||'';m=i.m||i.cod||''}}catch(e){}return{n:E(n),m:E(m),t:+a.t||0,d:+a.d||0}}
 function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.tot>ult+.5){if(ult>=0)tC=ag;ult=o.tot}
@@ -4307,13 +4307,13 @@ function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.to
  const F=[];o.H.h.forEach((s,k)=>{if(s>=20)F.push([k,Math.round(s),K.mc(mm[k]?mm[k][0]:'')])});
  let nq=0,cq=0;for(const x of I.hist[d]||[]){nq++;if(x[1]===1)cq++}
  let seq=0;for(let i=1;i<400;i++){const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()-i);const y=dstr(x);if(!(I.rec[y]||I.pres[y]||I.hist[y]))break;if(K.dia(y,I).tot<900)break;seq++}
- const[hi,hf]=K.horario(),a=aulaAgora();
- return{tot:o.tot,meta:K.meta()*3600,F,M:Object.entries(o.M).filter(([c,v])=>K.MN[c]&&v>=60).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>[K.MN[c],Math.round(v),K.mc(c)]),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<45000,ts:ag}}
+ const[hi,hf]=K.horario(),a=aulaAgora();try{const v=K.video();if(v&&v.toc)tP=ag}catch(e){}
+ return{tot:o.tot,meta:K.meta()*3600,F,M:Object.entries(o.M).filter(([c,v])=>K.MN[c]&&v>=60).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>[K.MN[c],Math.round(v),K.mc(c)]),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<150000||ag-tP<8000,id:ID,tp:tP,ts:ag}}
 const manda=()=>{try{c.postMessage(estado())}catch(e){}};
 c.onmessage=e=>{if(e.data!=='oi')return;vista=Date.now();manda();if(!rel)rel=setInterval(()=>{if(Date.now()-vista>40000){clearInterval(rel);rel=0;return}manda()},5000)};
 /* abre no outro monitor quando o navegador deixa; se não, abre numa janela que dá para arrastar */
 window.__abreTela=async()=>{let p='popup,width=1280,height=720';try{if(window.getScreenDetails&&screen.isExtended){const s=await getScreenDetails(),o=s.screens.find(x=>x!==s.currentScreen);if(o)p=`popup,fullscreen,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight}`}}catch(e){}
- const w=window.open('sistema/tela.html'+(window.__contaSuf?'?c='+encodeURIComponent(window.__contaSuf):''),'itinTela',p);if(w)w.focus()};
+ const w=window.open('sistema/tela.html?v='+((document.querySelector('meta[name=versao]')||{}).content||'')+(window.__contaSuf?'&c='+encodeURIComponent(window.__contaSuf):''),'itinTela',p);if(w)w.focus()};
 })();
 }catch(e){__falha('tela_fundo',e)}
 
@@ -5588,6 +5588,7 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['10h17','Tela do outro monitor: a aula de agora não some mais quando há mais de uma janela do site aberta','A janela da nota apagava a aula da janela do vídeo'],
  ['10h12','Note: a folha abre no tamanho em que você deixou, com o cadeado do mesmo jeito','Para não ter que ajustar toda vez'],
  ['10h12','Note: o círculo da borracha fica na tela enquanto a caneta está parada no papel','Ele sumia depois de um tempo sem mexer'],
  ['10h04','Note: o círculo da borracha aparece assim que a caneta encosta com o botão apertado','O navegador do tablet só avisava quando a caneta já tinha andado'],

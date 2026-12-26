@@ -251,7 +251,7 @@ window.__hrMateria=n=>{try{if(memoHR&&memoHR.n===n&&Date.now()-memoHRt<3000)retu
  memoHR={n,o};memoHRt=Date.now();return o}catch(e){return null}};
 window.__hrDia=d=>{grava();const I=indice();return dia(d||hoje(),I)};
 /* o que a página Análise usa daqui */
-window.__hrK={H,grava,indice,dia,meta,horario:()=>horario(),diasDesde,dataDe,rotDia,rotDiaAno,hm,hk,fh,pc,h5De,MN,CR,hx:m=>hx(m),mc:c=>MC[c]||MC['']};
+window.__hrK={H,grava,video:()=>videoAgora(),indice,dia,meta,horario:()=>horario(),diasDesde,dataDe,rotDia,rotDiaAno,hm,hk,fh,pc,h5De,MN,CR,hx:m=>hx(m),mc:c=>MC[c]||MC['']};
 
 /* ---------- pedaços da página ---------- */
 const cor=k=>`var(--h-${k})`;

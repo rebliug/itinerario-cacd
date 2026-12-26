@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['10h17','Tela do outro monitor: a aula de agora não some mais quando há mais de uma janela do site aberta','A janela da nota apagava a aula da janela do vídeo'],
  ['10h12','Note: a folha abre no tamanho em que você deixou, com o cadeado do mesmo jeito','Para não ter que ajustar toda vez'],
  ['10h12','Note: o círculo da borracha fica na tela enquanto a caneta está parada no papel','Ele sumia depois de um tempo sem mexer'],
  ['10h04','Note: o círculo da borracha aparece assim que a caneta encosta com o botão apertado','O navegador do tablet só avisava quando a caneta já tinha andado'],
