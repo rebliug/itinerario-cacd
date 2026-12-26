@@ -5563,6 +5563,12 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['08h38','Note: a grossura da caneta-tinteiro foi ajustada para ficar igual à do Samsung Notes, comparando a mesma folha nos dois','você gosta do traço de lá e pediu bem parecido'],
+ ['08h38','Note: Força da mão com Nada, Pouca, Média e Muita, e dois ajustes, Engrossar e Afinar, no menu da caneta. De fábrica vem em Pouca, e a grossura fica estável de uma palavra para a outra','a diferença estava grande demais'],
+ ['08h38','Note: segure o botão da caneta e solte: a borracha continua até você apagar e levantar. O círculo some quando a caneta sai, e o "I" não aparece mais','o botão tinha que ficar apertado o tempo todo e o círculo ficava na tela'],
+ ['08h38','Note: a escrita de quem está em outro aparelho anda lisa, já com a grossura certa','aparecia aos pulos do outro lado'],
+ ['08h38','Note: botão da matéria no alto da folha','estava escondido no menu'],
+ ['08h38','Note: contas com letras. A = 10, B = 20 e A + B = dá 30, com o A do jeito que você faz','a conta com letras ficava sem resposta'],
  ['08h08','Note: aperte a caneta e a linha engrossa, alivie e ela afina. O Note observa a sua força e se ajusta a ela; o ajuste Força fica no menu da caneta','você pediu que a espessura seguisse a força da mão'],
  ['07h57','Note: escrita mais suave. As voltas das letras saem redondas e o tremido some enquanto você escreve, sem arredondar os cantos','ajustado com 7 mil traços de três cadernos seus; antes eram 700 de um só'],
  ['07h57','Note: a ponta do traço afina no mesmo comprimento em que a sua mão alivia a força','antes afinava por número de pontos, e mudava com a velocidade'],

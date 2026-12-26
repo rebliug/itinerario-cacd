@@ -196,6 +196,14 @@ Esferográfica|Ballpoint|Bolígrafo|Stylo-bille|Kugelschreiber|Penna a sfera
 Espessura|Thickness|Grosor|Épaisseur|Stärke|Spessore
 Esta nota foi apagada|This note was deleted|Esta nota fue eliminada|Cette note a été supprimée|Diese Notiz wurde gelöscht|Questa nota è stata eliminata
 Esta nota não tem texto digitado. Selecione a escrita e toque em Virar texto.|This note has no typed text. Select the writing and tap Convert to text.|Esta nota no tiene texto escrito a máquina. Selecciona la escritura y toca Convertir en texto.|Cette note n'a pas de texte saisi. Sélectionnez l'écriture et touchez Convertir en texte.|Diese Notiz enthält keinen getippten Text. Schrift auswählen und In Text umwandeln antippen.|Questa nota non ha testo digitato. Seleziona la scrittura e tocca Converti in testo.
+Força da mão|Hand pressure|Fuerza de la mano|Pression de la main|Handdruck|Pressione della mano
+Engrossar|Thicken|Engrosar|Épaissir|Verdicken|Ispessire
+Afinar|Thin out|Afinar|Affiner|Verjüngen|Assottigliare
+Nada|None|Nada|Aucune|Keine|Nessuna
+Pouca|Low|Poca|Faible|Wenig|Poca
+Média|Medium|Media|Moyenne|Mittel|Media
+Muita|High|Mucha|Forte|Viel|Molta
+Matéria|Subject|Materia|Matière|Fach|Materia
 Força|Pressure|Presión|Pression|Druck|Pressione
 Estabilizar|Stabilize|Estabilizar|Stabiliser|Stabilisieren|Stabilizza
 Este PDF tem senha.|This PDF has a password.|Este PDF tiene contraseña.|Ce PDF est protégé par mot de passe.|Diese PDF ist passwortgeschützt.|Questo PDF ha una password.

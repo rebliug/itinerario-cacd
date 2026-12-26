@@ -44,11 +44,18 @@ function filtra(o,x,y,q,t,est){
 /* ---------- força ---------- */
 /* Cada pessoa aperta de um jeito, e a mesma pessoa muda (nos três cadernos dele a força do meio foi 0,30, 0,34 e 0,44). Por isso o Note observa a mão de quem escreve: m é a força de sempre, d o quanto ela costuma variar, n quantos traços já viu.
    O que fica guardado no traço vai de 0 a 1, com 0,5 na força de sempre, e não muda mais quando a observação anda */
-const MAO={m:.36,d:.12,n:0};
-const sentida=(h,q)=>.5+.5*Math.tanh((q-h.m-h.d*.3)/(Math.max(.05,h.d)*1.4)*.55);
-function observa(h,L){const c=L.slice(5,-5);if(c.length<12)return h;const a=Math.max(.012,1/(h.n+12)),b=c.slice().sort((x,y)=>x-y)[c.length>>1];h.m+=(b-h.m)*a;let s=0;for(const q of c)s+=Math.abs(q-h.m);h.d+=(s/c.length-h.d)*a;h.n++;return h}
+const MAO={m:.36,d:.12,n:0,p:0};
+/* p é a força dos últimos traços: metade da comparação é com ela, para a letra não ir engrossando ou afinando de uma palavra para a outra. mais e menos dizem quanto ela pode engrossar e afinar */
+const sentida=(h,q,mais=1,menos=1)=>{const v=.5*Math.tanh((q-(h.p?(h.m+h.p)/2:h.m)-h.d*.3)/(Math.max(.05,h.d)*1.4)*.55);return lim(.5+v*(v>0?mais:menos),0,1)};
+function observa(h,L){const c=L.slice(5,-5);if(c.length<12)return h;const a=Math.max(.012,1/(h.n+12)),b=c.slice().sort((x,y)=>x-y)[c.length>>1];h.m+=(b-h.m)*a;h.p=h.p?h.p+(b-h.p)*.14:b;let s=0;for(const q of c)s+=Math.abs(q-h.m);h.d+=(s/c.length-h.d)*a;h.n++;return h}
 /* quantas vezes a linha engrossa ou afina. fr é o ajuste Força da caneta (1 é o normal) */
 const engrossa=(q,fr)=>Math.exp(fr*1.9*(q-.5));
+/* ---------- pena da caneta-tinteiro ---------- */
+/* Ajustada até a folha desenhada aqui ficar igual à imagem da mesma folha no Samsung Notes: 0,33 da espessura quando sobe, 0,4 de lado, 0,63 quando desce. A grossura não muda na hora: leva umas 8 unidades de caminho para chegar lá, e é isso que faz a perna do p engrossar aos poucos.
+   A força entra por cima, com embalo mais curto. e é o estado da pena; ds o caminho desde o ponto anterior. Devolve a largura em relação à espessura escolhida */
+const novaPena=()=>({d:.348,e:0});
+function pena(e,ds,an,q,fr){const s=Math.sin(an),c=Math.cos(an),alvo=Math.exp(-.837+.331*s-.065*c-.049*(c*c-s*s)+.064*s*c),f=Math.exp(fr?fr*1.35*(q-.5):.547*(q-.35));
+ if(!e.e)e.e=f;else e.e+=(f-e.e)*(1-Math.exp(-ds/1.8));if(ds>0)e.d+=(alvo-e.d)*(1-Math.exp(-ds/7.8));return e.d*e.e}
 /* pingo e risquinho: a caneta mal encosta e a força não chega a subir. Não podem sumir */
 function pingo(p){let d=0;const n=p.length;for(let i=3;i<n;i+=3)d+=Math.hypot(p[i]-p[i-3],p[i+1]-p[i-2]);if(d<5)for(let i=2;i<n;i+=3)p[i]=Math.max(p[i],.55);return p}
 
@@ -93,4 +100,4 @@ function ajeita(b,p,feito,esc=1){const n=b.length/3;let i0=Math.max(0,feito-1),d
  let k=n-1;d=0;while(k>0&&k>=feito&&d<AJ.fr*esc){d+=Math.hypot(b[k*3]-b[k*3-3],b[k*3+1]-b[k*3-2]);k--}return k+1}
 /* perto da folha, a letra é menor e o tremor também: os alcances acompanham o zoom */
 const escala=z=>lim(1.28/z,.35,1.25);
-return{AJ,MAO,sentida,observa,engrossa,pingo,ajeita,escala,curva,naCurva,fino,novoF,filtra,novaP,sente,preve,acaba}})();
+return{AJ,MAO,sentida,observa,engrossa,pingo,novaPena,pena,ajeita,escala,curva,naCurva,fino,novoF,filtra,novaP,sente,preve,acaba}})();
