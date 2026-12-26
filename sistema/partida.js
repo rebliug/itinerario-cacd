@@ -37,7 +37,7 @@ const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')return false;
  if(document.fullscreenElement||document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q,#rsc'))return false;
  try{if(page==='teste'||page==='simulado'&&SIM&&!SIM.fim||page==='flash'&&FCI||page==='discursivas'&&DI!=null||page==='deslizar'&&!document.querySelector('.dz-ini'))return false}catch(e){}return true};
-/* no Note a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), com uma estrela girando no canto */
+/* nas Anotações a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), com uma estrela girando no canto */
 const ESTRELA='<svg id="pvEst" viewBox="-12 -12 24 24" width="30" height="30" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;color:#d97a2b;animation:itinGira 1.1s linear infinite" aria-hidden="true"><path fill="currentColor" d="M0-11 2.4-2.4 11 0 2.4 2.4 0 11-2.4 2.4-11 0-2.4-2.4Z"/></svg><style>@keyframes itinGira{to{transform:rotate(360deg)}}</style>';
 function retrato(){const r=document.getElementById('rsc');if(!r)return;try{const c=r.cloneNode(true),A=r.querySelectorAll('canvas'),B=c.querySelectorAll('canvas');
  A.forEach((a,i)=>{const b=B[i];if(!a.width||!a.height||!a.offsetWidth){b.remove();return}const m=document.createElement('img'),e=getComputedStyle(a);m.className=a.className;m.src=a.toDataURL('image/webp',.8);

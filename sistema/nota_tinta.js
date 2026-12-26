@@ -1,4 +1,4 @@
-/* nota_tinta.js: a conta da tinta do Note, sem tela e sem estado global (dá para testar fora do navegador).
+/* nota_tinta.js: a conta da tinta das Anotações, sem tela e sem estado global (dá para testar fora do navegador).
    O caminho de um traço:
      filtra   cada ponto que a caneta manda: devagar, tira o tremor; depressa, não segura nada
      preve    para onde a ponta vai nos próximos ms, para descontar o atraso da tela
@@ -42,7 +42,7 @@ function filtra(o,x,y,q,t,est){
  o.x+=(x-o.x)*k;o.y+=(y-o.y)*k;o.q+=(q-o.q)*al(24);o.cx=x;o.cy=y;o.t=t;o.n++;return o}
 
 /* ---------- força ---------- */
-/* Cada pessoa aperta de um jeito, e a mesma pessoa muda (nos três cadernos dele a força do meio foi 0,30, 0,34 e 0,44). Por isso o Note observa a mão de quem escreve: m é a força de sempre, d o quanto ela costuma variar, n quantos traços já viu.
+/* Cada pessoa aperta de um jeito, e a mesma pessoa muda (nos três cadernos dele a força do meio foi 0,30, 0,34 e 0,44). Por isso as Anotações observa a mão de quem escreve: m é a força de sempre, d o quanto ela costuma variar, n quantos traços já viu.
    O que fica guardado no traço vai de 0 a 1, com 0,5 na força de sempre, e não muda mais quando a observação anda */
 const MAO={m:.36,d:.12,n:0,p:0};
 /* p é a força dos últimos traços: metade da comparação é com ela, para a letra não ir engrossando ou afinando de uma palavra para a outra. mais e menos dizem quanto ela pode engrossar e afinar */

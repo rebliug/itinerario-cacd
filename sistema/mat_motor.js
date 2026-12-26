@@ -1,4 +1,4 @@
-/* mat_motor.js: as contas do Note. Lê a expressão, calcula com frações exatas sempre que dá, resolve equações, inequações e sistemas,
+/* mat_motor.js: as contas das Anotações. Lê a expressão, calcula com frações exatas sempre que dá, resolve equações, inequações e sistemas,
    deriva, integra, acha limites e escreve o passo a passo. Usado pela calculadora e por quem escreve a conta com a caneta (nota_calc.js). */
 (function(G){
 /* ---------- frações exatas ---------- */

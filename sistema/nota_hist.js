@@ -4,7 +4,7 @@
    Tudo vai cifrado com a mesma chave do caderno: quem achar o arquivo não lê nada.
    Cada aparelho escreve só nos arquivos dele: um gist secreto por mês, com pedaços de até 60 KB, as fotos e um índice. */
 window.__nh=(function(){
-const I=window.__ntI,RD=window.__rede,ls=I.ls,SUF=window.__contaSuf||'',NM='Itinerário CACD — histórico do Note',API=window.__GHAPI||'https://api.github.com',TK='itinerario_gh_chave',GK='itinerario_gh_gist',J=JSON.stringify,NR=()=>window.__nr;
+const I=window.__ntI,RD=window.__rede,ls=I.ls,SUF=window.__contaSuf||'',NM='Itinerário CACD — histórico das Anotações',API=window.__GHAPI||'https://api.github.com',TK='itinerario_gh_chave',GK='itinerario_gh_gist',J=JSON.stringify,NR=()=>window.__nr;
 const en=new TextEncoder(),de=new TextDecoder();
 
 /* ---------- pontos: codificador aritmético com probabilidades que se adaptam ---------- */

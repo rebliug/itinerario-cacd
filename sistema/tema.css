@@ -171,6 +171,8 @@ tr:hover>td{background:var(--hov)}
  #abas button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;border:0;border-radius:19px;background:none;color:var(--mut);font:600 11px/1.1 var(--ui);letter-spacing:.005em;cursor:pointer;padding:4px 2px;-webkit-tap-highlight-color:transparent;transition:background-color .15s,color .15s}
  #abas .rot{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
  #abas svg{flex:none;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  /* nome comprido (Anotações) cabe inteiro: cada aba ocupa conforme o texto */
+  #abas>*{flex:1 1 auto}#abas .rot{overflow:visible;text-overflow:clip;letter-spacing:-.01em}
  #abas button.on{color:var(--acc);background:var(--acc2)}
  #abas button.on svg{stroke-width:2.2}
  #abas button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}

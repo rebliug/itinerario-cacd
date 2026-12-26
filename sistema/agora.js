@@ -1,5 +1,5 @@
 /* agora.js: que aula está tocando agora, em qualquer aparelho da pessoa. Vai na hora, cifrado, direto entre os aparelhos dela (rede.js),
-   sem esperar o progresso subir. Quem usa: a matéria automática do Note e a tela do outro monitor. Só liga quando há vídeo tocando, nota aberta ou a tela do monitor */
+   sem esperar o progresso subir. Quem usa: a matéria automática das Anotações e a tela do outro monitor. Só liga quando há vídeo tocando, nota aberta ou a tela do monitor */
 (function(){
 const K=window.__hrK;if(!K)return;
 const tem=()=>{try{return localStorage.getItem('itinerario_gh_gist')||''}catch(e){return''}};

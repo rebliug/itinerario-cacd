@@ -9,7 +9,7 @@ const CAT=[
  {k:'quest',n:'Questões',ic:__ico('questoes'),at:1},
  {k:'sim',n:'Simulados',ic:__ico('simulado'),at:1},
  {k:'red',n:'Redação',ic:__ico('pena'),at:1},
- {k:'note',n:'Note',ic:__ico('nota'),at:1},
+ {k:'note',n:'Anotações',ic:__ico('nota'),at:1},
  {k:'rev',n:'Revisão',ic:__ico('cerebro'),at:1}];
 const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
 /* repertório: vídeo, podcast ou leitura que ajuda na prova mas não é aula. Fica guardado junto das horas, com conta própria, fora da meta */
@@ -230,7 +230,7 @@ function calcDia(d,I){const L={},B={},M={},R={},HR=novaH(d);let temR=false;for(c
  ev.sort((a,b)=>a[0]-b[0]);let p=0;for(const[t,m]of ev){const s=p&&t-p<=6*60000?(t-p)/1000:120;L.quest+=s;addM(m,s);HR.poe(t-s*1000,t,s);p=t}
  const HH=HR.fim();
  /* escrita no tablet: em cada 5 minutos vale o maior entre o que o computador mediu e o que foi escrito, para nada contar em dobro.
-    A aula vem sempre primeiro: enquanto o vídeo toca, o tempo é da aula (passivo). O que foi escrito fora disso, com a aula pausada ou sem aula, é do Note (ativo), na matéria da aula que estava aberta */
+    A aula vem sempre primeiro: enquanto o vídeo toca, o tempo é da aula (passivo). O que foi escrito fora disso, com a aula pausada ou sem aula, é das Anotações (ativo), na matéria da aula que estava aberta */
  const usou={};for(const r of I.pres[d]||[])for(const k in r.h5){let ex=Math.min(300,+r.h5[k]||0)-HH.h[k];const au=(I.rec[d]||[]).find(x=>!x.x&&x.c==='aula'&&MN[x.m]&&((x.h5||{})[k]>0||(x.q5||{})[k]>0));if(au){const cx=d+k;usou[cx]=usou[cx]||0;let pa=0;for(const x of I.rec[d])if(!x.x&&x.c==='aula'&&x.q5)pa+=+x.q5[k]||0;ex=Math.min(ex,pa-usou[cx]);if(ex<1)continue;usou[cx]+=ex;HH.h[k]+=ex;L.note+=ex;/* a pausa já estava no bruto da aula: passa de um lado para o outro, sem somar duas vezes */B.aula=Math.max(L.aula,B.aula-ex);R.aula=Math.max(L.aula,R.aula-ex);addM(au.m,ex);continue}if(ex<1)continue;let q=null,qd=13;for(const x of I.rec[d]||[])if(!x.x&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<qd){qd=w;q=x}}
   /* escrita solta, sem matéria escolhida: a da aula do dia mais perto dela */if(!q&&!r.m){let dd=999;for(const x of I.rec[d]||[])if(!x.x&&x.c==='aula'&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<dd){dd=w;q={m:x.m,c:'aula'}}}}
   HH.h[k]+=ex;L.note+=ex;addM(r.m||(q&&q.m)||'MA',ex)}

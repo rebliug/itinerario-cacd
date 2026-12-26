@@ -60,7 +60,7 @@ function leitura(x,m,T){const bom=[],ruim=[],P=(L,p,n,t)=>L.push({p,n,t}),ef=x.e
  if(x.nq>=5)P(bom,x.nq*3,x.nq+' questões',x.cq+x.eq?cem(x.cq/(x.cq+x.eq))+' certas':'respondidas');
  if(x.ef>=.85&&x.ab>=3600)P(bom,35,cem(x.ef),'do tempo aberto virou estudo');
  if(x.foco>=8)P(bom,x.foco*4,mn(x.foco*300),`de foco seguido, até as ${f5(x.focoFim)}`);
- if(x.ler>=600)P(bom,x.ler/60,hk(x.ler),'lendo');if(x.esc>=600)P(bom,x.esc/60,hk(x.esc),'escrevendo no Note');
+ if(x.ler>=600)P(bom,x.ler/60,hk(x.ler),'lendo');if(x.esc>=600)P(bom,x.esc/60,hk(x.esc),'escrevendo nas Anotações');
  let sg=0;for(let i=T.findIndex(y=>y.d===x.d);i>=0&&T[i].tot>=3600;i--)sg++;if(sg>=3)P(bom,12+sg,sg+' dias','seguidos com 1 hora ou mais');
  if(x.par>=900)P(ruim,x.par/60*.9,hk(x.par),'com a aula aberta e parada');
  for(const g of buracos(x)){if(g.p&&x.ini!==null){if((g.b-g.a)*5>=30){const t=m&&m.ini!==null&&x.ini-m.ini>=6?`${hk((x.ini-m.ini)*300)} depois do normal`:'';P(ruim,g.l*ef,'Começou às '+f5(x.ini)+(t?',':''),t)}}

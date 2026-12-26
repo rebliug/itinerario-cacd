@@ -112,7 +112,7 @@ const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>(Math.round(n*100)/100).toLocaleString('pt-BR');const pct=x=>Math.round(x*100)+'%';
 const app=document.getElementById('app');
-const MENU=[['Estudo',[['inicio',__ico('casa'),'Painel'],['questoes',__ico('questoes'),'Banco de questões'],['inst',__ico('banco'),'Questões do Instituto'],['slmb',__ico('cidade'),'São Luís de Montes Belos'],['simsl',__ico('simulado'),'Simulado São Luís'],['deslizar',__ico('desliza'),'Modo deslizar'],['erros',__ico('cerebro'),'Revisão dos erros'],['salvas',__ico('estrela'),'Questões salvas'],['rascunho',__ico('note'),'Note'],['simulado',__ico('simulado'),'Simulados'],['discursivas',__ico('pena'),'Redação e discursivas'],['vespera',__ico('resumo'),'Resumos'],['glossario',__ico('glossario'),'Glossário'],['flash',__ico('cartas'),'Flashcards'],['aulas',__ico('aula'),'Minhas aulas'],['aovivo',__ico('vivo'),'Aulas ao vivo'],['livros',__ico('livro'),'Livros'],['materiais',__ico('livros'),'Materiais em PDF'],['documentos',__ico('docs'),'Documentos'],['provas',__ico('prova'),'Provas e editais']]],
+const MENU=[['Estudo',[['inicio',__ico('casa'),'Painel'],['questoes',__ico('questoes'),'Banco de questões'],['inst',__ico('banco'),'Questões do Instituto'],['slmb',__ico('cidade'),'São Luís de Montes Belos'],['simsl',__ico('simulado'),'Simulado São Luís'],['deslizar',__ico('desliza'),'Modo deslizar'],['erros',__ico('cerebro'),'Revisão dos erros'],['salvas',__ico('estrela'),'Questões salvas'],['rascunho',__ico('note'),'Anotações'],['simulado',__ico('simulado'),'Simulados'],['discursivas',__ico('pena'),'Redação e discursivas'],['vespera',__ico('resumo'),'Resumos'],['glossario',__ico('glossario'),'Glossário'],['flash',__ico('cartas'),'Flashcards'],['aulas',__ico('aula'),'Minhas aulas'],['aovivo',__ico('vivo'),'Aulas ao vivo'],['livros',__ico('livro'),'Livros'],['materiais',__ico('livros'),'Materiais em PDF'],['documentos',__ico('docs'),'Documentos'],['provas',__ico('prova'),'Provas e editais']]],
  ['Planejamento',[['horas',__ico('horas'),'Horas de estudo'],['analise',__ico('ideia'),'Análise'],['agenda',__ico('agenda'),'Agenda'],['lista',__ico('lista'),'Lista de estudos'],['trilha',__ico('bussola'),'Trilha'],['desempenho',__ico('grafico'),'Desempenho'],['mapa',__ico('fogo'),'Mapa de calor']]],
  ['Descanso',[['videos',__ico('tv'),'Vídeos'],['podcasts',__ico('fone'),'Podcasts']]],
  ['Provas do Inep',[['enem',__ico('enem'),'Enem e Encceja'],['teste',__ico('alvo'),'Teste de nota']]],
@@ -3315,7 +3315,7 @@ const CAT=[
  {k:'quest',n:'Questões',ic:__ico('questoes'),at:1},
  {k:'sim',n:'Simulados',ic:__ico('simulado'),at:1},
  {k:'red',n:'Redação',ic:__ico('pena'),at:1},
- {k:'note',n:'Note',ic:__ico('nota'),at:1},
+ {k:'note',n:'Anotações',ic:__ico('nota'),at:1},
  {k:'rev',n:'Revisão',ic:__ico('cerebro'),at:1}];
 const CK=Object.fromEntries(CAT.map(c=>[c.k,c]));
 /* repertório: vídeo, podcast ou leitura que ajuda na prova mas não é aula. Fica guardado junto das horas, com conta própria, fora da meta */
@@ -3536,7 +3536,7 @@ function calcDia(d,I){const L={},B={},M={},R={},HR=novaH(d);let temR=false;for(c
  ev.sort((a,b)=>a[0]-b[0]);let p=0;for(const[t,m]of ev){const s=p&&t-p<=6*60000?(t-p)/1000:120;L.quest+=s;addM(m,s);HR.poe(t-s*1000,t,s);p=t}
  const HH=HR.fim();
  /* escrita no tablet: em cada 5 minutos vale o maior entre o que o computador mediu e o que foi escrito, para nada contar em dobro.
-    A aula vem sempre primeiro: enquanto o vídeo toca, o tempo é da aula (passivo). O que foi escrito fora disso, com a aula pausada ou sem aula, é do Note (ativo), na matéria da aula que estava aberta */
+    A aula vem sempre primeiro: enquanto o vídeo toca, o tempo é da aula (passivo). O que foi escrito fora disso, com a aula pausada ou sem aula, é das Anotações (ativo), na matéria da aula que estava aberta */
  const usou={};for(const r of I.pres[d]||[])for(const k in r.h5){let ex=Math.min(300,+r.h5[k]||0)-HH.h[k];const au=(I.rec[d]||[]).find(x=>!x.x&&x.c==='aula'&&MN[x.m]&&((x.h5||{})[k]>0||(x.q5||{})[k]>0));if(au){const cx=d+k;usou[cx]=usou[cx]||0;let pa=0;for(const x of I.rec[d])if(!x.x&&x.c==='aula'&&x.q5)pa+=+x.q5[k]||0;ex=Math.min(ex,pa-usou[cx]);if(ex<1)continue;usou[cx]+=ex;HH.h[k]+=ex;L.note+=ex;/* a pausa já estava no bruto da aula: passa de um lado para o outro, sem somar duas vezes */B.aula=Math.max(L.aula,B.aula-ex);R.aula=Math.max(L.aula,R.aula-ex);addM(au.m,ex);continue}if(ex<1)continue;let q=null,qd=13;for(const x of I.rec[d]||[])if(!x.x&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<qd){qd=w;q=x}}
   /* escrita solta, sem matéria escolhida: a da aula do dia mais perto dela */if(!q&&!r.m){let dd=999;for(const x of I.rec[d]||[])if(!x.x&&x.c==='aula'&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<dd){dd=w;q={m:x.m,c:'aula'}}}}
   HH.h[k]+=ex;L.note+=ex;addM(r.m||(q&&q.m)||'MA',ex)}
@@ -4125,7 +4125,7 @@ function leitura(x,m,T){const bom=[],ruim=[],P=(L,p,n,t)=>L.push({p,n,t}),ef=x.e
  if(x.nq>=5)P(bom,x.nq*3,x.nq+' questões',x.cq+x.eq?cem(x.cq/(x.cq+x.eq))+' certas':'respondidas');
  if(x.ef>=.85&&x.ab>=3600)P(bom,35,cem(x.ef),'do tempo aberto virou estudo');
  if(x.foco>=8)P(bom,x.foco*4,mn(x.foco*300),`de foco seguido, até as ${f5(x.focoFim)}`);
- if(x.ler>=600)P(bom,x.ler/60,hk(x.ler),'lendo');if(x.esc>=600)P(bom,x.esc/60,hk(x.esc),'escrevendo no Note');
+ if(x.ler>=600)P(bom,x.ler/60,hk(x.ler),'lendo');if(x.esc>=600)P(bom,x.esc/60,hk(x.esc),'escrevendo nas Anotações');
  let sg=0;for(let i=T.findIndex(y=>y.d===x.d);i>=0&&T[i].tot>=3600;i--)sg++;if(sg>=3)P(bom,12+sg,sg+' dias','seguidos com 1 hora ou mais');
  if(x.par>=900)P(ruim,x.par/60*.9,hk(x.par),'com a aula aberta e parada');
  for(const g of buracos(x)){if(g.p&&x.ini!==null){if((g.b-g.a)*5>=30){const t=m&&m.ini!==null&&x.ini-m.ini>=6?`${hk((x.ini-m.ini)*300)} depois do normal`:'';P(ruim,g.l*ef,'Começou às '+f5(x.ini)+(t?',':''),t)}}
@@ -4294,7 +4294,7 @@ const st=document.createElement('style');st.textContent=`
 
 try{
 /* agora.js: que aula está tocando agora, em qualquer aparelho da pessoa. Vai na hora, cifrado, direto entre os aparelhos dela (rede.js),
-   sem esperar o progresso subir. Quem usa: a matéria automática do Note e a tela do outro monitor. Só liga quando há vídeo tocando, nota aberta ou a tela do monitor */
+   sem esperar o progresso subir. Quem usa: a matéria automática das Anotações e a tela do outro monitor. Só liga quando há vídeo tocando, nota aberta ou a tela do monitor */
 (function(){
 const K=window.__hrK;if(!K)return;
 const tem=()=>{try{return localStorage.getItem('itinerario_gh_gist')||''}catch(e){return''}};
@@ -4323,7 +4323,7 @@ window.__agora={get on(){return!!SL},get PR(){return PR},passo};
 
 if(!window.__soLe)try{
 /* sair.js: saiu do site (outra aba, outro programa, tela apagada), a aula pausa sozinha e o relógio para; voltou, ela continua de onde estava.
-   Outra janela do próprio site em uso (a do Note, a tela do outro monitor) não é sair: as janelas avisam umas às outras.
+   Outra janela do próprio site em uso (a das Anotações, a tela do outro monitor) não é sair: as janelas avisam umas às outras.
    Descanso e podcast ficam de fora: são feitos para ouvir fazendo outra coisa */
 (function(){
 const c=window.BroadcastChannel?new BroadcastChannel('itin_foco'+(window.__contaSuf||'')):null;let ult=0,des=0,parei=null;
@@ -4352,7 +4352,7 @@ function aulaAgora(){const v=window.__aulaViva?__aulaViva():null;if(v&&v.on&&!v.
 /* a aula que está sendo vista em outro aparelho (tablet, celular): o tempo dela chega de tempos em tempos */
 function deFora(){const v=window.__aulaViva?__aulaViva():null;const nome=n=>{const q=E(n).split(' · ');return q.length>3?q.slice(3).join(' · '):q[q.length-1]};if(v&&v.f)return null;if(v&&!v.aqui&&(v.on||Date.now()-v.ts<330000))return v.on?{n:nome(v.n),m:v.m,t:v.t,d:v.d,f:1}:null;
  const h=S.horas||{},ag=Date.now();let m=null;for(const k in h){const r=h[k];if(r&&r.c==='aula'&&!r.x&&r.d===hoje()&&ag-(r.t||0)<330000&&(!m||r.t>m.t))m=r}if(!m||window.__aulaFeita&&m.k&&__aulaFeita(m.k,false))return null;const n=E(m.n).split(' · ');return{n:n.length>3?n.slice(3).join(' · '):n[n.length-1],m:E(m.m),t:+m.s||0,d:+m.dur||0,f:1}}
-/* cada cor é uma coisa só: aula, pela matéria; o resto (Note, questões, redação), pelo tipo */const CT={note:'#b79bff',leit:'#ff8f57',quest:'#2fd6ae',sim:'#f2b632',red:'#f79ac4',rev:'#63d66b'};
+/* cada cor é uma coisa só: aula, pela matéria; o resto (Anotações, questões, redação), pelo tipo */const CT={note:'#b79bff',leit:'#ff8f57',quest:'#2fd6ae',sim:'#f2b632',red:'#f79ac4',rev:'#63d66b'};
 function legenda(d,I,o){const A={};let t=0;for(const r of I.rec[d]||[])if(!r.x&&r.c==='aula'&&r.s>0){A[r.m]=(A[r.m]||0)+r.s;t+=r.s}const L=o.L||{},k=t?(+L.aula||0)/t:0,R=Object.entries(A).map(([m,v])=>[K.MN[m]||'Aulas',Math.round(v*k),K.mc(m)]);for(const c in CT)if(L[c]>0)R.push([K.CR[c].n,Math.round(L[c]),CT[c]]);return R.filter(r=>r[1]>=60).sort((a,b)=>b[1]-a[1]).slice(0,7)}
 function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.tot>ult+.5){if(ult>=0)tC=ag;ult=o.tot}
  const mm={};for(const r of I.rec[d]||[]){if(r.x)continue;const g=K.h5De(r);if(g)for(const k in g)if(+g[k]>0&&(!mm[k]||mm[k][1]<+g[k]))mm[k]=[r.c&&CT[r.c]||K.mc(r.m),+g[k]]}
@@ -4375,9 +4375,9 @@ if(!window.__soLe)try{
 (function(){
 (window.__onde=window.__onde||{}).rascunho={v:null,le(){return this.v},poe(id){this.v=id}};
 let indo=null,car=null;const app=document.getElementById('app');
-window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>Note</h1><div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(indo)return;indo=carrega();
- indo.then(()=>{if(page==='rascunho')render()},()=>{indo=null;if(page==='rascunho')app.innerHTML='<h1>Note</h1><div class="card" role="alert"><b>As notas ainda não foram baixadas neste aparelho.</b><p class="sub">Confira a internet.</p><button type="button" class="b p" onclick="render()">Tentar de novo</button></div>'})}});
-/* os arquivos do Note: baixados ao entrar na página, ou antes, quando chega um pedido para entrar numa nota (porta.js) */
+window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>Anotações</h1><div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';if(indo)return;indo=carrega();
+ indo.then(()=>{if(page==='rascunho')render()},()=>{indo=null;if(page==='rascunho')app.innerHTML='<h1>Anotações</h1><div class="card" role="alert"><b>As notas ainda não foram baixadas neste aparelho.</b><p class="sub">Confira a internet.</p><button type="button" class="b p" onclick="render()">Tentar de novo</button></div>'})}});
+/* os arquivos das Anotações: baixados ao entrar na página, ou antes, quando chega um pedido para entrar numa nota (porta.js) */
 const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 let rd=null;window.__trazRede=()=>rd||(rd=window.__rede?Promise.resolve():traz('rede.js'),rd.catch(()=>{rd=null}),rd);
 function carrega(){if(car)return car;
@@ -4477,7 +4477,7 @@ window.__encaixaTopo=encaixa;
  f.addEventListener('click',()=>{if(MQ.matches){bx.style.left=bx.style.top=bx.style.right='';return}
   const r=f.getBoundingClientRect(),sd=document.getElementById('side'),x=sd?sd.getBoundingClientRect().right:r.right;bx.style.right='auto';bx.style.left=Math.round(x+10)+'px';bx.style.top=Math.round(Math.max(8,Math.min(r.top,innerHeight-bx.offsetHeight-8)))+'px'})})();
 MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
-const TOPO_CURTO={hub:'CPA Bahia',ssol:'Solidário',vcpa:'Vídeos do CPA',discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Note'};
+const TOPO_CURTO={hub:'CPA Bahia',ssol:'Solidário',vcpa:'Vídeos do CPA',discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Anotações'};
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 /* a cor da barra do iPhone (acima do site) acompanha a barra de cima, em qualquer tema ou prova */
 const metaCor=document.querySelector('meta[name=theme-color]');let corAnt='';
@@ -4497,8 +4497,8 @@ const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><pa
  deslizar:'<rect x="6.5" y="4" width="11" height="15" rx="2.5"/><path d="M3 9l-1 2 1 2M21 9l1 2-1 2"/>',aulas:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.3 9.4v5.2l4.5-2.6z"/>',
  simulado:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.8h5M12 2.8V6M18.3 6.9l1.5-1.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',outro:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/>'};
-const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'Questões',simsl:'Simular',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Note',vespera:'Resumos',glossario:'Glossário'};
-/* uma aba para cada coisa: painel, questões, simulados, Note e aulas */
+const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'Questões',simsl:'Simular',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Anotações',vespera:'Resumos',glossario:'Glossário'};
+/* uma aba para cada coisa: painel, questões, simulados, Anotações e aulas */
 const PREF=['inicio','slmb','simsl','rascunho','aulas'];
 const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');
 /* faixa que esmaece o texto da página atrás e embaixo da cápsula, para não aparecer letra cortada junto da barra */
@@ -6117,6 +6117,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['19h52','A ferramenta Note agora se chama Anotações','Você pediu'],
  ['18h24','Vídeos das aulas agora vêm só do YouTube','O HD deixou de servir vídeo'],
  ['18h17','Montar simulado de São Luís','você escolhe quantas questões, as matérias, o assunto e se corrige na hora ou só no final'],
  ['18h17','Simulado com mais de 650 questões','entraram as dos PDFs do Gran e as de provas anteriores da prefeitura'],
@@ -6127,16 +6128,16 @@ const ED=[
  ['17h03','46 questões das leis de São Luís: Lei Orgânica, Estatuto e Código Tributário','Elas caem na prova e faltavam'],
  ['16h37','Simulado São Luís no formato do edital: 40 questões, 4 horas e 100 pontos','Você pediu questões prontas para treinar'],
  ['16h37','149 questões novas de seis matérias, com explicação','O volume de questões era pequeno'],
- ['16h28','Note mostra Carregando e trava a folha até chegar o que você fez em outro aparelho','Você pediu'],
+ ['16h28','Anotações mostram Carregando e travam a folha até chegar o que você fez em outro aparelho','Você pediu'],
  ['16h25','O círculo da borracha entra quase na hora do toque','Você pediu instantâneo'],
  ['16h23','Encostou a caneta com o botão apertado, a borrachinha vira círculo mesmo sem mexer','Você reclamou'],
  ['16h19','Treino de Português com 40 questões (pronomes oblíquos, colocação, crase, concordância, regência)','Você pediu'],
  ['16h16','Corrigido erro ao escolher cor depois de apagar a seleção','Achado pela simulação da caneta'],
- ['16h10','No Note, a atualização congela a tela, gira uma estrela no canto e volta como estava','Você pediu'],
+ ['16h10','Nas Anotações, a atualização congela a tela, gira uma estrela no canto e volta como estava','Você pediu'],
  ['16h01','Botão e aviso de atualizar removidos; o site atualiza sozinho','Você pediu'],
  ['16h01','Atualizar volta para a mesma aba, sem mostrar a página inicial; nunca recarrega com vídeo aberto ou tela cheia','Você reclamou'],
  ['16h01','Lista dos materiais em PDF fica guardada para usar sem internet','Você pediu'],
- ['15h51','Atualizar no Note vai direto para a nota, sem passar por outra tela','Você pediu'],
+ ['15h51','Atualizar nas Anotações vai direto para a nota, sem passar por outra tela','Você pediu'],
  ['15h49','A tela de senha não pisca mais ao atualizar em Vídeos','Você reclamou'],
  ['15h47','Rolar com dois dedos ficou suave e não volta mais sozinho para o começo','Você reclamou'],
  ['15h47','Rolando a folha, um esbarrão em linha não prende mais o dedo nem mexe na figura; barra não aciona logo após a rolagem','Você reclamou'],
@@ -6147,70 +6148,70 @@ const ED=[
  ['15h39','Calculadora: tocar num sinal na aba Letra não muda mais a espessura da caneta','Os testes automáticos acharam'],
  ['15h39','Apagar adesivo ou figura limpa a folha inteira, sem sobrar a sombra','Você pediu'],
  ['15h34','Com o HD ligado, a aula toca do HD em vez do YouTube. Sem HD (ou se o HD falhar), toca do YouTube','Você pediu'],
- ['15h20','O Note resolve a conta mesmo com o "1" de pé comprido (antes lia como L e não respondia)','Sua conta "10 = x+5 / x =" ficava sem resposta'],
- ['15h08','Note: figura automatica mostra a previa com o seu risco apagadinho, como no Samsung Notes','soltar confirma a figura; continuar andando volta ao risco normal'],
- ['15h03','Note: a borracha nao apaga mais longe da caneta depois de ficar parada','o toque longo selecionava a linha inteira da grade invisivel e a divisa entre linhas respondia comeco da linha'],
- ['15h03','Note: circulo da borracha so quando a ponta anda; caminho alisado em diagonal','o circulo aparecia com a caneta ainda no ar e andava em degraus'],
+ ['15h20','As Anotações resolvem a conta mesmo com o "1" de pé comprido (antes lia como L e não respondia)','Sua conta "10 = x+5 / x =" ficava sem resposta'],
+ ['15h08','Anotações: figura automatica mostra a previa com o seu risco apagadinho, como no Samsung Notes','soltar confirma a figura; continuar andando volta ao risco normal'],
+ ['15h03','Anotações: a borracha nao apaga mais longe da caneta depois de ficar parada','o toque longo selecionava a linha inteira da grade invisivel e a divisa entre linhas respondia comeco da linha'],
+ ['15h03','Anotações: circulo da borracha so quando a ponta anda; caminho alisado em diagonal','o circulo aparecia com a caneta ainda no ar e andava em degraus'],
  ['14h09','Correções: cor da caneta que podia sumir, favoritos que não guardavam e notas abertas em sequência','Achadas em testes automáticos'],
- ['13h44','Note: na ferramenta de figuras, desenhe à mão e o site reconhece a figura. Dá para escolher uma fixa, como a seta','Igual ao Samsung Notes'],
- ['13h44','Note: tocar numa figura mostra só uma barrinha; as opções abrem no lugar dela','Era muita coisa na tela do tablet'],
- ['13h38','Tela do monitor: a lista fica fixa','O Note entrava e saía'],
+ ['13h44','Anotações: na ferramenta de figuras, desenhe à mão e o site reconhece a figura. Dá para escolher uma fixa, como a seta','Igual ao Samsung Notes'],
+ ['13h44','Anotações: tocar numa figura mostra só uma barrinha; as opções abrem no lugar dela','Era muita coisa na tela do tablet'],
+ ['13h38','Tela do monitor: a lista fica fixa','As Anotações entravam e saíam'],
  ['13h35','Atualização pendente: aviso no canto de baixo, à esquerda, inclusive na nota','Você pediu para tocar e ficar no mesmo lugar'],
  ['13h35','Horas acumuladas: comparar com ontem, anteontem, os últimos dias que você escolher ou qualquer data','Você pediu'],
  ['13h35','Monitor: aula concluída sai da tela até a próxima começar','Ela ficava lá depois de terminar'],
  ['13h29','O site se atualiza sozinho também com a nota aberta, numa pausa, e volta para a mesma folha','As correções não chegavam ao tablet'],
- ['13h29','Monitor: Note, questões, redação e o resto com bolinha própria','Só as matérias apareciam'],
- ['13h23','Note: borracha com a opção Cortar no cruzamento','Tira só o pedaço da linha entre um cruzamento e o outro'],
- ['13h23','Note: opções da figura se arrastam pelo título e abrem fora das pontas','Ficavam em cima das pontas'],
- ['13h23','Note: leque menor, e tamanho ajustável nos três pontinhos','Estava muito grande'],
- ['13h16','Note: menu de figuras mais enxuto, com tabela só no retângulo','Seta e linha não precisam de tabela'],
- ['13h16','Note: figuras grudam no meio da folha, nas bordas, nos cantos e umas nas outras','Para centralizar arrastando'],
- ['13h10','Note: a borracha só apaga onde encosta','Ao levantar a caneta, ela apagava uma linha até um ponto errado'],
- ['13h10','Note: soltou o botão da caneta, volta a ferramenta de antes','A borracha podia ficar presa'],
- ['12h59','Note: o que você escreve chega liso no outro aparelho, com a mesma tinta','Chegava em pedacinhos, com degraus'],
+ ['13h29','Monitor: Anotações, questões, redação e o resto com bolinha própria','Só as matérias apareciam'],
+ ['13h23','Anotações: borracha com a opção Cortar no cruzamento','Tira só o pedaço da linha entre um cruzamento e o outro'],
+ ['13h23','Anotações: opções da figura se arrastam pelo título e abrem fora das pontas','Ficavam em cima das pontas'],
+ ['13h23','Anotações: leque menor, e tamanho ajustável nos três pontinhos','Estava muito grande'],
+ ['13h16','Anotações: menu de figuras mais enxuto, com tabela só no retângulo','Seta e linha não precisam de tabela'],
+ ['13h16','Anotações: figuras grudam no meio da folha, nas bordas, nos cantos e umas nas outras','Para centralizar arrastando'],
+ ['13h10','Anotações: a borracha só apaga onde encosta','Ao levantar a caneta, ela apagava uma linha até um ponto errado'],
+ ['13h10','Anotações: soltou o botão da caneta, volta a ferramenta de antes','A borracha podia ficar presa'],
+ ['12h59','Anotações: o que você escreve chega liso no outro aparelho, com a mesma tinta','Chegava em pedacinhos, com degraus'],
  ['12h54','Aulas: o vídeo pausa sozinho quando você vai para outra aba ou outro programa, e continua quando você volta','Contava tempo sem você estar olhando'],
  ['12h54','Site: animações mais leves e páginas compridas montadas aos poucos','Engasgava ao abrir'],
- ['12h46','Note: a borracha desliza sem degraus','Ela andava em bloquinhos'],
- ['12h41','Horas: o Note tem o tempo dele, em Ativas. Enquanto o vídeo toca o tempo é da aula, e nada conta duas vezes','A escrita entrava em Aulas ou em Questões'],
- ['12h41','Note: siglas como AB + CV respondem, mesmo com o sinal de igual desencontrado','Ficava sem resposta'],
- ['12h21','Note: a matéria automática troca na hora quando você muda de aula, em qualquer aparelho','Ela ficava presa na aula anterior'],
+ ['12h46','Anotações: a borracha desliza sem degraus','Ela andava em bloquinhos'],
+ ['12h41','Horas: as Anotações têm o tempo delas, em Ativas. Enquanto o vídeo toca o tempo é da aula, e nada conta duas vezes','A escrita entrava em Aulas ou em Questões'],
+ ['12h41','Anotações: siglas como AB + CV respondem, mesmo com o sinal de igual desencontrado','Ficava sem resposta'],
+ ['12h21','Anotações: a matéria automática troca na hora quando você muda de aula, em qualquer aparelho','Ela ficava presa na aula anterior'],
  ['12h21','Tela do outro monitor: animação a 60 quadros por segundo, com as ondas em movimento','Estava travada'],
  ['12h15','Tela do outro monitor: atualiza sozinha com o estudo feito no tablet e no celular, mesmo com o site escondido ou fechado no computador','Ela congelava quando o site saía da frente'],
- ['11h12','Note mais leve: zoom com a roda do mouse, rolagem e reabertura de páginas cheias','O desenho de cada traço era pesado demais'],
- ['10h50','Note: palavras e siglas também valem na conta (Casa = 22, EV = 14, EV + A =)','Só funcionava com uma letra'],
- ['10h50','Note: o 1 com pezinho não é mais lido como -7','O traço de baixo virava um sinal de menos'],
- ['10h32','Note: a conta com letras (A = 20, B = 30, A + B =) responde mesmo com as linhas coladas e o B feito em outra posição','Ficava sem resposta'],
- ['10h32','Note: a câmera procura o rosto de longe, com imagem maior e a lente mais aberta','Ela só achava quem estava bem perto'],
- ['10h32','Note: a seleção do navegador é desfeita no instante em que a caneta levanta','A barra Copiar, Selecionar tudo continuava aparecendo'],
+ ['11h12','Anotações mais leves: zoom com a roda do mouse, rolagem e reabertura de páginas cheias','O desenho de cada traço era pesado demais'],
+ ['10h50','Anotações: palavras e siglas também valem na conta (Casa = 22, EV = 14, EV + A =)','Só funcionava com uma letra'],
+ ['10h50','Anotações: o 1 com pezinho não é mais lido como -7','O traço de baixo virava um sinal de menos'],
+ ['10h32','Anotações: a conta com letras (A = 20, B = 30, A + B =) responde mesmo com as linhas coladas e o B feito em outra posição','Ficava sem resposta'],
+ ['10h32','Anotações: a câmera procura o rosto de longe, com imagem maior e a lente mais aberta','Ela só achava quem estava bem perto'],
+ ['10h32','Anotações: a seleção do navegador é desfeita no instante em que a caneta levanta','A barra Copiar, Selecionar tudo continuava aparecendo'],
  ['10h17','Tela do outro monitor: a aula de agora não some mais quando há mais de uma janela do site aberta','A janela da nota apagava a aula da janela do vídeo'],
- ['10h12','Note: a folha abre no tamanho em que você deixou, com o cadeado do mesmo jeito','Para não ter que ajustar toda vez'],
- ['10h12','Note: o círculo da borracha fica na tela enquanto a caneta está parada no papel','Ele sumia depois de um tempo sem mexer'],
- ['10h04','Note: o círculo da borracha aparece assim que a caneta encosta com o botão apertado','O navegador do tablet só avisava quando a caneta já tinha andado'],
- ['09h55','Note: a câmera da frente pode conferir se você está olhando para a nota, e esse tempo conta como estudo mesmo sem escrever','Ler e pensar em cima da nota também é estudo'],
- ['09h47','Note: tentativa nova contra a barra "Copiar, Selecionar tudo", e o tablet passa a registrar os avisos da caneta para eu achar a causa se ela voltar','a correção das 9h42 não bastou'],
- ['09h47','Note: ao encostar com o botão apertado, o círculo entra na mesma hora no lugar da borrachinha','havia um intervalo sem nada na tela'],
- ['09h41','Note: a barra "Copiar, Selecionar tudo" do navegador some depois de apagar com o botão da caneta','ela continuava aparecendo no tablet'],
- ['09h35','Note: em toda ferramenta da barra, o segundo clique desmarca e volta para a caneta. Laser, marca-texto, borracha, fita e correção já mostram os ajustes no primeiro clique; nos menus, o segundo clique fecha','só as formas desmarcavam'],
- ['09h29','Note: no ar, a borracha aparece como uma borrachinha. Soltou o botão ou afastou a caneta, ela some na hora','a bolinha confundia e demorava para sair'],
- ['09h29','Note: matéria Automática. A nota segue a aula que está aberta, mesmo em outro aparelho, e o tempo vai para a matéria dela','você não quer marcar a mesma coisa duas vezes'],
+ ['10h12','Anotações: a folha abre no tamanho em que você deixou, com o cadeado do mesmo jeito','Para não ter que ajustar toda vez'],
+ ['10h12','Anotações: o círculo da borracha fica na tela enquanto a caneta está parada no papel','Ele sumia depois de um tempo sem mexer'],
+ ['10h04','Anotações: o círculo da borracha aparece assim que a caneta encosta com o botão apertado','O navegador do tablet só avisava quando a caneta já tinha andado'],
+ ['09h55','Anotações: a câmera da frente pode conferir se você está olhando para a nota, e esse tempo conta como estudo mesmo sem escrever','Ler e pensar em cima da nota também é estudo'],
+ ['09h47','Anotações: tentativa nova contra a barra "Copiar, Selecionar tudo", e o tablet passa a registrar os avisos da caneta para eu achar a causa se ela voltar','a correção das 9h42 não bastou'],
+ ['09h47','Anotações: ao encostar com o botão apertado, o círculo entra na mesma hora no lugar da borrachinha','havia um intervalo sem nada na tela'],
+ ['09h41','Anotações: a barra "Copiar, Selecionar tudo" do navegador some depois de apagar com o botão da caneta','ela continuava aparecendo no tablet'],
+ ['09h35','Anotações: em toda ferramenta da barra, o segundo clique desmarca e volta para a caneta. Laser, marca-texto, borracha, fita e correção já mostram os ajustes no primeiro clique; nos menus, o segundo clique fecha','só as formas desmarcavam'],
+ ['09h29','Anotações: no ar, a borracha aparece como uma borrachinha. Soltou o botão ou afastou a caneta, ela some na hora','a bolinha confundia e demorava para sair'],
+ ['09h29','Anotações: matéria Automática. A nota segue a aula que está aberta, mesmo em outro aparelho, e o tempo vai para a matéria dela','você não quer marcar a mesma coisa duas vezes'],
  ['08h52','Tela para o outro monitor: um círculo que enche até a sua meta, as horas do dia em volta na cor de cada matéria, a aula de agora e a que horas dá para bater a meta. O botão fica em Horas de estudo','você tem dois monitores e pediu uma tela de fundo com as horas'],
- ['08h48','Horas: com uma aula aberta, o que você escreve no Note só prova que você não estava parado. Entra na própria aula, na matéria dela, e nunca soma duas vezes','você estava vendo a aula e anotando ao mesmo tempo'],
- ['08h46','Note: toque com o dedo numa figura ou tabela e abre a configuração dela: cor, espessura, linha tracejada ou pontilhada, tipo da figura, linhas e colunas, e fundo (branco, preto ou outra cor)','você pediu para mudar tudo com um toque do dedo'],
- ['08h46','Note: figura e tabela são um todo. Apagar um pedaço apaga tudo, e Desmembrar solta as partes','você pediu'],
- ['08h46','Note: fez uma reta e parou um instante, ela endireita e você continua o próximo lado sem levantar a caneta. Voltar ao começo fecha a figura','dá para fazer um quadrado torto com lados retos'],
- ['08h46','Note: o segundo clique na ferramenta desmarca e volta para a caneta','você pediu'],
- ['08h46','Note: linha, seta, retângulo, elipse e triângulo voltaram a aparecer no menu de formas','estavam invisíveis por um erro meu'],
- ['08h38','Note: a grossura da caneta-tinteiro foi ajustada para ficar igual à do Samsung Notes, comparando a mesma folha nos dois','você gosta do traço de lá e pediu bem parecido'],
- ['08h38','Note: Força da mão com Nada, Pouca, Média e Muita, e dois ajustes, Engrossar e Afinar, no menu da caneta. De fábrica vem em Pouca, e a grossura fica estável de uma palavra para a outra','a diferença estava grande demais'],
- ['08h38','Note: segure o botão da caneta e solte: a borracha continua até você apagar e levantar. O círculo some quando a caneta sai, e o "I" não aparece mais','o botão tinha que ficar apertado o tempo todo e o círculo ficava na tela'],
- ['08h38','Note: a escrita de quem está em outro aparelho anda lisa, já com a grossura certa','aparecia aos pulos do outro lado'],
- ['08h38','Note: botão da matéria no alto da folha','estava escondido no menu'],
- ['08h38','Note: contas com letras. A = 10, B = 20 e A + B = dá 30, com o A do jeito que você faz','a conta com letras ficava sem resposta'],
- ['08h08','Note: aperte a caneta e a linha engrossa, alivie e ela afina. O Note observa a sua força e se ajusta a ela; o ajuste Força fica no menu da caneta','você pediu que a espessura seguisse a força da mão'],
- ['07h57','Note: escrita mais suave. As voltas das letras saem redondas e o tremido some enquanto você escreve, sem arredondar os cantos','ajustado com 7 mil traços de três cadernos seus; antes eram 700 de um só'],
- ['07h57','Note: a ponta do traço afina no mesmo comprimento em que a sua mão alivia a força','antes afinava por número de pontos, e mudava com a velocidade'],
- ['02h08','Note: o celular vira a barra de ferramentas do tablet. Abra a mesma nota nos dois e toque no ícone de celular, no alto da tela do celular','ferramenta do Samsung Notes que faltava; sobra mais folha no tablet'],
- ['02h08','Note: Espaçar, na seleção, afasta ou junta as letras e as linhas do que você escreveu','ferramenta do Samsung Notes que faltava'],
+ ['08h48','Horas: com uma aula aberta, o que você escreve nas Anotações só prova que você não estava parado. Entra na própria aula, na matéria dela, e nunca soma duas vezes','você estava vendo a aula e anotando ao mesmo tempo'],
+ ['08h46','Anotações: toque com o dedo numa figura ou tabela e abre a configuração dela: cor, espessura, linha tracejada ou pontilhada, tipo da figura, linhas e colunas, e fundo (branco, preto ou outra cor)','você pediu para mudar tudo com um toque do dedo'],
+ ['08h46','Anotações: figura e tabela são um todo. Apagar um pedaço apaga tudo, e Desmembrar solta as partes','você pediu'],
+ ['08h46','Anotações: fez uma reta e parou um instante, ela endireita e você continua o próximo lado sem levantar a caneta. Voltar ao começo fecha a figura','dá para fazer um quadrado torto com lados retos'],
+ ['08h46','Anotações: o segundo clique na ferramenta desmarca e volta para a caneta','você pediu'],
+ ['08h46','Anotações: linha, seta, retângulo, elipse e triângulo voltaram a aparecer no menu de formas','estavam invisíveis por um erro meu'],
+ ['08h38','Anotações: a grossura da caneta-tinteiro foi ajustada para ficar igual à do Samsung Notes, comparando a mesma folha nos dois','você gosta do traço de lá e pediu bem parecido'],
+ ['08h38','Anotações: Força da mão com Nada, Pouca, Média e Muita, e dois ajustes, Engrossar e Afinar, no menu da caneta. De fábrica vem em Pouca, e a grossura fica estável de uma palavra para a outra','a diferença estava grande demais'],
+ ['08h38','Anotações: segure o botão da caneta e solte: a borracha continua até você apagar e levantar. O círculo some quando a caneta sai, e o "I" não aparece mais','o botão tinha que ficar apertado o tempo todo e o círculo ficava na tela'],
+ ['08h38','Anotações: a escrita de quem está em outro aparelho anda lisa, já com a grossura certa','aparecia aos pulos do outro lado'],
+ ['08h38','Anotações: botão da matéria no alto da folha','estava escondido no menu'],
+ ['08h38','Anotações: contas com letras. A = 10, B = 20 e A + B = dá 30, com o A do jeito que você faz','a conta com letras ficava sem resposta'],
+ ['08h08','Anotações: aperte a caneta e a linha engrossa, alivie e ela afina. As Anotações observam a sua força e se ajustam a ela; o ajuste Força fica no menu da caneta','você pediu que a espessura seguisse a força da mão'],
+ ['07h57','Anotações: escrita mais suave. As voltas das letras saem redondas e o tremido some enquanto você escreve, sem arredondar os cantos','ajustado com 7 mil traços de três cadernos seus; antes eram 700 de um só'],
+ ['07h57','Anotações: a ponta do traço afina no mesmo comprimento em que a sua mão alivia a força','antes afinava por número de pontos, e mudava com a velocidade'],
+ ['02h08','Anotações: o celular vira a barra de ferramentas do tablet. Abra a mesma nota nos dois e toque no ícone de celular, no alto da tela do celular','ferramenta do Samsung Notes que faltava; sobra mais folha no tablet'],
+ ['02h08','Anotações: Espaçar, na seleção, afasta ou junta as letras e as linhas do que você escreveu','ferramenta do Samsung Notes que faltava'],
  ['02h08','Atalhos: segure o ícone do site na tela inicial do tablet para abrir a última nota, uma nota nova, as aulas ou as horas. No menu da nota, Copiar atalho dá o endereço dela','abrir uma nota sem passar pelo resto do site'],
  ['22h58','O computador lê sozinho as suas horas e as suas notas, mesmo com o site fechado, e escreve cada dia de estudo no Obsidian','para eu responder com o que está acontecendo agora, e não com o que estava aberto no navegador'],
  ['22h49','Página nova: Análise, junto de Horas. Ela mostra o dia de 5 em 5 minutos, o que foi bom, o que atrapalhou e quanto faltou para a meta','você quis saber por que não bateu 5 horas e pediu um lugar com todos os seus dados'],
@@ -6218,7 +6219,7 @@ const ED=[
  ['22h49','Brainstorm do dia em poucos toques: nota, energia, foco, sono, o que ajudou, o que atrapalhou e ideias','para juntar o que só você sabe com o que o site mede'],
  ['22h49','"O que costuma render mais" compara os seus dias com e sem cada hábito','para decidir pelos seus números, e não por palpite'],
  ['22h49','O tempo de aula aberta e parada agora é medido de 5 em 5 minutos','antes só existia o total do dia'],
- ['22h16','Note: as páginas agora abrem num painel ao lado da folha, e dá para continuar escrevendo com ele aberto','antes a lista de páginas cobria tudo'],
+ ['22h16','Anotações: as páginas agora abrem num painel ao lado da folha, e dá para continuar escrevendo com ele aberto','antes a lista de páginas cobria tudo'],
  ['22h16','Marque uma página com a fita vermelha e filtre só as marcadas','para achar rápido o que importa numa nota longa'],
  ['22h16','Escolha várias páginas para duplicar, mover, apagar ou virar um PDF só. Arrastar também muda de lugar, e um desfazer devolve tudo','faltava isso em relação ao Samsung Notes'],
  ['22h16','Página apagada que volta pelo desfazer volta com as linhas do papel','ela voltava sem o papel'],
@@ -6239,23 +6240,23 @@ const ED=[
  ['20h54','Tablet em pé: o menu virou uma faixa estreita, com ícone e nome, e a tela ganhou mais de 150 pontos de largura','você pediu um layout bom para o seu tablet'],
  ['20h54','No tablet, os botões pequenos cresceram para caber o dedo','vários tinham menos de 30 pontos de altura'],
  ['20h54','Os nomes das abas não ficam mais em cima dos azulejos','em algumas telas não dava para ler'],
- ['20h54','Depois de abrir o Note, o Modo deslizar aparecia com riscos em cima das letras e o gráfico de 30 dias perdia as datas. Corrigido','dois estilos do Note tinham o mesmo nome de estilos dessas páginas'],
+ ['20h54','Depois de abrir as Anotações, o Modo deslizar aparecia com riscos em cima das letras e o gráfico de 30 dias perdia as datas. Corrigido','dois estilos das Anotações tinham o mesmo nome de estilos dessas páginas'],
  ['20h44','Contas: cada pessoa entra com o GitHub dela e o site lembra dela em qualquer aparelho','você não quis que ficasse tudo preso à sua conta'],
  ['20h44','No mesmo aparelho cabem várias pessoas, e trocar é um toque no menu. Vídeos, horas, leituras e notas ficam separados','você pediu a sua segunda conta e a da sua mãe'],
  ['20h44','Um logo só: a estrela da aba do navegador agora também é a do menu','antes eram três desenhos diferentes para o mesmo site'],
  ['20h16','Escreva uma conta com a caneta e termine com = : a resposta aparece na sua letra','você pediu um solucionador que respondesse com o seu jeito de escrever'],
- ['20h16','Escreva x = embaixo de uma equação ou de um sistema e o Note resolve','assim dá para resolver sem abrir nada'],
- ['20h16','Calculadora no Note, com passo a passo, gráficos e fórmulas dos 100 assuntos da sua lista','você pediu calculadora e solução para tudo de matemática'],
+ ['20h16','Escreva x = embaixo de uma equação ou de um sistema e as Anotações resolvem','assim dá para resolver sem abrir nada'],
+ ['20h16','Calculadora nas Anotações, com passo a passo, gráficos e fórmulas dos 100 assuntos da sua lista','você pediu calculadora e solução para tudo de matemática'],
  ['20h16','Página da letra, com letra de forma e cursiva, maiúsculas e minúsculas','para a resposta sair cada vez mais parecida com a sua escrita'],
- ['19h59','Um dos servidores do Note saiu da lista','o Avast bloqueava esse endereço e mostrava um aviso no seu computador'],
+ ['19h59','Um dos servidores das Anotações saiu da lista','o Avast bloqueava esse endereço e mostrava um aviso no seu computador'],
  ['19h54','Soltou o botão da caneta, a borracha sai na mesma hora','antes ela continuava por quase meio segundo e o que você escrevia logo depois apagava em vez de riscar'],
  ['19h54','Uma palavra comprida em letra cursiva não vira mais uma forma quando a caneta para no fim','o reconhecimento de formas aceitava riscos que não eram forma'],
  ['19h13','A porcentagem do zoom foi para o canto de cima, à direita, com o ícone de preencher ao lado','você mandou a foto de como era e pediu para voltar daquele jeito'],
- ['18h56','Note: a linha acompanha a caneta sem o jeito "quadrado" ao virar para fazer a letra','O traço nascia em pedaços retos e a ponta prevista passava do canto. Agora ele já nasce curvo e a previsão encolhe na virada. Ajustado com 700 traços de uma nota dele.'],
+ ['18h56','Anotações: a linha acompanha a caneta sem o jeito "quadrado" ao virar para fazer a letra','O traço nascia em pedaços retos e a ponta prevista passava do canto. Agora ele já nasce curvo e a previsão encolhe na virada. Ajustado com 700 traços de uma nota dele.'],
  ['18h39','Laser: depois de solto, o risco some comido a partir do primeiro ponto. Começar outro não apaga o anterior','Antes o risco inteiro clareava por igual, e um novo apagava o que ainda estava na tela.'],
- ['18h39','Note: a porcentagem aparece durante o zoom, com o botão Preencher ao lado. No tablet, 100% é a folha na largura toda da tela','É como no Samsung Notes: dá para saber o tamanho e voltar à largura cheia com um toque.'],
- ['18h39','Note, botão da caneta: parar com a ponta na folha não desliga mais a borracha','O site esperava um segundo sem movimento e desligava. Agora só termina quando a caneta sai da folha.'],
- ['18h39','Note, botão da caneta: as duas marcas azuis não são mais desenhadas','Elas vinham da seleção de texto do Android. A seleção agora acontece num campo que o navegador não pinta.'],
+ ['18h39','Anotações: a porcentagem aparece durante o zoom, com o botão Preencher ao lado. No tablet, 100% é a folha na largura toda da tela','É como no Samsung Notes: dá para saber o tamanho e voltar à largura cheia com um toque.'],
+ ['18h39','Anotações, botão da caneta: parar com a ponta na folha não desliga mais a borracha','O site esperava um segundo sem movimento e desligava. Agora só termina quando a caneta sai da folha.'],
+ ['18h39','Anotações, botão da caneta: as duas marcas azuis não são mais desenhadas','Elas vinham da seleção de texto do Android. A seleção agora acontece num campo que o navegador não pinta.'],
  ['17h14','A borracha do botão da caneta agora desliza. Antes ela pulava de 12 em 12 pontos, como numa grade.','Você viu que ela andava em grade.'],
  ['17h14','As duas marcas azuis de seleção somem na hora em que você levanta a caneta.','Elas ficavam alguns segundos na tela.'],
  ['17h14','O leque de canetas anima na placa de vídeo, com todos os quadros.','Ele estava com poucos quadros por segundo.'],
@@ -6263,12 +6264,12 @@ const ED=[
  ['17h14','Nuvens, pétalas, neve e luzes nunca recomeçam nem dão tranco, mesmo quando o Painel é redesenhado.','Você não queria perceber o começo nem o fim da animação.'],
  ['17h14','As aulas que não estão no YouTube tocam do HD. Se o HD está em outro aparelho seu com o site aberto, o vídeo vem de lá. Sem HD, abre no Gran.','Você pediu essa ordem: YouTube, HD e Gran.'],
  ['17h14','Saiu o botão de imagem em imagem.','Você achou inútil.'],
- ['16h27','Note com o mouse: o traço sai alisado e a espessura muda com a velocidade. Shift faz a reta e a forma certinha. Clique direito abre a roda da caneta, e arrastar com ele move a folha.','Seu professor só tem mouse e teclado.'],
+ ['16h27','Anotações com o mouse: o traço sai alisado e a espessura muda com a velocidade. Shift faz a reta e a forma certinha. Clique direito abre a roda da caneta, e arrastar com ele move a folha.','Seu professor só tem mouse e teclado.'],
  ['16h27','Dois cliques na folha para digitar ali. Colar e arrastar fotos e PDFs direto para a nota funciona.','É mais rápido do que procurar o botão.'],
  ['16h27','Marcas de correção: certo, errado, vírgula, crase, novo parágrafo, trocar a ordem e outras. É o botão de visto na barra, ou a tecla V.','Para corrigir redação sem escrever cada sinal à mão.'],
  ['16h27','Atalhos do teclado: P caneta, M marca-texto, E borracha, L seleção, T texto, F formas, K laser, R roda, 1 a 5 as cores, colchetes a espessura.','Eles também aparecem quando o mouse para em cima de cada botão.'],
  ['16h21','O Painel ganhou uma cena que acompanha a hora do dia: amanhece, o sol cruza o céu, anoitece e as luzes do palácio acendem. A contagem para a prova virou um bilhete.','Você pediu um site mais vivo, com cor e movimento.'],
- ['16h21','Cada área tem cor e azulejos próprios: Questões em amarelo, Note em coral, Aulas em telha, Horas em verde, e assim por diante. Nas páginas de leitura, questão e vídeo nada se mexe.','Assim dá para reconhecer a página pela cor sem tirar o foco.'],
+ ['16h21','Cada área tem cor e azulejos próprios: Questões em amarelo, Anotações em coral, Aulas em telha, Horas em verde, e assim por diante. Nas páginas de leitura, questão e vídeo nada se mexe.','Assim dá para reconhecer a página pela cor sem tirar o foco.'],
  ['16h21','As notas viraram cadernos com capa ilustrada, que abre quando você entra. São 21 desenhos e 12 paletas, em Capa, no menu da nota.','Você pediu os notes vivos, como caderno de verdade.'],
  ['16h21','Folhear, no menu da nota, mostra o caderno aberto e vira as páginas com o dedo, o mouse ou as setas.','Para reler sem risco de escrever por cima.'],
  ['16h21','Os emojis do menu, das questões, das horas e das aulas viraram ícones desenhados, na cor de cada área.','Os emojis mudavam de cara em cada aparelho.'],
@@ -6278,42 +6279,42 @@ const ED=[
  ['16h03','Quem recebe o link diz o nome uma vez, e o site lembra. No cantinho dele ficam as notas que já abriu, o idioma, o tamanho das letras, o contraste e a opção de menos movimento.','Seus professores vão entrar mais de uma vez.'],
  ['16h03','A página do convidado fala português, inglês, espanhol, francês, alemão e italiano, conforme o navegador da pessoa.','Você tem professores de vários lugares do mundo.'],
  ['16h03','Cancelar links antigos agora tira na hora quem estava dentro e apaga dos servidores a cópia que o link antigo abria.','Antes a pessoa continuava vendo a última versão.'],
- ['15h37','Note: abre notas do Samsung Notes com cada traço editável, no PDF editável e no arquivo .sdocx. O próprio site descobre se o PDF é editável ou comum, e dá para escolher vários arquivos de uma vez','Para você trazer os cadernos antigos sem perder nada.'],
- ['15h37','Note: a caneta-tinteiro ficou igual à do Samsung Notes: fina quando sobe, cheia quando desce. As espessuras 6, 10 e 24 também usam a mesma medida de lá','Medi numa nota sua como a caneta da Samsung engrossa e afina.'],
- ['15h37','Note: folha "Pautado médio", com o mesmo espaço entre linhas do Samsung Notes','É a folha em que você já escreve.'],
- ['15h37','Note: nota grande sobe aos poucos e o outro aparelho baixa sozinho assim que ela termina de subir','Uma nota de 12 páginas chegava vazia no outro aparelho.'],
- ['15h15','Note compartilhado: o traço aparece no outro aparelho enquanto é feito, não só quando você solta. Vale também para laser, formas, borracha e para arrastar fotos','Antes isso só funcionava quando os dois aparelhos conseguiam se ligar direto. Agora existe um segundo caminho rápido pela internet.'],
- ['15h15','Note: 73 modelos de folha, separados em 8 tipos: básicas, redação e prova, estudo, mapas, planejamento, matemática, idiomas, música e desenho','Você pediu mais modelos e que não ficassem avulsos.'],
- ['15h15','Note: arrastar com a caneta rola as filas e as listas, sem clicar no que está embaixo','A caneta abria uma folha quando você só queria ver as outras.'],
- ['15h15','Note: a roda de canetas abre e fecha com movimento. Um risco curto fora dela só fecha; um risco grande fecha e fica na folha','É assim que funciona no Samsung Notes.'],
- ['15h15','Note: ícone novo do laser, e o laser agora aparece para todo mundo que está na nota','Só quem usava via o risco.'],
- ['15h15','Note: entrar pelo menu abre sempre a lista principal','Depois de passar pela lixeira, o site voltava para ela.'],
+ ['15h37','Anotações: abre notas do Samsung Notes com cada traço editável, no PDF editável e no arquivo .sdocx. O próprio site descobre se o PDF é editável ou comum, e dá para escolher vários arquivos de uma vez','Para você trazer os cadernos antigos sem perder nada.'],
+ ['15h37','Anotações: a caneta-tinteiro ficou igual à do Samsung Notes: fina quando sobe, cheia quando desce. As espessuras 6, 10 e 24 também usam a mesma medida de lá','Medi numa nota sua como a caneta da Samsung engrossa e afina.'],
+ ['15h37','Anotações: folha "Pautado médio", com o mesmo espaço entre linhas do Samsung Notes','É a folha em que você já escreve.'],
+ ['15h37','Anotações: nota grande sobe aos poucos e o outro aparelho baixa sozinho assim que ela termina de subir','Uma nota de 12 páginas chegava vazia no outro aparelho.'],
+ ['15h15','Anotações compartilhadas: o traço aparece no outro aparelho enquanto é feito, não só quando você solta. Vale também para laser, formas, borracha e para arrastar fotos','Antes isso só funcionava quando os dois aparelhos conseguiam se ligar direto. Agora existe um segundo caminho rápido pela internet.'],
+ ['15h15','Anotações: 73 modelos de folha, separados em 8 tipos: básicas, redação e prova, estudo, mapas, planejamento, matemática, idiomas, música e desenho','Você pediu mais modelos e que não ficassem avulsos.'],
+ ['15h15','Anotações: arrastar com a caneta rola as filas e as listas, sem clicar no que está embaixo','A caneta abria uma folha quando você só queria ver as outras.'],
+ ['15h15','Anotações: a roda de canetas abre e fecha com movimento. Um risco curto fora dela só fecha; um risco grande fecha e fica na folha','É assim que funciona no Samsung Notes.'],
+ ['15h15','Anotações: ícone novo do laser, e o laser agora aparece para todo mundo que está na nota','Só quem usava via o risco.'],
+ ['15h15','Anotações: entrar pelo menu abre sempre a lista principal','Depois de passar pela lixeira, o site voltava para ela.'],
  ['15h15','Horas: a linha da meta sobe no máximo 1 hora por hora. Se a meta não cabe no horário escolhido, aparece um erro','Não dá para estudar mais de 1 hora em 1 hora.'],
  ['15h15','Horas: ficou um bruto só, que não conta o tempo parado. O antigo saiu da tela','O bruto antigo somava até o tempo em que ninguém estava estudando.'],
  ['15h15','Botão de atualizar com um ! vermelho quando existe versão nova. O site confere de 3 em 3 minutos','Para você saber que tem novidade esperando.'],
- ['15h15','O QR code para ligar aparelhos saiu. Com a conta do GitHub vinculada, o Note liga sozinho','Você não quer escanear código em cada aparelho.'],
- ['14h19','Note: menu "+" com câmera, digitalização, PDF, gravação de voz, áudio, nota adesiva e tabela','São as ferramentas do Samsung Notes que você mandou nas fotos.'],
- ['14h19','Note: ao ouvir uma gravação, a escrita aparece no ritmo em que foi feita. No modo de leitura, tocar num traço leva o som para aquele momento','Serve para rever a aula do ponto em que você anotou.'],
- ['14h19','Note: menu "⋮" com busca dentro da nota e do PDF, modo de leitura, favoritas, marcas, lembrete, bloqueio com senha ou digital, imprimir e salvar em Word, PowerPoint, PDF, imagem, texto ou arquivo do Note','Também estavam nas fotos.'],
- ['14h19','Note: digitalizar acha os cantos da folha, endireita e tira a sombra','A foto de um papel vira uma página limpa.'],
- ['14h19','Note: a escrita selecionada vira texto digitado, usando a IA ligada no site','É o "converter escrita" do Samsung Notes.'],
+ ['15h15','O QR code para ligar aparelhos saiu. Com a conta do GitHub vinculada, as Anotações ligam sozinhas','Você não quer escanear código em cada aparelho.'],
+ ['14h19','Anotações: menu "+" com câmera, digitalização, PDF, gravação de voz, áudio, nota adesiva e tabela','São as ferramentas do Samsung Notes que você mandou nas fotos.'],
+ ['14h19','Anotações: ao ouvir uma gravação, a escrita aparece no ritmo em que foi feita. No modo de leitura, tocar num traço leva o som para aquele momento','Serve para rever a aula do ponto em que você anotou.'],
+ ['14h19','Anotações: menu "⋮" com busca dentro da nota e do PDF, modo de leitura, favoritas, marcas, lembrete, bloqueio com senha ou digital, imprimir e salvar em Word, PowerPoint, PDF, imagem, texto ou arquivo das Anotações','Também estavam nas fotos.'],
+ ['14h19','Anotações: digitalizar acha os cantos da folha, endireita e tira a sombra','A foto de um papel vira uma página limpa.'],
+ ['14h19','Anotações: a escrita selecionada vira texto digitado, usando a IA ligada no site','É o "converter escrita" do Samsung Notes.'],
  ['14h01','Duas abas do site abertas gravavam uma atrás da outra: 92 vezes em uma hora. Agora são no máximo umas 30','O GitHub aceita cerca de 100 gravações por hora e, passando disso, manda esperar.'],
- ['13h46','Note: Histórico. Dá para ver qualquer nota em qualquer momento, até as apagadas para sempre, e voltar para ele. Fica cifrado na sua conta do GitHub: 1.500 traços ocupam uns 70 KB','Você pediu para nunca perder nada, nem quando fizer uma besteira.'],
- ['13h30','Note: canetas, roda e ícones redesenhados. Os ícones são do Phosphor, de uso livre','Você achou o desenho anterior feio, e tinha razão.'],
- ['13h18','Note ao vivo: o que você escreve num aparelho aparece no outro na hora, com a posição da caneta. A mesma nota aberta nos dois faz do tablet uma mesa digitalizadora','A anotação do tablet não aparecia no computador.'],
- ['13h18','Note: link para outra pessoa só ver ou também editar, com várias ao mesmo tempo. Ela abre só a nota, não o resto do site','Seu professor vai poder corrigir a redação junto com você.'],
- ['13h18','Note: aviso quando a nota aberta é apagada em outro aparelho, com botão para recuperar','Você pediu para saber na hora.'],
- ['13h18','Note: Atividade, o registro de tudo o que aconteceu em cada aparelho','Guardar para sempre o que foi feito.'],
- ['12h52','Note: roda de opções com um clique no botão da caneta, com favoritas, cor e espessura. Arrastada até a borda, fica presa ali','No Samsung Notes o botão abre essa roda.'],
- ['12h52','Note: foto aumenta e diminui pelos quatro cantos ou com dois dedos, gira e anda sem travar','Mexer em fotos estava travado, e o tamanho não obedecia.'],
- ['12h52','Note: tempo parado não conta. Pausa de até 1 minuto conta quando você volta a escrever','Parado não é estudo.'],
+ ['13h46','Anotações: Histórico. Dá para ver qualquer nota em qualquer momento, até as apagadas para sempre, e voltar para ele. Fica cifrado na sua conta do GitHub: 1.500 traços ocupam uns 70 KB','Você pediu para nunca perder nada, nem quando fizer uma besteira.'],
+ ['13h30','Anotações: canetas, roda e ícones redesenhados. Os ícones são do Phosphor, de uso livre','Você achou o desenho anterior feio, e tinha razão.'],
+ ['13h18','Anotações ao vivo: o que você escreve num aparelho aparece no outro na hora, com a posição da caneta. A mesma nota aberta nos dois faz do tablet uma mesa digitalizadora','A anotação do tablet não aparecia no computador.'],
+ ['13h18','Anotações: link para outra pessoa só ver ou também editar, com várias ao mesmo tempo. Ela abre só a nota, não o resto do site','Seu professor vai poder corrigir a redação junto com você.'],
+ ['13h18','Anotações: aviso quando a nota aberta é apagada em outro aparelho, com botão para recuperar','Você pediu para saber na hora.'],
+ ['13h18','Anotações: Atividade, o registro de tudo o que aconteceu em cada aparelho','Guardar para sempre o que foi feito.'],
+ ['12h52','Anotações: roda de opções com um clique no botão da caneta, com favoritas, cor e espessura. Arrastada até a borda, fica presa ali','No Samsung Notes o botão abre essa roda.'],
+ ['12h52','Anotações: foto aumenta e diminui pelos quatro cantos ou com dois dedos, gira e anda sem travar','Mexer em fotos estava travado, e o tamanho não obedecia.'],
+ ['12h52','Anotações: tempo parado não conta. Pausa de até 1 minuto conta quando você volta a escrever','Parado não é estudo.'],
  ['12h32','O caderno agora se chama Note','Foi o nome que você escolheu.'],
- ['12h32','Note: traço desenhado em quadros pequenos e ponta que se adianta à caneta','O atraso entre a caneta e a tela ainda era grande.'],
- ['12h32','Note: zoom de dois dedos sem travar','A folha inteira era redesenhada a cada mudança de zoom.'],
- ['12h32','Note: no tablet só a caneta escreve, o dedo move','Igual ao Samsung Notes.'],
- ['12h32','Note: com o cadeado, só dois dedos juntos sobem ou descem a folha, e ela não vai para os lados','A folha escapava com um dedo só.'],
- ['12h32','Note: espessuras 6, 10 e 24','São as que você usa no Samsung Notes.'],
- ['12h32','Note: "Apagar" da seleção funciona com o toque e com a caneta, e o que foi apagado não volta mais ao mexer a folha','Dois defeitos que você encontrou.'],
+ ['12h32','Anotações: traço desenhado em quadros pequenos e ponta que se adianta à caneta','O atraso entre a caneta e a tela ainda era grande.'],
+ ['12h32','Anotações: zoom de dois dedos sem travar','A folha inteira era redesenhada a cada mudança de zoom.'],
+ ['12h32','Anotações: no tablet só a caneta escreve, o dedo move','Igual ao Samsung Notes.'],
+ ['12h32','Anotações: com o cadeado, só dois dedos juntos sobem ou descem a folha, e ela não vai para os lados','A folha escapava com um dedo só.'],
+ ['12h32','Anotações: espessuras 6, 10 e 24','São as que você usa no Samsung Notes.'],
+ ['12h32','Anotações: "Apagar" da seleção funciona com o toque e com a caneta, e o que foi apagado não volta mais ao mexer a folha','Dois defeitos que você encontrou.'],
  ['12h32','A busca acha mesmo com erro de digitação','"abolissao" agora encontra "abolição".'],
  ['12h10','Notas no lugar do Rascunho: folhas com zoom de dois dedos, 5 canetas, marca-texto, borracha, laço, formas, fita, laser, texto, imagem e PDF','O rascunho antigo não parecia em nada com o Samsung Notes.'],
  ['12h10','14 modelos de folha e cor do fundo, com as duas folhas de redação que você mandou','Redação, caderno e tabela pedem folhas diferentes.'],
@@ -6417,7 +6418,7 @@ const s=document.createElement('style');s.textContent='.arrastando,.arrastando *
 }catch(e){__falha('arrasta',e)}
 
 if(!window.__soLe)try{
-/* arte.js: desenhos próprios do site, feitos na hora com formas simples. Servem às capas dos cadernos do Note e às faixas coloridas das páginas.
+/* arte.js: desenhos próprios do site, feitos na hora com formas simples. Servem às capas dos cadernos das Anotações e às faixas coloridas das páginas.
    Cada desenho recebe uma paleta de 5 cores [fundo, a, b, c, escura] e um número que muda os detalhes, então duas capas do mesmo tipo não ficam iguais. */
 window.__arte=(function(){
 const PAL={mare:['#0e6b7c','#f2b705','#f7ead0','#e4572e','#0a3641'],coral:['#ff7d5c','#ffe3bf','#23395b','#3fb59b','#7a1f3d'],ipe:['#ffc83d','#ff7f3f','#6a2c70','#fff3d6','#2f5d3a'],anil:['#3150cf','#ffb3c7','#ffd166','#9ad4f5','#14205c'],mata:['#1f7a4d','#c5e7a6','#ffb84d','#f7f3d7','#0f3d2a'],jambo:['#c02361','#ff9eb5','#ffd54f','#6fd1c7','#3d1a5b'],areia:['#f3d9b1','#d9653b','#1b4965','#5fa8d3','#7a3310'],noite:['#20245a','#f6c343','#8c97ff','#ff7f6e','#0b0e2b'],menta:['#a5e0d0','#ff6b6b','#2d4059','#ffd460','#1a5f68'],lilas:['#cbb2f5','#5f3dc4','#ffe066','#ff8787','#2b1a5a'],ceu:['#8ecae6','#fb8500','#fff7e8','#ffb703','#023047'],telha:['#cf4a22','#ffc83d','#ffe3d3','#f29b7f','#5a1609'],vinho:['#7d2140','#f2b56b','#f8e8d6','#de6b7d','#380b1b']};
@@ -6605,7 +6606,7 @@ const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')return false;
  if(document.fullscreenElement||document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q,#rsc'))return false;
  try{if(page==='teste'||page==='simulado'&&SIM&&!SIM.fim||page==='flash'&&FCI||page==='discursivas'&&DI!=null||page==='deslizar'&&!document.querySelector('.dz-ini'))return false}catch(e){}return true};
-/* no Note a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), com uma estrela girando no canto */
+/* nas Anotações a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), com uma estrela girando no canto */
 const ESTRELA='<svg id="pvEst" viewBox="-12 -12 24 24" width="30" height="30" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;color:#d97a2b;animation:itinGira 1.1s linear infinite" aria-hidden="true"><path fill="currentColor" d="M0-11 2.4-2.4 11 0 2.4 2.4 0 11-2.4 2.4-11 0-2.4-2.4Z"/></svg><style>@keyframes itinGira{to{transform:rotate(360deg)}}</style>';
 function retrato(){const r=document.getElementById('rsc');if(!r)return;try{const c=r.cloneNode(true),A=r.querySelectorAll('canvas'),B=c.querySelectorAll('canvas');
  A.forEach((a,i)=>{const b=B[i];if(!a.width||!a.height||!a.offsetWidth){b.remove();return}const m=document.createElement('img'),e=getComputedStyle(a);m.className=a.className;m.src=a.toDataURL('image/webp',.8);

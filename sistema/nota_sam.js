@@ -1,8 +1,8 @@
-/* nota_sam.js: abre no Note as notas do Samsung Notes, com cada traço editável.
+/* nota_sam.js: abre nas Anotações as notas do Samsung Notes, com cada traço editável.
    Aceita o arquivo .sdocx e o "PDF editável": esse PDF leva o .sdocx inteiro dentro dele (PieceInfo / SPenSDK_PAGE_LIST), em pedaços Bin0, Bin1...
    O .sdocx é um ZIP: pageIdInfo.dat diz a ordem das páginas, e cada .page guarda os objetos (1 = traço, 2 = caixa de texto, 3 = imagem, 7 = forma).
    Um traço tem o primeiro ponto em número grande e os outros como diferença (1/32 da medida da página), a pressão do mesmo jeito (1/4096), e depois cor, espessura e caneta.
-   A página da Samsung mede 1600 de largura; a do Note mede 1000. */
+   A página da Samsung mede 1600 de largura; a das Anotações mede 1000. */
 window.__ns=(function(){
 const I=()=>window.__ntI,W=1000,H=1414,de8=new TextDecoder(),de16=new TextDecoder('utf-16le');
 const infla=async(u,t)=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream(t))).arrayBuffer());

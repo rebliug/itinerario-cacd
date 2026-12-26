@@ -1,4 +1,4 @@
-/* mat_form.js: fórmulas e ferramentas de matemática do Note, nos 100 assuntos da lista. Abre pela calculadora (nota_calc.js).
+/* mat_form.js: fórmulas e ferramentas de matemática das Anotações, nos 100 assuntos da lista. Abre pela calculadora (nota_calc.js).
    Fórmula: "conta;letra=nome;…". Deixando um campo vazio, a conta é resolvida para ele. "k~i=Taxa" quer dizer: a letra k aparece como i. */
 window.__mf=(function(){
 const T=[];let AR='';const area=n=>{AR=n},as=(n,nome,...L)=>T.push({a:AR,n,nome,L});

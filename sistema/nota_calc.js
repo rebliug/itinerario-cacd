@@ -1,4 +1,4 @@
-/* nota_calc.js: a matemática do Note.
+/* nota_calc.js: a matemática das Anotações.
    A conta escrita com a caneta e terminada em "=" ganha a resposta na letra de quem escreveu: mat_le.js lê os traços, mat_motor.js calcula e
    aqui a resposta é escrita. Também moram aqui a calculadora, os gráficos e a página da letra; as fórmulas ficam em mat_form.js.
    O leitor, o motor e as fórmulas só são baixados quando alguém usa. */

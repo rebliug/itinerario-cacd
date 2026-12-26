@@ -1,4 +1,4 @@
-/* nota_mouse.js: o Note para quem usa mouse e teclado.
+/* nota_mouse.js: as Anotações para quem usa mouse e teclado.
    Traço alisado e com espessura que vem da velocidade, Shift para reta e forma certa, botão direito para a roda, dois cliques para digitar,
    ponteiro com a cor e o tamanho da caneta, barra de rolagem, atalhos, colar e arrastar arquivos, e marcas de correção. */
 window.__no=(function(){

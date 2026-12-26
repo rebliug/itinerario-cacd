@@ -1,4 +1,4 @@
-/* nota_folhas.js: modelos de folha do Note, separados por tipo. Desenhos próprios, numa página de 1000 x 1414 (A4).
+/* nota_folhas.js: modelos de folha das Anotações, separados por tipo. Desenhos próprios, numa página de 1000 x 1414 (A4).
    M = {id:[nome, desenho em SVG, [primeira linha, distância entre as linhas]]}   G = grupos, na ordem em que aparecem.
    O traço e o texto herdam a cor do papel; os destaques coloridos são transparentes, para servir em folha de qualquer cor. */
 window.__folhas=(function(){

@@ -1,5 +1,5 @@
 /* sair.js: saiu do site (outra aba, outro programa, tela apagada), a aula pausa sozinha e o relógio para; voltou, ela continua de onde estava.
-   Outra janela do próprio site em uso (a do Note, a tela do outro monitor) não é sair: as janelas avisam umas às outras.
+   Outra janela do próprio site em uso (a das Anotações, a tela do outro monitor) não é sair: as janelas avisam umas às outras.
    Descanso e podcast ficam de fora: são feitos para ouvir fazendo outra coisa */
 (function(){
 const c=window.BroadcastChannel?new BroadcastChannel('itin_foco'+(window.__contaSuf||'')):null;let ult=0,des=0,parei=null;

@@ -1,4 +1,4 @@
-/* Câmera do Note: enquanto a nota está aberta na tela, a câmera da frente confere de tempos em tempos se você está olhando para ela.
+/* Câmera das Anotações: enquanto a nota está aberta na tela, a câmera da frente confere de tempos em tempos se você está olhando para ela.
    Olhar conta como presença, igual a escrever (notas.js, conta). A imagem fica no aparelho: vira números e é descartada (olho2/fio.js), nada é gravado nem enviado. */
 (function(){'use strict';
 const CADA=1500,LADO=384,MEM='itin_nt_olhar';
@@ -32,7 +32,7 @@ async function passo(){clearTimeout(tm);if(!on)return;tm=setTimeout(passo,CADA);
  resta=alvo?1:4;manda1()}
 async function manda1(){ocup=Date.now();try{const w=V.videoWidth,h=V.videoHeight;let R;if(alvo){const t=perdeu?Math.min(1,alvo[2]*1.8):alvo[2],d=(t-alvo[2])/2;R=[lim(alvo[0]-d,0,1-t),lim(alvo[1]-d,0,1-t),t]}else R=PED[iP++%PED.length];rP=R;
   const sw=Math.round(w*R[2]),sh=Math.round(h*R[2]),k=Math.min(1.6,LADO/Math.max(sw,sh)),b=await createImageBitmap(V,Math.round(w*R[0]),Math.round(h*R[1]),sw,sh,{resizeWidth:Math.round(sw*k),resizeHeight:Math.round(sh*k),resizeQuality:'medium'});if(!on||!F){b.close();ocup=0;return}F.postMessage({b},[b])}catch(e){ocup=0}}
-function fio(){if(F)return;F=new Worker(new URL('sistema/olho2/fio.js',document.baseURI).href);F.onmessage=e=>{const d=e.data;if(d.ok)pronto=true;else if(d.erro){console.warn('câmera do Note:',d.erro);para();diz('erro')}else chegou(d.r)};F.onerror=()=>{para();diz('erro')};F.postMessage({ini:1})}
+function fio(){if(F)return;F=new Worker(new URL('sistema/olho2/fio.js',document.baseURI).href);F.onmessage=e=>{const d=e.data;if(d.ok)pronto=true;else if(d.erro){console.warn('câmera das Anotações:',d.erro);para();diz('erro')}else chegou(d.r)};F.onerror=()=>{para();diz('erro')};F.postMessage({ini:1})}
 async function camera(){if(St||!on||document.hidden)return;
  try{const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:1920},height:{ideal:1440},frameRate:{ideal:5,max:15}}});
   if(!on||document.hidden||St){s.getTracks().forEach(t=>t.stop());return}
