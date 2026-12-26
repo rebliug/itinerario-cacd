@@ -6157,6 +6157,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h55','Anotações: o site não se atualiza mais com o caderno na tela; só quando você sai dele','A atualização no meio do uso parecia erro e atrapalhava apagar'],
  ['20h53','Anotações: o que você apaga não volta mais quando há dois aparelhos abertos','Os relógios diferentes desfaziam o apagamento'],
  ['20h51','Horas: texto das questões respondidas fica dentro do cartão','Estava saindo para fora'],
  ['20h49','Anotações: conta armada (um número embaixo do outro, sinal ao lado e risco) e divisão com vírgula','A conta 728 ÷ 233 devolvia só a fração'],
@@ -6693,7 +6694,8 @@ let uToque=Date.now(),indo=false;for(const n of['pointerdown','pointermove','key
 const PV2='#salaFr,#ytPlayer,#app iframe,#app video';
 async function trocaNota(esc){if(indo||!nova||!mostrou||ss.get(TK)===alvo)return;const nt=window.__nt,na=document.getElementById('rsc');if(na){if(!nt||!nt.parada()||document.querySelector(PV2)||!esc&&document.fullscreenElement)return;indo=true;try{await nt.salva()}catch(e){indo=false;return}if(!esc&&Date.now()-uToque<9000){indo=false;return}ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));retrato();location.reload()}else if(!esc)troca()}
 /* atualiza sozinho na primeira pausa: a tela volta no mesmo ponto, com o desfazer */
-setInterval(()=>{if(!nova||document.hidden||Date.now()-uToque<12000)return;if(document.getElementById('rsc'))trocaNota(false);else troca()},3000);
+/* com o caderno na tela ele nunca recarrega: a versão nova entra quando a pessoa sai da tela ou fecha a nota */
+setInterval(()=>{if(!nova||document.hidden||Date.now()-uToque<12000||document.getElementById('rsc'))return;troca()},3000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&nova&&document.getElementById('rsc'))setTimeout(()=>{if(document.hidden)trocaNota(true)},1500)});
 /* que versão cada aparelho está usando: vai junto com o progresso da pessoa */
 (function(){if(window.__soLe||window.__conv)return;const UA=navigator.userAgent,nm=/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android/.test(UA)?(Math.min(screen.width,screen.height)>=600?'tablet':'celular'):'computador',nav=/SamsungBrowser/.test(UA)?'Samsung':/Firefox/.test(UA)?'Firefox':/Edg\//.test(UA)?'Edge':/Chrome\//.test(UA)?'Chrome':'Safari';

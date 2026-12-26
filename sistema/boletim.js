@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h55','Anotações: o site não se atualiza mais com o caderno na tela; só quando você sai dele','A atualização no meio do uso parecia erro e atrapalhava apagar'],
  ['20h53','Anotações: o que você apaga não volta mais quando há dois aparelhos abertos','Os relógios diferentes desfaziam o apagamento'],
  ['20h51','Horas: texto das questões respondidas fica dentro do cartão','Estava saindo para fora'],
  ['20h49','Anotações: conta armada (um número embaixo do outro, sinal ao lado e risco) e divisão com vírgula','A conta 728 ÷ 233 devolvia só a fração'],
