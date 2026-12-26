@@ -68,7 +68,7 @@ function agendaM(n){clearTimeout(tM);tM=setTimeout(async()=>{if(SN&&SN.K.sk&&I.N
 /* os links antigos foram cancelados: o convidado sai da nota e a cópia dele some */
 function fimLink(){if(!CONV||fimLink.f)return;fimLink.f=1;const s=SN;SN=null;if(s)s.fecha();if(window.__convFim)window.__convFim()}
 function guardado(x){const n=I.N;if(!n)return;if(x.d==='fim'){fimLink();return}if(x.d[0]==='m'){quando2(()=>{if(I.N!==n)return;const r=fundeN(n,x.c);if(r===2)arrumaP();if(r){I.mudaN();if(x.d!=='m.'+ME)avisaFim(n)}});return}
- if(x.d[0]==='p'){quando2(()=>{if(I.N!==n)return;const q=I.P.find(p=>p.id===x.c.g);const de=x.c.de=x.d.split('.')[1];if(q){if(funde(q,x.c.L,x.c.x,de)&&SN)estado(0)}else if(!(n.pm[x.c.g]||{}).x){const o=ORF.get(x.c.g)||[];o.push(x.c);ORF.set(x.c.g,o)}});return}
+ if(x.d[0]==='p'){quando2(()=>{if(I.N!==n)return;const q=I.P.find(p=>p.id===x.c.g);const de=x.c.de=x.d.split('.')[1];if(q){if(funde(q,x.c.L,x.c.x,de)&&SN)estado(0)}else if(!((n.pm||{})[x.c.g]||{}).x){const o=ORF.get(x.c.g)||[];o.push(x.c);ORF.set(x.c.g,o)}});return}
  if(x.d[0]==='b')parteFoto(x.c)}
 
 /* ---------- fotos ---------- */
