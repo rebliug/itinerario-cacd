@@ -5588,6 +5588,8 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h47','Note: tentativa nova contra a barra "Copiar, Selecionar tudo", e o tablet passa a registrar os avisos da caneta para eu achar a causa se ela voltar','a correção das 9h42 não bastou'],
+ ['09h47','Note: ao encostar com o botão apertado, o círculo entra na mesma hora no lugar da borrachinha','havia um intervalo sem nada na tela'],
  ['09h41','Note: a barra "Copiar, Selecionar tudo" do navegador some depois de apagar com o botão da caneta','ela continuava aparecendo no tablet'],
  ['09h35','Note: em toda ferramenta da barra, o segundo clique desmarca e volta para a caneta. Laser, marca-texto, borracha, fita e correção já mostram os ajustes no primeiro clique; nos menus, o segundo clique fecha','só as formas desmarcavam'],
  ['09h29','Note: no ar, a borracha aparece como uma borrachinha. Soltou o botão ou afastou a caneta, ela some na hora','a bolinha confundia e demorava para sair'],
