@@ -2066,11 +2066,12 @@ async function abre(senha){const r=await fetch(__arq('privado.dat'));if(!r.ok)th
 /* telas que mudam quando as aulas ficam disponíveis; não redesenha em cima de quem está digitando ou vendo aula */
 const redesenha=()=>{const f=document.activeElement;if(window.__arranque||!(TIT[page]||page==='inicio'||page==='horas')||document.querySelector('#salaFr,#ytPlayer')||(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox'&&f.id!=='pvS'))return;const y=scrollY;render();if(Math.abs(scrollY-y)>1)scrollTo(0,y)};
 const X=window.EXTRA=window.EXTRA||{},orig={ssol:X.ssol,aulas:X.aulas,inst:X.inst,aovivo:X.aovivo,materiais:X.materiais,slmb:X.slmb},TIT={ssol:'Simulado Solidário',aulas:'Minhas aulas',inst:'Questões do Instituto',aovivo:'Aulas ao vivo',materiais:'Materiais em PDF',slmb:'São Luís de Montes Belos'};
-function tranca(k){app.innerHTML=`<h1>${TIT[k]}</h1><div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:10px">
+function tranca(k){/* com a senha já guardada neste aparelho não há o que pedir: só espera abrir */
+ if(carregando){app.innerHTML=`<h1>${TIT[k]}</h1><style>@keyframes pvesp{to{opacity:1}}</style><div class="sub" id="pvE" style="opacity:0;animation:pvesp .3s 1.5s forwards">Abrindo…</div>`;return}
+ app.innerHTML=`<h1>${TIT[k]}</h1><div class="card" style="max-width:460px;display:flex;flex-direction:column;gap:10px">
  <div>🔒 Protegido por senha</div>
  <input id="pvS" type="password" placeholder="Senha" autocomplete="off" style="width:100%" onkeydown="if(event.key==='Enter')__pvAbre()">
- <button class="b p" id="pvB" onclick="__pvAbre()">Abrir</button><div id="pvM" class="sub" style="margin:0"></div></div>`;
- if(carregando){document.getElementById('pvM').textContent='⏳ Abrindo…'}}
+ <button class="b p" id="pvB" onclick="__pvAbre()">Abrir</button><div id="pvM" class="sub" style="margin:0"></div></div>`;}
 const lembra=v=>{ls.set(PK,v);try{if(S._pv!==v){S._pv=v;save()}}catch(e){}};
 function tenta(){const sv=ls.get(PK)||(typeof S!=='undefined'&&S&&S._pv)||'';if(!sv||carregando||window.__privOk||sv===ruim)return;
  carregando=abre(sv).then(()=>lembra(sv)).catch(e=>{if(e&&e.senha){ruim=sv;if(ls.get(PK)===sv)ls.set(PK,'')}})
@@ -5662,6 +5663,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h49','A tela de senha não pisca mais ao atualizar em Vídeos','Você reclamou'],
  ['15h47','Rolar com dois dedos ficou suave e não volta mais sozinho para o começo','Você reclamou'],
  ['15h47','Rolando a folha, um esbarrão em linha não prende mais o dedo nem mexe na figura; barra não aciona logo após a rolagem','Você reclamou'],
  ['15h47','Desfazer e refazer continuam depois de atualizar','Você pediu'],
