@@ -3549,8 +3549,9 @@ function calcDia(d,I){const L={},B={},M={},R={},HR=novaH(d);let temR=false;for(c
  for(const t of I.er[d]||[])if(!dentro(t)&&!fins.some(f=>t<=f&&t>=f-15000))ev.push([t,'']);
  ev.sort((a,b)=>a[0]-b[0]);let p=0;for(const[t,m]of ev){const s=p&&t-p<=6*60000?(t-p)/1000:120;L.quest+=s;addM(m,s);HR.poe(t-s*1000,t,s);p=t}
  const HH=HR.fim();
- /* escrita no tablet: em cada 5 minutos vale o maior entre o que o computador mediu e o que foi escrito, para nada contar em dobro */
- for(const r of I.pres[d]||[])for(const k in r.h5){const ex=Math.min(300,+r.h5[k]||0)-HH.h[k];if(ex<1)continue;let q=null,qd=13;for(const x of I.rec[d]||[])if(!x.x&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<qd){qd=w;q=x}}
+ /* escrita no tablet: em cada 5 minutos vale o maior entre o que o computador mediu e o que foi escrito, para nada contar em dobro.
+    Com uma aula aberta, a escrita só serve de prova de que você não estava parado: entra na própria aula, na matéria dela, e no máximo o tempo em que a aula ficou pausada */
+ const usou={};for(const r of I.pres[d]||[])for(const k in r.h5){let ex=Math.min(300,+r.h5[k]||0)-HH.h[k];const au=(I.rec[d]||[]).find(x=>!x.x&&x.c==='aula'&&MN[x.m]&&((x.h5||{})[k]>0||(x.q5||{})[k]>0));if(au){const cx=d+k;usou[cx]=usou[cx]||0;let pa=0;for(const x of I.rec[d])if(!x.x&&x.c==='aula'&&x.q5)pa+=+x.q5[k]||0;ex=Math.min(ex,pa-usou[cx]);if(ex<1)continue;usou[cx]+=ex;HH.h[k]+=ex;L.aula+=ex;addM(au.m,ex);continue}if(ex<1)continue;let q=null,qd=13;for(const x of I.rec[d]||[])if(!x.x&&x.h5&&MN[x.m])for(const j in x.h5){const w=Math.abs(j-k);if(+x.h5[j]>0&&w<qd){qd=w;q=x}}
   const c=q?(q.c==='aula'?'rev':q.c):'quest';HH.h[k]+=ex;L[c]+=ex;addM(r.m||(q&&q.m)||'MA',ex)}
  const o=resumo(L,B,M,temR?R:null);o.H=HH;return o}
 /* totR = o bruto que aparece na tela: sem o tempo parado. Só existe a partir de 23/12/2026, quando começou a ser medido.
@@ -5563,6 +5564,7 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['08h48','Horas: com uma aula aberta, o que você escreve no Note só prova que você não estava parado. Entra na própria aula, na matéria dela, e nunca soma duas vezes','você estava vendo a aula e anotando ao mesmo tempo'],
  ['08h46','Note: toque com o dedo numa figura ou tabela e abre a configuração dela: cor, espessura, linha tracejada ou pontilhada, tipo da figura, linhas e colunas, e fundo (branco, preto ou outra cor)','você pediu para mudar tudo com um toque do dedo'],
  ['08h46','Note: figura e tabela são um todo. Apagar um pedaço apaga tudo, e Desmembrar solta as partes','você pediu'],
  ['08h46','Note: fez uma reta e parou um instante, ela endireita e você continua o próximo lado sem levantar a caneta. Voltar ao começo fecha a figura','dá para fazer um quadrado torto com lados retos'],
