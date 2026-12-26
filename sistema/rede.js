@@ -41,7 +41,7 @@ const paraTodos=j=>{for(const r of SK.values())if(r.w&&r.w.readyState===1)try{r.
 function publica(ev,passa){return new Promise(certo=>{const f={j:JSON.stringify(['EVENT',ev]),ok:new Set(),no:new Set(),certo};FILA.set(ev.id,f);paraTodos(f.j);if(passa)setTimeout(()=>{if(FILA.delete(ev.id))certo(false)},4000)})}
 function assina(f,cb,fim){const id='s'+(++nS)+Math.random().toString(36).slice(2,7),s={f,cb,fim,vi:new Set()};SUB.set(id,s);paraTodos(JSON.stringify(['REQ',id,...f]));return()=>{if(SUB.delete(id))paraTodos(JSON.stringify(['CLOSE',id]))}}
 /* busca de uma vez: espera a resposta de dois servidores (ou 7 s) e fica com a versão mais nova de cada coisa */
-function busca(f){return new Promise(ok=>{const M=new Map(),F=new Set();let t=0,fim=false;const acaba=()=>{if(fim)return;fim=true;clearTimeout(t0);clearTimeout(t);para();ok([...M.values()])},para=assina(f,e=>{const d=(e.tags.find(x=>x[0]==='d')||[])[1]||e.id,k=e.pubkey+d,a=M.get(k);if(!a||e.created_at>a.created_at)M.set(k,e)},u=>{F.add(u);if(F.size>=Math.min(2,Math.max(1,abertos()))&&!t)t=setTimeout(acaba,F.size>1?250:900)}),t0=setTimeout(acaba,7000)})}
+function busca(f){return new Promise(ok=>{const M=new Map(),F=new Set();let t=0,fim=false;const acaba=()=>{if(fim)return;fim=true;clearTimeout(t0);clearTimeout(t);para();const R=[...M.values()];R.resp=F.size;ok(R)},para=assina(f,e=>{const d=(e.tags.find(x=>x[0]==='d')||[])[1]||e.id,k=e.pubkey+d,a=M.get(k);if(!a||e.created_at>a.created_at)M.set(k,e)},u=>{F.add(u);if(F.size>=Math.min(2,Math.max(1,abertos()))&&!t)t=setTimeout(acaba,F.size>1?250:900)}),t0=setTimeout(acaba,7000)})}
 
 /* ---------- caminho rápido pela internet (MQTT) ---------- */
 const MB=window.__MQ||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'],MS=new Map(),MT=new Map();
@@ -99,7 +99,7 @@ async function sala(K,o){await pronto;liga();const dh=await meuDH(),TP='itx/'+K.
  /* guarda uma parte (troca a anterior de mesmo nome); resolve quando dois servidores confirmam */
  s.guarda=async(d,c,tags)=>{if(!K.sk)return false;const ts=Math.max(seg(),(TS.get(d)||0)+1);TS.set(d,ts);const e=await evento(K,KG,[['d',d],...(tags||[])],await cifra(K,c),ts),a=pend.get(d);if(a&&FILA.has(a)){const f=FILA.get(a);FILA.delete(a);f.certo(false)}pend.set(d,e.id);return publica(e)};
  const abreEv=async e=>{if(o.confere&&!await confere(e))return null;const d=(e.tags.find(t=>t[0]==='d')||[])[1]||'';try{return{d,c:await decifra(K,e.content),t:e.created_at}}catch(x){return null}};
- s.busca=async f=>{const L=[];for(const e of await busca([Object.assign({kinds:[KG],authors:[K.pk]},f||{})])){const x=await abreEv(e);if(x){TS.set(x.d,Math.max(TS.get(x.d)||0,x.t));L.push(x)}}return L};
+ s.busca=async f=>{const L=[],R=await busca([Object.assign({kinds:[KG],authors:[K.pk]},f||{})]);L.resp=R.resp;for(const e of R){const x=await abreEv(e);if(x){TS.set(x.d,Math.max(TS.get(x.d)||0,x.t));L.push(x)}}return L};
  let para2=null;s.acompanha=cb=>{para2&&para2();para2=assina([{kinds:[KG],authors:[K.pk],since:seg()-20}],async e=>{const x=await abreEv(e);if(x)cb(x)})};
  s.oi=()=>oi();s.pares=()=>[...s.G.values()];s.fecha=()=>{if(!s.on)return;manda({a:'tchau'});for(const p of s.G.values())if(p.pc)try{p.pc.close()}catch(e){}s.on=false;clearInterval(bate);mSai(TP);para();para2&&para2();removeEventListener('pagehide',s.fecha);document.removeEventListener('visibilitychange',volta)};
  const volta=()=>{if(!document.hidden&&s.on)oi()};document.addEventListener('visibilitychange',volta);addEventListener('pagehide',s.fecha);
