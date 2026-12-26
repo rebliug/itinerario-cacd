@@ -5588,6 +5588,8 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['10h50','Note: palavras e siglas também valem na conta (Casa = 22, EV = 14, EV + A =)','Só funcionava com uma letra'],
+ ['10h50','Note: o 1 com pezinho não é mais lido como -7','O traço de baixo virava um sinal de menos'],
  ['10h32','Note: a conta com letras (A = 20, B = 30, A + B =) responde mesmo com as linhas coladas e o B feito em outra posição','Ficava sem resposta'],
  ['10h32','Note: a câmera procura o rosto de longe, com imagem maior e a lente mais aberta','Ela só achava quem estava bem perto'],
  ['10h32','Note: a seleção do navegador é desfeita no instante em que a caneta levanta','A barra Copiar, Selecionar tudo continuava aparecendo'],
