@@ -99,7 +99,7 @@ function pega(q,E,fora){const ey=mY(E),we=larg(E),L=[];for(const s of q.s){if(!s
  const O=[...D].map(o=>o.s),K=q.s.filter(s=>O.includes(s));K.R=R;return K}
 /* se o começo da linha é outra coisa ("Total: 23 + 4 ="), tenta de novo a partir de cada espaço maior */
 function cortes(K,R){const B=K.map(s=>({s,b:cx(s)})).sort((a,b)=>a.b[0]-b.b[0]),C=[];let r=B[0].b[2];for(const o of B){if(o.b[0]-r>R*.5)C.push(o.b[0]);r=Math.max(r,o.b[2])}return[K,...C.slice(-5).map(x=>K.filter(s=>cx(s)[0]>=x-.01))]}
-const semE=t=>t.replace(/\s/g,''),LET=/[a-zA-ZΔ]/g,FUN=/arc|sen|sin|cos|tan|tg|log|ln|abs|sqrt|root/g;
+const /* o "1" dele, com o pé para a direita, é lido como L ou ∠: letra colada antes de um número não existe em conta, então é 1 */semE=t=>t.replace(/\s/g,'').replace(/(^|[=+\-−×*\/(;])[Ll∠<](?=\d)/g,'$11'),LET=/[a-zA-ZΔ]/g,FUN=/arc|sen|sin|cos|tan|tg|log|ln|abs|sqrt|root/g;
 const titulo=(M,u)=>{try{return M.html(M.parse(u)).replace(/ · (?=[\d(<])/g,' × ')}catch(e){return E(u)}};
 async function linhasAcima(r,x0,R){const y=mY(r.E),F=new Set([...r.e,...RS.flatMap(a=>a.an)]),L=r.q.s.filter(s=>s.p&&PENA.has(s.k)&&!s.r&&!F.has(s)).map(s=>({s,b:cx(s)})).filter(o=>mY(o.b)<y-R*.7&&mY(o.b)>y-R*9&&o.b[0]<x0+R*26&&o.b[2]>x0-R*7);const G=[];
  for(const o of L.sort((a,b)=>alt(b.b)-alt(a.b))){const g=G.find(g=>{const i=Math.min(g.y1,o.b[3]+R*.12)-Math.max(g.y0,o.b[1]-R*.12);return i>Math.min(alt(o.b)+R*.2,g.y1-g.y0)*.4});if(g){g.L.push(o);if(alt(o.b)<R*1.7){g.y0=Math.min(g.y0,o.b[1]);g.y1=Math.max(g.y1,o.b[3])}}else G.push({y0:o.b[1],y1:o.b[3],L:[o]})}
