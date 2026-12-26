@@ -79,6 +79,7 @@ async function pedeFoto(id){if(PD.has(id)||await I.pega('b',id))return;PD.add(id
 
 /* ---------- ao vivo ---------- */
 function chega(m,p){const n=I.N;if(!n)return;if(m.a==='cu'){cursor(p,m);return}
+ if(m.a==='cm'||m.a==='ce'){if(meu(p)&&window.__nctl)__nctl.veio(m,p);return}
  if(!p.ed)return; /* quem só pode ver não muda nada */
  if(m.a==='fim'){fimLink();return}
  if(m.a==='tr'){risca(p,m);return}if(m.a==='tf'){somR(p,m.i,m.l);return}if(m.a==='mv'){movR(p,m);return}if(m.a==='mf'){fimMov(p);return}
@@ -129,7 +130,7 @@ async function abriu(){const n=I.N;caderno();SS.n=SS.a=SS.i=0;for(const r of RI.
 async function fechou(n,P){const s=SN;SN=null;for(const t of TP.values())clearTimeout(t.h);TP.clear();clearTimeout(tM);sessao(n);if(s){if(s.K.sk){difN(n,P);for(const q of P)for(const h of[...(q.sh||[])]){const c=h==='x'?{g:q.id,x:Object.entries(q.dm)}:{g:q.id,L:q.s.filter(s=>s.a===ME&&(s.j||0)===h).map(P0)};s.guarda('p'+q.id+'.'+ME+'.'+h,c).then(ok=>{if(ok)q.sh.delete(h)})}s.guarda('m.'+ME,meta(n))}setTimeout(()=>s.fecha(),1500)}if(HI())HI().fechou();gente();indice(n,1)}
 let nE=0;const estado=d=>{nE=Math.max(0,nE+d);const e=document.querySelector('.nt-rd0');if(e){const on=RD.abertos();e.dataset.e=!on?'off':nE?'indo':'ok';e.title=!on?'Sem internet: fica guardado neste aparelho e sobe depois':nE?'Guardando…':'Guardado online'}};RD.ouve(()=>estado(0));
 const rotulo=p=>meu(p)||!p.nm?p.ap||'outro aparelho':p.nm;
-function gente(){const e=document.querySelector('.nt-ge');if(!e)return;const L=SN?SN.pares().filter(p=>p.nm!=null):[];e.innerHTML=L.slice(0,5).map(p=>`<span style="--c:${corDe(p)}" title="${I.E(rotulo(p))}${p.dc?'':' (pela internet)'}">${I.E(rotulo(p).slice(0,16))}</span>`).join('')+(L.length>5?`<span>+${L.length-5}</span>`:'')}
+function gente(){if(window.__nctl)__nctl.gente();const e=document.querySelector('.nt-ge');if(!e)return;const L=SN?SN.pares().filter(p=>p.nm!=null):[];e.innerHTML=L.slice(0,5).map(p=>`<span style="--c:${corDe(p)}" title="${I.E(rotulo(p))}${p.dc?'':' (pela internet)'}">${I.E(rotulo(p).slice(0,16))}</span>`).join('')+(L.length>5?`<span>+${L.length-5}</span>`:'')}
 
 /* ---------- caderno: a lista de notas em todos os aparelhos ---------- */
 const semente=()=>CONV?'':ls.get('itinerario_gh_gist');let cad=null;
@@ -170,5 +171,5 @@ function descarrega(){for(const[q,t]of[...TP]){clearTimeout(t.h);TP.delete(q);pu
 /* links antigos deixam de valer: a nota ganha chaves novas, e só os aparelhos da pessoa recebem */
 async function troca(){const n=I.N;if(!n)return;n.k=RD.nova();n.kt=Date.now();n.novo=1;I.marca();/* o que os convidados escreveram passa a ser guardado por este aparelho, na sala nova */for(const q of I.P){prep(q);for(const e of q.s){if(e.a!==ME){e.a=ME;e.j=parte(q,e)}q.sh.add(e.j||0)}q.dm=Object.assign({},q.del);q.sh.add('x');I.suja(q,1)}const s=SN;SN=null;if(s){s.vivo({a:'fim'});await s.guarda('fim',{t:n.kt});setTimeout(()=>s.fecha(),900);/* o conteúdo que estava na sala antiga é trocado por nada */const K=s.K;setTimeout(async()=>{try{const L=await RD.le(K);await aosPoucos(L.filter(x=>x.d!=='fim'&&Object.keys(x.c).length),3,x=>RD.poe(K,x.d,{}))}catch(e){console.warn('troca',e)}},6000)}await abriu();await indiceJa(n);reg('troca',n)}
 const link=(n,ed)=>{const b=(window.__SITE||'https://rebliug.github.io/itinerario-cacd/')+'note.html#';return RD.chave(n.k).then(K=>ed&&n.k.sk?b+'e.'+n.k.sk+'.'+n.k.ak:b+'v.'+RD.pkCurta(K)+'.'+n.k.ak)};
-return{pedeFoto,mandaFoto,ME,AP,mudou,descarrega,troca,abriu,fechou,risco,fimRisco,apagando,movendo,moveu,ponta,mexeu,caderno,indiceJa,reg,link,rotulo,prep,prepN,solta,estado,gente,get SN(){return SN},get SC(){return SC},semente,meta,difN,funde,P0,D0,NO,quem}
+return{meus:()=>SN&&!CONV?SN.pares().filter(meu):[],pedeFoto,mandaFoto,ME,AP,mudou,descarrega,troca,abriu,fechou,risco,fimRisco,apagando,movendo,moveu,ponta,mexeu,caderno,indiceJa,reg,link,rotulo,prep,prepN,solta,estado,gente,get SN(){return SN},get SC(){return SC},semente,meta,difN,funde,P0,D0,NO,quem}
 })();

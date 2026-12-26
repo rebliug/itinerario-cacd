@@ -13,6 +13,9 @@ if(!volta||!volta.p||Date.now()-volta.t>60000)volta=null;
 const AK='itin_aqui';let nav='';try{nav=performance.getEntriesByType('navigation')[0].type}catch(e){}
 if(!volta&&(nav==='reload'||nav==='back_forward'))try{volta=JSON.parse(ss.get(AK)||'null');if(!volta||!volta.p)volta=null}catch(e){volta=null}
 const OND=window.__onde||{};
+/* atalhos: #nota=ultima, #nota=nova, #nota=<código> e #ir=<página>. O endereço volta ao normal, para o F5 não repetir */
+const HA=/^#(nota|ir)=([\w-]{1,40})$/.exec(location.hash);if(HA&&(HA[1]==='nota'||['aulas','horas','analise','revisar','livros'].includes(HA[2]))){history.replaceState(null,'',location.pathname+location.search);volta=HA[1]==='nota'?{p:'rascunho',o:HA[2]}:{p:HA[2]}}
+addEventListener('hashchange',()=>{if(/^#(nota|ir)=/.test(location.hash))location.reload()});
 if(volta){page=volta.p;if(volta.F)F=Object.assign(F,volta.F);if(volta.o!=null&&OND[page])try{OND[page].poe(volta.o)}catch(e){}}
 /* o que está na tela agora: página, filtros, o que foi aberto dentro dela e a altura */
 const aqui=b=>{const o={p:page,F,y:Math.round(scrollY),t:Date.now()};if(b)o.b=1;if(OND[page])try{const v=OND[page].le();if(v!=null)o.o=v}catch(e){}return o};

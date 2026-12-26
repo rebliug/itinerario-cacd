@@ -4303,7 +4303,7 @@ window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>No
 const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 let rd=null;window.__trazRede=()=>rd||(rd=window.__rede?Promise.resolve():traz('rede.js'),rd.catch(()=>{rd=null}),rd);
 function carrega(){if(car)return car;
- car=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})).then(()=>traz('nota_mouse.js').catch(()=>{}).then(()=>traz('nota_capa.js').catch(()=>{})).then(()=>traz('nota_calc.js').catch(()=>{}))),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).catch(()=>{}):0);
+ car=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})).then(()=>traz('nota_mouse.js').catch(()=>{}).then(()=>traz('nota_capa.js').catch(()=>{})).then(()=>traz('nota_calc.js').catch(()=>{}))),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).then(()=>traz('nota_ctl.js')).catch(()=>{}):0);
  car.catch(()=>{car=null});return car}
 window.__noteCarga=carrega;
 /* lembretes marcados nas notas: avisa na hora, em qualquer página do site */
@@ -5563,6 +5563,9 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['02h08','Note: o celular vira a barra de ferramentas do tablet. Abra a mesma nota nos dois e toque no ícone de celular, no alto da tela do celular','ferramenta do Samsung Notes que faltava; sobra mais folha no tablet'],
+ ['02h08','Note: Espaçar, na seleção, afasta ou junta as letras e as linhas do que você escreveu','ferramenta do Samsung Notes que faltava'],
+ ['02h08','Atalhos: segure o ícone do site na tela inicial do tablet para abrir a última nota, uma nota nova, as aulas ou as horas. No menu da nota, Copiar atalho dá o endereço dela','abrir uma nota sem passar pelo resto do site'],
  ['22h58','O computador lê sozinho as suas horas e as suas notas, mesmo com o site fechado, e escreve cada dia de estudo no Obsidian','para eu responder com o que está acontecendo agora, e não com o que estava aberto no navegador'],
  ['22h49','Página nova: Análise, junto de Horas. Ela mostra o dia de 5 em 5 minutos, o que foi bom, o que atrapalhou e quanto faltou para a meta','você quis saber por que não bateu 5 horas e pediu um lugar com todos os seus dados'],
  ['22h49','"E se…": toque no que você mudaria e veja quanto o dia renderia. O que você tocar vira o plano de amanhã, que se confere sozinho e aparece no Painel','um plano que ninguém confere não serve para nada'],
@@ -5929,6 +5932,9 @@ if(!volta||!volta.p||Date.now()-volta.t>60000)volta=null;
 const AK='itin_aqui';let nav='';try{nav=performance.getEntriesByType('navigation')[0].type}catch(e){}
 if(!volta&&(nav==='reload'||nav==='back_forward'))try{volta=JSON.parse(ss.get(AK)||'null');if(!volta||!volta.p)volta=null}catch(e){volta=null}
 const OND=window.__onde||{};
+/* atalhos: #nota=ultima, #nota=nova, #nota=<código> e #ir=<página>. O endereço volta ao normal, para o F5 não repetir */
+const HA=/^#(nota|ir)=([\w-]{1,40})$/.exec(location.hash);if(HA&&(HA[1]==='nota'||['aulas','horas','analise','revisar','livros'].includes(HA[2]))){history.replaceState(null,'',location.pathname+location.search);volta=HA[1]==='nota'?{p:'rascunho',o:HA[2]}:{p:HA[2]}}
+addEventListener('hashchange',()=>{if(/^#(nota|ir)=/.test(location.hash))location.reload()});
 if(volta){page=volta.p;if(volta.F)F=Object.assign(F,volta.F);if(volta.o!=null&&OND[page])try{OND[page].poe(volta.o)}catch(e){}}
 /* o que está na tela agora: página, filtros, o que foi aberto dentro dela e a altura */
 const aqui=b=>{const o={p:page,F,y:Math.round(scrollY),t:Date.now()};if(b)o.b=1;if(OND[page])try{const v=OND[page].le();if(v!=null)o.o=v}catch(e){}return o};

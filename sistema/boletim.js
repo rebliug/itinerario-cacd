@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['02h08','Note: o celular vira a barra de ferramentas do tablet. Abra a mesma nota nos dois e toque no ícone de celular, no alto da tela do celular','ferramenta do Samsung Notes que faltava; sobra mais folha no tablet'],
+ ['02h08','Note: Espaçar, na seleção, afasta ou junta as letras e as linhas do que você escreveu','ferramenta do Samsung Notes que faltava'],
+ ['02h08','Atalhos: segure o ícone do site na tela inicial do tablet para abrir a última nota, uma nota nova, as aulas ou as horas. No menu da nota, Copiar atalho dá o endereço dela','abrir uma nota sem passar pelo resto do site'],
  ['22h58','O computador lê sozinho as suas horas e as suas notas, mesmo com o site fechado, e escreve cada dia de estudo no Obsidian','para eu responder com o que está acontecendo agora, e não com o que estava aberto no navegador'],
  ['22h49','Página nova: Análise, junto de Horas. Ela mostra o dia de 5 em 5 minutos, o que foi bom, o que atrapalhou e quanto faltou para a meta','você quis saber por que não bateu 5 horas e pediu um lugar com todos os seus dados'],
  ['22h49','"E se…": toque no que você mudaria e veja quanto o dia renderia. O que você tocar vira o plano de amanhã, que se confere sozinho e aparece no Painel','um plano que ninguém confere não serve para nada'],
