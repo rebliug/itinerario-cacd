@@ -45,6 +45,7 @@ const J={};let base=null;function junta(){const ag=Date.now();for(const k in J)i
 ch.onmessage=e=>{if(!e.data||typeof e.data!=='object')return;const m=e.data;J[m.id||(m.aula?'a':'n')]=m;junta();try{localStorage.setItem('itin_tela_u',JSON.stringify(D))}catch(x){}textos()};
 /* a própria tela traz o site junto, escondido e só para leitura: assim ela se atualiza com o estudo feito no tablet ou no celular, mesmo com a aba do site escondida ou fechada */
 const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:absolute;left:-9999px;top:0;width:900px;height:600px;border:0;visibility:hidden;pointer-events:none';fr.src='../index.html'+location.search+'#tela';document.body.appendChild(fr);setInterval(()=>{fr.src='../index.html?r='+Date.now()+'#tela'},36e5*3);
+/* esta tela em uso conta como estar no site */const fo=new BroadcastChannel('itin_foco'+C2);setInterval(()=>{if(!document.hidden&&document.hasFocus())fo.postMessage('aqui')},500);
 const oi=()=>ch.postMessage('oi');oi();setInterval(oi,12000);
 /* tempo de agora: enquanto está contando, anda junto com o relógio até o próximo aviso */
 const total=()=>!D?0:D.tot+(D.conta?Math.min(12,Math.max(0,(Date.now()-D.ts)/1000)):0);

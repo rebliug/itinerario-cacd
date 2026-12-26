@@ -669,3 +669,7 @@ button.lin:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
  main#app{padding-inline:24px}:root main .hr-kpis{grid-template-columns:repeat(4,minmax(0,1fr))}:root main .hr-kpis .kpi{padding-inline:14px}:root main .hr-kpis .kpi b{font-size:24px}
 }
 @keyframes trl{from{transform:translateX(-40%);opacity:.5}}@media(prefers-reduced-motion:reduce){body.trilho-aberto aside#side{animation:none!important}}
+
+/* o que está fora da tela só é montado quando chega perto: a página abre e desliza sem engasgar */
+#app>.q:nth-of-type(n+5),#hrMat,#hrRep,#hrLanca,#hrPlano,#app>.hr-regs,.an>*:nth-child(n+5),.rp>*:nth-child(n+4){content-visibility:auto;contain-intrinsic-size:auto 300px;overflow-clip-margin:28px}
+@media print{#app *{content-visibility:visible!important}}

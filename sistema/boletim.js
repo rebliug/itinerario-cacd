@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h54','Aulas: o vídeo pausa sozinho quando você vai para outra aba ou outro programa, e continua quando você volta','Contava tempo sem você estar olhando'],
+ ['12h54','Site: animações mais leves e páginas compridas montadas aos poucos','Engasgava ao abrir'],
  ['12h46','Note: a borracha desliza sem degraus','Ela andava em bloquinhos'],
  ['12h41','Horas: o Note tem o tempo dele, em Ativas. Enquanto o vídeo toca o tempo é da aula, e nada conta duas vezes','A escrita entrava em Aulas ou em Questões'],
  ['12h41','Note: siglas como AB + CV respondem, mesmo com o sinal de igual desencontrado','Ficava sem resposta'],

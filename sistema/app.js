@@ -3477,7 +3477,7 @@ function grava(){const h=H(),dia=hoje(),ag=Date.now();let mud=false;
  ultGrava=ag;if(mud){window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}}
 setInterval(()=>{const ag=Date.now(),gap=ag-ult;ult=ag;
  /* com o cronômetro correndo o tempo já está sendo contado nele */
- if(!rodando()){const v=videoAgora(),dt=Math.min(gap,v&&v.toc?65000:5000)/1000,vis=document.visibilityState==='visible',inat=(ag-ultAt)/1000,mexeu=Math.max(ultAt,ultMov),ativo=ag-mexeu<PARADO*1000,c=PAG[page];
+ if(!rodando()){const v=videoAgora(),dt=Math.min(gap,v&&v.toc?65000:5000)/1000,vis=document.visibilityState==='visible'&&!window.__fora/* em outro programa ou outra aba: sair.js */,inat=(ag-ultAt)/1000,mexeu=Math.max(ultAt,ultMov),ativo=ag-mexeu<PARADO*1000,c=PAG[page];
   /* aula tocando tem preferência; com a aula pausada, a página de questões aberta é que conta */
   if(v&&(v.toc||!c)){if(v.toc)ultPlay=ag;const aberto=vis&&(ag-ultPlay<300000||inat<300);if(c&&vis)respondeu(ag);
    if(v.toc||aberto){const p=PV[v.k]||(PV[v.k]={liq:0,bru:0,ref:0,dur:0});if(v.dur>0)p.dur=v.dur;if(!p.info)p.info=infoVideo(v);if(v.toc){const a=window.__ytAtual;if(a){if(Math.abs((a.t||0)-(p.vt||0))>20)p.sj=ag;p.vt=a.t||0}
@@ -4324,6 +4324,26 @@ window.__aulaViva=()=>{const ag=Date.now();let b=null;for(const o of[eu,...PR.va
 window.__agora={get on(){return!!SL},get PR(){return PR},passo};
 })();
 }catch(e){__falha('agora',e)}
+
+if(!window.__soLe)try{
+/* sair.js: saiu do site (outra aba, outro programa, tela apagada), a aula pausa sozinha e o relógio para; voltou, ela continua de onde estava.
+   Outra janela do próprio site em uso (a do Note, a tela do outro monitor) não é sair: as janelas avisam umas às outras.
+   Descanso e podcast ficam de fora: são feitos para ouvir fazendo outra coisa */
+(function(){
+const c=window.BroadcastChannel?new BroadcastChannel('itin_foco'+(window.__contaSuf||'')):null;let ult=0,des=0,parei=null;
+if(c)c.onmessage=e=>{if(e.data==='aqui'){ult=Date.now();confere()}};
+const eu=()=>!document.hidden&&document.hasFocus(),noSite=()=>eu()||Date.now()-ult<1600;
+const cmd=(a,f)=>{try{a.ifr.contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:[],id:1,channel:'widget'}),'*')}catch(e){}};
+function pausa(){const a=window.__ytAtual;if(a&&a.leve)return;if(a&&a.ifr&&a.ifr.isConnected){if(a.st===1){parei={a};cmd(a,'pauseVideo')}return}
+ const v=[...document.querySelectorAll('video[data-vt-ok],video[data-vk]')].find(v=>!v.paused&&!v.ended);if(v){parei={v};v.pause()}}
+function volta(){const p=parei;parei=null;if(!p)return;if(p.a){if(window.__ytAtual===p.a&&p.a.ifr&&p.a.ifr.isConnected)cmd(p.a,'playVideo')}else if(p.v.isConnected&&p.v.paused)p.v.play().catch(()=>{})}
+function confere(){if(eu()&&c)c.postMessage('aqui');
+ if(noSite()){des=0;if(window.__fora){window.__fora=false;volta()}return}
+ const ag=Date.now();if(!des)des=ag;/* um instante fora (trocar de janela, um aviso do sistema) não pausa */if(ag-des<(document.hidden?500:1500)||window.__fora)return;window.__fora=true;pausa()}
+setInterval(confere,500);for(const n of['focus','blur'])addEventListener(n,()=>setTimeout(confere,30));document.addEventListener('visibilitychange',()=>{confere();/* escondida, a página quase não roda: garante a pausa já */if(document.hidden)setTimeout(confere,600)});
+window.__sair={noSite,confere};
+})();
+}catch(e){__falha('sair',e)}
 
 try{
 /* tela_fundo.js: manda o andamento do dia para a tela do segundo monitor (sistema/tela.html), que só desenha.
@@ -5623,6 +5643,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h54','Aulas: o vídeo pausa sozinho quando você vai para outra aba ou outro programa, e continua quando você volta','Contava tempo sem você estar olhando'],
+ ['12h54','Site: animações mais leves e páginas compridas montadas aos poucos','Engasgava ao abrir'],
  ['12h46','Note: a borracha desliza sem degraus','Ela andava em bloquinhos'],
  ['12h41','Horas: o Note tem o tempo dele, em Ativas. Enquanto o vídeo toca o tempo é da aula, e nada conta duas vezes','A escrita entrava em Aulas ou em Questões'],
  ['12h41','Note: siglas como AB + CV respondem, mesmo com o sinal de igual desencontrado','Ficava sem resposta'],
@@ -5934,7 +5956,10 @@ function pinta(){const g=grupo(typeof page==='undefined'?'inicio':page);if(g===a
  const nx=16,ny=3,r=A.rnd(A.soma(g)*7+3);fx.innerHTML=g==='ini'?'':`<svg viewBox="0 0 ${nx*40} ${ny*40}" preserveAspectRatio="xMaxYMid slice">${A.azul(P,r,nx,ny,40)}</svg>`;
  const m=document.querySelector('meta[name=theme-color]');if(m&&matchMedia('(max-width:760px)').matches)m.setAttribute('content',f)}
 /* de tempos em tempos um azulejo gira, só com a faixa na tela e fora das páginas de leitura */
-setInterval(()=>{if(document.hidden||parado()||!LV.has(at)||at==='ini'||scrollY>70||document.body.classList.contains('nt-on'))return;const L=fx.querySelectorAll('.tl');if(!L.length||!fx.offsetParent&&getComputedStyle(fx).display==='none')return;const e=L[Math.floor(Math.random()*L.length)];e.__g=(e.__g||0)+90;e.style.transform=`rotate(${e.__g}deg)`},2600);
+setInterval(()=>{if(document.hidden||parado()||!LV.has(at)||at==='ini'||scrollY>70||document.body.classList.contains('nt-on'))return;const L=fx.querySelectorAll('.tl');if(!L.length||!fx.offsetParent&&getComputedStyle(fx).display==='none')return;const e=L[Math.floor(Math.random()*L.length)];gira(e)},2600);
+/* o azulejo que gira vira por um instante uma peça solta, que a placa de vídeo roda sozinha: dentro do desenho, cada quadro redesenhava a faixa toda */
+function gira(e){e.__g=(e.__g||0)+90;const b=e.getBBox(),r=e.getBoundingClientRect(),z=fx.getBoundingClientRect(),t=()=>{e.style.transition='none';e.style.transform=`rotate(${e.__g}deg)`;e.style.visibility=''};if(!r.width||!fx.animate||!b.width){t();return}
+ const k=e.cloneNode(true);k.style.cssText='transition:none;transform:rotate('+(e.__g-90)+'deg)';k.removeAttribute('class');const d=document.createElement('div');d.style.cssText=`position:absolute;left:${r.left-z.left}px;top:${r.top-z.top}px;width:${r.width}px;height:${r.height}px;will-change:transform`;d.innerHTML=`<svg viewBox="${b.x} ${b.y} ${b.width} ${b.height}" style="position:static;width:100%;height:100%;display:block;max-width:none"></svg>`;const o=getComputedStyle(e).transformOrigin,bx=getComputedStyle(e).transformBox;k.style.transformOrigin=o;k.style.transformBox=bx;d.firstChild.appendChild(k);fx.appendChild(d);e.style.visibility='hidden';const an=d.animate([{transform:'rotate(0)'},{transform:'rotate(90deg)'}],{duration:760,easing:'cubic-bezier(.45,.05,.2,1)'});an.onfinish=an.oncancel=()=>{t();d.remove()}}
 /* ---------- cena do Painel ---------- */
 const HX=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(parseInt(a.substr(i,2),16)*(1-t)+parseInt(b.substr(i,2),16)*t).toString(16).padStart(2,'0')).join('');
 /* hora: céu de cima, meio, baixo, prédio claro, prédio sombra, vidro, água, morro */

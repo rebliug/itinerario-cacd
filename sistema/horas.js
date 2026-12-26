@@ -152,7 +152,7 @@ function grava(){const h=H(),dia=hoje(),ag=Date.now();let mud=false;
  ultGrava=ag;if(mud){window.__ghLento=true;try{save()}catch(e){}finally{window.__ghLento=false}}}
 setInterval(()=>{const ag=Date.now(),gap=ag-ult;ult=ag;
  /* com o cronômetro correndo o tempo já está sendo contado nele */
- if(!rodando()){const v=videoAgora(),dt=Math.min(gap,v&&v.toc?65000:5000)/1000,vis=document.visibilityState==='visible',inat=(ag-ultAt)/1000,mexeu=Math.max(ultAt,ultMov),ativo=ag-mexeu<PARADO*1000,c=PAG[page];
+ if(!rodando()){const v=videoAgora(),dt=Math.min(gap,v&&v.toc?65000:5000)/1000,vis=document.visibilityState==='visible'&&!window.__fora/* em outro programa ou outra aba: sair.js */,inat=(ag-ultAt)/1000,mexeu=Math.max(ultAt,ultMov),ativo=ag-mexeu<PARADO*1000,c=PAG[page];
   /* aula tocando tem preferência; com a aula pausada, a página de questões aberta é que conta */
   if(v&&(v.toc||!c)){if(v.toc)ultPlay=ag;const aberto=vis&&(ag-ultPlay<300000||inat<300);if(c&&vis)respondeu(ag);
    if(v.toc||aberto){const p=PV[v.k]||(PV[v.k]={liq:0,bru:0,ref:0,dur:0});if(v.dur>0)p.dur=v.dur;if(!p.info)p.info=infoVideo(v);if(v.toc){const a=window.__ytAtual;if(a){if(Math.abs((a.t||0)-(p.vt||0))>20)p.sj=ag;p.vt=a.t||0}
