@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['22h58','O computador lê sozinho as suas horas e as suas notas, mesmo com o site fechado, e escreve cada dia de estudo no Obsidian','para eu responder com o que está acontecendo agora, e não com o que estava aberto no navegador'],
  ['22h49','Página nova: Análise, junto de Horas. Ela mostra o dia de 5 em 5 minutos, o que foi bom, o que atrapalhou e quanto faltou para a meta','você quis saber por que não bateu 5 horas e pediu um lugar com todos os seus dados'],
  ['22h49','"E se…": toque no que você mudaria e veja quanto o dia renderia. O que você tocar vira o plano de amanhã, que se confere sozinho e aparece no Painel','um plano que ninguém confere não serve para nada'],
  ['22h49','Brainstorm do dia em poucos toques: nota, energia, foco, sono, o que ajudou, o que atrapalhou e ideias','para juntar o que só você sabe com o que o site mede'],

@@ -25,6 +25,7 @@ function mede(d,I,AU){const o=K.dia(d,I),h=o.H.h,hj=d===hoje(),ag=hj?slot():287,
   if(p<60||!g)continue;const ks=Object.keys(g).filter(k=>+g[k]>0).map(Number).sort((a,b)=>a-b);if(!ks.length)continue;
   const V=[];for(let k=Math.max(0,ks[0]-6);k<=Math.min(ag,ks[ks.length-1]+6);k++){let b=99;for(const j of ks)b=Math.min(b,Math.abs(j-k));if(b<7)V.push([b,k])}
   V.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);for(const[,k]of V){const v=Math.min(p,livre(k));q[k]+=v;p-=v;if(p<1)break}}
+ for(const r of I.pres[d]||[])for(const k in r.h5)if(!mm[k]&&h[k]>0){let c=r.m;for(let j=1;j<13&&!c;j++){const z=mm[+k-j]||mm[+k+j];if(z)c=Object.keys(z)[0]}mm[k]={[c||'MA']:h[k]}}
  const B=[];let c=null;for(let k=0;k<288;k++)if(h[k]>=60){if(c&&k-c.b<=2)c.b=k+1;else B.push(c={a:k,b:k+1})}
  for(const b of B){b.s=soma(h.slice(b.a,b.b));b.d=(b.b-b.a)*300}const Bl=B.filter(b=>b.s>=300);
  let foco=0,fim=0,run=0;for(let k=0;k<288;k++){run=h[k]>=225?run+1:0;if(run>foco){foco=run;fim=k+1}}
@@ -37,12 +38,12 @@ function mede(d,I,AU){const o=K.dia(d,I),h=o.H.h,hj=d===hoje(),ag=hj?slot():287,
  const mel=Bl.filter(b=>b.s>=900).sort((a,b)=>b.s*b.s/b.d-a.s*a.s/a.d)[0]||null;
  return{d,hj,ag,h,q,mm,B:Bl,mel,tot:o.tot,ab,par:Math.max(0,ab-o.tot),ef:ab>=60?o.tot/ab:null,ini:Bl.length?Bl[0].a:null,fim:Bl.length?Bl[Bl.length-1].b:null,foco,focoFim:fim,bat,m,nq,cq,eq,aulas:(AU&&AU[d])||0,ler:o.L.leit||0,esc,desc,rep,M}}
 
-/* os dias comparados: desde o primeiro com 10 minutos de estudo, no máximo 60 */
-function hist(I){const ds=(I.ini?K.diasDesde(I.ini):[hoje()]).slice(-60),AU=aulasPorDia(),L=ds.map(d=>mede(d,I,AU)),i=L.findIndex(x=>x.tot>=600);return i<0?[]:L.slice(i)}
+/* os dias comparados: no máximo 60, a partir de quando o estudo ficou frequente (um dia solto, semanas antes, não entra na conta) */
+function hist(I){const ds=(I.ini?K.diasDesde(I.ini):[hoje()]).slice(-60),AU=aulasPorDia(),L=ds.map(d=>mede(d,I,AU)),bom=x=>x.tot>=600;let i=L.findIndex((x,j)=>bom(x)&&L.slice(j,j+7).filter(bom).length>=Math.min(3,L.length-j));if(i<0)i=L.findIndex(bom);return i<0?[]:L.slice(i)}
 const media=(L,f)=>{const v=L.map(f).filter(x=>x!==null&&x!==undefined);return v.length?soma(v)/v.length:null};
 /* média dos até 14 dias anteriores; no dia de hoje, também a média até esta hora */
 function base(x,T){const L=T.filter(y=>y.d<x.d).slice(-14);if(L.length<2)return null;const parc=x.hj&&slot()<252;
- return{n:L.length,parc,tot:media(L,y=>y.tot),ref:parc?media(L,y=>soma(y.h.slice(0,x.ag+1))):media(L,y=>y.tot),ef:media(L,y=>y.ef),ini:media(L,y=>y.ini),foco:media(L,y=>y.tot?y.foco:null),aulas:media(L,y=>y.aulas),nq:media(L,y=>y.nq),B:media(L,y=>y.B.length)}}
+ return{n:L.length,parc,tot:media(L,y=>y.tot),ref:parc?media(L,y=>soma(y.h.slice(0,x.ag+1))):media(L,y=>y.tot),ef:media(L,y=>y.ef),ini:media(L,y=>y.ini),foco:media(L,y=>y.foco||null),aulas:media(L,y=>y.aulas),nq:media(L,y=>y.nq),B:media(L,y=>y.B.length||null)}}
 
 /* buracos sem estudo dentro do dia, já descontando o almoço e o jantar */
 function buracos(x){const[HI,HF]=K.horario(),fim=x.hj?Math.min(x.ag,HF*12):HF*12,G=[];let u=HI*12;
