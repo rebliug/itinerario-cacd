@@ -4,6 +4,13 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['21h22','Livros: a estante do seu HD, com leitura em voz alta','você mandou os livros e o seu programa de voz'],
+ ['21h22','A voz é natural, marca cada palavra e vai de 0,8 a 3 vezes a velocidade. Dá para mandar parar sozinha em 15, 30, 45 ou 60 minutos','para ler com os olhos, com os ouvidos ou com os dois'],
+ ['21h22','O livro abre onde você parou, também em outro aparelho','quem lembra da página é o site'],
+ ['21h22','Abre PDF, EPUB, MOBI, DOCX e TXT. O livro vai direto do HD para o aparelho e nunca sobe para o site','os arquivos são seus'],
+ ['21h22','O tempo de leitura conta como repertório. Escolhendo uma matéria, conta como estudo','livro de economia é estudo; romance é descanso'],
+ ['21h22','A busca do site também acha os livros','já achava aulas, questões e resumos'],
+ ['21h22','No celular, as luzes de Natal encolheram','elas estavam em cima das abas'],
  ['20h54','Tablet em pé: o menu virou uma faixa estreita, com ícone e nome, e a tela ganhou mais de 150 pontos de largura','você pediu um layout bom para o seu tablet'],
  ['20h54','No tablet, os botões pequenos cresceram para caber o dedo','vários tinham menos de 30 pontos de altura'],
  ['20h54','Os nomes das abas não ficam mais em cima dos azulejos','em algumas telas não dava para ler'],

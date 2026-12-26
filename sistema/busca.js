@@ -8,6 +8,7 @@ const GR=[
  ['res','Resumos',()=>window.__rs?__rs.T.map(t=>[nk([t.t,t.m,...t.i.flat(),...t.l.flat(),...t.x.flat()].join(' ')),t.t,t.m,()=>__rsAbre(t.id)]):[],()=>1],
  ['ter','Glossário',()=>window.__rs?__rs.TERMOS.map(x=>[nk(x.n+' '+x.d),x.n,x.d,()=>{go('glossario');__glF('st','');__glF('m','');__glF('q',x.n);const i=document.querySelector('.gl-f input');if(i)i.value=x.n}]):[],()=>1],
  ['aul','Aulas',()=>[...(window.__privOk?(window.AULAS_INST||[]).flatMap((c,i)=>c.aulas.map((a,j)=>[nk(a.t+' '+c.nome),`Aula ${a.n} · ${a.t}`,c.nome,()=>__salaIr(i,j)])):[]),...(window.__ldD||[]).flatMap(d=>d[2].map(t=>[nk(t+' '+d[0]),t,'Linguagem Diplomática · '+d[0],()=>{go('aulas');__aulasEsc('ld')}]))],()=>(window.__privOk?1:0)+'|'+(window.AULAS_INST||[]).length],
+ ['liv','Livros',()=>window.__livros?__livros.nomes().map(g=>[nk(g.t+' '+g.cat),g.t,[g.ano||'',g.cat].filter(Boolean).join(' · '),()=>{go('livros');__livros.abre(g.id)}]):[],()=>window.__livros?__livros.nomes().length:0],
  ['fon','Fontes oficiais',()=>(window.__fofD||[]).flatMap(d=>d[1].map(x=>[nk(x[0]+' '+d[0]),x[0],d[0],()=>window.open(x[1],'_blank','noopener')])),()=>1],
  ['doc','Carta da ONU',()=>(window.DOCS||[]).flatMap((d,i)=>(d.caps||[]).flatMap(c=>c.a.map(x=>[nk(`artigo ${x.n} ${x.x}`),`Artigo ${x.n}`,limpo(x.x),()=>{go('documentos');__docAbre(i);__docVai('dc-a'+x.n)}]))),()=>__tem('docs')],
  ['cac','Questões do CACD',()=>__tem('cacd')?Q.map(q=>[nk(q.t+' '+(BL[q.b]||'')),limpo(q.t),`CACD ${q.ano} · ${q.materia} · ${q.ref}`,()=>go('questoes',{busca:q.t.slice(0,70)}),nk(q.t)]):[],()=>__tem('cacd')],
