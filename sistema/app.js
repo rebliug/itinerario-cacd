@@ -833,7 +833,7 @@ function menuFiltra(){const vale=k=>{const d=DONO[k];if(!d)return true;if(d==='i
  if(typeof DESC!=='undefined')DESC.enem=inep&&inep.indexOf(' e ')<0?`Questões oficiais do ${inep}, com gabarito.`:'Questões oficiais do Enem e do Encceja, com gabarito.';
  if(typeof DESC!=='undefined'){const nm=[fonteOk('cacd')&&'CACD',fonteOk('enem')&&'Enem',fonteOk('encceja')&&'Encceja'].filter(Boolean);DESC.teste=nm.length?`Faça uma prova do ${nm.join(', ').replace(/, ([^,]+)$/,' ou $1')} e veja sua nota.`:DESC.teste}
  {const gg=[];if(fonteOk('cpa'))gg.push(['hub','🏫','Questões do CPA']);if(fonteOk('cpa')||fonteOk('encceja'))gg.push(['ssol','🤝','Simulado Solidário']);if(fonteOk('cpa'))gg.push(['vcpa','🎬','Videoaulas do CPA']);if(gg.length)novo.splice(novo.length-1,0,[fonteOk('cpa')?'CPA Bahia':'Simulado Solidário',gg])}
- MENU.length=0;novo.filter(g=>g[1].length).forEach(g=>MENU.push(g));
+ MENU.length=0;novo.filter(g=>g[1].length).forEach(g=>MENU.push(g));if(window.__tiraPC)__tiraPC();
  if(typeof page!=='undefined'&&page!=='inicio'&&page!=='boletim'&&!MENU.some(g=>g[1].some(x=>x[0]===page)))page='inicio'}
 
 /* ---------- números e foco por prova ---------- */
@@ -2086,13 +2086,14 @@ try{
 const SO_PC=new Set(['provas','vcpa']);window.__soPC=SO_PC;
 const s1=window.side;
 /* tira essas páginas também do MENU, para não aparecerem nas Ferramentas do painel */
-const tira=()=>{if(window.MENU)for(const g of MENU)g[1]=g[1].filter(x=>!SO_PC.has(x[0]))};
+const tira=()=>{if(typeof MENU!=='undefined')for(const g of MENU)g[1]=g[1].filter(x=>!SO_PC.has(x[0]))};
 window.side=function(){s1.apply(this,arguments);tira();document.querySelectorAll('#side button').forEach(b=>{const m=(b.getAttribute('onclick')||'').match(/go\('(\w+)'/);if(m&&SO_PC.has(m[1]))b.remove()})};
-tira();
+tira();window.__tiraPC=tira;
 const falta=(el,txt)=>{if(!el||el.dataset.wFalta)return;el.dataset.wFalta=1;const d=document.createElement('div');d.textContent=txt;
  d.style.cssText='padding:14px;border:1px dashed #8a9a90;border-radius:10px;margin:8px 0;font-size:15px';el.replaceWith(d)};
 document.addEventListener('error',e=>{const el=e.target;if(!el||!el.tagName)return;
- if(el.tagName==='IMG')falta(el,'🖼️ A imagem desta questão ainda não foi enviada para o site.');
+ /* capa de podcast, vídeo ou livro que não carregou fica só com o fundo; o aviso é das questões */
+ if(el.tagName==='IMG'){if(/^https?:/i.test(el.getAttribute('src')||'')||el.closest('button,a'))el.style.visibility='hidden';else falta(el,'🖼️ A imagem desta questão não carregou.')}
  else if(el.tagName==='VIDEO')falta(el,'🎬 Este vídeo fica só no seu PC.');
  else if(el.tagName==='SOURCE')falta(el.parentElement,'🎬 Este vídeo fica só no seu PC.')},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
@@ -3957,7 +3958,7 @@ const st=document.createElement('style');st.textContent=`
 .hh-cu{position:absolute;top:0;bottom:0;width:1px;background:var(--mut);pointer-events:none}.hh-pt{position:absolute;width:12px;height:12px;margin:0 0 -6px -6px;box-sizing:border-box;border-radius:50%;background:var(--acc);border:2px solid var(--card);pointer-events:none}.hh-cu[hidden],.hh-pt[hidden]{display:none}
 .hh-gap{display:flex;align-items:center;gap:10px;margin-top:12px;flex-wrap:wrap}.hh-gap>span{font-size:13.5px;font-weight:600;color:var(--mut)}.hh-gap .chip{padding-left:11px;padding-right:11px}
 .hh-s{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}.hh-li{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}.hh-ar{fill:var(--acc);opacity:.12}
-.hh-x{grid-column:2;position:relative;height:16px;margin-top:5px;font-size:11px;color:var(--mut)}.hh-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.hh-x{grid-column:2;position:relative;height:16px;margin-top:5px;font-size:12px;color:var(--mut)}.hh-x span{position:absolute;transform:translateX(-50%);white-space:nowrap}
 .hh-d{margin:10px 0 0;font-size:14.5px;font-weight:600}.hh-o{margin:2px 0 0;font-size:13px}.hh-t{display:flex;margin-top:22px}
 .hr-duv{margin-bottom:14px}#hrDuv{position:fixed;z-index:210;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 96px);margin:0 auto;max-width:380px;padding:16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);box-shadow:0 14px 40px rgba(0,0,0,.28);display:flex;flex-direction:column;gap:4px}#hrDuv span{color:var(--mut);font-size:14px}#hrDuv div{display:flex;gap:8px;margin-top:10px}#hrDuv .b{flex:1;min-height:46px}
 .ha-er{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:12px 0 0;padding:11px 14px;border-radius:12px;background:var(--badb);color:var(--bad);font-size:14.5px;line-height:1.4}.ha-er::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--bad);color:var(--card);font-weight:800;font-size:14px}.ha-er .b{margin-left:auto}.ha-hr{display:flex;gap:16px;margin-top:10px}.ha-hr label{display:inline-flex;align-items:center;gap:7px;font-size:13.5px;font-weight:600;color:var(--mut);min-width:0}.ha-hr select{color:var(--ink);font-weight:500;min-height:38px;width:auto}@media(max-width:560px){.ha-hr{gap:10px}.ha-hr label{flex:1}.ha-hr select{flex:1;min-width:0}}
@@ -3991,8 +3992,8 @@ const st=document.createElement('style');st.textContent=`
 .hr-pilha{display:flex;flex-direction:column-reverse;gap:2px;width:min(20px,72%);border-radius:4px 4px 0 0;overflow:hidden}
 .hr-pilha i{display:block;flex-basis:0;min-height:2px}
 .hr-metal{position:absolute;left:0;right:0;height:0;border-top:1.5px dashed var(--mut);pointer-events:none;z-index:2}
-.hr-mlab{position:relative;min-width:34px}.hr-mlab span{position:absolute;left:0;transform:translateY(50%);font-size:11px;font-weight:650;line-height:1.15;color:var(--mut);white-space:nowrap}
-.hr-x{grid-column:2;display:grid;margin-top:6px;font-size:11px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}
+.hr-mlab{position:relative;min-width:34px}.hr-mlab span{position:absolute;left:0;transform:translateY(50%);font-size:12px;font-weight:650;line-height:1.15;color:var(--mut);white-space:nowrap}
+.hr-x{grid-column:2;display:grid;margin-top:6px;font-size:12px;color:var(--mut);text-align:center;font-variant-numeric:tabular-nums}
 .hr-x span{white-space:nowrap;overflow:visible}.hr-x span.hr-on{color:var(--ink);font-weight:700}
 .hr-det:empty{display:none}
 .hr-det{margin:12px 0 10px;padding:10px 12px;border-radius:12px;background:var(--hov);font-size:14.5px;line-height:1.5;min-height:46px}
@@ -4162,7 +4163,7 @@ window.__encaixaTopo=encaixa;
  f.addEventListener('click',()=>{if(MQ.matches){bx.style.left=bx.style.top=bx.style.right='';return}
   const r=f.getBoundingClientRect(),sd=document.getElementById('side'),x=sd?sd.getBoundingClientRect().right:r.right;bx.style.right='auto';bx.style.left=Math.round(x+10)+'px';bx.style.top=Math.round(Math.max(8,Math.min(r.top,innerHeight-bx.offsetHeight-8)))+'px'})})();
 MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
-const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Note'};
+const TOPO_CURTO={hub:'CPA Bahia',ssol:'Solidário',vcpa:'Vídeos do CPA',discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Note'};
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 /* a cor da barra do iPhone (acima do site) acompanha a barra de cima, em qualquer tema ou prova */
 const metaCor=document.querySelector('meta[name=theme-color]');let corAnt='';
@@ -4784,7 +4785,7 @@ const st=document.createElement('style');st.textContent=`
 #festa b{position:absolute;top:0;font-weight:700;line-height:1;color:var(--acc);will-change:transform,translate;animation:ftCai linear infinite,ftSwy 4.3s ease-in-out infinite alternate}
 @keyframes ftCai{from{translate:0 -8vh}to{translate:0 108vh}}@keyframes ftSwy{from{transform:translateX(calc(var(--v)*-.5)) rotate(-12deg)}to{transform:translateX(calc(var(--v)*.5)) rotate(14deg)}}
 #festa .ft-e{opacity:.8}#festa .ft-n{border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(80,130,165,.4),0 0 5px rgba(120,170,205,.6)}#festa .ft-p{width:7px;height:12px;border-radius:2px;opacity:.85}
-#festa .ft-f{position:absolute;left:0;top:0;display:block}#festa .ft-baixo{top:auto;bottom:0}
+#festa .ft-f{position:absolute;left:0;top:0;display:block}#festa .ft-f:not(.ft-baixo){width:125%;transform:scale(.8);transform-origin:0 0}#festa .ft-baixo{top:auto;bottom:0}
 #festa .ft-c{position:absolute;left:0;top:0;width:min(30vw,210px);color:var(--ink);opacity:.5}#festa .ft-d{left:auto;right:0;transform:scaleX(-1)}
 #festa .ft-l0,#festa .ft-l1{will-change:opacity;animation:ftLuz 2.4s ease-in-out infinite}#festa .ft-l1{animation-delay:-1.2s}@keyframes ftLuz{50%{opacity:.4}}
 body:has(#salaFr,#ytPlayer,#app video,#tm,.dz-q,#rsc) #festa,body.digitando #festa{display:none}:root[data-gr]:not([data-gr=ini]) #festa>b{display:none}
@@ -5325,6 +5326,9 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['21h54','Revisão geral: 31 páginas conferidas no computador e no celular, no claro e no escuro','para acabar com letra miúda, texto cortado e cor fraca'],
+ ['21h54','Duas páginas que só funcionavam no computador antigo saíram do site','elas abriam vazias'],
+ ['21h54','Capa de podcast que não carrega não mostra mais um aviso de questão','o aviso era de outra parte do site'],
  ['21h43','Livro que é só foto das páginas também ganha voz: o seu computador reconhece o texto sozinho','4 dos seus livros não tinham texto nenhum'],
  ['21h31','Se o PDF do livro for só foto das páginas, o leitor passa sozinho para o EPUB, MOBI ou DOCX do mesmo livro','14 dos seus 172 PDFs não têm texto para a voz ler'],
  ['21h22','Livros: a estante do seu HD, com leitura em voz alta','você mandou os livros e o seu programa de voz'],

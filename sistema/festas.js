@@ -218,7 +218,7 @@ const st=document.createElement('style');st.textContent=`
 #festa b{position:absolute;top:0;font-weight:700;line-height:1;color:var(--acc);will-change:transform,translate;animation:ftCai linear infinite,ftSwy 4.3s ease-in-out infinite alternate}
 @keyframes ftCai{from{translate:0 -8vh}to{translate:0 108vh}}@keyframes ftSwy{from{transform:translateX(calc(var(--v)*-.5)) rotate(-12deg)}to{transform:translateX(calc(var(--v)*.5)) rotate(14deg)}}
 #festa .ft-e{opacity:.8}#festa .ft-n{border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(80,130,165,.4),0 0 5px rgba(120,170,205,.6)}#festa .ft-p{width:7px;height:12px;border-radius:2px;opacity:.85}
-#festa .ft-f{position:absolute;left:0;top:0;display:block}#festa .ft-baixo{top:auto;bottom:0}
+#festa .ft-f{position:absolute;left:0;top:0;display:block}#festa .ft-f:not(.ft-baixo){width:125%;transform:scale(.8);transform-origin:0 0}#festa .ft-baixo{top:auto;bottom:0}
 #festa .ft-c{position:absolute;left:0;top:0;width:min(30vw,210px);color:var(--ink);opacity:.5}#festa .ft-d{left:auto;right:0;transform:scaleX(-1)}
 #festa .ft-l0,#festa .ft-l1{will-change:opacity;animation:ftLuz 2.4s ease-in-out infinite}#festa .ft-l1{animation-delay:-1.2s}@keyframes ftLuz{50%{opacity:.4}}
 body:has(#salaFr,#ytPlayer,#app video,#tm,.dz-q,#rsc) #festa,body.digitando #festa{display:none}:root[data-gr]:not([data-gr=ini]) #festa>b{display:none}

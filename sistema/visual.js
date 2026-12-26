@@ -79,7 +79,7 @@ window.__encaixaTopo=encaixa;
  f.addEventListener('click',()=>{if(MQ.matches){bx.style.left=bx.style.top=bx.style.right='';return}
   const r=f.getBoundingClientRect(),sd=document.getElementById('side'),x=sd?sd.getBoundingClientRect().right:r.right;bx.style.right='auto';bx.style.left=Math.round(x+10)+'px';bx.style.top=Math.round(Math.max(8,Math.min(r.top,innerHeight-bx.offsetHeight-8)))+'px'})})();
 MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
-const TOPO_CURTO={discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Note'};
+const TOPO_CURTO={hub:'CPA Bahia',ssol:'Solidário',vcpa:'Vídeos do CPA',discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Note'};
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 /* a cor da barra do iPhone (acima do site) acompanha a barra de cima, em qualquer tema ou prova */
 const metaCor=document.querySelector('meta[name=theme-color]');let corAnt='';

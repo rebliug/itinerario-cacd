@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['21h54','Revisão geral: 31 páginas conferidas no computador e no celular, no claro e no escuro','para acabar com letra miúda, texto cortado e cor fraca'],
+ ['21h54','Duas páginas que só funcionavam no computador antigo saíram do site','elas abriam vazias'],
+ ['21h54','Capa de podcast que não carrega não mostra mais um aviso de questão','o aviso era de outra parte do site'],
  ['21h43','Livro que é só foto das páginas também ganha voz: o seu computador reconhece o texto sozinho','4 dos seus livros não tinham texto nenhum'],
  ['21h31','Se o PDF do livro for só foto das páginas, o leitor passa sozinho para o EPUB, MOBI ou DOCX do mesmo livro','14 dos seus 172 PDFs não têm texto para a voz ler'],
  ['21h22','Livros: a estante do seu HD, com leitura em voz alta','você mandou os livros e o seu programa de voz'],

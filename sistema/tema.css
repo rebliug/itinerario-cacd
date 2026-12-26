@@ -122,7 +122,7 @@ details.ctx{margin:10px 0;border-left:3px solid var(--ipe);padding-left:12px}
 .fb.ok{background:var(--okb);border-left-color:var(--ok)}.fb.bad{background:var(--badb);border-left-color:var(--bad)}.fb.nul{background:var(--warnb);border-left-color:var(--warn)}
 .fb b{display:block;font-size:14.5px;margin-bottom:5px}
 .note{border-radius:12px}
-.star{font-size:20px;color:var(--mut)}.star.on{color:var(--ipe)}
+.star{font-size:20px;color:var(--mut)}.star.on{color:color-mix(in srgb,var(--ipe) 56%,#7a3d00)}
 
 /* ---------- tabelas e listas ---------- */
 table{width:100%;border-collapse:separate;border-spacing:0;background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;box-shadow:none}
@@ -195,7 +195,7 @@ tr:hover>td{background:var(--hov)}
 .chip-n{font-weight:500;color:var(--mut);font-size:12.5px}
 :root .chip.on .chip-n{color:inherit;opacity:.85}
 
-:root .ans .b.sel.acerto{background:var(--okb)!important;border-color:var(--ok)!important;color:var(--ok)!important;box-shadow:inset 0 0 0 1px var(--ok)}
+:root .ans .b.sel.acerto{background:var(--okb)!important;border-color:var(--ok)!important;color:color-mix(in srgb,var(--ok) 86%,var(--ink))!important;box-shadow:inset 0 0 0 1px var(--ok)}
 :root .ans .b.sel.erro{background:var(--badb)!important;border-color:var(--bad)!important;color:var(--bad)!important;box-shadow:inset 0 0 0 1px var(--bad)}
 .ans .b.gab{border:1.5px dashed var(--ok);color:var(--ok)}
 .ans .b.sel.acerto::before{content:"✓"}.ans .b.sel.erro::before{content:"✗"}.ans .b.gab::after{content:"gabarito";font-size:11.5px;font-weight:600;opacity:.85;margin-left:2px}
