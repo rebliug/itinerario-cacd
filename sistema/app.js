@@ -5660,6 +5660,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h44','Note: na ferramenta de figuras, desenhe à mão e o site reconhece a figura. Dá para escolher uma fixa, como a seta','Igual ao Samsung Notes'],
+ ['13h44','Note: tocar numa figura mostra só uma barrinha; as opções abrem no lugar dela','Era muita coisa na tela do tablet'],
  ['13h38','Tela do monitor: a lista fica fixa','O Note entrava e saía'],
  ['13h35','Atualização pendente: aviso no canto de baixo, à esquerda, inclusive na nota','Você pediu para tocar e ficar no mesmo lugar'],
  ['13h35','Horas acumuladas: comparar com ontem, anteontem, os últimos dias que você escolher ou qualquer data','Você pediu'],
