@@ -536,7 +536,7 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
  const tdias=(I.ini?diasDesde(I.ini):[hj]).reverse(),vis=tdias.slice(0,nDiario);
  const av=aviso;aviso='';const T0=c?tempos(c):null;
  app.innerHTML=`<h1>Horas de estudo</h1>
- ${cartaoDuv()}<div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>
+ ${cartaoDuv()}<div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>${window.__abreTela&&innerWidth>820?'<button type="button" class="b" style="margin-right:auto" onclick="__abreTela()">Tela para o outro monitor</button>':''}
    <span class="hr-meta">Meta por dia <button type="button" class="b hr-mm" onclick="__hrMeta(-.5)" aria-label="Diminuir a meta">−</button><b>${fh(meta())}</b><button type="button" class="b hr-mm" onclick="__hrMeta(.5)" aria-label="Aumentar a meta">+</button></span></div>
   <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
   <p class="sub hr-falta">${o.tot>=m?__ico('certo')+' Meta de hoje batida.':`Faltam ${hm(m-o.tot)}`}</p>${mini(o)}${legenda(o,(I.hist[hj]||[]).length+Object.values(S.er||{}).filter(r=>r&&r.t&&dstr(r.t)===hj).length)}</div>
@@ -598,7 +598,7 @@ function painelHoras(){if(document.getElementById('painelHoras'))return;const he
  grava();const I=indice(),hj=hoje(),o=dia(hj,I),m=meta()*3600,c=crono();
  const ap=document.getElementById('painelAula')||hero;
  ap.insertAdjacentHTML('afterend',`<div class="card hr-painel" id="painelHoras">
-  <div class="hr-topo"><span class="hr-lab">${__ico('horas')} Horas de estudo hoje</span><span class="hr-p-bt"><button type="button" class="b" onclick="go('analise')">Análise</button><button type="button" class="b" onclick="go('horas')">Ver tudo</button></span></div>
+  <div class="hr-topo"><span class="hr-lab">${__ico('horas')} Horas de estudo hoje</span><span class="hr-p-bt">${window.__abreTela&&innerWidth>820?'<button type="button" class="b" onclick="__abreTela()">Outro monitor</button>':''}<button type="button" class="b" onclick="go('analise')">Análise</button><button type="button" class="b" onclick="go('horas')">Ver tudo</button></span></div>
   <div class="hr-p-n"><b>${hm(o.tot)}</b><span class="sub">líquidas de ${fh(meta())}</span></div>${barraMeta(o,m)}
   ${o.totR>=60?`<p class="sub hr-p-it">Bruto ${hk(o.totR)} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}</p>`:''}
   ${(()=>{const p=contaPlano(I);return`<p class="sub hr-p-it">${__ico('alvo')} CACD: faltam <b>${n0(p.falta)} h</b> de ${n0(PL.tot)} · ${hk(p.pd*3600)} por dia até jul/${p.ano}</p>`})()}

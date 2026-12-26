@@ -3857,7 +3857,7 @@ function pagina(){grava();const I=indice(),dias=ultDias(30),T={};for(const d of 
  const tdias=(I.ini?diasDesde(I.ini):[hj]).reverse(),vis=tdias.slice(0,nDiario);
  const av=aviso;aviso='';const T0=c?tempos(c):null;
  app.innerHTML=`<h1>Horas de estudo</h1>
- ${cartaoDuv()}<div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>
+ ${cartaoDuv()}<div class="card hr-hoje"><div class="hr-topo"><span class="hr-lab">Hoje</span>${window.__abreTela&&innerWidth>820?'<button type="button" class="b" style="margin-right:auto" onclick="__abreTela()">Tela para o outro monitor</button>':''}
    <span class="hr-meta">Meta por dia <button type="button" class="b hr-mm" onclick="__hrMeta(-.5)" aria-label="Diminuir a meta">−</button><b>${fh(meta())}</b><button type="button" class="b hr-mm" onclick="__hrMeta(.5)" aria-label="Aumentar a meta">+</button></span></div>
   <div class="hr-big">${hm(o.tot)} <span>líquidas</span></div>${barraMeta(o,m)}
   <p class="sub hr-falta">${o.tot>=m?__ico('certo')+' Meta de hoje batida.':`Faltam ${hm(m-o.tot)}`}</p>${mini(o)}${legenda(o,(I.hist[hj]||[]).length+Object.values(S.er||{}).filter(r=>r&&r.t&&dstr(r.t)===hj).length)}</div>
@@ -3919,7 +3919,7 @@ function painelHoras(){if(document.getElementById('painelHoras'))return;const he
  grava();const I=indice(),hj=hoje(),o=dia(hj,I),m=meta()*3600,c=crono();
  const ap=document.getElementById('painelAula')||hero;
  ap.insertAdjacentHTML('afterend',`<div class="card hr-painel" id="painelHoras">
-  <div class="hr-topo"><span class="hr-lab">${__ico('horas')} Horas de estudo hoje</span><span class="hr-p-bt"><button type="button" class="b" onclick="go('analise')">Análise</button><button type="button" class="b" onclick="go('horas')">Ver tudo</button></span></div>
+  <div class="hr-topo"><span class="hr-lab">${__ico('horas')} Horas de estudo hoje</span><span class="hr-p-bt">${window.__abreTela&&innerWidth>820?'<button type="button" class="b" onclick="__abreTela()">Outro monitor</button>':''}<button type="button" class="b" onclick="go('analise')">Análise</button><button type="button" class="b" onclick="go('horas')">Ver tudo</button></span></div>
   <div class="hr-p-n"><b>${hm(o.tot)}</b><span class="sub">líquidas de ${fh(meta())}</span></div>${barraMeta(o,m)}
   ${o.totR>=60?`<p class="sub hr-p-it">Bruto ${hk(o.totR)} · ativas ${hk(o.at)} · passivas ${hk(o.pa)}</p>`:''}
   ${(()=>{const p=contaPlano(I);return`<p class="sub hr-p-it">${__ico('alvo')} CACD: faltam <b>${n0(p.falta)} h</b> de ${n0(PL.tot)} · ${hk(p.pd*3600)} por dia até jul/${p.ano}</p>`})()}
@@ -4292,6 +4292,29 @@ const st=document.createElement('style');st.textContent=`
 @media(prefers-reduced-motion:reduce){.an-bar i{transition:none}}`;document.head.appendChild(st);
 })();
 }catch(e){__falha('analise',e)}
+
+try{
+/* tela_fundo.js: manda o andamento do dia para a tela do segundo monitor (sistema/tela.html), que só desenha.
+   As duas janelas conversam por um canal do navegador. Sem tela aberta, nada roda */
+(function(){
+const K=window.__hrK;if(!K||!window.BroadcastChannel)return;
+const c=new BroadcastChannel('itin_tela'+(window.__contaSuf||''));let vista=0,rel=0,ult=-1,tC=0;
+const E=s=>String(s==null?'':s);
+function aulaAgora(){const a=window.__ytAtual;if(!a||!a.k)return null;let n='',m='';try{const i=window.__aulaInfo&&__aulaInfo(a.k);if(i){n=i.t||i.n||'';m=i.m||i.cod||''}}catch(e){}return{n:E(n),m:E(m),t:+a.t||0,d:+a.d||0}}
+function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.tot>ult+.5){if(ult>=0)tC=ag;ult=o.tot}
+ const mm={};for(const r of I.rec[d]||[]){if(r.x)continue;const g=K.h5De(r);if(g)for(const k in g)if(+g[k]>0&&(!mm[k]||mm[k][1]<+g[k]))mm[k]=[r.m,+g[k]]}
+ const F=[];o.H.h.forEach((s,k)=>{if(s>=20)F.push([k,Math.round(s),K.mc(mm[k]?mm[k][0]:'')])});
+ let nq=0,cq=0;for(const x of I.hist[d]||[]){nq++;if(x[1]===1)cq++}
+ let seq=0;for(let i=1;i<400;i++){const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()-i);const y=dstr(x);if(!(I.rec[y]||I.pres[y]||I.hist[y]))break;if(K.dia(y,I).tot<900)break;seq++}
+ const[hi,hf]=K.horario(),a=aulaAgora();
+ return{tot:o.tot,meta:K.meta()*3600,F,M:Object.entries(o.M).filter(([c,v])=>K.MN[c]&&v>=60).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>[K.MN[c],Math.round(v),K.mc(c)]),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<45000,ts:ag}}
+const manda=()=>{try{c.postMessage(estado())}catch(e){}};
+c.onmessage=e=>{if(e.data!=='oi')return;vista=Date.now();manda();if(!rel)rel=setInterval(()=>{if(Date.now()-vista>40000){clearInterval(rel);rel=0;return}manda()},5000)};
+/* abre no outro monitor quando o navegador deixa; se não, abre numa janela que dá para arrastar */
+window.__abreTela=async()=>{let p='popup,width=1280,height=720';try{if(window.getScreenDetails&&screen.isExtended){const s=await getScreenDetails(),o=s.screens.find(x=>x!==s.currentScreen);if(o)p=`popup,fullscreen,left=${o.availLeft},top=${o.availTop},width=${o.availWidth},height=${o.availHeight}`}}catch(e){}
+ const w=window.open('sistema/tela.html'+(window.__contaSuf?'?c='+encodeURIComponent(window.__contaSuf):''),'itinTela',p);if(w)w.focus()};
+})();
+}catch(e){__falha('tela_fundo',e)}
 
 try{
 /* Notas: o caderno (notas.js) só é baixado quando a página abre, para não pesar no resto do site */
@@ -5564,6 +5587,7 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['08h52','Tela para o outro monitor: um círculo que enche até a sua meta, as horas do dia em volta na cor de cada matéria, a aula de agora e a que horas dá para bater a meta. O botão fica em Horas de estudo','você tem dois monitores e pediu uma tela de fundo com as horas'],
  ['08h48','Horas: com uma aula aberta, o que você escreve no Note só prova que você não estava parado. Entra na própria aula, na matéria dela, e nunca soma duas vezes','você estava vendo a aula e anotando ao mesmo tempo'],
  ['08h46','Note: toque com o dedo numa figura ou tabela e abre a configuração dela: cor, espessura, linha tracejada ou pontilhada, tipo da figura, linhas e colunas, e fundo (branco, preto ou outra cor)','você pediu para mudar tudo com um toque do dedo'],
  ['08h46','Note: figura e tabela são um todo. Apagar um pedaço apaga tudo, e Desmembrar solta as partes','você pediu'],

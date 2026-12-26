@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Meu dia de estudo</title><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="darkreader-lock">
+<style>
+:root{color-scheme:dark;--u:min(1vh,.62vw)}*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:#0b2a3a;color:#fbf6e9;font-family:Archivo,"Segoe UI Variable Display","Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.quieto{cursor:none}
+#ceu,#palco{position:fixed;inset:0;width:100%;height:100%}
+#tudo{position:fixed;inset:0;transition:transform 40s linear}
+#meio{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:calc(var(--u)*50)}
+#hora{font-size:calc(var(--u)*17);font-weight:650;letter-spacing:-.045em;line-height:.95;font-variant-numeric:tabular-nums}
+#de{font-size:calc(var(--u)*3);font-weight:500;opacity:.82;margin-top:calc(var(--u)*1.6)}
+#falta{display:inline-block;margin-top:calc(var(--u)*2.2);padding:calc(var(--u)*.9) calc(var(--u)*2);border-radius:99px;background:rgba(255,255,255,.11);font-size:calc(var(--u)*2.25);font-weight:600}
+.canto{position:absolute;font-size:calc(var(--u)*2.3);line-height:1.35;max-width:27vw}
+.canto small{display:block;font-size:calc(var(--u)*1.8);opacity:.74;font-weight:500}
+#rel{left:4vw;top:5vh;font-weight:600}#rel b{display:block;font-size:calc(var(--u)*7);font-weight:600;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}#rel small{margin-top:calc(var(--u)*1);font-size:calc(var(--u)*2.1)}
+#seq{right:4vw;top:5vh;text-align:right}#seq b{display:block;font-size:calc(var(--u)*7);font-weight:600;line-height:1;letter-spacing:-.03em}
+#aula{left:4vw;bottom:6vh}#aula b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:calc(var(--u)*2.7);font-weight:650;line-height:1.25}
+#aula i{display:block;height:calc(var(--u)*.7);margin-top:calc(var(--u)*1.4);border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden}#aula i::after{content:'';display:block;height:100%;width:var(--p,0%);background:#ffd27a;border-radius:9px;transition:width 1s linear}
+#mat{right:4vw;bottom:6vh;display:grid;gap:calc(var(--u)*1.1);min-width:22vw}
+#mat div{display:grid;grid-template-columns:auto 1fr auto;gap:calc(var(--u)*1.2);align-items:center;font-weight:600}#mat span{width:calc(var(--u)*1.7);height:calc(var(--u)*1.7);border-radius:50%;background:var(--c);box-shadow:0 0 0 calc(var(--u)*.22) rgba(255,255,255,.5)}#mat em{font-style:normal;font-variant-numeric:tabular-nums;opacity:.85}
+[hidden]{display:none!important}
+#dica{position:absolute;left:50%;bottom:3.5vh;transform:translateX(-50%);border:0;border-radius:99px;padding:14px 24px;font:600 17px/1 inherit;font-family:inherit;background:#fbf6e9;color:#12303f;cursor:pointer;transition:opacity .4s}body.quieto #dica{opacity:0}
+#dica:focus-visible{outline:3px solid #ffd27a;outline-offset:3px}
+@media(max-aspect-ratio:1/1){.canto{max-width:44vw}:root{--u:min(1vh,1.05vw)}}
+</style></head><body>
+<canvas id="ceu"></canvas><div id="tudo"><canvas id="palco"></canvas>
+<div id="rel" class="canto"><b></b><small></small></div>
+<div id="seq" class="canto" hidden><b></b><small></small></div>
+<div id="meio"><div id="hora">0h00</div><div id="de"></div><div id="falta"></div></div>
+<div id="aula" class="canto" hidden><small></small><b></b><i></i></div>
+<div id="mat" class="canto"></div></div>
+<button id="dica" type="button">Tela cheia</button>
+<script>
+(function(){
+const $=q=>document.querySelector(q),C2=new URLSearchParams(location.search).get('c')||'',ch=new BroadcastChannel('itin_tela'+C2),calmo=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let D=null,vis=0,alvo=0,pe=0,dpr=1,W=0,H=0;
+try{D=JSON.parse(localStorage.getItem('itin_tela_u')||'null');if(D&&new Date(D.ts).toDateString()!==new Date().toDateString())D=null}catch(e){}
+ch.onmessage=e=>{if(!e.data||typeof e.data!=='object')return;D=e.data;try{localStorage.setItem('itin_tela_u',JSON.stringify(D))}catch(x){}textos()};
+const oi=()=>ch.postMessage('oi');oi();setInterval(oi,12000);
+/* tempo de agora: enquanto está contando, anda junto com o relógio até o próximo aviso */
+const total=()=>!D?0:D.tot+(D.conta?Math.min(12,Math.max(0,(Date.now()-D.ts)/1000)):0);
+const hm=s=>{const m=Math.floor(s/60+.001);return Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')},dur=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':m%60?Math.floor(m/60)+'h'+String(m%60).padStart(2,'0'):m/60+' h'};
+/* o céu acompanha a hora de verdade: madrugada, amanhecer, dia, fim de tarde e noite */
+const CEU=[[0,'#071a2c','#12304a'],[5,'#14284a','#5a4668'],[6.5,'#2a5876','#d98a5f'],[9,'#0f5a78','#2f93a3'],[13,'#0d5f7d','#3a9fa6'],[16.5,'#155a76','#c98f52'],[18.3,'#3a2f5c','#d8704e'],[20,'#101f42','#3c3566'],[24,'#071a2c','#12304a']];
+const hx=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)),mist=(a,b,k)=>{const x=hx(a),y=hx(b);return'rgb('+x.map((v,i)=>Math.round(v+(y[i]-v)*k)).join()+')'};
+const ceuEm=h=>{let i=0;while(i<CEU.length-2&&CEU[i+1][0]<=h)i++;const a=CEU[i],b=CEU[i+1],k=(h-a[0])/(b[0]-a[0]);return[mist(a[1],b[1],k),mist(a[2],b[2],k)]};
+const cs=$('#ceu'),cx=cs.getContext('2d'),pc=$('#palco'),px=pc.getContext('2d');
+const EST=Array.from({length:90},(_,i)=>{const r=n=>{const x=Math.sin(i*127.1+n*311.7)*43758.5;return x-Math.floor(x)};return[r(1),r(2)*.75,.6+r(3)*1.3,r(4)*6.28,.4+r(5)*.8]});
+function mede(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;for(const c of[cs,pc]){c.width=W*dpr;c.height=H*dpr}ceu();}
+function ceu(t){const n=new Date(),h=n.getHours()+n.getMinutes()/60,[a,b]=ceuEm(h),g=cx.createLinearGradient(0,0,0,H*dpr);g.addColorStop(0,a);g.addColorStop(1,b);cx.setTransform(1,0,0,1,0,0);cx.fillStyle=g;cx.fillRect(0,0,W*dpr,H*dpr);cx.scale(dpr,dpr);
+ const noite=h<5.5||h>19.5?1:h<7?(7-h)/1.5:h>18?(h-18)/1.5:0;if(noite>0)for(const[x,y,r,f,v]of EST){cx.globalAlpha=noite*(.35+.35*Math.sin((t||0)/1000*v+f));cx.fillStyle='#fff';cx.beginPath();cx.arc(x*W,y*H,r,0,7);cx.fill()}cx.globalAlpha=1;
+ /* serra no horizonte, em três planos */const cor=[.16,.24,.34];for(let j=0;j<3;j++){cx.fillStyle='rgba(6,24,38,'+cor[j]+')';cx.beginPath();cx.moveTo(0,H);for(let x=0;x<=W+20;x+=20){const u=x/W*6.28;cx.lineTo(x,H*(.80+j*.065)-H*.05*Math.sin(u*(1.1+j*.7)+j*2)-H*.022*Math.sin(u*(3.1+j)+j))}cx.lineTo(W,H);cx.fill()}}
+const G0=-Math.PI/2,V=Math.PI*2;
+function anel(t){const u=Math.min(H/100,W*.62/100),x=W/2,y=H/2,R=u*36,L=u*4.6;px.setTransform(dpr,0,0,dpr,0,0);px.clearRect(0,0,W,H);if(!D)return;
+ px.lineCap='round';px.lineWidth=L;px.strokeStyle='rgba(255,255,255,.13)';px.beginPath();px.arc(x,y,R,0,V);px.stroke();
+ const k=Math.min(1,pe),bate=pe>=1;if(k>.002){const g=px.createConicGradient(G0,x,y);if(bate){g.addColorStop(0,'#ffe3a1');g.addColorStop(.5,'#ffbf47');g.addColorStop(1,'#ffe3a1')}else{g.addColorStop(0,'#5fd4c4');g.addColorStop(Math.max(.02,k*.6),'#9be8b4');g.addColorStop(k,'#ffd27a');g.addColorStop(Math.min(1,k+.03),'#5fd4c4')}px.strokeStyle=g;px.beginPath();px.arc(x,y,R,G0,G0+V*k);px.stroke();
+  /* ponta: respira enquanto o tempo está contando */const a=G0+V*k,q=D.conta&&!calmo?.5+.5*Math.sin(t/900):0;px.fillStyle='#fffaf0';px.beginPath();px.arc(x+Math.cos(a)*R,y+Math.sin(a)*R,L*(.27+q*.07),0,7);px.fill();if(D.conta){px.globalAlpha=.2+q*.16;px.beginPath();px.arc(x+Math.cos(a)*R,y+Math.sin(a)*R,L*(.75+q*.4),0,7);px.fill();px.globalAlpha=1}}
+ /* marca de cada hora da meta */const mh=D.meta/3600;for(let i=1;i<mh;i++){const a=G0+V*i/mh;px.fillStyle=pe>i/mh?'rgba(10,40,55,.5)':'rgba(255,255,255,.34)';px.beginPath();px.arc(x+Math.cos(a)*R,y+Math.sin(a)*R,u*.38,0,7);px.fill()}
+ /* por fora, o relógio do dia: cada risco é um pedaço de 5 minutos estudado, na cor da matéria. Meia-noite em cima */const r1=R+L*.5+u*2.1;px.lineCap='butt';for(let i=0;i<96;i++){const a=G0+V*i/96,c=i%24===0?1.7:i%4===0?1:.45;px.strokeStyle='rgba(255,255,255,'+(i%4?.16:.36)+')';px.lineWidth=u*.16;px.beginPath();px.moveTo(x+Math.cos(a)*r1,y+Math.sin(a)*r1);px.lineTo(x+Math.cos(a)*(r1+u*c),y+Math.sin(a)*(r1+u*c));px.stroke()}
+ px.lineCap='round';for(const[s,v,c]of D.F){const a=G0+V*(s+.5)/288,h=u*(.9+2.6*Math.min(1,v/300));for(const[w,cor]of[[.72,'rgba(255,255,255,.75)'],[.5,c]]){px.strokeStyle=cor;px.lineWidth=u*w;px.beginPath();px.moveTo(x+Math.cos(a)*(r1+u*.4),y+Math.sin(a)*(r1+u*.4));px.lineTo(x+Math.cos(a)*(r1+h),y+Math.sin(a)*(r1+h));px.stroke()}}
+ const n=new Date(),a=G0+V*(n.getHours()*60+n.getMinutes())/1440;px.fillStyle='#fffaf0';px.beginPath();const b=r1+u*4.9;px.moveTo(x+Math.cos(a)*(b-u*1),y+Math.sin(a)*(b-u*1));px.lineTo(x+Math.cos(a-.02)*(b+u*.8),y+Math.sin(a-.02)*(b+u*.8));px.lineTo(x+Math.cos(a+.02)*(b+u*.8),y+Math.sin(a+.02)*(b+u*.8));px.fill()}
+const poe=(e,t)=>{if(e.textContent!==t)e.textContent=t};
+function textos(){const n=new Date(),s=total();poe($('#rel b'),String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0'));poe($('#rel small'),n.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}));
+ if(!D){poe($('#hora'),'0h00');poe($('#de'),'Esperando o site de estudos');$('#falta').hidden=true;return}$('#falta').hidden=false;
+ poe($('#hora'),hm(s));poe($('#de'),'de '+dur(D.meta)+' hoje');const f=D.meta-s;let t;if(f<=0)t=f>-60?'Meta batida':'Meta batida, '+dur(-f)+' a mais';else{/* se estudar daqui para a frente sem parar */const q=new Date(Date.now()+f*1000);t='Faltam '+dur(f)+(D.conta?', dá para bater às '+String(q.getHours()).padStart(2,'0')+'h'+String(q.getMinutes()).padStart(2,'0'):'')}poe($('#falta'),t);
+ $('#seq').hidden=!(D.seq>1);poe($('#seq b'),String(D.seq));poe($('#seq small'),'dias seguidos estudando');
+ const a=D.aula;$('#aula').hidden=!a&&!D.nq;if(a){poe($('#aula small'),D.conta?'Estudando agora':'Aula aberta');poe($('#aula b'),a.n);$('#aula i').hidden=!a.d;$('#aula i').style.setProperty('--p',(a.d?Math.min(100,a.t/a.d*100):0)+'%')}else if(D.nq){poe($('#aula small'),'Questões de hoje');poe($('#aula b'),D.nq+(D.nq===1?' feita':' feitas')+', '+D.cq+(D.cq===1?' certa':' certas'));$('#aula i').hidden=true}
+ const h=D.M.map(([n,v,c])=>`<div style="--c:${c}"><span></span>${n.replace(/</g,'&lt;')}<em>${dur(v)}</em></div>`).join('');if(anel.h!==h){anel.h=h;$('#mat').innerHTML=h}}
+let u0=0,tc=0;function quadro(t){requestAnimationFrame(quadro);const a=D?total()/D.meta:0;const parado=Math.abs(a-pe)<.0004;pe=calmo?a:pe+(a-pe)*Math.min(1,(t-u0)/700);
+ if(t-tc>(calmo?30000:110)){tc=t;const h=new Date().getHours();if(calmo||h<7||h>=18||!(quadro.m===new Date().getMinutes())){quadro.m=new Date().getMinutes();ceu(t)}}
+ /* 30 quadros por segundo bastam, e só quando algo se mexe */if(!parado||D&&D.conta?t-u0>32:t-u0>500){u0=t;anel(t)}}
+addEventListener('resize',()=>{mede();anel(performance.now())});mede();textos();setInterval(textos,1000);requestAnimationFrame(quadro);
+/* o monitor não fica com nada parado no mesmo lugar */let g=0;if(!calmo)setInterval(()=>{g++;$('#tudo').style.transform=`translate(${Math.sin(g*1.3)*.7}vw,${Math.cos(g)*.8}vh)`},40000);
+let tq=0;const mexe=()=>{document.body.classList.remove('quieto');clearTimeout(tq);tq=setTimeout(()=>document.body.classList.add('quieto'),2600)};addEventListener('pointermove',mexe);addEventListener('keydown',mexe);mexe();
+const cheia=()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{})};$('#dica').onclick=cheia;addEventListener('dblclick',cheia);document.addEventListener('fullscreenchange',()=>{$('#dica').hidden=!!document.fullscreenElement});
+let tr=null;const acorda=async()=>{try{if(document.visibilityState==='visible'&&!tr){tr=await navigator.wakeLock.request('screen');tr.addEventListener('release',()=>{tr=null})}}catch(e){}};acorda();document.addEventListener('visibilitychange',acorda);
+})();
+</script></body></html>
