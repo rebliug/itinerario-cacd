@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h08','Note: figura automatica mostra a previa com o seu risco apagadinho, como no Samsung Notes','soltar confirma a figura; continuar andando volta ao risco normal'],
  ['15h03','Note: a borracha nao apaga mais longe da caneta depois de ficar parada','o toque longo selecionava a linha inteira da grade invisivel e a divisa entre linhas respondia comeco da linha'],
  ['15h03','Note: circulo da borracha so quando a ponta anda; caminho alisado em diagonal','o circulo aparecia com a caneta ainda no ar e andava em degraus'],
  ['14h09','Correções: cor da caneta que podia sumir, favoritos que não guardavam e notas abertas em sequência','Achadas em testes automáticos'],
