@@ -1,6 +1,6 @@
 /* números na tela sempre em dia, sem recarregar: Painel, Horas, Desempenho, Mapa, Salvas e Meus erros */
 (function(){
-const PAGS=['inicio','horas','desempenho','mapa','salvas','erros'];
+const PAGS=['inicio','horas','analise','desempenho','mapa','salvas','erros'];
 /* __rev muda a cada gravação (e quando chega progresso de outro aparelho) */
 const marca=()=>page+'|'+(window.__rev||0);
 let vista='';

@@ -4,6 +4,11 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['22h49','Página nova: Análise, junto de Horas. Ela mostra o dia de 5 em 5 minutos, o que foi bom, o que atrapalhou e quanto faltou para a meta','você quis saber por que não bateu 5 horas e pediu um lugar com todos os seus dados'],
+ ['22h49','"E se…": toque no que você mudaria e veja quanto o dia renderia. O que você tocar vira o plano de amanhã, que se confere sozinho e aparece no Painel','um plano que ninguém confere não serve para nada'],
+ ['22h49','Brainstorm do dia em poucos toques: nota, energia, foco, sono, o que ajudou, o que atrapalhou e ideias','para juntar o que só você sabe com o que o site mede'],
+ ['22h49','"O que costuma render mais" compara os seus dias com e sem cada hábito','para decidir pelos seus números, e não por palpite'],
+ ['22h49','O tempo de aula aberta e parada agora é medido de 5 em 5 minutos','antes só existia o total do dia'],
  ['22h16','Note: as páginas agora abrem num painel ao lado da folha, e dá para continuar escrevendo com ele aberto','antes a lista de páginas cobria tudo'],
  ['22h16','Marque uma página com a fita vermelha e filtre só as marcadas','para achar rápido o que importa numa nota longa'],
  ['22h16','Escolha várias páginas para duplicar, mover, apagar ou virar um PDF só. Arrastar também muda de lugar, e um desfazer devolve tudo','faltava isso em relação ao Samsung Notes'],

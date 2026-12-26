@@ -7,6 +7,7 @@ const GR=[
  {t:'Simulados e redação',ic:'pena',p:[['simulado','Simulados'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'agenda',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
  {t:'Desempenho',ic:'grafico',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
+ {t:'Horas e análise',ic:'horas',p:[['horas','Horas'],['analise','Análise']]},
  {t:'Aulas',ic:'aula',p:[['aulas','Minhas aulas'],['aovivo','Ao vivo']]},
  {t:'Documentos e PDFs',ic:'docs',p:[['materiais','Materiais em PDF'],['documentos','Documentos'],['provas','Provas e editais']]}];
 const st=document.createElement('style');st.textContent=`aside button[hidden],aside .grp[hidden]{display:none}
@@ -25,7 +26,7 @@ aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650
 /* página principal do grupo de cada página (para a aba de baixo) */
 window.__grupoDe=p=>{const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
 const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
-const NC={simulado:'Simulados',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',desempenho:'Números',teste:'Nota',cpa:'CPA',ssol:'Solidário',vespera:'Resumos'};
+const NC={simulado:'Simulados',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',analise:'Análise',desempenho:'Números',teste:'Nota',cpa:'CPA',ssol:'Solidário',vespera:'Resumos'};
 let TEM={},NUM={};
 function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};
  sd.querySelectorAll('button').forEach(b=>{const k=idDe(b);if(!k||b.closest('.logo'))return;TEM[k]=b;const n=b.querySelector('.badge');if(n)NUM[k]=n.textContent});
