@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['15h42','Atualizar (ou reabrir) a nota volta para a mesma altura em que você estava','Você pediu'],
  ['15h39','Calculadora: tocar num sinal na aba Letra não muda mais a espessura da caneta','Os testes automáticos acharam'],
  ['15h39','Apagar adesivo ou figura limpa a folha inteira, sem sobrar a sombra','Você pediu'],
  ['15h34','Com o HD ligado, a aula toca do HD em vez do YouTube. Sem HD (ou se o HD falhar), toca do YouTube','Você pediu'],
