@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['17h10','O Painel monta um roteiro para o tempo que você tem, com o que mais rende agora','Você pediu para saber o que fazer'],
  ['17h03','46 questões das leis de São Luís: Lei Orgânica, Estatuto e Código Tributário','Elas caem na prova e faltavam'],
  ['16h37','Simulado São Luís no formato do edital: 40 questões, 4 horas e 100 pontos','Você pediu questões prontas para treinar'],
  ['16h37','149 questões novas de seis matérias, com explicação','O volume de questões era pequeno'],

@@ -25,10 +25,7 @@ function pagina(){
  const D=dados(),x=D.prox,[foco,porq]=focoDoDia(),st=stats(Q),resp=Object.keys(S.resp).length,er=window.__errosN?__errosN():0,fc=fcDue().length,ag=S.agenda[new Date().getDay()]||[];
  const temP=D.mats.length>0,rest=D.tot-D.vistas,ritmo=temP&&rest?Math.ceil(rest/Math.max(1,D.dias)):0;
  const data=new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'}),dp=PROVA.data.slice(8)+'/'+PROVA.data.slice(5,7);
- app.innerHTML=`<section class="hm-topo"><div class="hm-agora"><p class="hm-oi">${window.__ola?__ola():'Olá!'} Hoje é ${data}${window.__festa&&__festa()?`, <b>${E(__festa().n)}</b>`:''}.</p>
-  ${x?`<h1>${E(x.a.t)}</h1><p class="hm-de">${E(curto(x.c.nome))}, aula ${E(x.a.n)}</p>${x.r&&x.r.t>=60&&x.r.d?`<div class="meter"><i style="width:${Math.min(100,Math.round(x.r.t/x.r.d*100))}%"></i></div>`:''}
-  <div class="hm-bt">${botao(x,'g')}<button type="button" class="b hm-lista" onclick="go('aulas');__aulasAbre(${x.ci})">Ver a lista</button></div>`
-  :`<h1>Praticar ${E(foco)}</h1><p class="hm-de">${E(porq)}</p><div class="hm-bt"><button type="button" class="b g" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Começar</button></div>`}</div>
+ app.innerHTML=`<section class="hm-topo"><div class="hm-agora">${__px.html({D,foco,porq,er,fc,curto,oi:`${window.__ola?__ola():'Olá!'} Hoje é ${data}${window.__festa&&__festa()?`, <b>${E(__festa().n)}</b>`:''}.`})}</div>
   ${temP?`<div class="hm-conta"><b>${D.dias||'Hoje'}</b><span>${D.dias?(D.dias===1?'dia':'dias')+' para a prova':'é a prova'} de ${E(PROVA.nome)}${D.dias?', prevista para '+dp:''}</span></div>`:''}</section>
  <div class="hm-duas${temP?'':' hm-uma'}"><div class="hm-col"><i id="hmHoras" hidden></i></div>
   ${temP?`<section class="card hm-curso"><h2>São Luís: ${D.vistas} de ${D.tot} aulas</h2>

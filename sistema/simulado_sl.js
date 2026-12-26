@@ -30,6 +30,8 @@ window.__ss={
  entrega(ja){const a=D().at,f=a.ids.length-Object.keys(a.r).length;if(!ja&&f){pede=1;render();const e=document.querySelector('.ss-fim');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return}fecha()},
  volta:()=>{pede=0;const a=D().at;a.i=Math.max(0,a.ids.findIndex((x,i)=>a.r[i]==null));guarda();render()},
  sai:()=>{pede=0;D().at=null;ver=null;render();scrollTo(0,0)},
+ /* para o Painel: o que já foi feito e o que está em andamento */
+ estado(){const d=D(),a=d.at,v=d.v;return{anda:a?{t:a.tipo,i:a.i+1,n:a.ids.length,f:Object.keys(a.r).length}:null,erros:Object.keys(v).filter(i=>v[i]===0&&Q.has(i)).length,mats:MT.map(m=>{const l=da(m[0]),f=l.filter(i=>v[i]!=null);return{k:m[0],nome:m[1],pt:m[2]*m[3],n:l.length,f:f.length,c:f.filter(i=>v[i]).length}}),prova:d.h.filter(h=>h.mx===100).map(h=>h.d).pop()||null,fim:d.h.slice(-12).map(h=>({d:h.d,t:h.tipo,m:(MT.find(m=>m[1]===h.tipo)||[])[0]}))}},
  abre:k=>{ver=k;fil='err';render();scrollTo(0,0)},fil:k=>{fil=k;render()},fecha:()=>{ver=null;render();scrollTo(0,0)},Q};
 let pede=0,ver=null,fil='err',tk=0;
 function conta(a,i){const id=a.ids[i],q=Q.get(id),ok=a.r[i]===0?1:0;D().v[id]=ok;S.hist.push([a.t[i]||Date.now(),ok,COD[q[0]]]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}
