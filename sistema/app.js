@@ -5588,6 +5588,7 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h35','Note: em toda ferramenta da barra, o segundo clique desmarca e volta para a caneta. Laser, marca-texto, borracha, fita e correção já mostram os ajustes no primeiro clique; nos menus, o segundo clique fecha','só as formas desmarcavam'],
  ['09h29','Note: no ar, a borracha aparece como uma borrachinha. Soltou o botão ou afastou a caneta, ela some na hora','a bolinha confundia e demorava para sair'],
  ['09h29','Note: matéria Automática. A nota segue a aula que está aberta, mesmo em outro aparelho, e o tempo vai para a matéria dela','você não quer marcar a mesma coisa duas vezes'],
  ['08h52','Tela para o outro monitor: um círculo que enche até a sua meta, as horas do dia em volta na cor de cada matéria, a aula de agora e a que horas dá para bater a meta. O botão fica em Horas de estudo','você tem dois monitores e pediu uma tela de fundo com as horas'],
