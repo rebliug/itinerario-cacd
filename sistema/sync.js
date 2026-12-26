@@ -83,7 +83,7 @@ function recebe(r){const rt=vs(r.t);if(vistos.has(rt))return false;vistos.add(rt
  /* os dois aparelhos mudaram coisas: junta tudo, sem apagar nada */
  const m=junta(copia(),r.o);m.vt=juntaVT(S.vt,r.o.vt);fixaBase(rt);aplica(m,Date.now());pendente=true;st('✏️ Juntando com outro aparelho');return true}
 
-async function envia(keep){if(!tok||!gid||parado)return;if(pausa()){stPausa();if(!keep)agenda();return}if(ocupado){denovo=true;return}ocupado=true;clearTimeout(tm);tm=null;tmAt=0;st('⏳ Salvando…');
+async function envia(keep){if(window.__soLe)return;if(!tok||!gid||parado)return;if(pausa()){stPausa();if(!keep)agenda();return}if(ocupado){denovo=true;return}ocupado=true;clearTimeout(tm);tm=null;tmAt=0;st('⏳ Salvando…');
  try{let c,t0;
   if(keep){t0=S._t;c=pacoteJa();if(c.length>400000){keep=false;c=null}}
   /* antes de gravar, confere se outro aparelho mudou algo, para não apagar o que ele fez */
@@ -108,7 +108,7 @@ function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Entre de novo com 
  else{ultEnvio=Date.now()+15000;st('⚠️ Sem internet: salvo só neste aparelho')}}
 
 /* compara este aparelho com o online */
-async function sincroniza(){if(!tok||!gid||parado||ocupado||!pronto||decidindo)return;
+async function sincroniza(){if(window.__soLe)return;if(!tok||!gid||parado||ocupado||!pronto||decidindo)return;
  try{const r=await le(true);ultSync=Date.now();
   if(!r){envia();return}
   if(r==='igual'||vistos.has(vs(r.t))){if(pendente){if(!tm)agenda();if(pausa())stPausa()}else st('☁️ Salvo online');return}
@@ -116,7 +116,7 @@ async function sincroniza(){if(!tok||!gid||parado||ocupado||!pronto||decidindo)r
   if(recebe(r))agenda()}
  catch(e){falhou(e)}}
 window.__ghAgora=sincroniza;
-window.__ghSync=()=>{if(aplicando)return;S._t=Date.now();if(!window.__ghLento)rapido=true;if(pronto&&tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
+window.__ghSync=()=>{if(window.__soLe||aplicando)return;S._t=Date.now();if(!window.__ghLento)rapido=true;if(pronto&&tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
 
 /* na primeira junção, o que aqui ainda está no padrão não passa por cima do que a pessoa já escolheu na conta */
 const semPadrao=o=>{for(const k in DEF){const d=JSON.parse(JSON.stringify(DEF[k]));if(k==='ia')delete d.chave;if(JSON.stringify(o[k])===JSON.stringify(d))delete o[k]}return o};
@@ -189,12 +189,16 @@ function junta(a,b){const o=JSON.parse(JSON.stringify(b));
   if((a._t||0)>=(b._t||0))o[k]=x}
  return o}
 /* mantém em dia */
-setInterval(()=>{if(document.visibilityState==='visible')sincroniza()},20000);
+/* com a tela do outro monitor aberta, esta aba continua em dia mesmo escondida */
+setInterval(()=>{if(!window.__soLe&&(document.visibilityState==='visible'||window.__telaViva&&__telaViva()))sincroniza()},20000);
 window.addEventListener('focus',()=>sincroniza());
 /* saiu da página ou trocou de app: manda na hora o que falta */
 const sai=()=>{if(pendente&&!ocupado&&tok&&gid&&!parado&&Date.now()-ultGrav()>(rapido?5000:45000))envia(true)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincroniza();else sai()});
 window.addEventListener('pagehide',sai);
 window.addEventListener('online',()=>sincroniza());
-inicia();
+/* dentro da tela do outro monitor: a cada 20 s junta, só na memória, o que está neste computador com o que veio dos outros aparelhos */
+if(window.__soLe){tok&&gid||st('');let R=null,ja='';const nk=window.__conta?__conta.nome(KEY):KEY,puxa=async()=>{try{if(tok&&gid){const r=await le(true);if(r&&r!=='igual')R=r.o}}catch(e){}
+  try{let L={};try{L=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}const k=(L._t||0)+'|'+(R&&R._t||0)+'|'+etag;if(k===ja)return;ja=k;const m=R?junta(L,R):L;for(const x in DEF)if(m[x]==null)m[x]=DEF[x];S=m;window.__rev++;window.dispatchEvent(new Event('progresso-sync'));window.__telaManda&&__telaManda()}catch(e){console.error(e)}};void nk;puxa();setInterval(puxa,20000)}
+else inicia();
 })();

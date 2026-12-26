@@ -4,14 +4,17 @@
 const K=window.__hrK;if(!K||!window.BroadcastChannel)return;
 const c=new BroadcastChannel('itin_tela'+(window.__contaSuf||''));let vista=0,rel=0,ult=-1,tC=0,tP=0;/* cada janela do site fala por si: a tela junta todas, senão a janela da nota apagava a aula da janela do vídeo */const ID=Math.random().toString(36).slice(2,9);
 const E=s=>String(s==null?'':s);
-function aulaAgora(){const a=window.__ytAtual;if(!a||!a.k)return null;let n='',m='';try{const i=window.__aulaInfo&&__aulaInfo(a.k);if(i){n=i.t||i.n||'';m=i.m||i.cod||''}}catch(e){}return{n:E(n),m:E(m),t:+a.t||0,d:+a.d||0}}
+function aulaAgora(){const a=window.__ytAtual;if(!a||!a.k)return deFora();let n='',m='';try{const i=window.__aulaInfo&&__aulaInfo(a.k);if(i){n=i.t||i.n||'';m=i.m||i.cod||''}}catch(e){}return{n:E(n),m:E(m),t:+a.t||0,d:+a.d||0}}
+/* a aula que está sendo vista em outro aparelho (tablet, celular): o tempo dela chega de tempos em tempos */
+function deFora(){const h=S.horas||{},ag=Date.now();let m=null;for(const k in h){const r=h[k];if(r&&r.c==='aula'&&!r.x&&r.d===hoje()&&ag-(r.t||0)<330000&&(!m||r.t>m.t))m=r}if(!m)return null;const n=E(m.n).split(' · ');return{n:n.length>3?n.slice(3).join(' · '):n[n.length-1],m:E(m.m),t:+m.s||0,d:+m.dur||0,f:1}}
 function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.tot>ult+.5){if(ult>=0)tC=ag;ult=o.tot}
  const mm={};for(const r of I.rec[d]||[]){if(r.x)continue;const g=K.h5De(r);if(g)for(const k in g)if(+g[k]>0&&(!mm[k]||mm[k][1]<+g[k]))mm[k]=[r.m,+g[k]]}
  const F=[];o.H.h.forEach((s,k)=>{if(s>=20)F.push([k,Math.round(s),K.mc(mm[k]?mm[k][0]:'')])});
  let nq=0,cq=0;for(const x of I.hist[d]||[]){nq++;if(x[1]===1)cq++}
  let seq=0;for(let i=1;i<400;i++){const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()-i);const y=dstr(x);if(!(I.rec[y]||I.pres[y]||I.hist[y]))break;if(K.dia(y,I).tot<900)break;seq++}
  const[hi,hf]=K.horario(),a=aulaAgora();try{const v=K.video();if(v&&v.toc)tP=ag}catch(e){}
- return{tot:o.tot,meta:K.meta()*3600,F,M:Object.entries(o.M).filter(([c,v])=>K.MN[c]&&v>=60).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>[K.MN[c],Math.round(v),K.mc(c)]),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<150000||ag-tP<8000,id:ID,tp:tP,ts:ag}}
+ return{tot:o.tot,meta:K.meta()*3600,F,M:Object.entries(o.M).filter(([c,v])=>K.MN[c]&&v>=60).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>[K.MN[c],Math.round(v),K.mc(c)]),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<150000||ag-tP<8000||!!(a&&a.f),id:ID,tp:tP,ts:ag}}
+window.__telaViva=()=>Date.now()-vista<40000;window.__telaManda=()=>manda();
 const manda=()=>{try{c.postMessage(estado())}catch(e){}};
 c.onmessage=e=>{if(e.data!=='oi')return;vista=Date.now();manda();if(!rel)rel=setInterval(()=>{if(Date.now()-vista>40000){clearInterval(rel);rel=0;return}manda()},5000)};
 /* abre no outro monitor quando o navegador deixa; se não, abre numa janela que dá para arrastar */

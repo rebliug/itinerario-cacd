@@ -106,7 +106,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const DEF={resp:{},hist:[],fav:{},nota:{},sims:[],dias:[],fc:{},fcp:[],agenda:{},disc:{},cor:[],ia:{prov:'',url:'http://localhost:11434',modelo:'qwen2.5:3b',chave:'',cmodelo:'claude-sonnet-5-5',ajuda:true,cpl:70},expl:{},aulaOk:{}};for(const k in DEF)if(S[k]==null)S[k]=DEF[k];
 window.__okMarca=(v,el)=>{if(navigator.webdriver||!confirm(v?'Marcar esta aula como assistida?':'Desmarcar esta aula como assistida?')){if(el)el.checked=!v;return false}return true};
 window.__rev=0;
-const save=()=>{window.__rev++;window.__ghSync&&window.__ghSync();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){window.__erroGuarda&&__erroGuarda('salvar',e);if(!window.__semEspaco){window.__semEspaco=1;(window.__avisoErro||alert)('⚠️ Não consegui salvar o progresso neste aparelho (a memória do navegador pode estar cheia). Se a sincronização estiver ligada, ele continua indo para o online.')}}};
+const save=()=>{if(window.__soLe)return;window.__rev++;window.__ghSync&&window.__ghSync();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){window.__erroGuarda&&__erroGuarda('salvar',e);if(!window.__semEspaco){window.__semEspaco=1;(window.__avisoErro||alert)('⚠️ Não consegui salvar o progresso neste aparelho (a memória do navegador pode estar cheia). Se a sincronização estiver ligada, ele continua indo para o online.')}}};
 const dstr=d=>{const z=new Date(d);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
 const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1036,7 +1036,7 @@ window.__durTxt=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Ma
 })();
 }catch(e){__falha('duracao',e)}
 
-try{
+if(!window.__soLe)try{
 /* hd.js: aula que não está no YouTube toca do HD; sem HD, abre no Gran.
    O HD pode estar neste aparelho (servidor de aulas do PC, ou a pasta escolhida uma vez no Chrome) ou em outro aparelho da pessoa com o site aberto.
    Nesse caso o vídeo vem pela ligação direta entre os dois, cifrada de ponta a ponta; só os aparelhos com a chave da conta entram na sala. */
@@ -2372,7 +2372,7 @@ window.addEventListener('offline',()=>{esperaOff=setTimeout(semRede,8000)});
 })();
 }catch(e){__falha('local',e)}
 
-try{
+if(!window.__soLe)try{
 /* Baixar aula para ver sem internet: o vídeo fica guardado dentro do navegador (não vai para Downloads nem para pasta nenhuma).
    Depois, "Salvar como" tira uma cópia de verdade para a pasta que você escolher. */
 (function(){
@@ -2547,7 +2547,7 @@ function recebe(r){const rt=vs(r.t);if(vistos.has(rt))return false;vistos.add(rt
  /* os dois aparelhos mudaram coisas: junta tudo, sem apagar nada */
  const m=junta(copia(),r.o);m.vt=juntaVT(S.vt,r.o.vt);fixaBase(rt);aplica(m,Date.now());pendente=true;st('✏️ Juntando com outro aparelho');return true}
 
-async function envia(keep){if(!tok||!gid||parado)return;if(pausa()){stPausa();if(!keep)agenda();return}if(ocupado){denovo=true;return}ocupado=true;clearTimeout(tm);tm=null;tmAt=0;st('⏳ Salvando…');
+async function envia(keep){if(window.__soLe)return;if(!tok||!gid||parado)return;if(pausa()){stPausa();if(!keep)agenda();return}if(ocupado){denovo=true;return}ocupado=true;clearTimeout(tm);tm=null;tmAt=0;st('⏳ Salvando…');
  try{let c,t0;
   if(keep){t0=S._t;c=pacoteJa();if(c.length>400000){keep=false;c=null}}
   /* antes de gravar, confere se outro aparelho mudou algo, para não apagar o que ele fez */
@@ -2572,7 +2572,7 @@ function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Entre de novo com 
  else{ultEnvio=Date.now()+15000;st('⚠️ Sem internet: salvo só neste aparelho')}}
 
 /* compara este aparelho com o online */
-async function sincroniza(){if(!tok||!gid||parado||ocupado||!pronto||decidindo)return;
+async function sincroniza(){if(window.__soLe)return;if(!tok||!gid||parado||ocupado||!pronto||decidindo)return;
  try{const r=await le(true);ultSync=Date.now();
   if(!r){envia();return}
   if(r==='igual'||vistos.has(vs(r.t))){if(pendente){if(!tm)agenda();if(pausa())stPausa()}else st('☁️ Salvo online');return}
@@ -2580,7 +2580,7 @@ async function sincroniza(){if(!tok||!gid||parado||ocupado||!pronto||decidindo)r
   if(recebe(r))agenda()}
  catch(e){falhou(e)}}
 window.__ghAgora=sincroniza;
-window.__ghSync=()=>{if(aplicando)return;S._t=Date.now();if(!window.__ghLento)rapido=true;if(pronto&&tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
+window.__ghSync=()=>{if(window.__soLe||aplicando)return;S._t=Date.now();if(!window.__ghLento)rapido=true;if(pronto&&tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
 
 /* na primeira junção, o que aqui ainda está no padrão não passa por cima do que a pessoa já escolheu na conta */
 const semPadrao=o=>{for(const k in DEF){const d=JSON.parse(JSON.stringify(DEF[k]));if(k==='ia')delete d.chave;if(JSON.stringify(o[k])===JSON.stringify(d))delete o[k]}return o};
@@ -2653,14 +2653,18 @@ function junta(a,b){const o=JSON.parse(JSON.stringify(b));
   if((a._t||0)>=(b._t||0))o[k]=x}
  return o}
 /* mantém em dia */
-setInterval(()=>{if(document.visibilityState==='visible')sincroniza()},20000);
+/* com a tela do outro monitor aberta, esta aba continua em dia mesmo escondida */
+setInterval(()=>{if(!window.__soLe&&(document.visibilityState==='visible'||window.__telaViva&&__telaViva()))sincroniza()},20000);
 window.addEventListener('focus',()=>sincroniza());
 /* saiu da página ou trocou de app: manda na hora o que falta */
 const sai=()=>{if(pendente&&!ocupado&&tok&&gid&&!parado&&Date.now()-ultGrav()>(rapido?5000:45000))envia(true)};
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')sincroniza();else sai()});
 window.addEventListener('pagehide',sai);
 window.addEventListener('online',()=>sincroniza());
-inicia();
+/* dentro da tela do outro monitor: a cada 20 s junta, só na memória, o que está neste computador com o que veio dos outros aparelhos */
+if(window.__soLe){tok&&gid||st('');let R=null,ja='';const nk=window.__conta?__conta.nome(KEY):KEY,puxa=async()=>{try{if(tok&&gid){const r=await le(true);if(r&&r!=='igual')R=r.o}}catch(e){}
+  try{let L={};try{L=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}const k=(L._t||0)+'|'+(R&&R._t||0)+'|'+etag;if(k===ja)return;ja=k;const m=R?junta(L,R):L;for(const x in DEF)if(m[x]==null)m[x]=DEF[x];S=m;window.__rev++;window.dispatchEvent(new Event('progresso-sync'));window.__telaManda&&__telaManda()}catch(e){console.error(e)}};void nk;puxa();setInterval(puxa,20000)}
+else inicia();
 })();
 }catch(e){__falha('sync',e)}
 
@@ -4301,14 +4305,17 @@ try{
 const K=window.__hrK;if(!K||!window.BroadcastChannel)return;
 const c=new BroadcastChannel('itin_tela'+(window.__contaSuf||''));let vista=0,rel=0,ult=-1,tC=0,tP=0;/* cada janela do site fala por si: a tela junta todas, senão a janela da nota apagava a aula da janela do vídeo */const ID=Math.random().toString(36).slice(2,9);
 const E=s=>String(s==null?'':s);
-function aulaAgora(){const a=window.__ytAtual;if(!a||!a.k)return null;let n='',m='';try{const i=window.__aulaInfo&&__aulaInfo(a.k);if(i){n=i.t||i.n||'';m=i.m||i.cod||''}}catch(e){}return{n:E(n),m:E(m),t:+a.t||0,d:+a.d||0}}
+function aulaAgora(){const a=window.__ytAtual;if(!a||!a.k)return deFora();let n='',m='';try{const i=window.__aulaInfo&&__aulaInfo(a.k);if(i){n=i.t||i.n||'';m=i.m||i.cod||''}}catch(e){}return{n:E(n),m:E(m),t:+a.t||0,d:+a.d||0}}
+/* a aula que está sendo vista em outro aparelho (tablet, celular): o tempo dela chega de tempos em tempos */
+function deFora(){const h=S.horas||{},ag=Date.now();let m=null;for(const k in h){const r=h[k];if(r&&r.c==='aula'&&!r.x&&r.d===hoje()&&ag-(r.t||0)<330000&&(!m||r.t>m.t))m=r}if(!m)return null;const n=E(m.n).split(' · ');return{n:n.length>3?n.slice(3).join(' · '):n[n.length-1],m:E(m.m),t:+m.s||0,d:+m.dur||0,f:1}}
 function estado(){const d=hoje(),I=K.indice(),o=K.dia(d,I),ag=Date.now();if(o.tot>ult+.5){if(ult>=0)tC=ag;ult=o.tot}
  const mm={};for(const r of I.rec[d]||[]){if(r.x)continue;const g=K.h5De(r);if(g)for(const k in g)if(+g[k]>0&&(!mm[k]||mm[k][1]<+g[k]))mm[k]=[r.m,+g[k]]}
  const F=[];o.H.h.forEach((s,k)=>{if(s>=20)F.push([k,Math.round(s),K.mc(mm[k]?mm[k][0]:'')])});
  let nq=0,cq=0;for(const x of I.hist[d]||[]){nq++;if(x[1]===1)cq++}
  let seq=0;for(let i=1;i<400;i++){const x=new Date();x.setHours(12,0,0,0);x.setDate(x.getDate()-i);const y=dstr(x);if(!(I.rec[y]||I.pres[y]||I.hist[y]))break;if(K.dia(y,I).tot<900)break;seq++}
  const[hi,hf]=K.horario(),a=aulaAgora();try{const v=K.video();if(v&&v.toc)tP=ag}catch(e){}
- return{tot:o.tot,meta:K.meta()*3600,F,M:Object.entries(o.M).filter(([c,v])=>K.MN[c]&&v>=60).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>[K.MN[c],Math.round(v),K.mc(c)]),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<150000||ag-tP<8000,id:ID,tp:tP,ts:ag}}
+ return{tot:o.tot,meta:K.meta()*3600,F,M:Object.entries(o.M).filter(([c,v])=>K.MN[c]&&v>=60).sort((a,b)=>b[1]-a[1]).slice(0,4).map(([c,v])=>[K.MN[c],Math.round(v),K.mc(c)]),nq,cq,seq:seq+(o.tot>=900?1:0),hi,hf,aula:a&&a.n?a:null,conta:ag-tC<150000||ag-tP<8000||!!(a&&a.f),id:ID,tp:tP,ts:ag}}
+window.__telaViva=()=>Date.now()-vista<40000;window.__telaManda=()=>manda();
 const manda=()=>{try{c.postMessage(estado())}catch(e){}};
 c.onmessage=e=>{if(e.data!=='oi')return;vista=Date.now();manda();if(!rel)rel=setInterval(()=>{if(Date.now()-vista>40000){clearInterval(rel);rel=0;return}manda()},5000)};
 /* abre no outro monitor quando o navegador deixa; se não, abre numa janela que dá para arrastar */
@@ -4317,7 +4324,7 @@ window.__abreTela=async()=>{let p='popup,width=1280,height=720';try{if(window.ge
 })();
 }catch(e){__falha('tela_fundo',e)}
 
-try{
+if(!window.__soLe)try{
 /* Notas: o caderno (notas.js) só é baixado quando a página abre, para não pesar no resto do site */
 (function(){
 (window.__onde=window.__onde||{}).rascunho={v:null,le(){return this.v},poe(id){this.v=id}};
@@ -4498,7 +4505,7 @@ titulo();encaixa();desenhaAbas();try{MQE.addEventListener('change',corBarra)}cat
  new MutationObserver(embrulha).observe(ap,{childList:true,subtree:true});embrulha()})();
 }catch(e){__falha('visual',e)}
 
-try{
+if(!window.__soLe)try{
 /* Pomodoro: foco e pausa que seguem contando em qualquer página do site (e mesmo recarregando).
    O ícone e o painel flutuam e podem ser arrastados para qualquer lugar; o painel também diminui.
    O relógio, os tempos e as opções ficam guardados no progresso e vão junto com o salvamento online:
@@ -4825,7 +4832,7 @@ if(P.run&&resta()<=0)termina();else{muda();if(P.run)acende()}
 })();
 }catch(e){__falha('pomodoro',e)}
 
-try{
+if(!window.__soLe)try{
 /* Datas comemorativas: cada tema aparece só no próprio dia (relógio do aparelho) e some à meia-noite.
    FIXAS: 'dia/mês|nome|o que cai na tela'. MOVEIS: datas que mudam de ano para ano.
    Os enfeites não recebem clique e somem durante vídeo, simulado e rodada de questões. */
@@ -5154,7 +5161,7 @@ const st=document.createElement('style');st.textContent=`
 })();
 }catch(e){__falha('home',e)}
 
-try{
+if(!window.__soLe)try{
 /* Descanso: vídeos (grade, busca, "a seguir") e podcasts (capas, programa, tocador fixo embaixo).
    Só links: o vídeo toca no player do YouTube e o áudio vem do endereço oficial de cada podcast.
    O tempo daqui é contado à parte (S.leve) e não entra na meta de estudo. */
@@ -5430,7 +5437,7 @@ body.pod-on main#app{padding-bottom:130px}
 })();
 }catch(e){__falha('relax',e)}
 
-try{
+if(!window.__soLe)try{
 /* números na tela sempre em dia, sem recarregar: Painel, Horas, Desempenho, Mapa, Salvas e Meus erros */
 (function(){
 const PAGS=['inicio','horas','analise','desempenho','mapa','salvas','erros'];
@@ -5520,7 +5527,7 @@ new MutationObserver(()=>{try{abas()}catch(e){}}).observe(document.getElementByI
 })();
 }catch(e){__falha('menu_grupos',e)}
 
-try{
+if(!window.__soLe)try{
 /* Busca geral: páginas, resumos, termos, aulas, fontes, documentos e questões. Abre pela lupa ou com Ctrl+K */
 (function(){
 const nk=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),limpo=s=>String(s||'').replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim();
@@ -5581,13 +5588,14 @@ const st=document.createElement('style');st.textContent=`#sideCtl:has(#bgBt) #fo
 })();
 }catch(e){__falha('busca',e)}
 
-try{
+if(!window.__soLe)try{
 /* Boletim: página escondida com o que mudou no site em cada dia, e por quê.
    Entrada: estrela no fim do Painel ou "boletim" na busca. Edição nova: acrescentar em cima da lista.
    Cada item: [hora, o que mudou, motivo] */
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h15','Tela do outro monitor: atualiza sozinha com o estudo feito no tablet e no celular, mesmo com o site escondido ou fechado no computador','Ela congelava quando o site saía da frente'],
  ['11h12','Note mais leve: zoom com a roda do mouse, rolagem e reabertura de páginas cheias','O desenho de cada traço era pesado demais'],
  ['10h50','Note: palavras e siglas também valem na conta (Casa = 22, EV = 14, EV + A =)','Só funcionava com uma letra'],
  ['10h50','Note: o 1 com pezinho não é mais lido como -7','O traço de baixo virava um sinal de menos'],
@@ -5808,7 +5816,7 @@ window.__bolN=ED.length;
 })();
 }catch(e){__falha('boletim',e)}
 
-try{
+if(!window.__soLe)try{
 /* arrasta.js: arrastar com a caneta rola a lista, a fila ou a página, em vez de clicar no que está embaixo. Com o mouse vale só nas filas. */
 (function(){
 const FORA='.nt-area,.nt-rd,.nt-pg,input,select,textarea,[contenteditable],canvas,video,iframe,.hh-p,[data-parado]',FILA='.nt-nv,.nt-gp,.nt-bar,.chips,.nm-fl,[data-fila]';
@@ -5828,7 +5836,7 @@ const s=document.createElement('style');s.textContent='.arrastando,.arrastando *
 })();
 }catch(e){__falha('arrasta',e)}
 
-try{
+if(!window.__soLe)try{
 /* arte.js: desenhos próprios do site, feitos na hora com formas simples. Servem às capas dos cadernos do Note e às faixas coloridas das páginas.
    Cada desenho recebe uma paleta de 5 cores [fundo, a, b, c, escura] e um número que muda os detalhes, então duas capas do mesmo tipo não ficam iguais. */
 window.__arte=(function(){
@@ -5873,7 +5881,7 @@ const capa=(c,sem)=>{const[m,p]=abre(c),P=PAL[p];return`<svg viewBox="0 0 120 16
 return{PAL,MOT,NP,NM,capa,sugere,abre,azul,rnd,soma,Q,C,D,L,TIL}})();
 }catch(e){__falha('arte',e)}
 
-try{
+if(!window.__soLe)try{
 /* vivo.js: as cores e o movimento do site.
    Cada assunto do menu tem uma paleta: faixa de azulejos no alto da página, cor de fundo e ícone. No Painel, a cena acompanha a hora do dia.
    Nas páginas de leitura, questão, vídeo e escrita nada se mexe. "Fundo parado" no menu de tema desliga o movimento em todo o site. */
@@ -5938,7 +5946,7 @@ const st=document.createElement('style');st.textContent=`
 const r0=window.render;window.render=function(){pinta();const o=r0.apply(this,arguments);try{if(page==='inicio')poeCena()}catch(e){console.error(e)}return o};pinta();window.__vivo={cena,pinta,cores}})();
 }catch(e){__falha('vivo',e)}
 
-try{
+if(!window.__soLe)try{
 /* porta.js: pedidos para entrar nas notas. Quem recebe um link "com permissão" bate na porta, e o pedido aparece ao mesmo tempo em todos os aparelhos da pessoa,
    em qualquer página do site. O primeiro que responder resolve, e o cartão some dos outros. Só liga quando existe algum link desse tipo (S.porta). */
 (function(){
@@ -5974,7 +5982,7 @@ window.__porta={get abertos(){return[...AB.keys()]},liga};
 })();
 }catch(e){__falha('porta',e)}
 
-try{
+if(!window.__soLe)try{
 /* Partida: todos os módulos já carregaram, então menu e tela são montados uma vez só.
    Antes de mostrar, espera o sw.js dizer se saiu versão nova (ele confere na internet enquanto o site carrega):
    se saiu, recarrega já na nova, sem mostrar a antiga. Com internet ruim não espera: abre com o que está guardado. */

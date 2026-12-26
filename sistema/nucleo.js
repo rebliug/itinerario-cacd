@@ -6,7 +6,7 @@ let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 const DEF={resp:{},hist:[],fav:{},nota:{},sims:[],dias:[],fc:{},fcp:[],agenda:{},disc:{},cor:[],ia:{prov:'',url:'http://localhost:11434',modelo:'qwen2.5:3b',chave:'',cmodelo:'claude-sonnet-5-5',ajuda:true,cpl:70},expl:{},aulaOk:{}};for(const k in DEF)if(S[k]==null)S[k]=DEF[k];
 window.__okMarca=(v,el)=>{if(navigator.webdriver||!confirm(v?'Marcar esta aula como assistida?':'Desmarcar esta aula como assistida?')){if(el)el.checked=!v;return false}return true};
 window.__rev=0;
-const save=()=>{window.__rev++;window.__ghSync&&window.__ghSync();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){window.__erroGuarda&&__erroGuarda('salvar',e);if(!window.__semEspaco){window.__semEspaco=1;(window.__avisoErro||alert)('⚠️ Não consegui salvar o progresso neste aparelho (a memória do navegador pode estar cheia). Se a sincronização estiver ligada, ele continua indo para o online.')}}};
+const save=()=>{if(window.__soLe)return;window.__rev++;window.__ghSync&&window.__ghSync();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){window.__erroGuarda&&__erroGuarda('salvar',e);if(!window.__semEspaco){window.__semEspaco=1;(window.__avisoErro||alert)('⚠️ Não consegui salvar o progresso neste aparelho (a memória do navegador pode estar cheia). Se a sincronização estiver ligada, ele continua indo para o online.')}}};
 const dstr=d=>{const z=new Date(d);return z.getFullYear()+'-'+String(z.getMonth()+1).padStart(2,'0')+'-'+String(z.getDate()).padStart(2,'0')};
 const hoje=()=>dstr(Date.now());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));

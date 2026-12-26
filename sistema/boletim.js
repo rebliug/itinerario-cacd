@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h15','Tela do outro monitor: atualiza sozinha com o estudo feito no tablet e no celular, mesmo com o site escondido ou fechado no computador','Ela congelava quando o site saía da frente'],
  ['11h12','Note mais leve: zoom com a roda do mouse, rolagem e reabertura de páginas cheias','O desenho de cada traço era pesado demais'],
  ['10h50','Note: palavras e siglas também valem na conta (Casa = 22, EV = 14, EV + A =)','Só funcionava com uma letra'],
  ['10h50','Note: o 1 com pezinho não é mais lido como -7','O traço de baixo virava um sinal de menos'],

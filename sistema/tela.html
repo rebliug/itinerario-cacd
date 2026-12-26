@@ -40,6 +40,8 @@ try{D=JSON.parse(localStorage.getItem('itin_tela_u')||'null');if(D&&new Date(D.t
 const J={};let base=null;function junta(){const ag=Date.now();for(const k in J)if(ag-J[k].ts>75000)delete J[k];const L=Object.values(J);if(!L.length){if(D&&base){D=Object.assign({},D,{conta:false,aula:null});base=null}return}
  base=L.reduce((a,b)=>b.tot>a.tot+.5||Math.abs(b.tot-a.tot)<=.5&&b.ts>a.ts?b:a);const A=L.filter(x=>x.aula).sort((a,b)=>(b.tp||0)-(a.tp||0)||b.ts-a.ts)[0];D=Object.assign({},base,{aula:A?A.aula:null,conta:L.some(x=>x.conta)})}
 ch.onmessage=e=>{if(!e.data||typeof e.data!=='object')return;const m=e.data;J[m.id||(m.aula?'a':'n')]=m;junta();try{localStorage.setItem('itin_tela_u',JSON.stringify(D))}catch(x){}textos()};
+/* a própria tela traz o site junto, escondido e só para leitura: assim ela se atualiza com o estudo feito no tablet ou no celular, mesmo com a aba do site escondida ou fechada */
+const fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;fr.style.cssText='position:absolute;left:-9999px;top:0;width:900px;height:600px;border:0;visibility:hidden;pointer-events:none';fr.src='../index.html'+location.search+'#tela';document.body.appendChild(fr);setInterval(()=>{fr.src='../index.html?r='+Date.now()+'#tela'},36e5*3);
 const oi=()=>ch.postMessage('oi');oi();setInterval(oi,12000);
 /* tempo de agora: enquanto está contando, anda junto com o relógio até o próximo aviso */
 const total=()=>!D?0:D.tot+(D.conta?Math.min(12,Math.max(0,(Date.now()-D.ts)/1000)):0);
