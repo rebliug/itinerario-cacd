@@ -93,7 +93,7 @@ const PARADO=60;let ultMov=Date.now(),mx0=-1,my0=-1;
 addEventListener('mousemove',e=>{if(e.screenX!==mx0||e.screenY!==my0){mx0=e.screenX;my0=e.screenY;ultMov=Date.now()}},{passive:true,capture:true});
 ['pointerdown','touchstart','keydown','wheel','scroll','input'].forEach(n=>addEventListener(n,()=>{ultAt=Date.now()},{passive:true,capture:true}));
 addEventListener('message',e=>{const a=window.__ytAtual;if(a&&a.ifr&&e.source===a.ifr.contentWindow)ultMsg=Date.now()});
-const PAG={questoes:'quest',deslizar:'quest',inst:'quest',slmb:'quest',treino:'quest',simsl:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit',vespera:'leit',glossario:'rev'};
+const PAG={questoes:'quest',deslizar:'quest',inst:'quest',slmb:'quest',simsl:'quest',salvas:'quest',erros:'quest',enem:'quest',hub:'quest',cpa:'quest',ssol:'quest',flash:'rev',discursivas:'red',documentos:'leit',materiais:'leit',vespera:'leit',glossario:'rev'};
 /* matéria da questão que está no meio da tela */
 const HUM=new Map();
 function matTela(){const c=innerHeight/2;let b=null,bd=1e9;for(const e of document.querySelectorAll('#app .q,#app .ss-q,#app .dz-carta')){const r=e.getBoundingClientRect(),d=r.top>c?r.top-c:r.bottom<c?c-r.bottom:0;if(d<bd){bd=d;b=e}}

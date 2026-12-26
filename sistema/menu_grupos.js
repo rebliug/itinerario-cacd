@@ -2,7 +2,7 @@
    Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
 (function(){
 const GR=[
- {t:'Questões',ic:'questoes',p:[['questoes','CACD'],['inst','Instituto'],['slmb','São Luís'],['treino','Português'],['deslizar','Modo deslizar'],['erros','Revisão'],['salvas','Salvas']]},
+ {t:'Questões',ic:'questoes',p:[['slmb','São Luís'],['questoes','CACD'],['inst','Instituto'],['erros','Revisão']],x:{deslizar:'questoes',salvas:'erros'}},
  {t:'Resumos',ic:'resumo',p:[['vespera','Resumos'],['glossario','Glossário'],['flash','Flashcards']]},
  {t:'Simulados e redação',ic:'pena',p:[['simsl','São Luís'],['simulado','CACD'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'agenda',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
@@ -19,22 +19,23 @@ aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650
 .sub-abas button[aria-current]{color:var(--acc);border-bottom-color:var(--acc)}
 .sub-abas button:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .sub-abas i{font-style:normal;font-size:12px;font-weight:700;padding:1px 7px;border-radius:999px;background:var(--ipe);color:#2a1f00}
-.sub-abas ~ #dzAtalho,.sub-abas ~ * #dzAtalho{display:none}
 @media(max-width:760px){.sub-abas{margin:-6px -14px 14px;padding:0 6px}.sub-abas button{min-height:44px;padding:8px 11px;font-size:14.5px}}
 /* a aba já diz onde você está: o título repetido some da tela (continua lá para leitor de tela) */
 #app:has(>.sub-abas)>h1:not(.sala-t),#app:has(>.sub-abas) .dz>h1{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}`;document.head.appendChild(st);
 /* página principal do grupo de cada página (para a aba de baixo) */
-window.__grupoDe=p=>{const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
+/* página que mora dentro de outra: o modo deslizar fica nas questões e as salvas ficam na revisão */
+const dono=p=>{for(const g of GR)if(g.x&&g.x[p])return g.x[p];return p};
+window.__grupoDe=p=>{p=dono(p);const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
 const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
 const NC={simulado:'Simulados',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',analise:'Análise',desempenho:'Números',teste:'Nota',cpa:'CPA',ssol:'Solidário',vespera:'Resumos'};
 let TEM={},NUM={};
 function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};
  sd.querySelectorAll('button').forEach(b=>{const k=idDe(b);if(!k||b.closest('.logo'))return;TEM[k]=b;const n=b.querySelector('.badge');if(n)NUM[k]=n.textContent});
  for(const g of GR){const L=g.p.filter(([k])=>TEM[k]);if(L.length<2)continue;const cab=TEM[L[0][0]];
-  L.slice(1).forEach(([k])=>{TEM[k].hidden=true});
+  L.slice(1).forEach(([k])=>{TEM[k].hidden=true});for(const k in g.x||{})if(TEM[k])TEM[k].hidden=true;
   const soma=L.reduce((s,[k])=>s+(+NUM[k]||0),0);
   cab.innerHTML=`<span class="ic" style="--ic:${window.__corPg?__corPg(L[0][0]):''}">${__ico(g.ic)}</span>${g.t}${soma?`<span class="badge">${soma}</span>`:''}`;
-  if(L.some(([k])=>k===page)){cab.classList.add('on-grupo');cab.setAttribute('aria-current','page')}}
+  if(L.some(([k])=>k===dono(page))){cab.classList.add('on-grupo');cab.setAttribute('aria-current','page')}}
  /* nome curto, para a faixa estreita do tablet em pé */
  for(const k in TEM){const c=TEM[k].cloneNode(true);c.querySelectorAll('.ic,.badge').forEach(x=>x.remove());const t=c.textContent.trim();TEM[k].dataset.c=NC[k]||t.split(' ')[0];if(!TEM[k].title)TEM[k].title=t}
  /* título de seção que ficou sem nenhum item visível */
@@ -45,11 +46,11 @@ function ocupado(){try{if(page==='simulado')return !!(SIM&&!SIM.fim&&document.ge
  if(page==='aulas')return AC!==null;
  if(page==='vespera')return !!document.querySelector('#app .rs');if(page==='glossario')return !document.querySelector('#app .gl-f');
  if(page==='documentos'){const h=document.querySelector('#app h1');return !h||h.textContent.trim()!=='Documentos'}}catch(e){}return false}
-function abas(){const app=document.getElementById('app'),at=app.querySelector(':scope > .sub-abas'),g=GR.find(g=>g.p.some(([k])=>k===page)),L=g?g.p.filter(([k])=>TEM[k]):[];
+function abas(){const app=document.getElementById('app'),pg=dono(page),at=app.querySelector(':scope > .sub-abas'),g=GR.find(g=>g.p.some(([k])=>k===pg)),L=g?g.p.filter(([k])=>TEM[k]):[];
  if(L.length<2||ocupado()){if(at){at.remove();mede()}return}
  if(at&&at.dataset.p===page&&at===app.firstElementChild)return;if(at)at.remove();
  const n=document.createElement('nav');n.className='sub-abas';n.dataset.p=page;n.setAttribute('aria-label',g.t);
- n.innerHTML=L.map(([k,t])=>`<button type="button" data-k="${k}"${k===page?' aria-current="page"':''}>${t}${NUM[k]?`<i>${NUM[k]}</i>`:''}</button>`).join('');
+ n.innerHTML=L.map(([k,t])=>`<button type="button" data-k="${k}"${k===pg?' aria-current="page"':''}>${t}${NUM[k]?`<i>${NUM[k]}</i>`:''}</button>`).join('');
  n.onclick=e=>{const b=e.target.closest('button');if(b&&b.dataset.k!==page)go(b.dataset.k)};
  app.prepend(n);const c=n.querySelector('[aria-current]');if(c&&n.scrollWidth>n.clientWidth)n.scrollLeft=Math.max(0,c.offsetLeft-n.clientWidth/2+c.offsetWidth/2);mede()}
 /* os azulejos da faixa começam depois da última aba, para nenhum nome ficar em cima do desenho */
@@ -59,7 +60,7 @@ addEventListener('resize',mede);if(document.fonts&&document.fonts.ready)document
 let sigM='',sigP='';const s0=window.side;
 const assina=()=>{return(window.__errosN?__errosN():0)+'|'+fcDue().length+'|'+JSON.stringify(S.fontes||{})};
 function acende(){const sd=document.getElementById('side');sd.querySelectorAll('button.on,button.on-grupo').forEach(b=>{b.classList.remove('on','on-grupo');b.removeAttribute('aria-current')});
- const b=TEM[page];if(b)b.classList.add('on');for(const g of GR){const L=g.p.filter(([k])=>TEM[k]);if(L.length>1&&L.some(([k])=>k===page)){const c=TEM[L[0][0]];c.classList.add('on-grupo');c.setAttribute('aria-current','page')}}
+ const b=TEM[page];if(b)b.classList.add('on');for(const g of GR){const L=g.p.filter(([k])=>TEM[k]);if(L.length>1&&L.some(([k])=>k===dono(page))){const c=TEM[L[0][0]];c.classList.add('on-grupo');c.setAttribute('aria-current','page')}}
  window.__visPag&&__visPag()}
 window.side=function(){if(window.__arranque)return;const sg=assina(),sd=document.getElementById('side');
  if(sg===sigM&&sd.firstElementChild&&TEM.inicio&&TEM.inicio.isConnected){if(page!==sigP){sigP=page;acende()}return}

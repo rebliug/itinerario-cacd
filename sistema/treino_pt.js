@@ -43,17 +43,5 @@ const Q=[
 [R,'Complete: "O cargo ___ aspiro exige dedicação."',['a que','que','de que','em que'],'Aspirar a (desejar): a preposição vem antes do pronome relativo.'],
 [R,'Assinale a alternativa correta.',['Obedeça às normas do edital.','Obedeça as normas do edital.','Obedeça com as normas do edital.','Obedeça-as sempre.'],'Obedecer é transitivo indireto: obedecer a.'],
 [R,'Assinale a alternativa correta.',['Informei o contribuinte do prazo.','Informei ao contribuinte do prazo.','Informei-lhe de que o prazo acabou.','Informei-o ao prazo.'],'Informar alguém de algo, ou algo a alguém. Não se usam dois objetos indiretos.']];
-S.tpt=S.tpt||{};let F='';const L='ABCD';
-const ordem=i=>{const o=[0,1,2,3];let h=(i+1)*2654435761>>>0;for(let k=3;k>0;k--){h=(h*1103515245+12345)>>>0;const j=(h>>>16)%(k+1);[o[k],o[j]]=[o[j],o[k]]}return o};
-const st=document.createElement('style');st.textContent=`.tp-a{display:block;width:100%;text-align:left;margin:6px 0;white-space:normal;min-height:44px}.tp-a.ok{border-color:#1f9d57;background:rgba(31,157,87,.16)}.tp-a.no{border-color:#d33;background:rgba(211,51,51,.14)}.tp-f{margin:0 0 10px}`;document.head.appendChild(st);
-function pagina(){const A=[O,C,K,V,R],l=Q.map((q,i)=>i).filter(i=>!F||Q[i][0]===F),r=l.filter(i=>S.tpt[i]!=null),ok=r.filter(i=>S.tpt[i]===0).length;
- app.innerHTML=`<h1>Treino de Português</h1><div class="bar tp-f">${[['','Tudo'],...A.map(a=>[a,a])].map(([v,t])=>`<button type="button" class="b${F===v?' p':''}" onclick="__tpF('${v}')">${t}</button>`).join('')}</div>
- <p class="sub">${r.length} de ${l.length} · ${ok} certas ${r.length?`<button type="button" class="b" onclick="__tpZera()">Refazer</button>`:''}</p>
- ${l.map((i,n)=>{const q=Q[i],g=S.tpt[i];return`<div class="card" id="tp${i}" style="margin-bottom:12px"><div class="sub">${n+1}. ${q[0]}</div><p>${q[1]}</p>${ordem(i).map((o,p)=>`<button type="button" class="b tp-a${g!=null?(o===0?' ok':o===g?' no':''):''}" ${g!=null?'disabled style="opacity:1"':''} onclick="__tpR(${i},${o})">${L[p]}) ${q[2][o]}</button>`).join('')}${g!=null?`<p><b>${g===0?'Certo.':'Errado.'}</b> ${q[3]}</p>`:''}</div>`}).join('')}`}
-const de_novo=()=>{const y=scrollY;render();scrollTo(0,y)};
-window.__tpF=v=>{F=v;render();scrollTo(0,0)};
-window.__tpR=(i,o)=>{if(S.tpt[i]!=null)return;S.tpt[i]=o;S.hist.push([Date.now(),o===0?1:0,'LP']);if(!S.dias.includes(hoje()))S.dias.push(hoje());save();de_novo()};
-window.__tpZera=()=>{Q.forEach((q,i)=>{if(!F||q[0]===F)delete S.tpt[i]});save();render();scrollTo(0,0)};
-window.EXTRA=Object.assign(window.EXTRA||{},{treino:pagina});
 window.__tpQ=Q;
 })();

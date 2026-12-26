@@ -99,13 +99,13 @@ const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><pa
  deslizar:'<rect x="6.5" y="4" width="11" height="15" rx="2.5"/><path d="M3 9l-1 2 1 2M21 9l1 2-1 2"/>',aulas:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.3 9.4v5.2l4.5-2.6z"/>',
  simulado:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.8h5M12 2.8V6M18.3 6.9l1.5-1.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',outro:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/>'};
-const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'São Luís',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Note',vespera:'Resumos',glossario:'Glossário'};
-/* uma aba para cada coisa: painel, questões, deslizar, simulados e aulas (o banco do Instituto fica no menu e no modo deslizar) */
-const PREF=['inicio','questoes','deslizar','simulado','aulas'];
+const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'Questões',simsl:'Simular',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Note',vespera:'Resumos',glossario:'Glossário'};
+/* uma aba para cada coisa: painel, questões, simulados, Note e aulas */
+const PREF=['inicio','slmb','simsl','rascunho','aulas'];
 const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');
 /* faixa que esmaece o texto da página atrás e embaixo da cápsula, para não aparecer letra cortada junto da barra */
 const abasFundo=document.createElement('div');abasFundo.id='abasFundo';abasFundo.setAttribute('aria-hidden','true');document.body.appendChild(abasFundo);document.body.appendChild(abas);
-let abasK='';
+SVG.slmb=SVG.questoes;SVG.simsl=SVG.simulado;SVG.rascunho='<path d="M4.5 19.5l1-4.2L16.2 4.6a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/>';let abasK='';
 function desenhaAbas(){if(window.__arranque)return;const nomes={},fora=window.__soPC;for(const g of MENU)for(const[k,,t]of g[1])if(!(fora&&fora.has(k)))nomes[k]=t;
  const tem=Object.keys(nomes);let L=PREF.filter(k=>k in nomes);for(const k of tem){if(L.length>=5)break;if(!L.includes(k))L.push(k)}
  const pg=L.includes(page)?page:(window.__grupoDe&&__grupoDe(page))||page,chave=L.join(',')+'|'+pg+'|'+page;if(chave===abasK)return;abasK=chave;

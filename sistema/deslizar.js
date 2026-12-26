@@ -153,7 +153,7 @@ const ir=window.__instRecarrega;window.__instRecarrega=function(){if(ir)ir.apply
 /* atalho nas telas de questões */
 const r0=window.render;window.render=function(){const r=r0.apply(this,arguments);try{atalho()}catch(e){}return r};
 function atalho(){if(page!=='questoes'&&page!=='inst')return;const ap=document.getElementById('app');if(!ap||document.getElementById('dzAtalho'))return;
- const b=document.createElement('button');b.type='button';b.id='dzAtalho';b.className='b dz-atalho';b.textContent='👆 Modo deslizar';b.onclick=()=>__dzDe(page);
+ const b=document.createElement('button');b.type='button';b.id='dzAtalho';b.className='b dz-atalho';b.innerHTML=__ico('desliza')+' Modo deslizar';b.onclick=()=>__dzDe(page);
  const h=ap.querySelector('h1');if(h)h.after(b);else ap.prepend(b)}
 
 if(typeof DESC!=='undefined')DESC.deslizar='Uma questão por vez: arraste para a direita se for Certo, para a esquerda se for Errado.';

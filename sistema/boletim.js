@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['18h17','Montar simulado de São Luís','você escolhe quantas questões, as matérias, o assunto e se corrige na hora ou só no final'],
+ ['18h17','Simulado com mais de 650 questões','entraram as dos PDFs do Gran e as de provas anteriores da prefeitura'],
+ ['18h17','Questões e simulados sem repetição','sete abas viraram quatro, e o deslizar e as salvas ficaram dentro delas'],
  ['17h27','350 PDFs das aulas de São Luís','cada um abre dentro da própria aula'],
  ['17h27','345 questões tiradas desses PDFs','para praticar logo depois de assistir, com o comentário do professor'],
  ['17h10','O Painel monta um roteiro para o tempo que você tem, com o que mais rende agora','Você pediu para saber o que fazer'],
