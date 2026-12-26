@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h29','O site se atualiza sozinho também com a nota aberta, numa pausa, e volta para a mesma folha','As correções não chegavam ao tablet'],
+ ['13h29','Monitor: Note, questões, redação e o resto com bolinha própria','Só as matérias apareciam'],
  ['13h23','Note: borracha com a opção Cortar no cruzamento','Tira só o pedaço da linha entre um cruzamento e o outro'],
  ['13h23','Note: opções da figura se arrastam pelo título e abrem fora das pontas','Ficavam em cima das pontas'],
  ['13h23','Note: leque menor, e tamanho ajustável nos três pontinhos','Estava muito grande'],
