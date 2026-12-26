@@ -5623,6 +5623,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h46','Note: a borracha desliza sem degraus','Ela andava em bloquinhos'],
  ['12h41','Horas: o Note tem o tempo dele, em Ativas. Enquanto o vídeo toca o tempo é da aula, e nada conta duas vezes','A escrita entrava em Aulas ou em Questões'],
  ['12h41','Note: siglas como AB + CV respondem, mesmo com o sinal de igual desencontrado','Ficava sem resposta'],
  ['12h21','Note: a matéria automática troca na hora quando você muda de aula, em qualquer aparelho','Ela ficava presa na aula anterior'],
