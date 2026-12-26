@@ -4303,7 +4303,7 @@ window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>No
 const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 let rd=null;window.__trazRede=()=>rd||(rd=window.__rede?Promise.resolve():traz('rede.js'),rd.catch(()=>{rd=null}),rd);
 function carrega(){if(car)return car;
- car=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})).then(()=>traz('nota_mouse.js').catch(()=>{}).then(()=>traz('nota_capa.js').catch(()=>{})).then(()=>traz('nota_calc.js').catch(()=>{}))),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).then(()=>traz('nota_ctl.js')).catch(()=>{}):0);
+ car=Promise.all([Promise.all([traz('nota_folhas.js'),traz('nota_tinta.js')]).then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})).then(()=>traz('nota_mouse.js').catch(()=>{}).then(()=>traz('nota_capa.js').catch(()=>{})).then(()=>traz('nota_calc.js').catch(()=>{}))),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).then(()=>traz('nota_ctl.js')).catch(()=>{}):0);
  car.catch(()=>{car=null});return car}
 window.__noteCarga=carrega;
 /* lembretes marcados nas notas: avisa na hora, em qualquer página do site */
@@ -5563,6 +5563,8 @@ try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h57','Note: escrita mais suave. As voltas das letras saem redondas e o tremido some enquanto você escreve, sem arredondar os cantos','ajustado com 7 mil traços de três cadernos seus; antes eram 700 de um só'],
+ ['07h57','Note: a ponta do traço afina no mesmo comprimento em que a sua mão alivia a força','antes afinava por número de pontos, e mudava com a velocidade'],
  ['02h08','Note: o celular vira a barra de ferramentas do tablet. Abra a mesma nota nos dois e toque no ícone de celular, no alto da tela do celular','ferramenta do Samsung Notes que faltava; sobra mais folha no tablet'],
  ['02h08','Note: Espaçar, na seleção, afasta ou junta as letras e as linhas do que você escreveu','ferramenta do Samsung Notes que faltava'],
  ['02h08','Atalhos: segure o ícone do site na tela inicial do tablet para abrir a última nota, uma nota nova, as aulas ou as horas. No menu da nota, Copiar atalho dá o endereço dela','abrir uma nota sem passar pelo resto do site'],

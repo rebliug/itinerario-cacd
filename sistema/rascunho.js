@@ -8,7 +8,7 @@ window.EXTRA=Object.assign(window.EXTRA||{},{rascunho:()=>{app.innerHTML='<h1>No
 const traz=n=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq(n);s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)});
 let rd=null;window.__trazRede=()=>rd||(rd=window.__rede?Promise.resolve():traz('rede.js'),rd.catch(()=>{rd=null}),rd);
 function carrega(){if(car)return car;
- car=Promise.all([traz('nota_folhas.js').then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})).then(()=>traz('nota_mouse.js').catch(()=>{}).then(()=>traz('nota_capa.js').catch(()=>{})).then(()=>traz('nota_calc.js').catch(()=>{}))),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).then(()=>traz('nota_ctl.js')).catch(()=>{}):0);
+ car=Promise.all([Promise.all([traz('nota_folhas.js'),traz('nota_tinta.js')]).then(()=>traz('notas.js')).then(()=>traz('nota_mais.js').catch(()=>{})).then(()=>traz('nota_mouse.js').catch(()=>{}).then(()=>traz('nota_capa.js').catch(()=>{})).then(()=>traz('nota_calc.js').catch(()=>{}))),window.__trazRede().catch(()=>{})]).then(()=>window.__rede?traz('nota_rede.js').then(()=>traz('nota_hist.js')).then(()=>traz('nota_ctl.js')).catch(()=>{}):0);
  car.catch(()=>{car=null});return car}
 window.__noteCarga=carrega;
 /* lembretes marcados nas notas: avisa na hora, em qualquer página do site */

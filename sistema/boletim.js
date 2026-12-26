@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h57','Note: escrita mais suave. As voltas das letras saem redondas e o tremido some enquanto você escreve, sem arredondar os cantos','ajustado com 7 mil traços de três cadernos seus; antes eram 700 de um só'],
+ ['07h57','Note: a ponta do traço afina no mesmo comprimento em que a sua mão alivia a força','antes afinava por número de pontos, e mudava com a velocidade'],
  ['02h08','Note: o celular vira a barra de ferramentas do tablet. Abra a mesma nota nos dois e toque no ícone de celular, no alto da tela do celular','ferramenta do Samsung Notes que faltava; sobra mais folha no tablet'],
  ['02h08','Note: Espaçar, na seleção, afasta ou junta as letras e as linhas do que você escreveu','ferramenta do Samsung Notes que faltava'],
  ['02h08','Atalhos: segure o ícone do site na tela inicial do tablet para abrir a última nota, uma nota nova, as aulas ou as horas. No menu da nota, Copiar atalho dá o endereço dela','abrir uma nota sem passar pelo resto do site'],
