@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['19h15','60 questões novas de Fiscal de Tributos: contabilidade, orçamento, administração, ética e Lei Orgânica','eram os assuntos do edital com poucas questões'],
  ['19h10','O motivo aparece embaixo de cada alternativa, a certa e as erradas','para ler tudo no lugar, sem abrir nada'],
  ['19h10','Explicações de Fiscal de Tributos reescritas','textos mais claros e completos'],
  ['18h58','Risco da tesoura não passa mais para outra questão que começa com o mesmo texto','duas questões com o mesmo texto de apoio dividiam o risco'],
