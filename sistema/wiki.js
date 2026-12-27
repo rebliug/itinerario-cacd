@@ -32,10 +32,10 @@ function corpo(a,ja){let h='',L='',T=[],n=0;const S=[];const fl=()=>{if(L){h+=L=
  fl();ft();return{h,S}}
 const FT=t=>(window.__wf||{})[t];
 const foto=(a,cl)=>{const f=FT(a.t);return f?`<figure class="${cl}"><img src="fotos/${f[0]}" alt="${es(f[1])}" loading="lazy" decoding="async"><figcaption>${es(f[1])}<small><a href="${es(f[4])}" target="_blank" rel="noopener">Foto: ${es(f[2])}, ${es(f[3])}</a></small></figcaption></figure>`:''};
-let AT=null,CT='',BQ='';const pilha=[];
+let AT=null,CT='',BQ='',Y=0;const pilha=[];
 (window.__onde=window.__onde||{}).wiki={le:()=>AT&&AT.t,poe:t=>{AT=PT.get(nk(t||''))||null}};
 const mp=window.__matPg;window.__matPg=()=>{if(typeof page!=='undefined'&&page==='wiki'&&AT&&window.__matCod){const c=(CAT.find(c=>c[0]===AT.c)||[])[1];return __matCod({GO:'Goiás e São Luís',LG:'Legislação',TR:'Direito Tributário',LP:'Língua Portuguesa',RL:'Raciocínio Lógico',IN:'Informática'}[c]||(AT.c==='Línguas'?'Língua Inglesa':AT.c))||''}return mp?mp():''};
-const abre=(t,volta)=>{const a=PT.get(nk(t))||NOME.get(nk(t));if(!a)return;if(AT&&!volta)pilha.push([AT.t,scrollY]);AT=a;if(page!=='wiki')go('wiki');else{render();scrollTo(0,0)}};
+const abre=(t,volta)=>{const a=PT.get(nk(t))||NOME.get(nk(t));if(!a)return;if(AT&&!volta)pilha.push([AT.t,scrollY]);AT=a;if(page!=='wiki'){Y=0;go('wiki')}else{render();scrollTo(0,0)}};
 const folha=t=>{const a=PT.get(nk(t))||NOME.get(nk(t));return a?miolo(a):''};
 window.__wk={abre,A,folha,tem:t=>PT.has(nk(t))||NOME.has(nk(t)),
  volta(){const p=pilha.pop();if(p){AT=PT.get(nk(p[0]));render();scrollTo(0,p[1])}else{AT=null;render();scrollTo(0,0)}},
@@ -78,6 +78,10 @@ const st=document.createElement('style');st.textContent=`.wi-t{display:flex;flex
 .wi-v{display:flex;flex-wrap:wrap;gap:4px 20px}.wi-v a{display:inline-flex;align-items:center;min-height:44px}.wi-q{margin:22px 0 0}.wi-q .b{min-height:50px}
 @media(max-width:640px){.wi-f{float:none;width:100%;margin:0 0 14px}.wi-f img{max-height:250px;object-fit:cover}.wi-cs{grid-template-columns:1fr 1fr;gap:10px}.wi-c{min-height:128px}.wi-c b{font-size:16.5px}.wi-c span{padding:34px 12px 10px}.wi-g{grid-template-columns:1fr}}
 @media print{#side,#topo,#abas,#abasFundo,.sub-abas,.wi-nav,.wi-q,.wi-s,.wi-v{display:none!important}.wi{max-width:none}}`;document.head.appendChild(st);
+/* tocar em Wiki já estando nela volta para o começo; vindo de outra página, volta para onde estava, na mesma altura */
+const g0=window.go;window.go=function(p){const ja=typeof page!=='undefined'&&page==='wiki',a=typeof p==='string'?p:'';
+ if(ja&&a==='wiki'){__wk.ini();return}if(ja)Y=scrollY;const r=g0.apply(this,arguments);
+ if(a==='wiki'&&page==='wiki'){const y=Y;scrollTo(0,y);requestAnimationFrame(()=>{if(page==='wiki')scrollTo(0,y)})}return r};
 window.EXTRA=Object.assign(window.EXTRA||{},{wiki});
 /* quem tinha a lista de Resumos aberta cai na Wiki; as questões de cada tema continuam na página do tema */
 const v0=EXTRA.vespera;EXTRA.vespera=function(){if(__onde.vespera.le())return v0.apply(this,arguments);AT=null;return wiki()};
