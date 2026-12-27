@@ -7393,6 +7393,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h46','Puxar a tela para baixo no celular não mostra mais a faixa preta','a área de cima fica da cor do topo'],
  ['20h44','Tocar em Wiki dentro da Wiki volta para o começo dela','e quem sai e volta cai no mesmo artigo, na mesma altura'],
  ['20h38','Fotos na Wiki','76 artigos ganharam foto, com autor e licença embaixo'],
  ['20h16','Wiki de estudo no lugar de Resumos e Glossário','tudo em um lugar só, com 645 artigos ligados entre si'],
