@@ -1,8 +1,11 @@
 /* Tesourinha: apaga uma alternativa só para os olhos. Não responde e não muda a nota. Vale em toda tela com alternativas. */
 (function(){
 const SEL='.ss-al,.eq-alt',CORT=new Set();
-const chave=b=>{const q=b.closest('.ss-q,.q,.erz,.card')||b.parentElement,e=q.querySelector('.ss-e,.eq-txt'),t=b.querySelector('.tx')||b.querySelector('span:not(.l):not(.eq-cut)');
- return(q.dataset.tent?'t:'+q.dataset.tent:'')+'|'+(q.id||'')+'|'+String((e||q).textContent).slice(0,160)+'|'+(t?t.innerHTML:'')};
+/* a chave identifica a questão inteira: texto de apoio, enunciado e figuras. Só o começo do enunciado não basta, porque várias começam igual */
+const tudo=el=>el?el.textContent+[...el.querySelectorAll('img')].map(i=>i.getAttribute('src')).join():'';
+const chave=b=>{const q=b.closest('.ss-q,.q,.erz,.card')||b.parentElement,t=b.querySelector('.tx')||b.querySelector('span:not(.l):not(.eq-cut)');
+ const en=[...q.querySelectorAll('.ss-tx,.ss-e,.eq-txt')].map(tudo).join('§');
+ return(q.dataset.tent?'t:'+q.dataset.tent:'')+'|'+(q.dataset.duv||q.id||'')+'|'+(en||String(q.textContent).slice(0,160))+'|'+tudo(t)};
 const poe=b=>{let s=b.querySelector('.eq-cut');
  if(!s){if(b.disabled)return;s=document.createElement('span');s.className='eq-cut';s.textContent='✂️';b.appendChild(s)}
  if(s.dataset.ts)return;s.dataset.ts='1';s.setAttribute('role','button');s.setAttribute('tabindex','0');s.title='Riscar esta alternativa';s.setAttribute('aria-label',s.title);
