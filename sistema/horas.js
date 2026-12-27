@@ -157,7 +157,7 @@ setInterval(()=>{const ag=Date.now(),gap=ag-ult;ult=ag;
   if(v&&(v.toc||!c)){if(v.toc)ultPlay=ag;const aberto=vis&&(ag-ultPlay<300000||inat<300);if(c&&vis)respondeu(ag);
    if(v.toc||aberto){const p=PV[v.k]||(PV[v.k]={liq:0,bru:0,ref:0,dur:0});if(v.dur>0)p.dur=v.dur;if(!p.info)p.info=infoVideo(v);if(v.toc){const a=window.__ytAtual;if(a){if(Math.abs((a.t||0)-(p.vt||0))>20)p.sj=ag;p.vt=a.t||0}
      p.sin=Math.max(p.sin||ag,mexeu,p.sj||0);if(ag-p.sin>36e5){p.ds=(p.ds||0)+dt;const x=cinco(ag);(p.dh||(p.dh={}))[x]=(p.dh[x]||0)+dt}else{if(p.ds){if(p.ds<180){p.liq+=p.ds;for(const j in p.dh)(p.h||(p.h={}))[j]=(p.h[j]||0)+p.dh[j]}p.ds=0;p.dh=null;p.di=''}p.liq+=dt;poeH(p,ag,dt)}}p.bru+=dt;if(!v.toc)poeQ(p,ag,dt);if(v.toc||(vis&&ativo))p.ref+=dt}}
-  else if(vis&&c){const m=c==='quest'?matTela():window.__matPg?__matPg():'',k=m?c+'|'+m:c,p=PT[k]||(PT[k]={liq:0,bru:0,ref:0}),pa=(ag-mexeu)/1000,resp=respondeu(ag);
+  else if(vis&&c){const m=c==='quest'?matTela():window.__matPg?__matPg():'';if(c==='quest'&&window.__qViva&&(ag-mexeu<60000||page==='simsl'&&document.querySelector('.ss-top')))__qViva(m);const k=m?c+'|'+m:c,p=PT[k]||(PT[k]={liq:0,bru:0,ref:0}),pa=(ag-mexeu)/1000,resp=respondeu(ag);
    if(ESP.s&&(mexeu>ultInt||resp))fechaEsp(resp);if(ESP.s&&ESP.c!==k)ESP.c=k;
    ultInt=mexeu;ESP.c=k;if(inat<300)p.bru+=dt;if(ativo)p.ref+=dt;
    /* no simulado: olhando para a tela conta; fora dela por 30 s, ou (sem câmera) parado além da sua média por questão, não conta */

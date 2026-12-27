@@ -818,8 +818,9 @@ async function abre(id,cheia){const vez=++nAb,pag=typeof page==='undefined'?'':p
 const CONV0=!!window.__conv;
 /* Automática: a matéria da aula aberta agora, neste aparelho ou em outro. O tempo é guardado sem matéria, e as Horas põem na da aula */
 /* a aula que está tocando agora, neste ou em outro aparelho; se nenhuma toca, a mais recente. Aula pausada e deixada para trás não segura a matéria */
-function mtAula(){try{const v=window.__aulaViva?__aulaViva():null;if(v&&v.on&&MN[v.m])return v.m;const d=hoje(),H5=S.horas||{};let r=v&&MN[v.m]?{m:v.m,t:v.ts}:null;for(const k in H5){const x=H5[k];if(x&&x.c==='aula'&&!x.x&&x.d===d&&MN[x.m]&&(!r||x.t>r.t))r=x}return r&&Date.now()-r.t<18e5?r.m:''}catch(e){return''}}
-let rotM='';function rotMt(){const b=raiz&&$('.nt-mt',raiz);if(!b)return;const m=N&&N.mt||'',a=m?'':mtAula(),t=m?MN[m]||m:a?'Auto: '+MN[a]:'Automática';if(b.firstChild&&rotM===t)return;rotM=t;b.innerHTML=`<span>${t}</span>`;b.classList.toggle('on',!!(m||a));b.title=t}
+function mtAula(){try{const v=window.__aulaViva?__aulaViva():null;if(v&&v.on&&MN[v.m])return v.m;const d=hoje(),H5=S.horas||{};let r=v&&MN[v.m]?{m:v.m,t:v.ts}:null;
+ /* questões: se a última coisa feita foi uma questão (aqui ou no computador), a matéria é a dela */const q=window.__qViva?__qViva():null;if(q&&MN[q.m]&&(!r||q.t>r.t))return'q:'+q.m;for(const k in H5){const x=H5[k];if(x&&x.c==='aula'&&!x.x&&x.d===d&&MN[x.m]&&(!r||x.t>r.t))r=x}return r&&Date.now()-r.t<18e5?r.m:''}catch(e){return''}}
+let rotM='';function rotMt(){const b=raiz&&$('.nt-mt',raiz);if(!b)return;const m=N&&N.mt||'',a=m?'':mtAula(),t=m?MN[m]||m:a?'Auto: '+(a.startsWith('q:')?'Questões · '+MN[a.slice(2)]:MN[a]):'Automática';if(b.firstChild&&rotM===t)return;rotM=t;b.innerHTML=`<span>${t}</span>`;b.classList.toggle('on',!!(m||a));b.title=t}
 function escolheMt(b){pop(b,`<div class="nt-mts">${MATS.map(([k,t])=>`<button type="button" class="nt-li" data-k="mt" data-v="${k}" aria-pressed="${k===(N.mt||'')}">${t}</button>`).join('')}</div>`,async(a,e)=>{if(a!=='mt')return;/* o que já foi escrito fica na matéria de antes */anota();N.mt=e.dataset.v;rotMt();fechaPop();await mudaNota(N)})}
 /* o caminho do toque, e não o lugar de agora: a janelinha pode ter fechado no próprio toque */
 const naJanela=e=>e.composedPath().some(n=>n.classList&&['nt-pop','nt-jan','nt-sel'].some(c=>n.classList.contains(c)));

@@ -3463,7 +3463,7 @@ setInterval(()=>{const ag=Date.now(),gap=ag-ult;ult=ag;
   if(v&&(v.toc||!c)){if(v.toc)ultPlay=ag;const aberto=vis&&(ag-ultPlay<300000||inat<300);if(c&&vis)respondeu(ag);
    if(v.toc||aberto){const p=PV[v.k]||(PV[v.k]={liq:0,bru:0,ref:0,dur:0});if(v.dur>0)p.dur=v.dur;if(!p.info)p.info=infoVideo(v);if(v.toc){const a=window.__ytAtual;if(a){if(Math.abs((a.t||0)-(p.vt||0))>20)p.sj=ag;p.vt=a.t||0}
      p.sin=Math.max(p.sin||ag,mexeu,p.sj||0);if(ag-p.sin>36e5){p.ds=(p.ds||0)+dt;const x=cinco(ag);(p.dh||(p.dh={}))[x]=(p.dh[x]||0)+dt}else{if(p.ds){if(p.ds<180){p.liq+=p.ds;for(const j in p.dh)(p.h||(p.h={}))[j]=(p.h[j]||0)+p.dh[j]}p.ds=0;p.dh=null;p.di=''}p.liq+=dt;poeH(p,ag,dt)}}p.bru+=dt;if(!v.toc)poeQ(p,ag,dt);if(v.toc||(vis&&ativo))p.ref+=dt}}
-  else if(vis&&c){const m=c==='quest'?matTela():window.__matPg?__matPg():'',k=m?c+'|'+m:c,p=PT[k]||(PT[k]={liq:0,bru:0,ref:0}),pa=(ag-mexeu)/1000,resp=respondeu(ag);
+  else if(vis&&c){const m=c==='quest'?matTela():window.__matPg?__matPg():'';if(c==='quest'&&window.__qViva&&(ag-mexeu<60000||page==='simsl'&&document.querySelector('.ss-top')))__qViva(m);const k=m?c+'|'+m:c,p=PT[k]||(PT[k]={liq:0,bru:0,ref:0}),pa=(ag-mexeu)/1000,resp=respondeu(ag);
    if(ESP.s&&(mexeu>ultInt||resp))fechaEsp(resp);if(ESP.s&&ESP.c!==k)ESP.c=k;
    ultInt=mexeu;ESP.c=k;if(inat<300)p.bru+=dt;if(ativo)p.ref+=dt;
    /* no simulado: olhando para a tela conta; fora dela por 30 s, ou (sem câmera) parado além da sua média por questão, não conta */
@@ -4303,6 +4303,12 @@ try{
 const K=window.__hrK;if(!K)return;
 const tem=()=>{try{return localStorage.getItem('itinerario_gh_gist')||''}catch(e){return''}};
 let SL=null,indo=null,eu=null,ant='',tEnv=0;const PR=new Map();
+/* caneta no tablet e questão que está sendo feita, neste aparelho e nos outros (hora local de cada uma) */
+const VV=new Map();let penEu=0,qEu=null,antV='',tV=0;
+const escrita=()=>{let t=penEu;for(const v of VV.values())t=Math.max(t,v.w);return t};
+window.__escrevendo=()=>{const t=escrita();return t?Date.now()-t:1e9};
+window.__qViva=(m)=>{if(m!==undefined){qEu={m,t:Date.now()};return}let b=qEu;for(const v of VV.values())if(v.q&&(!b||v.q.t>b.t))b=v.q;return b&&Date.now()-b.t<6e5?b:null};
+const viu=p=>{const v=p.x&&p.x.v;if(!v||typeof v!=='object')return;const ag=Date.now(),ha=n=>ag-Math.min(864e5,Math.max(0,+n||0)),o=VV.get(p.id);if(o&&o.r===v.r)return;VV.set(p.id,{r:v.r,w:v.w==null?0:ha(v.w),q:v.q?{m:String(v.q.m||'').slice(0,4),t:ha(v.q.ha)}:null})};
 const LIMITE=100000;
 /* aula concluída sai da tela. Se ele abre de novo uma que já estava concluída, ela aparece enquanto toca */
 let fK='',fI=false;const conc=k=>{try{return String(k).split('\n').some(x=>x&&(S.aulaOk&&S.aulaOk[x]||S.vt&&S.vt[x]&&S.vt[x].ok))}catch(e){return false}};
@@ -4310,13 +4316,17 @@ window.__aulaFeita=(k,toca)=>{if(!k)return false;const c=conc(k);if(k!==fK){fK=k
 /* a aula deste aparelho: guarda também a última que tocou, com a hora */
 function minha(){const v=K.video(),a=window.__ytAtual;if(!v||!v.toc){if(eu&&eu.on)eu=Object.assign({},eu,{on:0});return}
  const i=K.info(v);if(!i||!i.m&&!i.n)return;eu={k:v.k,m:i.m||'',n:i.n||'',t:Math.round(a&&a.t||0),d:Math.round(v.dur||0),on:1,ts:Date.now()}}
-const chegou=L=>{const ag=Date.now(),V=new Set();for(const p of L){V.add(p.id);const l=p.x&&p.x.l;if(!l||typeof l!=='object')continue;const o=PR.get(p.id);if(!o||o.r!==l.r)PR.set(p.id,{m:String(l.m||'').slice(0,4),n:String(l.n||'').slice(0,160),t:+l.t||0,d:+l.d||0,on:l.on?1:0,f:l.f?1:0,r:l.r,ts:ag-Math.min(864e5,Math.max(0,+l.ha||0)),em:ag})}
+const chegou=L=>{const ag=Date.now(),V=new Set();for(const p of L){V.add(p.id);viu(p);const l=p.x&&p.x.l;if(!l||typeof l!=='object')continue;const o=PR.get(p.id);if(!o||o.r!==l.r)PR.set(p.id,{m:String(l.m||'').slice(0,4),n:String(l.n||'').slice(0,160),t:+l.t||0,d:+l.d||0,on:l.on?1:0,f:l.f?1:0,r:l.r,ts:ag-Math.min(864e5,Math.max(0,+l.ha||0)),em:ag})}
  for(const[k,o]of PR)if(!V.has(k)&&o.on)o.on=0;window.dispatchEvent(new Event('aula-agora'))};
 /* ha = há quanto tempo tocou: cada aparelho tem o seu relógio */
-const x=()=>eu?{l:{m:eu.m,n:eu.n,t:eu.t,d:eu.d,on:eu.on,f:__aulaFeita(eu.k,eu.on)?1:0,ha:Date.now()-eu.ts,r:Date.now().toString(36)}}:{};
+const x=()=>{const ag=Date.now(),o=eu?{l:{m:eu.m,n:eu.n,t:eu.t,d:eu.d,on:eu.on,f:__aulaFeita(eu.k,eu.on)?1:0,ha:ag-eu.ts,r:ag.toString(36)}}:{};if(penEu||qEu)o.v={r:ag.toString(36),...(penEu?{w:ag-penEu}:{}),...(qEu?{q:{m:qEu.m,ha:ag-qEu.t}}:{})};return o};
 const traz=()=>window.__rede?Promise.resolve():window.__trazRede?window.__trazRede():new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq('rede.js');s.onload=ok;s.onerror=()=>{s.remove();no(new Error('rede'))};document.head.appendChild(s)});
 function liga(){if(indo||!tem())return;indo=(async()=>{await traz();const R=window.__rede;SL=await R.sala(await R.chave(await R.deSemente(tem(),'-agora')),{nome:()=>'aula',ap:'',x,pares:chegou,chega(){}});ant='';})().catch(e=>{console.warn('agora',e);indo=null})}
-function passo(){minha();const nota=window.__ntI&&__ntI.N;if(!SL){if(eu&&eu.on||nota||window.__soLe)liga();return}
+function passo(){minha();const nota=window.__ntI&&__ntI.N,ag0=Date.now();if(window.__ntI&&__ntI.escreveu()<5000)penEu=ag0-__ntI.escreveu();
+ const faz=qEu&&ag0-qEu.t<60000,escr=penEu&&ag0-penEu<60000;
+ if(!SL){if(eu&&eu.on||nota||window.__soLe||faz||document.querySelector('.ss-top'))liga();return}
+ /* avisa os outros aparelhos quando começa a escrever ou muda a questão, e de 15 em 15 s enquanto continua */
+ const sv=(escr?'w':'')+(faz?qEu.m:'');if(sv&&(sv!==antV||ag0-tV>15000)){tV=ag0;try{SL.oi()}catch(e){}}antV=sv;
  const s=eu?eu.k+eu.m+eu.on+(__aulaFeita(eu.k,eu.on)?'f':''):'',ag=Date.now();if(s!==ant||eu&&eu.on&&ag-tEnv>25000){ant=s;tEnv=ag;try{SL.oi()}catch(e){}}}
 setInterval(passo,1000);
 /* a aula mais recente: a que está tocando ganha; se nenhuma toca, a última que tocou */
@@ -5978,7 +5988,9 @@ const quer=()=>{try{return localStorage.getItem('itin_ss_cam')!=='0'}catch(e){re
 /* quanto tempo sem tocar ainda é leitura: a sua média por questão nos últimos simulados, com metade de folga */
 const limite=()=>{let s=0,n=0;for(const h of D().h.slice(-20)){s+=h.s||0;n+=h.n||0}return n?Math.max(45,Math.min(240,s/n*1.5)):120};
 window.__ssPresente=(ag,mexeu)=>{if(!document.querySelector('.ss-top'))return null;let v;
- if(camOn&&(camEst==='sim'||ag-olhou<15000))v=true;
+ /* escrevendo no tablet (neste ou em outro aparelho) não é parado */
+ if(window.__escrevendo&&__escrevendo()<90000)v=true;
+ else if(camOn&&(camEst==='sim'||ag-olhou<15000))v=true;
  else if(camOn&&(camEst==='nao'||camEst==='sem'))v=ag-Math.max(mexeu,olhou)<30000;
  else v=ag-mexeu<limite()*1000;
  parado=!v;return v};
@@ -6248,6 +6260,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h57','Tablet e computador conversam: escrever no tablet não deixa o simulado como parado; a matéria Automática reconhece questões','pedido dele'],
  ['16h41','Simulado com a câmera das Anotações e detector de parado','pedido dele: o tempo só conta se estiver olhando para a tela; sem câmera, parado além da média por questão não conta'],
  ['22h43','Simulado de São Luís: questões novas de Fiscal de Tributos','Pedido para ter mais questões'],
  ['22h42','Simulado de São Luís: 31 questões novas de Goiás','Pedido para ter mais questões'],

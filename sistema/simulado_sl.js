@@ -63,7 +63,9 @@ const quer=()=>{try{return localStorage.getItem('itin_ss_cam')!=='0'}catch(e){re
 /* quanto tempo sem tocar ainda é leitura: a sua média por questão nos últimos simulados, com metade de folga */
 const limite=()=>{let s=0,n=0;for(const h of D().h.slice(-20)){s+=h.s||0;n+=h.n||0}return n?Math.max(45,Math.min(240,s/n*1.5)):120};
 window.__ssPresente=(ag,mexeu)=>{if(!document.querySelector('.ss-top'))return null;let v;
- if(camOn&&(camEst==='sim'||ag-olhou<15000))v=true;
+ /* escrevendo no tablet (neste ou em outro aparelho) não é parado */
+ if(window.__escrevendo&&__escrevendo()<90000)v=true;
+ else if(camOn&&(camEst==='sim'||ag-olhou<15000))v=true;
  else if(camOn&&(camEst==='nao'||camEst==='sem'))v=ag-Math.max(mexeu,olhou)<30000;
  else v=ag-mexeu<limite()*1000;
  parado=!v;return v};
