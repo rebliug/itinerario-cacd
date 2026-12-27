@@ -46,6 +46,7 @@ window.__ss={
    if(a.ja){const id=a.ids[i],k=S.hist.findIndex(h=>h[0]===a.t[i]&&h[2]===COD[Q.get(id)[0]]);if(k>=0)S.hist.splice(k,1);const v=(a.ant||{})[i];if(v==null)delete D().v[id];else D().v[id]=v}
    delete a.r[i];delete a.t[i];guarda();if(a.ja)save();render();return}
   if(a.ja&&a.r[i]!=null)return;a.r[i]=o;if(a.ja)(a.ant=a.ant||{})[i]=D().v[a.ids[i]];if(!a.t[i])a.t[i]=Date.now();guarda();if(a.ja){conta(a,i);save()}render()},
+ cam:()=>{try{localStorage.setItem('itin_ss_cam',quer()?'0':'1')}catch(e){}camera();rotulo()},
  marca:()=>{const a=D().at;a.mk[a.i]=a.mk[a.i]?0:1;guarda();render()},
  entrega(ja){const a=D().at,f=a.ids.length-Object.keys(a.r).length;if(!ja&&f){pede=1;render();const e=document.querySelector('.ss-fim');if(e)e.scrollIntoView({block:'center',behavior:'smooth'});return}fecha()},
  volta:()=>{pede=0;const a=D().at;a.i=Math.max(0,a.ids.findIndex((x,i)=>a.r[i]==null));guarda();render()},
@@ -54,6 +55,25 @@ window.__ss={
  estado(){const d=D(),a=d.at,v=d.v;return{anda:a?{t:a.tipo,i:a.i+1,n:a.ids.length,f:Object.keys(a.r).length}:null,erros:lista(v).length,mats:MT.map(m=>{const l=da(m[0]),f=l.filter(i=>vi(v,i)!=null);return{k:m[0],nome:m[1],pt:m[2]*m[3],n:l.length,f:f.length,c:f.filter(i=>vi(v,i)).length}}),prova:d.h.filter(PC).map(h=>h.d).pop()||null,fim:d.h.slice(-12).map(h=>({d:h.d,t:h.tipo,m:(MT.find(m=>m[1]===h.tipo)||[])[0]}))}},
  abre:k=>{ver=k;fil='err';render();scrollTo(0,0)},fil:k=>{fil=k;render()},denovo:()=>{banco=0;render()},fecha:()=>{ver=null;render();scrollTo(0,0)},Q};
 let pede=0,ver=null,fil='err',tk=0;
+/* ---------- presença no simulado: a câmera das Anotações (olhar.js) e o seu tempo médio por questão ---------- */
+let camOn=false,olhou=0,camEst='',tocou=0,carga=null,parado=false;
+addEventListener('pointerdown',()=>{tocou=Date.now()},{capture:true,passive:true});
+const quer=()=>{try{return localStorage.getItem('itin_ss_cam')!=='0'}catch(e){return true}},
+ anfitriao={conta:()=>{olhou=Date.now()},escreveu:()=>Date.now()-tocou};
+/* quanto tempo sem tocar ainda é leitura: a sua média por questão nos últimos simulados, com metade de folga */
+const limite=()=>{let s=0,n=0;for(const h of D().h.slice(-20)){s+=h.s||0;n+=h.n||0}return n?Math.max(45,Math.min(240,s/n*1.5)):120};
+window.__ssPresente=(ag,mexeu)=>{if(!document.querySelector('.ss-top'))return null;let v;
+ if(camOn&&(camEst==='sim'||ag-olhou<15000))v=true;
+ else if(camOn&&(camEst==='nao'||camEst==='sem'))v=ag-Math.max(mexeu,olhou)<30000;
+ else v=ag-mexeu<limite()*1000;
+ parado=!v;return v};
+const ROT={sim:'Câmera: olhando',nao:'Câmera: fora da tela',sem:'Câmera: sem rosto',abre:'Câmera: abrindo',negada:'Câmera sem permissão',falta:'Sem câmera',erro:'Câmera com erro'};
+const rotulo=()=>{const e=document.querySelector('.ss-olho');if(!e)return;const t=(quer()?ROT[camEst]||'Câmera ligada':'Câmera desligada')+(parado?' · parado':'');if(e.textContent!==t)e.textContent=t;e.classList.toggle('fim',parado)};
+async function camera(){const na=!!(page==='simsl'&&document.querySelector('.ss-top')),nota=!!document.getElementById('rsc');
+ if(na&&!nota&&quer()&&!window.__conv&&!window.__soLe){window.__olhaDe=anfitriao;if(camOn)return;camOn=true;camEst='abre';
+  try{if(!window.__olhar){carga=carga||new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq('olhar.js');s.onload=ok;s.onerror=()=>{carga=null;s.remove();no()};document.head.appendChild(s)});await carga}if(camOn)await __olhar.liga(e=>{camEst=e;rotulo()})}catch(e){camEst='erro'}}
+ else if(camOn){camOn=false;camEst='';window.__olhaDe=null;let daNota=false;try{daNota=!!JSON.parse(localStorage.getItem('itin_nt')||'{}').cam}catch(e){}if(window.__olhar&&!(nota&&daNota))__olhar.para()}}
+setInterval(()=>{camera();rotulo()},1000);
 /* para refazer: o que errou e o que marcou como chute ou não sabia */
 const duvida=id=>!!(S.duv&&S.duv['ss:'+id]&&S.duv['ss:'+id].v),lista=v=>[...new Set([...Object.keys(v).filter(i=>v[i]===0),...Object.keys(S.duv||{}).filter(k=>k.startsWith('ss:')).map(k=>k.slice(3)).filter(duvida)])].filter(i=>Q.has(i));
 function conta(a,i){const id=a.ids[i],q=Q.get(id),ok=a.r[i]===0?1:0;D().v[id]=ok;const d=S.duv&&S.duv['ss:'+id];if(d&&d.v&&String(d.a)!==String(a.ini))S.duv['ss:'+id]={v:'',t:Date.now()};S.hist.push([a.t[i]||Date.now(),ok,COD[q[0]]]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}
@@ -62,6 +82,7 @@ function fecha(){const a=D().at;pede=0;if(!a)return;if(!a.ja)a.ids.forEach((x,i)
  D().h.push({d:Date.now(),tipo:a.tipo,n:a.ids.length,c:a.ids.filter((x,i)=>a.r[i]===0).length,pt,mx,p,s:Math.round((Date.now()-a.ini)/1000),ids:a.ids,r:a.r,o:a.o});
  D().at=null;save();ver=D().h[D().h.length-1].d;fil='err';render();scrollTo(0,0)}
 const st=document.createElement('style');st.textContent=`
+.ss-olho{border:1px solid var(--line);border-radius:999px;background:none;color:var(--mut);font:600 12.5px var(--ui);padding:5px 10px;cursor:pointer}.ss-olho.fim{color:#d1443a;border-color:#d1443a}
 .ss-go{display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin:0 0 26px}
 .ss-p{position:relative;overflow:hidden;border:0;border-radius:18px;padding:22px 24px;text-align:left;cursor:pointer;font:inherit;color:#fff;background:#14304a;min-height:190px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px}
 .ss-p b{font:750 clamp(23px,3.2vw,31px)/1.1 var(--ui)}.ss-p small{font-size:15.5px;color:#cfdde8}
@@ -113,7 +134,7 @@ function inicio(){const d=D(),er=lista(d.v).length,dias=Math.ceil((new Date(2027
 const alts=(q,o,r,f,volta)=>o.map((x,p)=>`<button type="button" class="ss-al${f?x===0?' ok':x===r?' no':'':x===r?' on':''}" ${f&&!(volta&&x===r)?'disabled':`onclick="__ss.resp(${x})"`}${x===r?' aria-pressed="true"':''}><i>${L[p]}</i><span>${q[3][x]}</span></button>`).join('');
 let ulR='';
 function corre(a){const n=a.ids.length,i=a.i,q=Q.get(a.ids[i]);if(!q){D().at=null;return inicio()}const m=MM[q[0]],r=a.r[i],f=a.ja&&r!=null,nr=Object.keys(a.r).length,k=a.ini+'.'+i,pop=f&&ulR!==k;if(f)ulR=k;const g=(x,j)=>{const z=a.r[j];return(z==null?'':a.ja?z===0?'ok':'no':'f')+(j===i?' on':'')+(a.mk[j]?' m':'')};
- app.innerHTML=`<h1>${esc(a.tipo)}</h1><div class="ss-top" style="--c:${m[4]}"><div class="ss-l1"><b>${i+1} de ${n}</b><span class="sub" style="margin:0">${nr} ${nr===1?'respondida':'respondidas'}</span><span class="ss-t"></span></div><div class="ss-g${n>40?' mt':''}">${a.ids.map((x,j)=>`<button type="button" class="${g(x,j)}" style="--c:${MM[Q.get(x)?Q.get(x)[0]:'LP'][4]}" aria-label="Questão ${j+1}" onclick="__ss.vai(${j})"><i></i></button>`).join('')}</div></div>
+ app.innerHTML=`<h1>${esc(a.tipo)}</h1><div class="ss-top" style="--c:${m[4]}"><div class="ss-l1"><b>${i+1} de ${n}</b><span class="sub" style="margin:0">${nr} ${nr===1?'respondida':'respondidas'}</span><button type="button" class="ss-olho" onclick="__ss.cam()"></button><span class="ss-t"></span></div><div class="ss-g${n>40?' mt':''}">${a.ids.map((x,j)=>`<button type="button" class="${g(x,j)}" style="--c:${MM[Q.get(x)?Q.get(x)[0]:'LP'][4]}" aria-label="Questão ${j+1}" onclick="__ss.vai(${j})"><i></i></button>`).join('')}</div></div>
  ${pede?`<div class="ss-fim" role="alert"><b>${n-nr===1?'Falta 1 questão':`Faltam ${n-nr} questões`} sem resposta.</b><div class="bar"><button type="button" class="b p" onclick="__ss.volta()">Responder</button><button type="button" class="b" onclick="__ss.entrega(1)">Entregar assim</button></div></div>`:''}
  <div class="ss-q" data-duv="ss:${a.ids[i]}" data-tent="${a.ini}" data-mat="${COD[q[0]]}" style="--c:${m[4]}"><span class="ss-as">${m[1]}${a.ja?': '+esc(q[1]):''}</span>${q[6]?`<small class="ss-fo">${esc(q[6])}</small>`:''}${q[5]?`<div class="ss-tx">${B.T[q[5]]}</div>`:''}<div class="ss-e">${q[2]}</div>${alts(q,a.o[i],r,f,1)}
  ${f?`<div class="ss-x${pop?' pop':''}" role="status"><b>${r===0?'Certo!':'Errado.'}</b> ${q[4]}</div>`:''}

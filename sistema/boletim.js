@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['16h41','Simulado com a câmera das Anotações e detector de parado','pedido dele: o tempo só conta se estiver olhando para a tela; sem câmera, parado além da média por questão não conta'],
  ['22h43','Simulado de São Luís: questões novas de Fiscal de Tributos','Pedido para ter mais questões'],
  ['22h42','Simulado de São Luís: 31 questões novas de Goiás','Pedido para ter mais questões'],
  ['22h03','Anotações: corrigido um erro ao fechar o caderno enquanto a folha ainda deslizava','Apareceu registrado no tablet'],

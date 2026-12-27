@@ -21,13 +21,13 @@ function chegou(r){ocup=0;if(!on)return;
  else if(resta-->1){manda1();return}
  else if(alvo&&++perdeu>1){alvo=null;iP=0}
  julga(r)}
-function julga(r){const I=window.__ntI;if(!I)return;
+function julga(r){const I=window.__olhaDe||window.__ntI;/* o simulado também usa a câmera */if(!I)return;
  if(r&&I.escreveu()<2500)aprende(r);
  ult.push(olha(r)?1:0);if(ult.length>3)ult.shift();rosto=r?1:0;if(r)sumido=0;else sumido++;
  const sim=ult.reduce((a,b)=>a+b,0)>=2;if(sim)I.conta(15000);diz(sim?'sim':r?'nao':'sem')}
 async function passo(){clearTimeout(tm);if(!on)return;tm=setTimeout(passo,CADA);
  if(!pronto||document.hidden||!V||V.readyState<2||ocup&&Date.now()-ocup<15000)return;
- /* com a caneta no papel a máquina é toda da escrita */const I=window.__ntI;if(I&&I.G)return;
+ /* com a caneta no papel a máquina é toda da escrita */const I=window.__olhaDe||window.__ntI;if(I&&I.G)return;
  /* seguindo o rosto, um pedaço por vez; procurando, até 4. Muito tempo sem ninguém: procura mais devagar */if(!alvo&&sumido>20&&sumido%4){sumido++;return}
  resta=alvo?1:4;manda1()}
 async function manda1(){ocup=Date.now();try{const w=V.videoWidth,h=V.videoHeight;let R;if(alvo){const t=perdeu?Math.min(1,alvo[2]*1.8):alvo[2],d=(t-alvo[2])/2;R=[lim(alvo[0]-d,0,1-t),lim(alvo[1]-d,0,1-t),t]}else R=PED[iP++%PED.length];rP=R;

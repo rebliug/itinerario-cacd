@@ -160,7 +160,10 @@ setInterval(()=>{const ag=Date.now(),gap=ag-ult;ult=ag;
   else if(vis&&c){const m=c==='quest'?matTela():window.__matPg?__matPg():'',k=m?c+'|'+m:c,p=PT[k]||(PT[k]={liq:0,bru:0,ref:0}),pa=(ag-mexeu)/1000,resp=respondeu(ag);
    if(ESP.s&&(mexeu>ultInt||resp))fechaEsp(resp);if(ESP.s&&ESP.c!==k)ESP.c=k;
    ultInt=mexeu;ESP.c=k;if(inat<300)p.bru+=dt;if(ativo)p.ref+=dt;
-   if(pa<LEU){p.liq+=dt;poeH(p,ag,dt)}else if(ESP.s<3600){ESP.s+=dt;const x=cinco(ag);ESP.h[x]=(ESP.h[x]||0)+dt}}
+   /* no simulado: olhando para a tela conta; fora dela por 30 s, ou (sem câmera) parado além da sua média por questão, não conta */
+   const ss=page==='simsl'&&window.__ssPresente?__ssPresente(ag,mexeu):null;
+   if(ss!==null){if(ESP.s)fechaEsp(0);if(ss){p.liq+=dt;poeH(p,ag,dt)}}
+   else if(pa<LEU){p.liq+=dt;poeH(p,ag,dt)}else if(ESP.s<3600){ESP.s+=dt;const x=cinco(ag);ESP.h[x]=(ESP.h[x]||0)+dt}}
   else if(ESP.s)fechaEsp(0);
   if(ag-mexeu<3000&&ag%4000<1000)pergunta()}
  if(ag-ultGrava>30000)grava()},1000);
