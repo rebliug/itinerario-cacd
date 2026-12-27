@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['18h13','Dicionário ampliado: siglas e palavras difíceis também abrem explicação','para não precisar sair da questão para procurar'],
  ['18h11','Dicionário nas questões: termo pontilhado abre a explicação ao tocar','para entender Direito, História e outros assuntos sem sair da questão'],
  ['17h31','Seis questões de matemática que estavam incompletas agora aparecem inteiras','faltavam frações, uma fórmula, uma tabela e um gráfico'],
  ['17h31','Explicação das alternativas nas questões de provas anteriores','para saber por que cada uma está certa ou errada'],

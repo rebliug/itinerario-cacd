@@ -203,6 +203,201 @@ pessoa jurídica|Pessoa jurídica|Entidade com direitos e deveres próprios, sep
 usucapião|Usucapião|Aquisição de um bem pela posse prolongada, cumpridos os requisitos da lei.
 LINDB|LINDB|Lei de Introdução às Normas do Direito Brasileiro: trata da vigência, aplicação e interpretação das leis.
 CTN|CTN|Código Tributário Nacional (Lei 5.172/1966): as normas gerais sobre tributos.
+EUA|EUA|Estados Unidos da América.
+URSS|URSS|União das Repúblicas Socialistas Soviéticas (1922–1991), Estado socialista liderado pela Rússia.
+CACD|CACD|Concurso de Admissão à Carreira de Diplomata, organizado para o Instituto Rio Branco.
+CESPE;CEBRASPE|Cebraspe (Cespe)|Banca de concursos ligada à Universidade de Brasília; famosa pelos itens de Certo ou Errado.
+FGV|FGV|Fundação Getulio Vargas: ensino, pesquisa e banca de concursos.
+VUNESP|Vunesp|Fundação da Unesp que organiza vestibulares e concursos.
+QUADRIX|Quadrix|Banca organizadora de concursos.
+IBFC|IBFC|Instituto Brasileiro de Formação e Capacitação, banca de concursos.
+AOCP|AOCP|Banca organizadora de concursos.
+FUNDATEC|Fundatec|Fundação do Rio Grande do Sul que organiza concursos.
+IDH|IDH|Índice de Desenvolvimento Humano: mede renda, educação e expectativa de vida, de 0 a 1.
+PNB|PNB|Produto Nacional Bruto: renda gerada pelos residentes do país, no país e fora dele.
+IPCA|IPCA|Índice oficial de inflação do Brasil, medido pelo IBGE.
+CDI|CDI|Taxa dos empréstimos entre bancos, muito usada como referência de investimentos.
+BCB;BACEN|Banco Central (BCB)|Autoridade que cuida da moeda, dos juros básicos e da supervisão dos bancos.
+CMN|CMN|Conselho Monetário Nacional: órgão máximo que define as regras da moeda e do crédito.
+CVM|CVM|Comissão de Valores Mobiliários: fiscaliza o mercado de capitais.
+BNDES;BNDE|BNDES|Banco Nacional de Desenvolvimento Econômico e Social, que financia investimentos de longo prazo. Criado em 1952 como BNDE.
+SUMOC|Sumoc|Superintendência da Moeda e do Crédito (1945–1964), antecessora do Banco Central.
+URV|URV|Unidade Real de Valor: unidade de conta usada em 1994 na passagem para o real.
+FED|Fed|Federal Reserve, o banco central dos Estados Unidos.
+FGTS|FGTS|Fundo de Garantia do Tempo de Serviço: depósito mensal do empregador em conta do trabalhador.
+CLT|CLT|Consolidação das Leis do Trabalho (1943).
+IPTU|IPTU|Imposto municipal sobre imóveis urbanos.
+ISS;ISSQN|ISS|Imposto municipal sobre serviços.
+ITBI|ITBI|Imposto municipal sobre a transmissão onerosa de imóveis entre vivos.
+ITCMD|ITCMD|Imposto estadual sobre herança e doação.
+ICMS|ICMS|Imposto estadual sobre circulação de mercadorias e alguns serviços.
+IPVA|IPVA|Imposto estadual sobre veículos.
+ITR|ITR|Imposto federal sobre a propriedade rural.
+IPI|IPI|Imposto federal sobre produtos industrializados.
+CBS|CBS|Contribuição sobre Bens e Serviços, tributo federal criado pela reforma tributária.
+IBS|IBS|Imposto sobre Bens e Serviços, de estados e municípios, criado pela reforma tributária.
+CTB|CTB|Código de Trânsito Brasileiro.
+CPC|CPC|Código de Processo Civil.
+LRF|LRF|Lei de Responsabilidade Fiscal (LC 101/2000): limites e regras para gastar o dinheiro público.
+LEP|LEP|Lei de Execução Penal.
+STJ|STJ|Superior Tribunal de Justiça: uniformiza a interpretação das leis federais.
+CGU|CGU|Controladoria-Geral da União: controle interno e combate à corrupção no Executivo federal.
+OAB|OAB|Ordem dos Advogados do Brasil.
+OMS|OMS|Organização Mundial da Saúde.
+OIT|OIT|Organização Internacional do Trabalho.
+OEA|OEA|Organização dos Estados Americanos.
+FAO|FAO|Organização das Nações Unidas para a Alimentação e a Agricultura.
+UNESCO|Unesco|Agência da ONU para educação, ciência e cultura.
+UNCTAD|Unctad|Conferência da ONU sobre Comércio e Desenvolvimento.
+PNUMA|Pnuma|Programa das Nações Unidas para o Meio Ambiente.
+UNRWA|UNRWA|Agência da ONU de assistência aos refugiados palestinos.
+UNIFIL|Unifil|Força Interina da ONU no Líbano.
+MINUSTAH|Minustah|Missão da ONU no Haiti (2004–2017), com comando militar brasileiro.
+ECOSOC|Ecosoc|Conselho Econômico e Social da ONU.
+AGNU|AGNU|Assembleia Geral das Nações Unidas.
+CSNU|CSNU|Conselho de Segurança das Nações Unidas: cuida da paz e segurança; tem cinco membros permanentes com veto.
+CDH|CDH|Conselho de Direitos Humanos da ONU.
+CIJ;ICJ|CIJ|Corte Internacional de Justiça, em Haia; julga disputas entre Estados.
+TPI|TPI|Tribunal Penal Internacional: julga pessoas por genocídio, crimes de guerra, contra a humanidade e agressão.
+CNUDM|CNUDM|Convenção das Nações Unidas sobre o Direito do Mar (Montego Bay, 1982).
+ZEE|ZEE|Zona Econômica Exclusiva: faixa até 200 milhas em que o país explora os recursos do mar.
+BBNJ|BBNJ|Acordo sobre a biodiversidade marinha em áreas além da jurisdição nacional (alto-mar).
+TNP|TNP|Tratado de Não Proliferação de Armas Nucleares (1968).
+TPAN|TPAN|Tratado sobre a Proibição de Armas Nucleares (2017).
+NPT|NPT|Sigla em inglês do Tratado de Não Proliferação Nuclear.
+UNFCCC|UNFCCC|Convenção-Quadro da ONU sobre Mudança do Clima (1992).
+IPCC|IPCC|Painel científico da ONU sobre mudanças climáticas.
+NDC;NDCs|NDC|Contribuição Nacionalmente Determinada: a meta climática que cada país define no Acordo de Paris.
+ODS|ODS|Objetivos de Desenvolvimento Sustentável: 17 metas da Agenda 2030 da ONU.
+ESG|ESG|Critérios ambientais, sociais e de governança usados para avaliar empresas.
+OCDE|OCDE|Organização para a Cooperação e Desenvolvimento Econômico, fórum de políticas públicas de países em geral ricos.
+OPEP|Opep|Organização dos Países Exportadores de Petróleo.
+BIRD|BIRD|Banco Internacional para Reconstrução e Desenvolvimento, parte do Banco Mundial.
+BID|BID|Banco Interamericano de Desenvolvimento.
+NDB|NDB|Novo Banco de Desenvolvimento, o banco do BRICS.
+AIIB|AIIB|Banco Asiático de Investimento em Infraestrutura, liderado pela China.
+GATT|GATT|Acordo Geral sobre Tarifas e Comércio (1947), que antecedeu a OMC.
+GATS|GATS|Acordo geral da OMC sobre o comércio de serviços.
+TRIPS|TRIPS|Acordo da OMC sobre propriedade intelectual.
+UNASUL|Unasul|União de Nações Sul-Americanas, criada em 2008.
+CELAC|Celac|Comunidade de Estados Latino-Americanos e Caribenhos, sem EUA e Canadá.
+CEPAL|Cepal|Comissão Econômica da ONU para a América Latina e o Caribe; base do pensamento desenvolvimentista.
+SELA|SELA|Sistema Econômico Latino-Americano e do Caribe.
+ALALC|Alalc|Associação Latino-Americana de Livre Comércio (1960), substituída pela Aladi.
+ALADI|Aladi|Associação Latino-Americana de Integração (1980).
+PARLASUL|Parlasul|Parlamento do Mercosul.
+ZOPACAS|Zopacas|Zona de Paz e Cooperação do Atlântico Sul (1986).
+OTCA|OTCA|Organização do Tratado de Cooperação Amazônica.
+IBAS|IBAS|Fórum de diálogo entre Índia, Brasil e África do Sul.
+CPLP|CPLP|Comunidade dos Países de Língua Portuguesa.
+IIRSA|IIRSA|Iniciativa para a Integração da Infraestrutura Regional Sul-Americana.
+ASEAN|Asean|Associação de Nações do Sudeste Asiático.
+APEC|Apec|Fórum de Cooperação Econômica Ásia-Pacífico.
+RCEP|RCEP|Parceria Econômica Regional Abrangente: acordo comercial da Ásia-Pacífico.
+NAFTA|Nafta|Acordo de Livre Comércio da América do Norte (1994), substituído pelo USMCA.
+EFTA|EFTA|Associação Europeia de Livre Comércio (Islândia, Liechtenstein, Noruega e Suíça).
+COMECON|Comecon|Conselho de cooperação econômica do bloco soviético.
+BRIC|BRIC|Brasil, Rússia, Índia e China; com a África do Sul virou BRICS.
+OIC|OIC|Organização para a Cooperação Islâmica.
+FARC|Farc|Forças Armadas Revolucionárias da Colômbia, antiga guerrilha.
+PROSUB|Prosub|Programa brasileiro de desenvolvimento de submarinos.
+CBERS|CBERS|Satélites de recursos terrestres feitos por Brasil e China.
+INPE|Inpe|Instituto Nacional de Pesquisas Espaciais, que monitora o desmatamento.
+ANP|ANP|Agência Nacional do Petróleo, Gás Natural e Biocombustíveis.
+PND|PND|Plano Nacional de Desenvolvimento; o II PND foi lançado no governo Geisel.
+PAEG|Paeg|Plano de Ação Econômica do Governo (1964), do governo Castelo Branco.
+SALTE|Plano Salte|Plano do governo Dutra para Saúde, Alimentação, Transporte e Energia.
+PRONAF|Pronaf|Programa de crédito para a agricultura familiar.
+PRODECER|Prodecer|Programa nipo-brasileiro de desenvolvimento agrícola do Cerrado.
+UDN|UDN|União Democrática Nacional, partido de oposição a Vargas (1945–1965).
+PTB|PTB|Partido Trabalhista Brasileiro, ligado a Vargas e Goulart no período 1945–1965.
+PSD|PSD|Partido Social Democrático; o de 1945–1965 foi o de Dutra e JK.
+PCB|PCB|Partido Comunista Brasileiro, fundado em 1922.
+MST|MST|Movimento dos Trabalhadores Rurais Sem Terra.
+FHC|FHC|Fernando Henrique Cardoso, presidente de 1995 a 2002.
+ABL|ABL|Academia Brasileira de Letras.
+MPB|MPB|Música Popular Brasileira.
+USP|USP|Universidade de São Paulo.
+UBS|UBS|Unidade Básica de Saúde, o posto do SUS.
+SUS|SUS|Sistema Único de Saúde.
+HIV|HIV|Vírus da imunodeficiência humana, causador da aids.
+DNA|DNA|Molécula que guarda a informação genética.
+IMC|IMC|Índice de Massa Corporal: peso dividido pela altura ao quadrado.
+TPM|TPM|Tensão pré-menstrual.
+GPS|GPS|Sistema de posicionamento por satélite.
+CEO|CEO|Diretor-presidente de uma empresa.
+NTFS|NTFS|Sistema de arquivos padrão do Windows, com permissões e arquivos grandes.
+UEFI|UEFI|Firmware moderno que inicia o computador, sucessor da BIOS.
+NFC|NFC|Comunicação por aproximação, usada em pagamentos.
+CCM|CCM|Cadastro de Contribuintes Mobiliários do município.
+TQM|TQM|Gestão da Qualidade Total.
+IELTS|IELTS|Exame internacional de proficiência em inglês.
+ENEM|Enem|Exame Nacional do Ensino Médio.
+PISA|Pisa|Avaliação internacional de estudantes feita pela OCDE.
+DIP|DIP|Departamento de Imprensa e Propaganda (censura e propaganda do Estado Novo). Em Direito, também "Direito Internacional Público".
+legitimidade|Legitimidade|Qualidade do que é aceito como justo e válido. No processo, ser a parte certa para agir.
+autodeterminação|Autodeterminação dos povos|Direito de cada povo decidir seu próprio destino político.
+extradição|Extradição|Entrega de uma pessoa a outro país para ser processada ou cumprir pena.
+deportação|Deportação|Retirada compulsória de estrangeiro em situação migratória irregular.
+expulsão|Expulsão|Retirada compulsória de estrangeiro condenado por crime, com impedimento de voltar.
+refugiados;refugiado|Refugiado|Quem deixou seu país por perseguição ou grave violação de direitos e recebe proteção de outro.
+denúncia do tratado|Denúncia de tratado|Ato pelo qual um Estado sai de um tratado.
+jus cogens|Jus cogens|Normas imperativas do direito internacional, que nenhum tratado pode contrariar.
+pacta sunt servanda|Pacta sunt servanda|Latim: os acordos devem ser cumpridos.
+ex officio;de ofício|De ofício|Por iniciativa própria, sem precisar de pedido.
+erga omnes|Erga omnes|Com efeito contra todos, não só entre as partes.
+ex tunc|Ex tunc|Efeito retroativo, desde a origem.
+ex nunc|Ex nunc|Efeito só daqui para frente.
+indenização|Indenização|Pagamento para reparar um dano.
+ressarcimento|Ressarcimento|Devolução do que se gastou ou perdeu.
+exoneração|Exoneração|Saída do cargo sem caráter de punição, a pedido ou por decisão da administração.
+demissão|Demissão|No serviço público, é punição: perda do cargo por falta grave.
+remoção|Remoção|No serviço público: deslocamento do servidor para outro local, no mesmo quadro.
+redistribuição|Redistribuição|No serviço público: deslocamento do cargo para outro órgão do mesmo Poder.
+oligarquia;oligarquias|Oligarquia|Governo ou domínio de um pequeno grupo.
+clientelismo|Clientelismo|Troca de favores por apoio político.
+patrimonialismo|Patrimonialismo|Confusão entre o que é público e o que é privado de quem governa.
+abolicionismo;abolicionista|Abolicionismo|Movimento pelo fim da escravidão.
+romantismo|Romantismo|Movimento artístico do século XIX que valorizava emoção, indivíduo e nação.
+naturalismo|Naturalismo|Vertente literária que explica o comportamento pelo meio e pela hereditariedade, como em O cortiço.
+parnasianismo|Parnasianismo|Poesia que prioriza a forma perfeita e a objetividade.
+simbolismo|Simbolismo|Poesia sugestiva e musical, voltada ao subjetivo.
+arcadismo|Arcadismo|Estilo do século XVIII, de vida simples no campo e inspiração clássica.
+barroco|Barroco|Estilo do século XVII, de contrastes entre fé e razão.
+historiografia|Historiografia|O estudo e a escrita da história; o conjunto das interpretações dos historiadores.
+unilateralismo|Unilateralismo|Agir sozinho, sem depender de acordo com outros países.
+interdependência|Interdependência|Situação em que países dependem uns dos outros, de modo que o que afeta um afeta os demais.
+hegemonia|Hegemonia|Liderança predominante de um país ou grupo sobre os demais.
+geopolítica;geopolítico|Geopolítica|Análise das relações entre poder e território.
+urbanização|Urbanização|Crescimento da parcela da população que vive em cidades.
+metropolização|Metropolização|Concentração de população e funções em grandes cidades e suas vizinhas.
+fecundidade|Taxa de fecundidade|Número médio de filhos por mulher.
+transição demográfica|Transição demográfica|Passagem de altas para baixas taxas de natalidade e mortalidade.
+saneamento|Saneamento|Água tratada, esgoto, lixo e drenagem.
+commodity;commodities|Commodity|Produto básico e padronizado, com preço definido no mercado mundial, como soja e minério.
+recessão|Recessão|Queda da atividade econômica por um período.
+elasticidade-preço|Elasticidade-preço|Quanto a quantidade muda quando o preço muda.
+inelástica;inelástico|Inelástico|Que reage pouco: o preço muda e a quantidade quase não muda.
+monopólio|Monopólio|Mercado com um único vendedor.
+oligopólio|Oligopólio|Mercado dominado por poucas empresas.
+externalidade;externalidades|Externalidade|Efeito de uma atividade sobre terceiros que o preço não considera, como poluição.
+câmbio|Câmbio|Preço de uma moeda em outra.
+ambiguidade|Ambiguidade|Quando algo permite mais de uma interpretação.
+detrimento|Em detrimento de|Com prejuízo de; deixando em segundo plano.
+prescindir;prescinde|Prescindir|Dispensar, não precisar. "Imprescindível" é o que não se pode dispensar.
+outrossim|Outrossim|Além disso.
+destarte|Destarte|Desse modo.
+conquanto|Conquanto|Embora.
+porquanto|Porquanto|Porque.
+mister|É mister|É necessário.
+corroborar;corrobora|Corroborar|Confirmar, reforçar.
+ratificar;ratifica|Ratificar|Confirmar.
+retificar;retifica|Retificar|Corrigir.
+mitigar;mitiga|Mitigar|Diminuir, atenuar.
+fomentar;fomenta|Fomentar|Incentivar, estimular.
+preconizar;preconiza|Preconizar|Recomendar, defender.
+salvaguardas;salvaguarda|Salvaguarda|Medida de proteção. No comércio, restrição temporária a importações que ameaçam a indústria.
+dumping|Dumping|Exportar a preço abaixo do praticado no próprio mercado; a OMC permite reagir.
 `;
 const M=new Map(),E=[];D.trim().split('\n').forEach(l=>{const[f,t,x]=l.split('|');const i=E.push([t,x])-1;f.split(';').forEach(k=>M.set(k.toLowerCase(),i))});
 const esc=s=>s.replace(/[.*+?^${}()[\]\\]/g,'\\$&');
@@ -212,6 +407,7 @@ const ONDE='.q .txt,.q .fb,#lt .bd,.eq-txt,.sl-k,.ss-e,.ss-tx,.ss-x,.eq:has(.eq-
 const FORA='textarea,input,select,summary,a,.gl,script,style';
 /* siglas só valem em maiúsculas, para não marcar palavra comum */
 const SIG=new Set(['loa','ldo','ppa','onu','omc','otan','pib','brics','fmi','stf','ctn','lindb']);
+D.trim().split('\n').forEach(l=>l.split('|')[0].split(';').forEach(k=>{if(k===k.toUpperCase())SIG.add(k.toLowerCase())}));
 function marca(el){const feitos=new Set([...el.querySelectorAll('.gl')].map(g=>g.dataset.g));
  const w=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),L=[];let n;while((n=w.nextNode()))if(!n.parentElement.closest(FORA))L.push(n);
  for(const no of L){const s=no.nodeValue;let de=0,fr=null;RE.lastIndex=0;let m;
