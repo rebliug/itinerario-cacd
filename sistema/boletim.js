@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['17h31','Seis questões de matemática que estavam incompletas agora aparecem inteiras','faltavam frações, uma fórmula, uma tabela e um gráfico'],
+ ['17h31','Explicação das alternativas nas questões de provas anteriores','para saber por que cada uma está certa ou errada'],
  ['17h19','Treino de Português: porquê de cada alternativa no simulado (40 questões)','pedido dele'],
  ['17h17','Simulado São Luís: depois de marcar, mostra por que a marcada está errada, por que a certa é certa e por que as outras não servem (261 questões)','pedido dele'],
  ['16h57','Tablet e computador conversam: escrever no tablet não deixa o simulado como parado; a matéria Automática reconhece questões','pedido dele'],

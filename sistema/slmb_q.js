@@ -40,7 +40,7 @@ function pagina(){
  <div class="chips rolo">${btFiltros([F.c,F.m,F.b].filter(Boolean).length)}${chips}</div></div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhuma questão com esses filtros.</p>'}
  <div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="slPg(${F.pg-1})">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="slPg(${F.pg+1})">Próxima ›</button></div>`}
-const busca=()=>D?Promise.resolve():indo||(indo=Promise.resolve(window.__privCarga).then(()=>Promise.all([window.__privTraz('slmb.dat'),window.__privTraz('gran_q.dat').catch(()=>null)])).then(([o,g])=>{if(g)o.q=o.q.concat(g.q);D=o}).finally(()=>{indo=null}));
+const busca=()=>D?Promise.resolve():indo||(indo=Promise.resolve(window.__privCarga).then(()=>Promise.all([window.__privTraz('slmb.dat'),window.__privTraz('gran_q.dat').catch(()=>null),window.__privTraz('just.dat').catch(()=>null)])).then(([o,g,j])=>{if(g)o.q=o.q.concat(g.q);if(j){const{fix,...r}=j;window.__slJ=Object.assign(window.__slJ||{},r);o.q.forEach(q=>Object.assign(q,(fix||{})[q.id]))}D=o}).finally(()=>{indo=null}));
 function traz(){if(indo||D)return;busca().catch(()=>{falhou=true}).finally(()=>{if(page==='slmb')render()})}
 /* a página de revisão usa as mesmas questões */
 window.__slmb={dados:()=>D,traz:busca,pinta,cod:m=>COD[m]||'CU',cod0:m=>COD[m]||''};

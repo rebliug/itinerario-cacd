@@ -137,9 +137,9 @@ function inicio(){const d=D(),er=lista(d.v).length,dias=Math.ceil((new Date(2027
 const alts=(q,o,r,f,volta)=>o.map((x,p)=>`<button type="button" class="ss-al${f?x===0?' ok':x===r?' no':'':x===r?' on':''}" ${f&&!(volta&&x===r)?'disabled':`onclick="__ss.resp(${x})"`}${x===r?' aria-pressed="true"':''}><i>${L[p]}</i><span>${q[3][x]}</span></button>`).join('');
 let ulR='';
 /* depois de responder: por que a marcada está certa ou errada, e as outras */
-function porque(id,q,o,r){const J=(window.__slJ||{})[id],l=x=>L[o.indexOf(x)];
+function porque(id,q,o,r){const J=(window.__slJ||{})[id],l=x=>L[o.indexOf(x)],C=q[4]||((window.__slJ||{})['c'+id]||[''])[0];
  if(!J)return`<b>${r===0?'Certo!':'Errado.'}</b> ${q[4]}`;
- const certa=r===0?`<p><b>Certo! A ${l(0)} é a correta:</b> ${q[4]}</p>`:`${r==null?'':`<p><b>Errado. A ${l(r)} não serve:</b> ${J[r-1]}</p>`}<p><b>A certa é a ${l(0)}:</b> ${q[4]}</p>`;
+ const certa=r===0?`<p><b>Certo! A ${l(0)} é a correta:</b> ${C}</p>`:`${r==null?'':`<p><b>Errado. A ${l(r)} não serve:</b> ${J[r-1]}</p>`}<p><b>A certa é a ${l(0)}:</b> ${C}</p>`;
  return certa+`<details><summary>Por que as outras estão erradas</summary>${o.filter(x=>x&&x!==r).map(x=>`<p><b>${l(x)}:</b> ${J[x-1]}</p>`).join('')}</details>`}
 function corre(a){const n=a.ids.length,i=a.i,q=Q.get(a.ids[i]);if(!q){D().at=null;return inicio()}const m=MM[q[0]],r=a.r[i],f=a.ja&&r!=null,nr=Object.keys(a.r).length,k=a.ini+'.'+i,pop=f&&ulR!==k;if(f)ulR=k;const g=(x,j)=>{const z=a.r[j];return(z==null?'':a.ja?z===0?'ok':'no':'f')+(j===i?' on':'')+(a.mk[j]?' m':'')};
  app.innerHTML=`<h1>${esc(a.tipo)}</h1><div class="ss-top" style="--c:${m[4]}"><div class="ss-l1"><b>${i+1} de ${n}</b><span class="sub" style="margin:0">${nr} ${nr===1?'respondida':'respondidas'}</span><button type="button" class="ss-olho" onclick="__ss.cam()"></button><span class="ss-t"></span></div><div class="ss-g${n>40?' mt':''}">${a.ids.map((x,j)=>`<button type="button" class="${g(x,j)}" style="--c:${MM[Q.get(x)?Q.get(x)[0]:'LP'][4]}" aria-label="Questão ${j+1}" onclick="__ss.vai(${j})"><i></i></button>`).join('')}</div></div>

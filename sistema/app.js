@@ -1352,7 +1352,7 @@ function pagina(){
  <div class="chips rolo">${btFiltros([F.c,F.m,F.b].filter(Boolean).length)}${chips}</div></div>
  ${L.slice(F.pg*POR,F.pg*POR+POR).map(card).join('')||'<p class="sub">Nenhuma questão com esses filtros.</p>'}
  <div class="pager"><button class="b" ${F.pg?'':'disabled'} onclick="slPg(${F.pg-1})">‹ Anterior</button><span>${F.pg+1} / ${pgs}</span><button class="b" ${F.pg<pgs-1?'':'disabled'} onclick="slPg(${F.pg+1})">Próxima ›</button></div>`}
-const busca=()=>D?Promise.resolve():indo||(indo=Promise.resolve(window.__privCarga).then(()=>Promise.all([window.__privTraz('slmb.dat'),window.__privTraz('gran_q.dat').catch(()=>null)])).then(([o,g])=>{if(g)o.q=o.q.concat(g.q);D=o}).finally(()=>{indo=null}));
+const busca=()=>D?Promise.resolve():indo||(indo=Promise.resolve(window.__privCarga).then(()=>Promise.all([window.__privTraz('slmb.dat'),window.__privTraz('gran_q.dat').catch(()=>null),window.__privTraz('just.dat').catch(()=>null)])).then(([o,g,j])=>{if(g)o.q=o.q.concat(g.q);if(j){const{fix,...r}=j;window.__slJ=Object.assign(window.__slJ||{},r);o.q.forEach(q=>Object.assign(q,(fix||{})[q.id]))}D=o}).finally(()=>{indo=null}));
 function traz(){if(indo||D)return;busca().catch(()=>{falhou=true}).finally(()=>{if(page==='slmb')render()})}
 /* a página de revisão usa as mesmas questões */
 window.__slmb={dados:()=>D,traz:busca,pinta,cod:m=>COD[m]||'CU',cod0:m=>COD[m]||''};
@@ -6067,9 +6067,9 @@ function inicio(){const d=D(),er=lista(d.v).length,dias=Math.ceil((new Date(2027
 const alts=(q,o,r,f,volta)=>o.map((x,p)=>`<button type="button" class="ss-al${f?x===0?' ok':x===r?' no':'':x===r?' on':''}" ${f&&!(volta&&x===r)?'disabled':`onclick="__ss.resp(${x})"`}${x===r?' aria-pressed="true"':''}><i>${L[p]}</i><span>${q[3][x]}</span></button>`).join('');
 let ulR='';
 /* depois de responder: por que a marcada está certa ou errada, e as outras */
-function porque(id,q,o,r){const J=(window.__slJ||{})[id],l=x=>L[o.indexOf(x)];
+function porque(id,q,o,r){const J=(window.__slJ||{})[id],l=x=>L[o.indexOf(x)],C=q[4]||((window.__slJ||{})['c'+id]||[''])[0];
  if(!J)return`<b>${r===0?'Certo!':'Errado.'}</b> ${q[4]}`;
- const certa=r===0?`<p><b>Certo! A ${l(0)} é a correta:</b> ${q[4]}</p>`:`${r==null?'':`<p><b>Errado. A ${l(r)} não serve:</b> ${J[r-1]}</p>`}<p><b>A certa é a ${l(0)}:</b> ${q[4]}</p>`;
+ const certa=r===0?`<p><b>Certo! A ${l(0)} é a correta:</b> ${C}</p>`:`${r==null?'':`<p><b>Errado. A ${l(r)} não serve:</b> ${J[r-1]}</p>`}<p><b>A certa é a ${l(0)}:</b> ${C}</p>`;
  return certa+`<details><summary>Por que as outras estão erradas</summary>${o.filter(x=>x&&x!==r).map(x=>`<p><b>${l(x)}:</b> ${J[x-1]}</p>`).join('')}</details>`}
 function corre(a){const n=a.ids.length,i=a.i,q=Q.get(a.ids[i]);if(!q){D().at=null;return inicio()}const m=MM[q[0]],r=a.r[i],f=a.ja&&r!=null,nr=Object.keys(a.r).length,k=a.ini+'.'+i,pop=f&&ulR!==k;if(f)ulR=k;const g=(x,j)=>{const z=a.r[j];return(z==null?'':a.ja?z===0?'ok':'no':'f')+(j===i?' on':'')+(a.mk[j]?' m':'')};
  app.innerHTML=`<h1>${esc(a.tipo)}</h1><div class="ss-top" style="--c:${m[4]}"><div class="ss-l1"><b>${i+1} de ${n}</b><span class="sub" style="margin:0">${nr} ${nr===1?'respondida':'respondidas'}</span><button type="button" class="ss-olho" onclick="__ss.cam()"></button><span class="ss-t"></span></div><div class="ss-g${n>40?' mt':''}">${a.ids.map((x,j)=>`<button type="button" class="${g(x,j)}" style="--c:${MM[Q.get(x)?Q.get(x)[0]:'LP'][4]}" aria-label="Questão ${j+1}" onclick="__ss.vai(${j})"><i></i></button>`).join('')}</div></div>
@@ -6271,6 +6271,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['17h31','Seis questões de matemática que estavam incompletas agora aparecem inteiras','faltavam frações, uma fórmula, uma tabela e um gráfico'],
+ ['17h31','Explicação das alternativas nas questões de provas anteriores','para saber por que cada uma está certa ou errada'],
  ['17h19','Treino de Português: porquê de cada alternativa no simulado (40 questões)','pedido dele'],
  ['17h17','Simulado São Luís: depois de marcar, mostra por que a marcada está errada, por que a certa é certa e por que as outras não servem (261 questões)','pedido dele'],
  ['16h57','Tablet e computador conversam: escrever no tablet não deixa o simulado como parado; a matéria Automática reconhece questões','pedido dele'],

@@ -73,6 +73,7 @@ self.addEventListener('fetch',e=>{const q=e.request;if(q.method==='GET'&&q.url.s
  if(q.mode==='navigate'&&(p===RAIZ||p===PAG)){e.respondWith((async()=>await(await caches.open(V)).match(PAG)||fetch(q))());if(andamento||Date.now()-quando>3000)e.waitUntil(confere().catch(()=>{}));return}
  if(!p.startsWith(RAIZ)){if(p.includes(ARQS))redeOuCopia(e,p,6000);return}
  if(p.endsWith('/sistema/links.dat')){redeOuCopia(e,p,8000);return}
+ if(p.endsWith('/sistema/just.dat')){redeOuCopia(e,p,4000);return}
  if(p.endsWith('/sistema/podcasts.js')){redeOuCopia(e,p,2500);return}
  if(p.endsWith('/note.html')||p.endsWith('/sistema/tela.html')){redeOuCopia(e,p,4000);return}
  copiaOuRede(e,q.url)});
