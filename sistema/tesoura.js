@@ -2,7 +2,7 @@
 (function(){
 const SEL='.ss-al,.eq-alt',CORT=new Set();
 const chave=b=>{const q=b.closest('.ss-q,.q,.erz,.card')||b.parentElement,e=q.querySelector('.ss-e,.eq-txt'),t=b.querySelector('.tx')||b.querySelector('span:not(.l):not(.eq-cut)');
- return(q.id||'')+'|'+String((e||q).textContent).slice(0,160)+'|'+(t?t.innerHTML:'')};
+ return(q.dataset.tent?'t:'+q.dataset.tent:'')+'|'+(q.id||'')+'|'+String((e||q).textContent).slice(0,160)+'|'+(t?t.innerHTML:'')};
 const poe=b=>{let s=b.querySelector('.eq-cut');
  if(!s){if(b.disabled)return;s=document.createElement('span');s.className='eq-cut';s.textContent='✂️';b.appendChild(s)}
  if(s.dataset.ts)return;s.dataset.ts='1';s.setAttribute('role','button');s.setAttribute('tabindex','0');s.title='Riscar esta alternativa';s.setAttribute('aria-label',s.title);
@@ -16,7 +16,8 @@ const linha=b=>{const q=b.closest(CAIXA);if(!q||q.querySelector('.duv'))return;c
  const l=document.createElement('div');l.className='duv';l.innerHTML='<button type="button" data-duv="c">Chutei</button>';ult.insertAdjacentElement('afterend',l);pinta(q,l)};
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.duv button');if(!b||typeof S!=='object')return;const q=b.closest(CAIXA);e.preventDefault();e.stopPropagation();
  const v=marcaDe(q)?'':'c';(S.duv=S.duv||{})[qk(q)]={v,a:q.dataset.tent||'',t:Date.now()};if(typeof save==='function')save();pinta(q,b.parentElement)},true);
-const varre=()=>document.querySelectorAll(SEL).forEach(b=>{poe(b);linha(b)});
+/* o risco vale só agora: no simulado, até a tentativa acabar (a chave leva a tentativa); fora dele, enquanto a questão está na tela */
+const varre=()=>{const bs=document.querySelectorAll(SEL);bs.forEach(b=>{poe(b);linha(b)});if(!CORT.size)return;const tela=new Set([...bs].map(chave));for(const k of CORT)if(!k.startsWith('t:')&&!tela.has(k))CORT.delete(k)};
 /* na captura: o toque na tesoura não chega na alternativa */
 const toca=e=>{const s=e.target.closest&&e.target.closest('.eq-cut');if(!s)return;if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;const b=s.closest(SEL);if(!b)return;
  e.preventDefault();e.stopPropagation();const k=chave(b),c=!CORT.has(k);if(c)CORT.add(k);else CORT.delete(k);b.classList.toggle('cut',c);s.setAttribute('aria-pressed',c)};

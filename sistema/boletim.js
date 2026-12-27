@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['18h47','Tesourinha não lembra mais o risco: simulado novo e questão reaberta vêm limpos','o risco é só para a tentativa de agora'],
  ['18h17','Quadro do dicionário fecha sozinho depois do tempo de leitura','para não ficar tampando a questão'],
  ['18h17','Botão Estudar abre uma página sobre o termo, com termos ligados e opção de salvar em PDF','para aprofundar o assunto sem sair do site'],
  ['18h13','Dicionário ampliado: siglas e palavras difíceis também abrem explicação','para não precisar sair da questão para procurar'],
