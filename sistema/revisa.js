@@ -113,7 +113,7 @@ window.__rvResp=i=>{if(!R||R.r!=null||!R.f[0])return;const x=R.f[0],B=BANCOS[x.b
 /* acertou com certeza: sai da rodada e volta no dia marcado; "De novo" ou erro: volta daqui a pouco, até não sobrar nenhuma */
 window.__rvNota=n=>{if(!R||R.r==null)return;const x=R.f.shift(),ok=R.r===BANCOS[x.b].g(x.q);R.r=null;if(!ok)n=0;
  if(n){agenda(x.k,n);R.ok++}else{if(ok)agenda(x.k,0);R.f.splice(R.modo==='zera'?R.f.length:Math.min(5,R.f.length),0,x)}render();scrollTo(0,0)};
-window.__rvResponder=()=>{const[b,p]=F.pv.split('|');if(b==='s'||!b){go('slmb');if(p)slSet('c',p)}else go({c:'questoes',i:'inst',e:'enem',p:'hub',o:'ssol',r:'vespera'}[b])};
+window.__rvResponder=()=>{const[b,p]=F.pv.split('|');if(b==='s'||!b)go('simsl');else go({c:'simulado',i:'inst',e:'enem',p:'hub',o:'ssol',r:'vespera'}[b])};
 document.addEventListener('keydown',e=>{if(typeof page==='undefined'||page!=='erros'||!R||!R.f[0]||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toUpperCase(),B=BANCOS[R.f[0].b];
  if(R.r==null){const ce=['c','i','r'].includes(R.f[0].b),i=(ce?CEL:LET).indexOf(k);if(i>=0&&document.querySelectorAll('.erz .eq-alt')[i]){e.preventDefault();__rvResp(i)}}
  else if(R.modo==='rev'&&/^[1-4]$/.test(k)){const ok=R.r===B.g(R.f[0].q);if(ok||k==='1'){e.preventDefault();__rvNota(+k-1)}}

@@ -1580,7 +1580,7 @@ window.__rvResp=i=>{if(!R||R.r!=null||!R.f[0])return;const x=R.f[0],B=BANCOS[x.b
 /* acertou com certeza: sai da rodada e volta no dia marcado; "De novo" ou erro: volta daqui a pouco, até não sobrar nenhuma */
 window.__rvNota=n=>{if(!R||R.r==null)return;const x=R.f.shift(),ok=R.r===BANCOS[x.b].g(x.q);R.r=null;if(!ok)n=0;
  if(n){agenda(x.k,n);R.ok++}else{if(ok)agenda(x.k,0);R.f.splice(R.modo==='zera'?R.f.length:Math.min(5,R.f.length),0,x)}render();scrollTo(0,0)};
-window.__rvResponder=()=>{const[b,p]=F.pv.split('|');if(b==='s'||!b){go('slmb');if(p)slSet('c',p)}else go({c:'questoes',i:'inst',e:'enem',p:'hub',o:'ssol',r:'vespera'}[b])};
+window.__rvResponder=()=>{const[b,p]=F.pv.split('|');if(b==='s'||!b)go('simsl');else go({c:'simulado',i:'inst',e:'enem',p:'hub',o:'ssol',r:'vespera'}[b])};
 document.addEventListener('keydown',e=>{if(typeof page==='undefined'||page!=='erros'||!R||!R.f[0]||e.altKey||e.ctrlKey||e.metaKey||/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toUpperCase(),B=BANCOS[R.f[0].b];
  if(R.r==null){const ce=['c','i','r'].includes(R.f[0].b),i=(ce?CEL:LET).indexOf(k);if(i>=0&&document.querySelectorAll('.erz .eq-alt')[i]){e.preventDefault();__rvResp(i)}}
  else if(R.modo==='rev'&&/^[1-4]$/.test(k)){const ok=R.r===B.g(R.f[0].q);if(ok||k==='1'){e.preventDefault();__rvNota(+k-1)}}
@@ -4494,7 +4494,7 @@ window.__encaixaTopo=encaixa;
  f.addEventListener('click',()=>{if(MQ.matches){bx.style.left=bx.style.top=bx.style.right='';return}
   const r=f.getBoundingClientRect(),sd=document.getElementById('side'),x=sd?sd.getBoundingClientRect().right:r.right;bx.style.right='auto';bx.style.left=Math.round(x+10)+'px';bx.style.top=Math.round(Math.max(8,Math.min(r.top,innerHeight-bx.offsetHeight-8)))+'px'})})();
 MQ.addEventListener?MQ.addEventListener('change',encaixa):MQ.addListener(encaixa);
-const TOPO_CURTO={hub:'CPA Bahia',ssol:'Solidário',vcpa:'Vídeos do CPA',discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Simulados',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Anotações'};
+const TOPO_CURTO={hub:'CPA Bahia',ssol:'Solidário',vcpa:'Vídeos do CPA',discursivas:'Discursivas',backup:'Backup',inst:'Instituto',slmb:'São Luís',documentos:'Documentos',erros:'Revisão',salvas:'Salvas',simulado:'Questões',materiais:'Materiais',provas:'Provas',horas:'Horas',agenda:'Agenda',lista:'Lista',enem:'Enem',boletim:'Boletim',rascunho:'Anotações'};
 const nrm=x=>String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,' ').trim();
 /* a cor da barra do iPhone (acima do site) acompanha a barra de cima, em qualquer tema ou prova */
 const metaCor=document.querySelector('meta[name=theme-color]');let corAnt='';
@@ -4514,13 +4514,13 @@ const SVG={inicio:'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><pa
  deslizar:'<rect x="6.5" y="4" width="11" height="15" rx="2.5"/><path d="M3 9l-1 2 1 2M21 9l1 2-1 2"/>',aulas:'<rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.3 9.4v5.2l4.5-2.6z"/>',
  simulado:'<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.6M9.5 2.8h5M12 2.8V6M18.3 6.9l1.5-1.5"/>',
  menu:'<path d="M4 7h16M4 12h16M4 17h10"/>',outro:'<rect x="4.5" y="4.5" width="15" height="15" rx="4"/>'};
-const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'Questões',simsl:'Simular',aulas:'Aulas',deslizar:'Deslizar',simulado:'Simulados',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Anotações',vespera:'Resumos',glossario:'Glossário'};
-/* uma aba para cada coisa: painel, questões, simulados, Anotações e aulas */
-const PREF=['inicio','slmb','simsl','rascunho','aulas'];
+const CURTO={inicio:'Painel',questoes:'Questões',inst:'Instituto',slmb:'Questões',simsl:'Questões',aulas:'Aulas',deslizar:'Deslizar',simulado:'Questões',enem:'Enem',hub:'CPA',ssol:'Solidário',flash:'Flashcards',erros:'Revisão',rascunho:'Anotações',vespera:'Resumos',glossario:'Glossário'};
+/* uma aba para cada coisa: painel, questões, Anotações, aulas e resumos */
+const PREF=['inicio','simsl','rascunho','aulas','vespera'];
 const abas=document.createElement('nav');abas.id='abas';abas.setAttribute('aria-label','Páginas principais');
 /* faixa que esmaece o texto da página atrás e embaixo da cápsula, para não aparecer letra cortada junto da barra */
 const abasFundo=document.createElement('div');abasFundo.id='abasFundo';abasFundo.setAttribute('aria-hidden','true');document.body.appendChild(abasFundo);document.body.appendChild(abas);
-SVG.slmb=SVG.questoes;SVG.simsl=SVG.simulado;SVG.rascunho='<path d="M4.5 19.5l1-4.2L16.2 4.6a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/>';let abasK='';
+SVG.slmb=SVG.questoes;SVG.simsl=SVG.questoes;SVG.vespera='<rect x="4.5" y="3.5" width="15" height="17" rx="3"/><path d="M8.5 8.5h7M8.5 12h7M8.5 15.5h4"/>';SVG.rascunho='<path d="M4.5 19.5l1-4.2L16.2 4.6a2 2 0 0 1 2.8 0l.4.4a2 2 0 0 1 0 2.8L8.7 18.5z"/><path d="M14.2 6.6l3.2 3.2"/>';let abasK='';
 function desenhaAbas(){if(window.__arranque)return;const nomes={},fora=window.__soPC;for(const g of MENU)for(const[k,,t]of g[1])if(!(fora&&fora.has(k)))nomes[k]=t;
  const tem=Object.keys(nomes);let L=PREF.filter(k=>k in nomes);for(const k of tem){if(L.length>=5)break;if(!L.includes(k))L.push(k)}
  const pg=L.includes(page)?page:(window.__grupoDe&&__grupoDe(page))||page,chave=L.join(',')+'|'+pg+'|'+page;if(chave===abasK)return;abasK=chave;
@@ -5249,7 +5249,7 @@ function pagina(){
    <div class="hm-mats">${D.mats.map(m=>`<button type="button" onclick="go('aulas');__aulasAbre(${m.ci})"><span>${E(m.n)}</span><em>${m.v} de ${m.t}</em><span class="meter"><i style="width:${(m.v/m.t*100).toFixed(1)}%"></i></span></button>`).join('')}</div></section>`:''}</div>
  ${ag.length?`<div class="card ag-hoje"><b>Agenda de hoje</b>${ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${E(b.h)} · ${E(b.m)} · ${b.n} itens</span></div>`).join('')}</div>`:''}
  <section class="card hm-cacd"><div><h2>Treino do CACD: ${E(foco)}</h2><p class="sub">${E(porq)}</p></div>
-  <div class="hm-bt"><button type="button" class="b p" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar</button><button type="button" class="b" onclick="go('simulado')">Fazer simulado</button>${er?`<button type="button" class="b" onclick="go('erros')">Rever ${pl(er,'erro','erros')}</button>`:''}${fc?`<button type="button" class="b" onclick="go('flash')">Revisar ${pl(fc,'flashcard','flashcards')}</button>`:''}</div>
+  <div class="hm-bt"><button type="button" class="b p" onclick="go('simulado')">Fazer questões</button>${er?`<button type="button" class="b" onclick="go('erros')">Rever ${pl(er,'erro','erros')}</button>`:''}${fc?`<button type="button" class="b" onclick="go('flash')">Revisar ${pl(fc,'flashcard','flashcards')}</button>`:''}</div>
   ${D.outra?`<div class="hm-outra"><span>Aula parada: <b>${E(D.outra.a.t)}</b></span>${botao(D.outra,'')}</div>`:''}</section>
  <details class="mais" open><summary>${__ico('grafico')} Meus números e gráfico</summary><div class="grid">
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
@@ -7048,9 +7048,8 @@ try{
    Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
 (function(){
 const GR=[
- {t:'Questões',ic:'questoes',p:[['slmb','São Luís'],['questoes','CACD'],['inst','Instituto'],['erros','Revisão']],x:{deslizar:'questoes',salvas:'erros'}},
+ {t:'Questões',ic:'questoes',p:[['simsl','São Luís'],['simulado','CACD'],['inst','Instituto'],['erros','Revisão'],['discursivas','Redação']],x:{slmb:'simsl',questoes:'simulado',deslizar:'simulado',salvas:'erros'}},
  {t:'Resumos',ic:'resumo',p:[['vespera','Resumos'],['glossario','Glossário'],['flash','Flashcards']]},
- {t:'Simulados e redação',ic:'pena',p:[['simsl','São Luís'],['simulado','CACD'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'agenda',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
  {t:'Desempenho',ic:'grafico',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
  {t:'Horas e análise',ic:'horas',p:[['horas','Horas'],['analise','Análise']]},
@@ -7073,7 +7072,7 @@ aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650
 const dono=p=>{for(const g of GR)if(g.x&&g.x[p])return g.x[p];return p};
 window.__grupoDe=p=>{p=dono(p);const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
 const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
-const NC={simulado:'Simulados',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',analise:'Análise',desempenho:'Números',teste:'Nota',cpa:'CPA',ssol:'Solidário',vespera:'Resumos'};
+const NC={simsl:'Questões',simulado:'Questões',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',analise:'Análise',desempenho:'Números',teste:'Nota',cpa:'CPA',hub:'CPA',ssol:'Solidário',vespera:'Resumos'};
 let TEM={},NUM={};
 function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};
  sd.querySelectorAll('button').forEach(b=>{const k=idDe(b);if(!k||b.closest('.logo'))return;TEM[k]=b;const n=b.querySelector('.badge');if(n)NUM[k]=n.textContent});
@@ -7184,6 +7183,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h08','Questões e Simulados viraram um item só no menu','eram a mesma coisa em dois lugares'],
  ['19h53','39 questões do Código Municipal do Meio Ambiente','cai na parte de Legislação, e o texto oficial agora abre em Provas e leis'],
  ['19h53','34 questões de Goiás, 11 delas sobre São Luís de Montes Belos','era a matéria com menos questões'],
  ['19h46','290 questões novas em todas as matérias do simulado de São Luís','172 saíram de 9 provas recentes do Instituto Verbena e 118 são próprias'],

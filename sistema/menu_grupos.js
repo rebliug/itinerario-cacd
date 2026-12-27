@@ -2,9 +2,8 @@
    Nenhuma página some: o botão de cada uma continua no menu, só que escondido (as abas do celular e o título usam ele). */
 (function(){
 const GR=[
- {t:'Questões',ic:'questoes',p:[['slmb','São Luís'],['questoes','CACD'],['inst','Instituto'],['erros','Revisão']],x:{deslizar:'questoes',salvas:'erros'}},
+ {t:'Questões',ic:'questoes',p:[['simsl','São Luís'],['simulado','CACD'],['inst','Instituto'],['erros','Revisão'],['discursivas','Redação']],x:{slmb:'simsl',questoes:'simulado',deslizar:'simulado',salvas:'erros'}},
  {t:'Resumos',ic:'resumo',p:[['vespera','Resumos'],['glossario','Glossário'],['flash','Flashcards']]},
- {t:'Simulados e redação',ic:'pena',p:[['simsl','São Luís'],['simulado','CACD'],['discursivas','Redação e discursivas']]},
  {t:'Agenda e listas',ic:'agenda',p:[['agenda','Agenda'],['lista','Lista de estudos'],['trilha','Trilha']]},
  {t:'Desempenho',ic:'grafico',p:[['desempenho','Desempenho'],['mapa','Mapa de calor']]},
  {t:'Horas e análise',ic:'horas',p:[['horas','Horas'],['analise','Análise']]},
@@ -27,7 +26,7 @@ aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650
 const dono=p=>{for(const g of GR)if(g.x&&g.x[p])return g.x[p];return p};
 window.__grupoDe=p=>{p=dono(p);const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
 const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
-const NC={simulado:'Simulados',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',analise:'Análise',desempenho:'Números',teste:'Nota',cpa:'CPA',ssol:'Solidário',vespera:'Resumos'};
+const NC={simsl:'Questões',simulado:'Questões',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',analise:'Análise',desempenho:'Números',teste:'Nota',cpa:'CPA',hub:'CPA',ssol:'Solidário',vespera:'Resumos'};
 let TEM={},NUM={};
 function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};
  sd.querySelectorAll('button').forEach(b=>{const k=idDe(b);if(!k||b.closest('.logo'))return;TEM[k]=b;const n=b.querySelector('.badge');if(n)NUM[k]=n.textContent});

@@ -33,7 +33,7 @@ function pagina(){
    <div class="hm-mats">${D.mats.map(m=>`<button type="button" onclick="go('aulas');__aulasAbre(${m.ci})"><span>${E(m.n)}</span><em>${m.v} de ${m.t}</em><span class="meter"><i style="width:${(m.v/m.t*100).toFixed(1)}%"></i></span></button>`).join('')}</div></section>`:''}</div>
  ${ag.length?`<div class="card ag-hoje"><b>Agenda de hoje</b>${ag.map(b=>`<div class="blk ${b.ok?'done':''}"><span>${E(b.h)} · ${E(b.m)} · ${b.n} itens</span></div>`).join('')}</div>`:''}
  <section class="card hm-cacd"><div><h2>Treino do CACD: ${E(foco)}</h2><p class="sub">${E(porq)}</p></div>
-  <div class="hm-bt"><button type="button" class="b p" onclick="go('questoes',{mat:'${foco}',st:'nao'})">Praticar</button><button type="button" class="b" onclick="go('simulado')">Fazer simulado</button>${er?`<button type="button" class="b" onclick="go('erros')">Rever ${pl(er,'erro','erros')}</button>`:''}${fc?`<button type="button" class="b" onclick="go('flash')">Revisar ${pl(fc,'flashcard','flashcards')}</button>`:''}</div>
+  <div class="hm-bt"><button type="button" class="b p" onclick="go('simulado')">Fazer questões</button>${er?`<button type="button" class="b" onclick="go('erros')">Rever ${pl(er,'erro','erros')}</button>`:''}${fc?`<button type="button" class="b" onclick="go('flash')">Revisar ${pl(fc,'flashcard','flashcards')}</button>`:''}</div>
   ${D.outra?`<div class="hm-outra"><span>Aula parada: <b>${E(D.outra.a.t)}</b></span>${botao(D.outra,'')}</div>`:''}</section>
  <details class="mais" open><summary>${__ico('grafico')} Meus números e gráfico</summary><div class="grid">
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
