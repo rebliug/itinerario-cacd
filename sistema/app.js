@@ -7045,7 +7045,83 @@ window.__wa=[["Goiás e São Luís","São Luís de Montes Belos","São Luís","M
 }catch(e){__falha('wiki_art',e)}
 
 try{
-window.__wf={};
+/* fotos da Wiki, do Wikimedia Commons, com autor e licença: {artigo:[arquivo,legenda,autor,licença,página]} */
+window.__wf={"São Luís de Montes Belos":["sl0.jpg","Lago Municipal de São Luís de Montes Belos","Túllio F","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Lago_Municipal_-_S%C3%A3o_Lu%C3%ADs_de_Montes_Belos.jpg"],
+"Lei Orgânica de São Luís de Montes Belos":["sl1.jpg","Vista de São Luís de Montes Belos","Paulo Henrique Rodrigues Ramalho","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:S%C3%A3o_Lu%C3%ADs_M._Belos.jpg"],
+"Estatuto dos Servidores de São Luís":["sl2.jpg","Catedral de São Luís de Montes Belos","Túllio F","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Par%C3%B3quia_Catedral_S%C3%A3o_Luiz_Gonzaga_em_S%C3%A3o_Lu%C3%ADs_de_Montes_Belos.jpg"],
+"Código do Meio Ambiente de São Luís":["cma0.jpg","Queda-d’água: a lei protege as margens e as nascentes","Thonyaires","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Cachoeira_3_quedas.jpg"],
+"História de Goiás":["hgo1.jpg","Museu das Bandeiras, na Cidade de Goiás","Ministério da Cultura","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Museu_das_Bandeiras_(8364474697).jpg"],
+"Goiânia":["gyn22.jpg","Teatro Goiânia, exemplo de art déco","Eliane de Castro","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Elianec-teatro_goiania_(3).jpg"],
+"Economia de Goiás":["eco2.jpg","Lavouras de soja no Brasil vistas do espaço","SentinelHub","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Soy_Production_In_Brazil_-_46200453244.jpg"],
+"Cerrado":["cer0.jpg","Chapada dos Veadeiros, em Goiás","RebeloZero","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Mountain_landscape_of_Chapada_dos_Veadeiros_%E2%80%93_2.jpg"],
+"Cultura de Goiás":["cul1.jpg","Cavalhadas de Pirenópolis","Rossyni Gomes Pompêo de Pina","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Cavalhadas_em_Piren%C3%B3polis.jpg"],
+"Princípios da Administração":["orc0.jpg","Esplanada dos Ministérios, em Brasília","Mario Roberto Durán Ortiz","domínio público","https://commons.wikimedia.org/wiki/File:Esplanada_dos_Minist%C3%A9rios,_Bras%C3%ADlia_DF_04_2006_(modificada).jpg"],
+"Poderes da Administração":["lim2.jpg","Palácio da Justiça, em Brasília","Webysther","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Webysther_20180212163252_-_Pal%C3%A1cio_da_Justi%C3%A7a.jpg"],
+"Lei de Improbidade":["imp1.jpg","A Justiça, em frente ao Supremo Tribunal Federal","Dasfour2022","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Supreme_Federal_Court_-_Statue.jpg"],
+"Lei de Acesso à Informação":["lai0.jpg","Prateleiras de um arquivo de documentos","Luke McKernan","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:Archive_shelves_(41054237191).jpg"],
+"Direitos fundamentais":["dir0.jpg","Promulgação da Constituição de 1988","Agência Brasil","CC BY 3.0 br","https://commons.wikimedia.org/wiki/File:Promulga%C3%A7%C3%A3o-Constitui%C3%A7%C3%A3o-1988.jpg"],
+"Tributo":["tri0.jpg","Nota de vinte reais","Oleg Yunakov","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:20_Brazilian_Real_banknote_featuring_a_Golden_Lion_Tamarin_monkey.jpg"],
+"IPTU":["gyn0.jpg","Prédios de Goiânia","Aoaassis","domínio público","https://commons.wikimedia.org/wiki/File:Goi%C3%A2nia_Skyline.JPG"],
+"ITBI":["gyn2.jpg","Casas e prédios em Goiânia","Boaventuravinicius","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Goi%C3%A2nia_2019.jpg"],
+"ISS":["iss2.jpg","Barbearia: serviço sujeito ao ISS","Bjankuloski06","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Shop_window,_The_Barber_Shop,_Devonport.jpg"],
+"Limitações ao poder de tributar":["imp2.jpg","Supremo Tribunal Federal, em Brasília","Everton137","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Supremo_Tribunal_Federal2.jpg"],
+"Obrigação e crédito tributário":["stf0.jpg","Superior Tribunal de Justiça, em Brasília","CNJ","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Superior_Tribunal_de_Justi%C3%A7a_-_STJ.jpg"],
+"Responsabilidade tributária":["res2.jpg","Caminhões em um depósito","玄史生","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Trucks_in_Costco_Neihu_Warehouse_20140928.jpg"],
+"Orçamento público":["orc0.jpg","Esplanada dos Ministérios, em Brasília","Mario Roberto Durán Ortiz","domínio público","https://commons.wikimedia.org/wiki/File:Esplanada_dos_Minist%C3%A9rios,_Bras%C3%ADlia_DF_04_2006_(modificada).jpg"],
+"Receita e despesa pública":["rec0.jpg","Pilhas de moedas","Dori","domínio público","https://commons.wikimedia.org/wiki/File:Stack_of_coins_0214.jpg"],
+"Lei de Responsabilidade Fiscal":["lrf0.jpg","Tribunal de Contas da União, em Brasília","Senado Federal","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Fachada_Tribunal_de_Contas_da_Uni%C3%A3o_-_TCU_(40014115302).jpg"],
+"Contabilidade básica":["con0.jpg","Página de um livro contábil antigo","autor não informado","domínio público","https://commons.wikimedia.org/wiki/File:Pittsboro_Merchant_Business_Ledger_-_DPLA_-_4cbfce8f8f08c14f851ab74af046c082_(page_258).jpg"],
+"Interpretação de texto":["lp30.jpg","Escrita com caneta-tinteiro","Petar Milošević","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Fountain_pen_writing_(literacy).jpg"],
+"Lógica proposicional":["rl11.jpg","Tabuleiro de xadrez","Wilfredo Rodríguez (Wilfredor)","CC0","https://commons.wikimedia.org/wiki/File:Chess_game_Staunton_No._6_perfil_view_8.jpg"],
+"Porcentagem e juros simples":["real0.jpg","Moeda de um real","Numizmat 675","domínio público","https://commons.wikimedia.org/wiki/File:Brasil_coin_1_real-2.jpg"],
+"Sequências e progressões":["rl30.jpg","Concha de náutilo: cada câmara é maior que a anterior","Sérgio Valle Duarte","CC BY 3.0","https://commons.wikimedia.org/wiki/File:A_Nautilus_macromphalus_shell_inside.jpg"],
+"Regra de três e proporção":["rl40.jpg","Balança de dois pratos","Nikodem Nijaki","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Balance_scale_IMGP9755.jpg"],
+"Média, mediana e moda":["rl51.jpg","Dados","Schlurcher","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Spielw%C3%BCrfel.jpg"],
+"Excel":["in32.jpg","Computador em uma mesa de trabalho","Nelsnelson","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Standing-desk-with-computer.jpg"],
+"Word e PowerPoint":["in22.jpg","Teclado de computador","MichaelMaggs","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:QWERTY_keyboard.jpg"],
+"Internet e e-mail":["in42.jpg","Equipamentos e cabos de rede","Dsimic","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:19-inch_rackmount_Ethernet_switches_and_patch_panels.jpg"],
+"Fronteiras coloniais, de Tordesilhas a Badajoz":["tord0.jpg","Casas do Tratado, em Tordesilhas, na Espanha","Txo","domínio público","https://commons.wikimedia.org/wiki/File:Tordesillas_Casa_del_Tratado.JPG"],
+"Tratado de Tordesilhas":["tord0.jpg","Casas do Tratado, em Tordesilhas, na Espanha","Txo","domínio público","https://commons.wikimedia.org/wiki/File:Tordesillas_Casa_del_Tratado.JPG"],
+"Fim do tráfico e abolição":["abol0.jpg","Lei Áurea, de 1888","Arquivo Nacional do Brasil","CC0","https://commons.wikimedia.org/wiki/File:Lei_%C3%81urea_arquivo_nacional.jpg"],
+"Abolição":["abol0.jpg","Lei Áurea, de 1888","Arquivo Nacional do Brasil","CC0","https://commons.wikimedia.org/wiki/File:Lei_%C3%81urea_arquivo_nacional.jpg"],
+"Império: das Regências à queda":["imper1.jpg","Museu Imperial, em Petrópolis","Filipo Tardim","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Museu_Imperial_03_(cropped).JPG"],
+"Política externa do Império":["prata0.jpg","Ruínas de Humaitá, no Paraguai","Cmasi","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Humaita_ruins_square.jpg"],
+"Rio Branco e a Primeira República":["itam2.jpg","Palácio Itamaraty, em Brasília","Boaventuravinicius","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Pal%C3%A1cio_Itamaraty-_Jardim.jpg"],
+"Itamaraty":["itam2.jpg","Palácio Itamaraty, em Brasília","Boaventuravinicius","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Pal%C3%A1cio_Itamaraty-_Jardim.jpg"],
+"Da democracia de 1946 à ditadura":["bras1.jpg","Catedral de Brasília","Mariordo (Mario Roberto Durán Ortiz)","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Brasilia_Catedral_08_2005_03.jpg"],
+"Entreguerras, de Versalhes a 1939":["versa0.jpg","Galeria dos Espelhos, em Versalhes","Myrabella","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Chateau_Versailles_Galerie_des_Glaces.jpg"],
+"Liga das Nações":["genebra0.jpg","Palácio das Nações, em Genebra, antiga sede da Liga","Yann Forget","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Palais_des_nations.jpg"],
+"Imperialismo, guerra e descolonização":["trin2.jpg","Trincheira da Primeira Guerra refeita em um museu inglês","Jeff Buck","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:World_War_I_Trench_in_Cheshire_Military_Museum_-_geograph.org.uk_-_4352850.jpg"],
+"Primeira Guerra Mundial":["trin2.jpg","Trincheira da Primeira Guerra refeita em um museu inglês","Jeff Buck","CC BY-SA 2.0","https://commons.wikimedia.org/wiki/File:World_War_I_Trench_in_Cheshire_Military_Museum_-_geograph.org.uk_-_4352850.jpg"],
+"Guerra Fria e seu fim":["berl0.jpg","Muro de Berlim","Noir","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Berlinermauer.jpg"],
+"Guerra Fria":["berl0.jpg","Muro de Berlim","Noir","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Berlinermauer.jpg"],
+"Conselho de Segurança da ONU":["onu1.jpg","Sala do Conselho de Segurança, em Nova York","Jdforrester","CC BY 4.0","https://commons.wikimedia.org/wiki/File:United_Nations_Headquarters_-_Security_Council_chamber,_angled_view.jpg"],
+"ONU":["onu20.jpg","Sede da ONU, em Nova York","Jakub Hałun","CC BY 4.0","https://commons.wikimedia.org/wiki/File:Headquarters_of_the_United_Nations,_New_York_City,_20231001_1103_1006.jpg"],
+"Mercosul":["mercosul0.jpg","Sede do Mercosul, em Montevidéu","Jose castillo urquiza","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:2a.vista_m%C3%A1s_alejada_del_edificio_del_P.Hotel_con_la_Rambla_en_primer_plano.JPG"],
+"BRICS, G20 e o Brasil":["brics0.jpg","Sede do Banco dos BRICS, em Xangai","Donnie28","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:New_Development_Bank_HQ_Shanghai.jpg"],
+"NDB":["brics0.jpg","Sede do Banco dos BRICS, em Xangai","Donnie28","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:New_Development_Bank_HQ_Shanghai.jpg"],
+"Comércio mundial, do GATT à OMC":["omc0.jpg","Sede da OMC, em Genebra","Jérémy Toma","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Centre_William-Rappard_1.jpg"],
+"OMC":["omc0.jpg","Sede da OMC, em Genebra","Jérémy Toma","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Centre_William-Rappard_1.jpg"],
+"Tratados: do texto à obrigação":["haia0.jpg","Palácio da Paz, em Haia, sede da Corte Internacional de Justiça","Thomas Wolf","CC BY-SA 3.0 de","https://commons.wikimedia.org/wiki/File:Friedenspalast_Den_Haag.jpg"],
+"Corte Internacional de Justiça":["haia0.jpg","Palácio da Paz, em Haia, sede da Corte Internacional de Justiça","Thomas Wolf","CC BY-SA 3.0 de","https://commons.wikimedia.org/wiki/File:Friedenspalast_Den_Haag.jpg"],
+"Proteção internacional dos direitos humanos":["genebra0.jpg","Palácio das Nações, em Genebra","Yann Forget","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Palais_des_nations.jpg"],
+"Constituição, nacionalidade e política externa":["dir0.jpg","Promulgação da Constituição de 1988","Agência Brasil","CC BY 3.0 br","https://commons.wikimedia.org/wiki/File:Promulga%C3%A7%C3%A3o-Constitui%C3%A7%C3%A3o-1988.jpg"],
+"Inflação, planos e Real":["real0.jpg","Moeda de um real","Numizmat 675","domínio público","https://commons.wikimedia.org/wiki/File:Brasil_coin_1_real-2.jpg"],
+"Plano Real":["real0.jpg","Moeda de um real","Numizmat 675","domínio público","https://commons.wikimedia.org/wiki/File:Brasil_coin_1_real-2.jpg"],
+"Macroeconomia aberta":["bcb1.jpg","Sede do Banco Central, em Brasília","Алексей Крашенинников","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:BSB-BancoCentralDoBrasil.jpg"],
+"Banco Central (BCB)":["bcb1.jpg","Sede do Banco Central, em Brasília","Алексей Крашенинников","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:BSB-BancoCentralDoBrasil.jpg"],
+"População, cidades e migração":["sp0.jpg","Vista de São Paulo","Wilfredo Rodríguez (Wilfredor)","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Panorama_of_Sao_Paulo_from_Avenida_Santa_Catarina.jpg"],
+"Urbanização":["sp0.jpg","Vista de São Paulo","Wilfredo Rodríguez (Wilfredor)","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Panorama_of_Sao_Paulo_from_Avenida_Santa_Catarina.jpg"],
+"Espanhol: resumo e versão":["esp0.jpg","Plaza Mayor, em Madri","Carlos Delgado","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Plaza_Mayor_de_Madrid_-_01.jpg"],
+"Falsos cognatos e verbos modais":["londres0.jpg","Big Ben, em Londres","Colin","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Big_Ben_at_sunset_-_2014-10-27_17-30.jpg"],
+"OTAN":["otan2.jpg","Sede da OTAN, em Bruxelas","Swadim","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:New_HQ_NATO_7.jpg"],
+"União Europeia":["ue0.jpg","Sede da Comissão Europeia, em Bruxelas","EmDee","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Belgique_-_Bruxelles_-_Schuman_-_Berlaymont_-_01.jpg"],
+"OEA":["oea2.jpg","Sede da OEA, em Washington","Aude","CC BY-SA 2.5","https://commons.wikimedia.org/wiki/File:Organization_american_states_building.jpg"],
+"Unesco":["unesco2.jpg","Sede da Unesco, em Paris","Fred Romero","CC BY 2.0","https://commons.wikimedia.org/wiki/File:Paris_-_UNESCO_(29775501630).jpg"],
+"Banco Mundial":["bird0.jpg","Sede do Banco Mundial, em Washington","Shiny Things","CC BY 2.0","https://commons.wikimedia.org/wiki/File:World_Bank_building_at_Washington.jpg"],
+"STF":["imp2.jpg","Supremo Tribunal Federal, em Brasília","Everton137","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Supremo_Tribunal_Federal2.jpg"],
+"STJ":["stf0.jpg","Superior Tribunal de Justiça, em Brasília","CNJ","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Superior_Tribunal_de_Justi%C3%A7a_-_STJ.jpg"],
+"SUS":["sus0.jpg","Unidade Básica de Saúde","Túllio F","CC BY-SA 4.0","https://commons.wikimedia.org/wiki/File:Unidade_B%C3%A1sica_de_Sa%C3%BAde_Cidade_Nova.jpg"]};
 }catch(e){__falha('wiki_foto',e)}
 
 try{
@@ -7116,9 +7192,9 @@ function artigo(a){const cod=(CAT.find(c=>c[0]===a.c)||[])[1];
 document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#app [data-w],#app .wi-s [data-i]');if(!x)return;e.preventDefault();x.dataset.w!=null?abre(x.dataset.w):__wk.ir(x.dataset.i)});
 const st=document.createElement('style');st.textContent=`.wi-t{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}.wi-t input{flex:1 1 220px;min-width:0;min-height:48px;font-size:17px}
 .wi-cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
-.wi-c{position:relative;display:flex;align-items:flex-end;min-height:150px;padding:0;border:0;border-radius:16px;overflow:hidden;background:#0e4a52;color:#fff;font:inherit;text-align:left;cursor:pointer}.wi-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wi-c span{position:relative;width:100%;padding:40px 16px 13px;background:linear-gradient(transparent,rgba(5,20,26,.88))}.wi-c b{display:block;font-size:18.5px;line-height:1.2}.wi-c small{font-size:14px;opacity:.92}
+.wi-c{position:relative;display:flex;align-items:flex-end;min-height:150px;padding:0;border:0;border-radius:16px;overflow:hidden;background:#0e4a52;color:#fff;font:inherit;text-align:left;cursor:pointer}.wi-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wi-c span{position:relative;width:100%;padding:48px 16px 13px;background:linear-gradient(transparent,rgba(5,20,26,.78) 45%,rgba(5,20,26,.92))}.wi-c b{display:block;font-size:18.5px;line-height:1.2}.wi-c small{font-size:14px;opacity:.92}
 .wi-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
-.wi-k{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:stretch;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:104px}.wi-k img{width:104px;height:100%;min-height:104px;object-fit:cover}.wi-k i{display:grid;place-items:center;background:var(--hov);color:var(--acc);font:700 34px var(--ui);font-style:normal}.wi-k span{padding:11px 14px;min-width:0}.wi-k b{display:block;font-size:17px;line-height:1.25}.wi-k small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;color:var(--mut);font-size:14.5px;line-height:1.4}
+.wi-k{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:stretch;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);color:inherit;font:inherit;text-align:left;cursor:pointer;min-height:104px}.wi-k{position:relative}.wi-k img{position:absolute;left:0;top:0;width:104px;height:100%;object-fit:cover}.wi-k img+span{grid-column:2}.wi-k i{display:grid;place-items:center;background:var(--hov);color:var(--acc);font:700 34px var(--ui);font-style:normal}.wi-k span{padding:11px 14px;min-width:0}.wi-k b{display:block;font-size:17px;line-height:1.25}.wi-k small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;color:var(--mut);font-size:14.5px;line-height:1.4}
 .wi-k:hover{border-color:var(--acc)}.wi-c:focus-visible,.wi-k:focus-visible,.wi a:focus-visible,.wi-az a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .wi-az{list-style:none;margin:0;padding:0;columns:230px;column-gap:24px}.wi-az a{display:flex;align-items:center;min-height:44px;color:var(--acc);text-decoration:none}.wi-az a:hover{text-decoration:underline}
 .wi{max-width:820px;font-size:17.5px;line-height:1.65}.wi:after{content:"";display:block;clear:both}#app .wi h1.wi-h{position:static;width:auto;height:auto;clip-path:none;white-space:normal;font-size:clamp(27px,5.6vw,38px);line-height:1.12;margin:6px 0 12px;padding-bottom:10px;border-bottom:1px solid var(--line);text-wrap:balance}
@@ -7313,6 +7389,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h38','Fotos na Wiki','76 artigos ganharam foto, com autor e licença embaixo'],
  ['20h16','Wiki de estudo no lugar de Resumos e Glossário','tudo em um lugar só, com 645 artigos ligados entre si'],
  ['20h16','42 artigos novos para a prova de São Luís','cobrem as seis matérias do edital'],
  ['20h08','Questões e Simulados viraram um item só no menu','eram a mesma coisa em dois lugares'],
