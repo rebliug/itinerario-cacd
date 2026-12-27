@@ -21,7 +21,7 @@ const conta=t=>{const r=RQ(),f=t.qs.filter(q=>r[q.id]);return[f.length,f.filter(
 function vespera(){if(A)return tema(A);const ms=[...new Set(T.map(t=>t.m))].sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b));
  app.innerHTML=`<h1>Resumos</h1>${ms.map(m=>`<h2>${m}</h2><div class="rs-g">${T.filter(t=>t.m===m).sort((a,b)=>SEQ.indexOf(a.id)-SEQ.indexOf(b.id)).map(t=>{const[f,c]=conta(t);return`<button type="button" class="card rs-c" onclick="__rsAbre('${t.id}')"><b>${esc(t.t)}</b><span class="sub">${f?`${c} de ${f} certas`:`${t.i.length} ideias, ${t.qs.length} questões`}</span></button>`}).join('')}</div>`).join('')}`}
 function tema(t){const r=RQ(),[f,c]=conta(t);
- app.innerHTML=`<div class="bar"><button type="button" class="b" onclick="__rsAbre()">‹ Resumos</button><span class="pill">${esc(t.m)}</span></div>
+ app.innerHTML=`<div class="bar"><button type="button" class="b" onclick="__wk.abre('${esc(t.t)}',1)">‹ Artigo na Wiki</button><span class="pill">${esc(t.m)}</span></div>
  <article class="rs"><h1 class="rs-t">${esc(t.t)}</h1>
  <div class="chips rolo rs-ir">${[['i','Ideias'],['d','Esquema'],['l',t.lt||'Linha do tempo'],['x','Não confundir'],['g','Termos'],['q','Questões']].map(([k,n])=>`<button type="button" class="chip" onclick="__rsVai('${k}')">${n}</button>`).join('')}</div>
  <ol class="rs-i" id="rs-i">${t.i.map(([a,b])=>`<li><b>${esc(a)}</b><p>${esc(b)}</p></li>`).join('')}</ol>

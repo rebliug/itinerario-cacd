@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['20h16','Wiki de estudo no lugar de Resumos e Glossário','tudo em um lugar só, com 645 artigos ligados entre si'],
+ ['20h16','42 artigos novos para a prova de São Luís','cobrem as seis matérias do edital'],
  ['20h08','Questões e Simulados viraram um item só no menu','eram a mesma coisa em dois lugares'],
  ['19h53','39 questões do Código Municipal do Meio Ambiente','cai na parte de Legislação, e o texto oficial agora abre em Provas e leis'],
  ['19h53','34 questões de Goiás, 11 delas sobre São Luís de Montes Belos','era a matéria com menos questões'],
