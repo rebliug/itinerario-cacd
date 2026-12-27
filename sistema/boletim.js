@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['22h42','Simulado de São Luís: 31 questões novas de Goiás','Pedido para ter mais questões'],
  ['22h03','Anotações: corrigido um erro ao fechar o caderno enquanto a folha ainda deslizava','Apareceu registrado no tablet'],
  ['20h55','Anotações: o site não se atualiza mais com o caderno na tela; só quando você sai dele','A atualização no meio do uso parecia erro e atrapalhava apagar'],
  ['20h53','Anotações: o que você apaga não volta mais quando há dois aparelhos abertos','Os relógios diferentes desfaziam o apagamento'],
