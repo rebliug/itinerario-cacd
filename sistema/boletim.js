@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['19h46','290 questões novas em todas as matérias do simulado de São Luís','172 saíram de 9 provas recentes do Instituto Verbena e 118 são próprias'],
+ ['19h46','Provas, gabaritos e a Lei Orgânica abrem na página de Simulados','para consultar a fonte oficial'],
  ['19h28','Raciocínio Lógico com o motivo de cada alternativa: todas as questões de São Luís já têm explicação','a conta aparece resolvida passo a passo'],
  ['19h28','Mais um gabarito corrigido e um enunciado completado','vinham errados do PDF da aula'],
  ['19h24','Mais 154 questões com o motivo de cada alternativa: Legislação e Informática','agora as duas matérias estão completas'],

@@ -16,7 +16,7 @@ const BANCOS={
   ver:q=>({t:tx(q.t),ap:BL[q.b]?tx(liga(BL[q.b])):'',al:CE,ce:true,ex:q.c?tx(q.c):''}),poe:(q,i)=>marca(q.id,CEL[i],false)},
  s:{n:'São Luís',on:()=>true,L:()=>{const D=window.__slmb&&__slmb.dados();return D?D.q:[]},id:q=>q.id,
   r:q=>S.slmb&&S.slmb[q.id]!=null?1:null,ruim:q=>S.slmb[q.id]!==q.g,foi:()=>false,
-  pvs:q=>q.c,m:q=>q.m,meta:q=>q.l?`São Luís · ${q.f}`:`São Luís · ITAME ${q.y}`,res:q=>q.t.replace(/<[^>]+>/g,' '),g:q=>q.g,
+  pvs:q=>q.c,m:q=>q.m,meta:q=>q.f?`São Luís · ${q.f}`:`São Luís · ITAME ${q.y}`,res:q=>q.t.replace(/<[^>]+>/g,' '),g:q=>q.g,
   ver:q=>({cls:'sl-q',t:__slmb.pinta(q.t),ap:q.x?__slmb.pinta(__slmb.dados().p[q.x]):'',al:q.a.map(__slmb.pinta),ex:''}),
   poe:(q,i)=>{S.slmb[q.id]=i;S.hist.push([Date.now(),i===q.g?1:0,__slmb.cod(q.m)]);if(!S.dias.includes(hoje()))S.dias.push(hoje());save()}},
  i:{n:'Instituto',on:()=>true,L:()=>((window.INST||{}).q||[]).filter(x=>!x.d&&(x.g==='C'||x.g==='E')),id:q=>q.id,
