@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['19h53','39 questões do Código Municipal do Meio Ambiente','cai na parte de Legislação, e o texto oficial agora abre em Provas e leis'],
+ ['19h53','34 questões de Goiás, 11 delas sobre São Luís de Montes Belos','era a matéria com menos questões'],
  ['19h46','290 questões novas em todas as matérias do simulado de São Luís','172 saíram de 9 provas recentes do Instituto Verbena e 118 são próprias'],
  ['19h46','Provas, gabaritos e a Lei Orgânica abrem na página de Simulados','para consultar a fonte oficial'],
  ['19h28','Raciocínio Lógico com o motivo de cada alternativa: todas as questões de São Luís já têm explicação','a conta aparece resolvida passo a passo'],
