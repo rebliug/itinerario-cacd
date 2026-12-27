@@ -6984,6 +6984,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['19h24','Mais 154 questões com o motivo de cada alternativa: Legislação e Informática','agora as duas matérias estão completas'],
+ ['19h24','Cinco gabaritos corrigidos e um enunciado consertado','vinham trocados do PDF da aula'],
  ['19h18','Mais 44 questões das aulas do Gran com o motivo de cada alternativa','Português e parte de Legislação'],
  ['19h15','60 questões novas de Fiscal de Tributos: contabilidade, orçamento, administração, ética e Lei Orgânica','eram os assuntos do edital com poucas questões'],
  ['19h10','O motivo aparece embaixo de cada alternativa, a certa e as erradas','para ler tudo no lugar, sem abrir nada'],
