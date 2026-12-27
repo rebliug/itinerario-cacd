@@ -403,7 +403,7 @@ const M=new Map(),E=[];D.trim().split('\n').forEach(l=>{const[f,t,x]=l.split('|'
 const esc=s=>s.replace(/[.*+?^${}()[\]\\]/g,'\\$&');
 const RE=new RegExp('(?<![\\p{L}\\p{N}_-])(?:'+[...M.keys()].sort((a,b)=>b.length-a.length).map(esc).join('|')+')(?![\\p{L}\\p{N}_-])','giu');
 /* onde marcar: enunciado, texto de apoio e explicação; alternativas só depois de respondidas */
-const ONDE='.q .txt,.q .fb,#lt .bd,.eq-txt,.sl-k,.ss-e,.ss-tx,.ss-x,.eq:has(.eq-side) .eq-alts .tx,.ss-al.ok,.ss-al.no';
+const ONDE='.q .txt,.q .fb,#lt .bd,.eq-txt,.sl-k,.ss-e,.ss-tx,.ss-x,.eq:has(.eq-side) .eq-alts .tx,.ss-als.dp';
 const FORA='textarea,input,select,summary,a,.gl,script,style';
 /* siglas só valem em maiúsculas, para não marcar palavra comum */
 const SIG=new Set(['loa','ldo','ppa','onu','omc','otan','pib','brics','fmi','stf','ctn','lindb']);

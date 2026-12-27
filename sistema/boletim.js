@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['19h10','O motivo aparece embaixo de cada alternativa, a certa e as erradas','para ler tudo no lugar, sem abrir nada'],
+ ['19h10','Explicações de Fiscal de Tributos reescritas','textos mais claros e completos'],
  ['18h58','Risco da tesoura não passa mais para outra questão que começa com o mesmo texto','duas questões com o mesmo texto de apoio dividiam o risco'],
  ['18h47','Tesourinha não lembra mais o risco: simulado novo e questão reaberta vêm limpos','o risco é só para a tentativa de agora'],
  ['18h17','Quadro do dicionário fecha sozinho depois do tempo de leitura','para não ficar tampando a questão'],
