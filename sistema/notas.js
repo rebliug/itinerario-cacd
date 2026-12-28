@@ -408,7 +408,7 @@ function baixo(e){if(e.target.closest('.nt-tx,.nt-mais,.nt-zo,.nc-pl'))return;if
  if(tp==='pen'){uPen=agora();if(!temPen){temPen=true;ls.set('itinerario_rsc_pen','1');barra()}if(G&&G.tp==='touch')termina(e,true);DED.clear();if(G)return;
   /* botão da caneta: o padrão é 2 ou 32; no Chrome do Android ele só aparece antes de encostar */
   if(e.button>0||e.buttons>1)sinal(e);if(e.button>0&&!(e.pressure>0)){BT=BT||{t:agora(),x,y};BT.dn=1;return}
-  const bt=e.button===5||e.button===2||(e.buttons&34)||botaoP();if(BT){BT.us=1;BT=null}comeca(e,bt?'bor':C.f);if(bt&&C.f!=='bor'&&G)LB=1;return}
+  const bt=e.button===5||e.button===2||(e.buttons&34)||botaoP()||!!(window.ItinApp&&ItinApp.botao())/* no app do tablet o botão vem direto do Android */;if(BT){BT.us=1;BT=null}comeca(e,bt?'bor':C.f);if(bt&&C.f!=='bor'&&G)LB=1;return}
  if(tp==='touch'){if((G&&G.tp==='pen')||agora()-uPen<450)return;if(temPen&&canetaPerto()){lg('dedo-com-caneta');return}if(temPen&&(palma(e)||DED.size>=2)){lg('palma'+Math.round(Math.max(e.width,e.height)));largaDedo();return}DED.set(e.pointerId,{x,y,x0:x,y0:y,t:agora()});
   if(DED.size===2){if(G&&G.tp==='touch')termina(e,true);const[a,b]=[...DED.values()];a.y0=a.y;b.y0=b.y;fechaPop();G={t:'pin',tp,z0:Z,vx:0,vy:0,tt:agora(),d0:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,ux:(a.x+b.x)/2,uy:(a.y+b.y)/2,k:1,vx0:vx,vy0:vy,t0:agora(),mex:0};return}
   if(DED.size>2||G)return;if(dedoRisca())comeca(e,C.f);else{try{area.setPointerCapture(e.pointerId)}catch(z){}G={t:'pan',tp,id:e.pointerId,x,y,x0:x,y0:y,vx:0,vy:0,tt:agora(),t0:agora(),par:C.trava,mex:eraIn?1:0/* esse toque era só para parar a rolagem */}}return}
@@ -440,6 +440,8 @@ function menuCan(e){mandaCx();lg('menu'+(e.target&&e.target.className?'':'?'));i
  /* neles, o menu que chega com a caneta fora do ar é um toque na folha com o botão apertado: apaga ali e não abre a roda */
  if(sabeB()){if(!uH||t-uH.t<70)return;if(BT)BT.us=1;nE++;if(!gS&&Math.hypot(x-uH.x,y-uH.y)<60)toqueB(x,y,1);return}
  /* nos outros, o botão só chega como menu: sem outro sinal nem toque em seguida, foi um clique */const b=BT||(BT={t,x,y});b.mv=0;setTimeout(()=>{if(BT===b&&!b.mv&&!b.us&&!G&&!gS){BT=null;grade(false);clicou(b.x,b.y)}},420)}
+/* app do tablet: clique no botão com a caneta no ar (abre a roda) */
+window.__penClique=(x,y)=>{if(N&&raiz&&raiz.isConnected&&!G)clicou(x-R0.left,y-R0.top)};
 let u2=0;function cima(e){if(e.pointerType==='pen'&&BT&&BT.dn&&!G){const b=BT;BT=null;if(agora()-b.t<700)clicou(b.x,b.y);return}
  if(e.pointerType==='touch'){const tinha=DED.delete(e.pointerId);if(G&&G.t==='pin'){if(DED.size>=2)return;const g=G,sol=agora()-g.tt<70;G=null;cancelAnimationFrame(g.rq);
    uDois=agora();if(C.trava&&g.mex){vy=g.vy0+g.dy;vista()}
