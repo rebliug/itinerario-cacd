@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h09','Anotações: com a caneta por perto (a bolinha), dedo e mão não mexem na folha; mão encostada também não','Você relatou a folha subindo e descendo com a mão no tablet'],
  ['07h06','Aulas: cada matéria ganhou uma foto de fundo na capa','Você achou as capas em branco'],
  ['07h00','Anotações: a versão nova agora entra sozinha mesmo com a nota aberta, numa pausa','Você quer que o tablet se atualize sem fazer nada'],
  ['06h48','Aulas com fundo escuro, capas em pé por matéria e destaque que alterna entre cursos','Você pediu um layout melhor, tirando ideias de um site de exemplo'],
