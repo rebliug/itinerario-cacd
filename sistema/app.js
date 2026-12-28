@@ -7776,6 +7776,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h51','Programa do computador abre onde você parou','Lembra as abas, a tela e a altura de cada uma'],
  ['11h48','Programa do computador se atualiza aberto','Espera uma pausa, sem aula tocando, e volta nas mesmas abas'],
  ['11h45','Download para usar sem internet ficou invisível','O aviso com a porcentagem não aparece mais'],
  ['11h45','Programa do computador se atualiza sozinho','Se achar versão nova ao abrir, reabre já nela'],
@@ -8354,6 +8355,8 @@ if(volta){page=volta.p;if(volta.F)F=Object.assign(F,volta.F);if(volta.o!=null&&O
 /* o que está na tela agora: página, filtros, o que foi aberto dentro dela e a altura */
 const aqui=b=>{const o={p:page,F,y:Math.round(scrollY),t:Date.now()};if(b)o.b=1;if(OND[page])try{const v=OND[page].le();if(v!=null)o.o=v}catch(e){}return o};
 const guarda=()=>{if(mostrou)ss.set(AK,JSON.stringify(aqui()))};
+/* o programa do computador pergunta onde a pessoa está, para reabrir no mesmo lugar */
+window.__aqui=()=>mostrou?JSON.stringify(aqui()):null;
 addEventListener('pagehide',guarda);addEventListener('beforeunload',guarda);
 /* volta para a altura em que estava; insiste um pouco, porque aulas e questões chegam depois. Para se ele mexer na tela */
 const rola=y=>{if(!y)return;let n=0;const f=()=>{if(mexeu||++n>40)return;const d=Math.abs(scrollY-y)>2;if(d)scrollTo(0,y);if(d||n<5)setTimeout(f,90)};requestAnimationFrame(f)};

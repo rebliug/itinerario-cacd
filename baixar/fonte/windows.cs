@@ -78,6 +78,7 @@ static class Regras
 
 class Aba
 { public bool Digitando; 
+    public Dictionary<string, object> Guardado;   // o que vai para a próxima sessão
     public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
     public string Nome = "Nova aba";
     public Image Icone;
@@ -407,26 +408,74 @@ class Janela : Form
         reabrindo = true;
         try
         {
-            var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
-            var abas = new List<object>();
-            int atual = Math.Max(0, Abas.IndexOf(Atual));
             foreach (var a in Abas.ToArray())
             {
-                var c = a.Web.CoreWebView2; var u = c.Source; string estado = null;
                 // escrevendo, fazendo simulado ou com nota aberta: fica para depois
-                var ocupado = await c.ExecuteScriptAsync("(function(){try{var f=document.activeElement;if(f&&(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.isContentEditable))return true;if(document.querySelector('#rsc'))return true;return typeof page!=='undefined'&&page==='simulado'&&!!SIM&&!SIM.fim}catch(e){return false}})()");
+                var ocupado = await a.Web.CoreWebView2.ExecuteScriptAsync("(function(){try{var f=document.activeElement;if(f&&(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.isContentEditable))return true;if(document.querySelector('#rsc'))return true;return typeof page!=='undefined'&&page==='simulado'&&!!SIM&&!SIM.fim}catch(e){return false}})()");
                 if (ocupado == "true") return;
-                if (u.StartsWith(Regras.Site))
-                    estado = json.Deserialize<string>(await c.ExecuteScriptAsync("(function(){dispatchEvent(new Event('pagehide'));return sessionStorage.getItem('itin_aqui')})()"));
-                abas.Add(new Dictionary<string, object> { { "u", u.StartsWith("http") ? u : Regras.Site }, { "e", estado } });
             }
+            await Salva();
             if (!Livre()) return;
-            File.WriteAllText(Path.Combine(pasta, "sessao.json"), json.Serialize(new Dictionary<string, object> { { "abas", abas }, { "atual", atual }, { "min", WindowState == FormWindowState.Minimized } }));
             Process.Start(Path.Combine(pasta, "Itinerario.exe"), "--volta " + Process.GetCurrentProcess().Id);
+            salvo = true;
             Pendente = false; Close();
         }
         catch { }
         finally { reabrindo = false; }
+    }
+    bool salvando, salvo;
+    // guarda as abas, a tela e a altura de cada uma, para a próxima abertura
+    async Task Salva()
+    {
+        if (salvando || Abas.Count == 0) return;
+        salvando = true;
+        try
+        {
+            var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            var abas = new List<object>();
+            int atual = 0;
+            foreach (var a in Abas.ToArray())
+            {
+                try
+                {
+                    var c = a.Web.CoreWebView2;
+                    var u = c == null ? "" : c.Source;
+                    if (u.StartsWith("http"))
+                    {
+                        string estado = null; object y = 0;
+                        if (u.StartsWith(Regras.Site))
+                        {
+                            var r = await c.ExecuteScriptAsync("window.__aqui?__aqui():null");
+                            estado = json.Deserialize<string>(r);
+                            // ainda carregando: fica o que já estava guardado
+                            if (estado == null && a.Guardado != null && (string)a.Guardado["u"] == u) estado = a.Guardado["e"] as string;
+                        }
+                        else y = json.DeserializeObject(await c.ExecuteScriptAsync("Math.round(scrollY)"));
+                        a.Guardado = new Dictionary<string, object> { { "u", u }, { "e", estado }, { "y", y } };
+                    }
+                }
+                catch { }
+                if (a.Guardado == null) continue;
+                if (a == Atual) atual = abas.Count;
+                abas.Add(a.Guardado);
+            }
+            if (abas.Count == 0) return;
+            var arq = Path.Combine(pasta, "sessao.json");
+            File.WriteAllText(arq + ".tmp", json.Serialize(new Dictionary<string, object> { { "abas", abas }, { "atual", atual }, { "min", WindowState == FormWindowState.Minimized } }));
+            File.Copy(arq + ".tmp", arq, true); File.Delete(arq + ".tmp");
+        }
+        catch { }
+        finally { salvando = false; }
+    }
+    protected override async void OnFormClosing(FormClosingEventArgs e)
+    {
+        base.OnFormClosing(e);
+        // fechou a última aba: da próxima vez começa do zero
+        if (Abas.Count == 0) { try { File.Delete(Path.Combine(pasta, "sessao.json")); } catch { } return; }
+        if (salvo || amb == null || e.CloseReason == CloseReason.WindowsShutDown) return;
+        e.Cancel = true; salvo = true;
+        await Task.WhenAny(Salva(), Task.Delay(1500));
+        if (!IsDisposed) BeginInvoke((Action)Close);
     }
     async Task Restaura()
     {
@@ -437,6 +486,9 @@ class Janela : Form
             var estado = x["e"] as string;
             if (estado != null)
                 await a.Web.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("(function(){try{if(location.href.indexOf(" + json.Serialize(Regras.Site) + ")!==0||sessionStorage.getItem('itin_posto'))return;var v=JSON.parse(" + json.Serialize(estado) + ");v.t=Date.now();sessionStorage.setItem('itin_posto','1');sessionStorage.setItem('itin_volta',JSON.stringify(v))}catch(e){}})()");
+            var y = x.ContainsKey("y") ? Convert.ToInt32(x["y"]) : 0;
+            if (y > 0) await a.Web.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("(function(){try{if(window!==top||sessionStorage.getItem('itin_alt'))return;sessionStorage.setItem('itin_alt','1');addEventListener('load',function(){setTimeout(function(){scrollTo(0," + y + ")},300)})}catch(e){}})()");
+            a.Guardado = x;
             a.Web.CoreWebView2.Navigate((string)x["u"]);
         }
         if (Abas.Count == 0) { await Abrir(inicio, true); return; }
@@ -646,7 +698,7 @@ class Janela : Form
         {
             amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true });
             if (Volta == null) await Abrir(inicio, true); else await Restaura();
-            pausa.Tick += async (s, e) => await Reabre();
+            pausa.Tick += async (s, e) => { await Salva(); await Reabre(); };
             pausa.Start();
         }
         catch (Exception)
@@ -822,11 +874,13 @@ static class Programa
         if (args.Length > 1 && args[0] == "--teste") { Teste(args).GetAwaiter().GetResult(); return; }
         var inicio = Regras.Site;
         Dictionary<string, object> volta = null;
-        if (args.Length > 1 && args[0] == "--volta")
+        bool atualizado = args.Length > 1 && args[0] == "--volta";
+        if (atualizado) try { Process.GetProcessById(int.Parse(args[1])).WaitForExit(20000); } catch { }
+        // abre onde parou da última vez (menos quando veio de um link de entrada)
+        if (args.Length == 0 || atualizado)
         {
-            try { Process.GetProcessById(int.Parse(args[1])).WaitForExit(20000); } catch { }
-            var arq = Path.Combine(pasta, "sessao.json");
-            try { volta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(arq)); File.Delete(arq); } catch { }
+            try { volta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(pasta, "sessao.json"))); } catch { }
+            if (volta != null && !atualizado) volta["min"] = false;
         }
         Instala();
         var m = args.Length > 0 ? Regex.Match(args[0], "^itinerario://entrar/?\\?d=([A-Za-z0-9_-]{20,4000})/?$") : null;
