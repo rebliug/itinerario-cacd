@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h17','Programa do Windows mais leve','Abas fora da tela gastam menos memória e a aba de reserva só existe quando sobra memória'],
  ['12h13','HD nos telefones','O Meu HD pode abrir sem instalar o Tailscale no telefone; tentativas erradas bloqueiam só quem errou'],
  ['12h09','Meu HD com visual novo','Ícones animados nos botões, tela de soltar arquivos, Histórico e Sair no canto'],
  ['11h57','Meu HD ficou mais fácil de usar','Busca, ordem, ícones por tipo, grade, arrastar para enviar e anterior/próximo'],

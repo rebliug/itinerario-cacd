@@ -78,6 +78,7 @@ static class Regras
 
 class Aba
 { public bool Digitando; 
+    public DateTime Escondida = DateTime.MaxValue;   // desde quando está fora da tela
     public Dictionary<string, object> Guardado;   // o que vai para a próxima sessão
     public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
     public string Nome = "Nova aba";
@@ -513,8 +514,45 @@ class Janela : Form
         if (Atual != null && Atual != a) Atual.Digitando = false;
         Atual = a; campo.Visible = false;
         foreach (var x in Abas) x.Web.Visible = x == a;
+        foreach (var x in Abas) Peso(x, x == a);
         Titulo(a); tira.Invalidate(); Zoom(false);
         if (a.Web.CoreWebView2 != null) { Endereco(a); a.Web.Focus(); }
+    }
+    // ---------- memória: aba fora da tela ocupa o mínimo ----------
+    static void Peso(Aba a, bool naTela)
+    {
+        if (naTela) a.Escondida = DateTime.MaxValue;
+        else if (a.Escondida == DateTime.MaxValue) a.Escondida = DateTime.Now;
+        if (a.Web.CoreWebView2 == null) return;
+        try { a.Web.CoreWebView2.MemoryUsageTargetLevel = naTela ? CoreWebView2MemoryUsageTargetLevel.Normal : CoreWebView2MemoryUsageTargetLevel.Low; } catch { }
+    }
+    [StructLayout(LayoutKind.Sequential)] class Ram { public int Tam = 64, Uso; public ulong Total, Livre, PagT, PagL, VirT, VirL, Ext; }
+    [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In, Out] Ram r);
+    // só deixa uma aba pronta de reserva quando sobra bastante memória
+    static bool Folga() { var r = new Ram(); return GlobalMemoryStatusEx(r) && r.Uso < 75 && r.Livre > 2500UL * 1024 * 1024; }
+    bool dormindo;
+    async Task Economiza()
+    {
+        if (dormindo) return;
+        dormindo = true;
+        try
+        {
+            if (reserva != null && pronto && !Folga()) { var r = reserva; reserva = null; pronto = false; palco.Controls.Remove(r.Web); r.Web.Dispose(); }
+            bool baixinho = WindowState == FormWindowState.Minimized;
+            foreach (var a in Abas.ToArray())
+            {
+                var c = a.Web.IsDisposed ? null : a.Web.CoreWebView2;
+                if (c == null) continue;
+                if (a == Atual) { Peso(a, true); if (baixinho) try { c.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low; } catch { } continue; }
+                Peso(a, false);
+                if (c.IsSuspended || c.IsDocumentPlayingAudio || (DateTime.Now - a.Escondida).TotalMinutes < 3) continue;
+                // enviando arquivo, fazendo simulado ou com o pomodoro correndo: não dorme
+                var ocupado = await c.ExecuteScriptAsync("(function(){try{if(typeof page!=='undefined'&&(page==='meuhd'||page==='simulado'))return true;return !!(typeof S==='object'&&S&&S.pomo&&S.pomo.st&&S.pomo.st.run)}catch(e){return false}})()");
+                if (ocupado != "true" && a != Atual && !a.Web.IsDisposed) try { await c.TrySuspendAsync(); } catch { }
+            }
+        }
+        catch { }
+        finally { dormindo = false; }
     }
     void Titulo(Aba a) { if (a == Atual) Text = a.Nome + " - Itinerário"; tira.Invalidate(); }
     void Endereco(Aba a) { var s = a.Web.CoreWebView2.Source; if (a == Atual && !(a.Digitando && campo.Texto.Focused)) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; }
@@ -613,7 +651,7 @@ class Janela : Form
         if (preparando) return;
         preparando = true;
         await Task.Delay(2500);   // primeiro a aba que a pessoa pediu
-        try { if (reserva == null && !IsDisposed) await Abrir(Regras.Site, false, true); } catch { reserva = null; }
+        try { if (reserva == null && !IsDisposed && Folga()) await Abrir(Regras.Site, false, true); } catch { reserva = null; }
         preparando = false;
     }
     // a página carregando não pode tirar o cursor de quem vai digitar
@@ -718,9 +756,9 @@ class Janela : Form
     {
         try
         {
-            amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true });
+            amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true, AdditionalBrowserArguments = "--process-per-site" });
             if (Volta == null) await Abrir(inicio, true); else await Restaura();
-            pausa.Tick += async (s, e) => { await Salva(); await Reabre(); };
+            pausa.Tick += async (s, e) => { await Salva(); await Economiza(); await Reabre(); };
             pausa.Start();
             Prepara();
         }
