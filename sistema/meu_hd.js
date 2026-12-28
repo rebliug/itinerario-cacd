@@ -58,16 +58,32 @@ function carregando(m){const cx=document.createElement('div');cx.className='hd-v
 /* legendas: as do arquivo ou da pasta, ou uma do aparelho (que fica guardada ao lado do filme) */
 const paraVtt=t=>{t=t.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');return t.startsWith('WEBVTT')?t:'WEBVTT\n\n'+t.replace(/(\d\d:\d\d:\d\d),(\d{1,3})/g,'$1.$2')};
 function poe(m,txt){m.querySelectorAll('track').forEach(x=>x.remove());const tr=document.createElement('track');tr.kind='subtitles';tr.label='Legenda';tr.default=true;tr.src=URL.createObjectURL(new Blob([txt],{type:'text/vtt'}));m.appendChild(tr);
- const liga=()=>{const k=m.textTracks[m.textTracks.length-1];if(k)k.mode='showing'};liga();tr.onload=liga}
+ const liga=()=>{const k=m.textTracks[m.textTracks.length-1];if(k)k.mode='showing';lugar(m)};liga();tr.onload=liga}
+/* estilo da legenda: vale também em tela cheia, por isso usa a legenda do próprio navegador; cada aparelho guarda o seu */
+const LK='itin_hd_leg_estilo',LE={tam:['Tamanho',[['70','Pequena'],['100','Normal'],['135','Grande'],['175','Muito grande']],'100'],
+ cor:['Cor',[['#ffffff','Branca'],['#ffe14d','Amarela'],['#7de8ff','Azul-clara'],['#9dff9d','Verde']],'#ffffff'],
+ fundo:['Fundo',[['cheio','Preto'],['meio','Transparente'],['sem','Só contorno']],'meio'],
+ pos:['Posição',[['baixo','Embaixo'],['acima','Mais acima'],['topo','No alto']],'baixo']};
+const leEstilo=()=>{let j={};try{j=JSON.parse(g(LK)||'{}')||{}}catch(e){}return Object.fromEntries(Object.entries(LE).map(([k,[,o,d]])=>[k,o.some(x=>x[0]===j[k])?j[k]:d]))};
+const lst=document.createElement('style');document.head.appendChild(lst);
+function pinta(){const e=leEstilo(),c='#000',b={cheio:'#000',meio:'rgba(0,0,0,.55)',sem:'transparent'}[e.fundo];
+ lst.textContent=`.hd-m::cue{font-size:${e.tam}%;color:${e.cor};background:${b};text-shadow:${e.fundo==='sem'?`-1px -1px 2px ${c},1px -1px 2px ${c},-1px 1px 2px ${c},1px 1px 2px ${c},0 0 5px ${c}`:'none'}}`}
+/* a posição é de cada fala; "Embaixo" devolve a que veio no arquivo */
+function lugar(m){const q=leEstilo().pos;for(const k of m.textTracks)for(const c of k.cues||[]){if(!c._o)c._o=[c.snapToLines,c.line];
+ if(q==='baixo'){c.snapToLines=c._o[0];c.line=c._o[1]}else{c.snapToLines=true;c.line=q==='topo'?1:-4}}}
+function estilo(B,m){const D=document.createElement('div');D.className='hd-est';D.hidden=true;const e=leEstilo();
+ D.innerHTML=Object.entries(LE).map(([k,[n,o]])=>`<label>${n}<select data-k="${k}">${o.map(x=>`<option value="${x[0]}"${e[k]===x[0]?' selected':''}>${x[1]}</option>`).join('')}</select></label>`).join('');
+ D.onchange=()=>{p(LK,JSON.stringify(Object.fromEntries([...D.querySelectorAll('select')].map(s=>[s.dataset.k,s.value]))));pinta();lugar(m)};
+ pinta();B.after(D);return D}
 function atrasa(m,s){const k=m.textTracks[m.textTracks.length-1];if(!k||!k.cues)return false;for(const c of k.cues){c.startTime=Math.max(0,c.startTime+s);c.endTime=Math.max(0,c.endTime+s)}return true}
 async function legendas(C,m,nome){const cam=junta(nome),mk='itin_hd_leg:'+cam,q='?p='+encodeURIComponent(cam);
  const B=document.createElement('div');B.className='hd-leg';
- B.innerHTML=`<select aria-label="Legenda"><option value="">Sem legenda</option></select><button class="b" data-l="arq">Legenda do aparelho</button><button class="b" data-l="-0.5">Legenda −0,5s</button><button class="b" data-l="0.5">Legenda +0,5s</button><input type="file" accept=".srt,.vtt" hidden><small></small>`;
- (m.closest('.hd-vid')||m).after(B);const S_=B.querySelector('select'),F=B.querySelector('input'),N=B.querySelector('small');
+ B.innerHTML=`<select aria-label="Legenda"><option value="">Sem legenda</option></select><button class="b" data-l="arq">Legenda do aparelho</button><button class="b" data-l="-0.5">Legenda −0,5s</button><button class="b" data-l="0.5">Legenda +0,5s</button><button class="b" data-l="est" aria-expanded="false">Estilo</button><input type="file" accept=".srt,.vtt" hidden><small></small>`;
+ (m.closest('.hd-vid')||m).after(B);const D=estilo(B,m),S_=B.querySelector('select'),F=B.querySelector('input'),N=B.querySelector('small');
  const usa=async id=>{m.querySelectorAll('track').forEach(x=>x.remove());for(const k of m.textTracks)k.mode='disabled';p(mk,id);if(!id){N.textContent='';return}
   N.textContent='Carregando legenda…';try{poe(m,(await pede('legenda'+q+'&id='+encodeURIComponent(id))).vtt);N.textContent=''}catch(e){N.textContent=e.message}};
  S_.onchange=()=>usa(S_.value);
- B.onclick=e=>{const k=e.target.dataset.l;if(!k)return;if(k==='arq')F.click();else if(!atrasa(m,+k))N.textContent='Escolha uma legenda primeiro.'};
+ B.onclick=e=>{const k=e.target.dataset.l;if(!k)return;if(k==='arq')F.click();else if(k==='est'){D.hidden=!D.hidden;e.target.setAttribute('aria-expanded',String(!D.hidden))}else if(!atrasa(m,+k))N.textContent='Escolha uma legenda primeiro.'};
  F.onchange=async()=>{const f=F.files[0];if(!f)return;const b=await f.arrayBuffer();let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(b)}catch(e){t=new TextDecoder('windows-1252').decode(b)}
   poe(m,paraVtt(t));const nv=nome.replace(/\.[^.]+$/,'')+(/\.vtt$/i.test(f.name)?'.vtt':'.srt');
   try{await sobe(new File([b],nv),1,1);diz('');N.textContent='Legenda guardada ao lado do filme.'}catch(er){N.textContent='Legenda aplicada, mas não guardada: '+er.message}};
@@ -129,7 +145,7 @@ const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;d
 .hd-c{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:0 0 8px}.hd-c button,.hd-n{border:0;background:none;color:var(--acc);font:600 15px var(--ui);min-height:40px;cursor:pointer;padding:4px 6px}
 .hd-l{display:flex;flex-direction:column}.hd-i{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);min-height:50px}
 .hd-i .hd-n{flex:none;min-width:40px;color:var(--ink)}.hd-i>.hd-n:first-child,.hd-i>span.hd-n{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.hd-b[hidden]{display:none}.hd-i small{color:var(--mut);white-space:nowrap}
-#hdM{min-height:20px;margin:8px 0;color:var(--mut)}#app .hd-m{display:block;width:100%;max-height:72vh;background:#000;border-radius:10px}audio.hd-m{background:none}aside{overflow-x:hidden!important}.hd-t{overflow-wrap:anywhere}.hd-leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.hd-leg select,.hd-leg .b{min-height:44px;max-width:100%}.hd-leg small{color:var(--mut)}
+#hdM{min-height:20px;margin:8px 0;color:var(--mut)}#app .hd-m{display:block;width:100%;max-height:72vh;background:#000;border-radius:10px}audio.hd-m{background:none}aside{overflow-x:hidden!important}.hd-t{overflow-wrap:anywhere}.hd-leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.hd-leg select,.hd-leg .b{min-height:44px;max-width:100%}.hd-leg small{color:var(--mut)}.hd-est{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}.hd-est[hidden]{display:none}.hd-est label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.hd-est select{min-height:44px}
 .hd-t2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.hd-t2 input{flex:1;min-width:160px;min-height:44px}.hd-t2 select,.hd-t2 .b{min-height:44px}
 .hd-ic{width:30px;height:30px;flex:none}.hd-l .hd-i>.hd-n:first-child{display:flex;align-items:center;gap:10px}.hd-i>.hd-n:first-child span{min-width:0}.hd-v{color:var(--mut)}
 .hd-l.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.grade .hd-i{flex-wrap:wrap;justify-content:center;border:1px solid var(--line);border-radius:12px;padding:8px;align-content:flex-start}

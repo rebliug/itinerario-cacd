@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h18','Legenda do seu jeito','No Meu HD, o botão Estilo muda tamanho, cor, fundo e posição; vale também em tela cheia'],
  ['12h42','Laser não apaga enquanto você usa','O que foi riscado fica inteiro até você parar; só depois de 1,5 segundo começa a apagar'],
  ['12h40','Menos placa de vídeo e bateria','A cena do Painel se mexe por 12 segundos e descansa; passe o mouse para acordar'],
  ['12h40','Sem efeito de vidro','As barras usam cor cheia, que gasta menos'],
