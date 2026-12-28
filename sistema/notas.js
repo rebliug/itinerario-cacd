@@ -208,8 +208,11 @@ function riscaV(){if(G.arco){riscaA();return}const s=G.s,p=s.p,n=p.length/3,d=ne
 /* laser arco-íris: a cor anda com o comprimento do risco */
 function riscaA(){const s=G.s,p=s.p,n=p.length/3,r=s.w*.36;for(let i=Math.max(1,G.n);i<n;i++){const a=i*3-3,b=i*3,l=Math.hypot(p[b]-p[a],p[b+1]-p[a+1]),k=Math.max(1,Math.ceil(l/5));for(let j=0;j<k;j++){const x0=p[a]+(p[b]-p[a])*j/k,y0=p[a+1]+(p[b+1]-p[a+1])*j/k,x1=p[a]+(p[b]-p[a])*(j+1)/k,y1=p[a+1]+(p[b+1]-p[a+1])*(j+1)/k;G.arco=(G.arco+l/k*.9)%360;const c=`hsl(${G.arco.toFixed(0)} 95% 54%)`;vivo([Math.min(x0,x1)-r-2,Math.min(y0,y1)-r-2,Math.max(x0,x1)+r+2,Math.max(y0,y1)+r+2],q=>{q.strokeStyle=c;q.lineWidth=r*2;q.lineCap='round';q.beginPath();q.moveTo(x0,y0);q.lineTo(x1,y1);q.stroke()});G.cor=c}}G.n=n;G.r=r}
 /* ---------- laser: cada risco tem vida própria. Solto, some comido a partir do primeiro ponto; começar outro não mexe nos anteriores ---------- */
-const LS=new Map(),ESPL=550;let nLS=0,rL=0,tL=0;
-function laser(id,q,p,cor,w,h,zera){let o=LS.get(id);if(!o)LS.set(id,o={q,cor,w,h:h||0,d:[],r:[],t0:0,k:0});if(zera)o.d=[],o.r=[];o.p=p;const n=p.length/3;let a=1e9,b=1e9,c=-1e9,f=-1e9;
+const LS=new Map(),ESPL=1500;let nLS=0,rL=0,tL=0;
+function laser(id,q,p,cor,w,h,zera){let o=LS.get(id);if(!o){
+  /* enquanto o laser está em uso, nada se apaga: o que já foi riscado volta inteiro e espera */
+  seguraL();
+  LS.set(id,o={q,cor,w,h:h||0,d:[],r:[],t0:0,k:0})}if(zera)o.d=[],o.r=[];o.p=p;const n=p.length/3;let a=1e9,b=1e9,c=-1e9,f=-1e9;
  for(let i=0;i<n;i++){const x=p[i*3],y=p[i*3+1];if(x<a)a=x;if(x>c)c=x;if(y<b)b=y;if(y>f)f=y;if(i<o.d.length)continue;o.d.push(i?o.d[i-1]+Math.hypot(x-p[i*3-3],y-p[i*3-2]):0);const r=o.h?w*.36:raio('c',w,p[i*3+2],0);o.r.push(i&&!o.h?o.r[i-1]*.55+r*.45:r)}
  const m=w+2,B=o.b;if(!B||a-m<B[0]||b-m<B[1]||c+m>B[2]||f+m>B[3]){const k=B?80:0;o.b=[a-m-k,b-m-k,c+m+k,f+m+k];o.z=0}poeL(o);pintaL(o,0)}
 /* o risco mora na folha: acompanha a rolagem e o zoom */
@@ -224,7 +227,8 @@ function pintaL(o,k){const c=o.cx,e=o.e,p=o.p,d=o.d,r=o.r,n=r.length,b=o.b,t=d[n
    if(o.h){c.strokeStyle=tom(nl);c.lineWidth=Math.max(.2,nr*2);c.beginPath();c.moveTo(x,y);c.lineTo(nx,ny);c.stroke()}
    else{const v=nx-x,w=ny-y,q=Math.hypot(v,w)||1,ux=-w/q,uy=v/q;quad(c,x+ux*R,y+uy*R,nx+ux*nr,ny+uy*nr,nx-ux*nr,ny-uy*nr,x-ux*R,y-uy*R);bola(c,nx,ny,nr)}x=nx;y=ny;l=nl;R=nr}}
  if(!o.h)c.fill()}
-function soltaL(id){const o=LS.get(id);if(!o||o.t0)return;o.t0=agora()+ESPL;o.du=lim(360+o.d[o.d.length-1]*Z*.8,420,1400);quadroL()}
+function seguraL(){cancelAnimationFrame(rL);clearTimeout(tL);for(const x of LS.values())if(x.t0){x.t0=0;if(x.k&&poeL(x)!==undefined)pintaL(x,0)}}
+function soltaL(id){const o=LS.get(id);if(!o||o.t0)return;o.solto=1;const t=agora()+ESPL;for(const x of LS.values())if(x.solto){x.t0=t;x.du=lim(360+x.d[x.d.length-1]*Z*.8,420,1400)}quadroL()}
 function quadroL(){cancelAnimationFrame(rL);clearTimeout(tL);const n=agora();let pr=1e9,an=0;for(const[k,o]of LS){if(!o.t0)continue;const u=(n-o.t0)/o.du;if(u>=1||P.indexOf(o.q)<0){if(o.el)o.el.remove();LS.delete(k)}else if(u>0){an=1;pintaL(o,u)}else pr=Math.min(pr,o.t0-n)}if(an)rL=requestAnimationFrame(quadroL);else if(pr<1e9)tL=setTimeout(quadroL,pr)}
 /* ponta: do último pedaço definitivo até a caneta e daí até onde ela deve estar, numa curva só. É um quadradinho que anda junto com a caneta, redesenhado a cada movimento */
 function pontaQ(e){const g=G,k=g.s.k;if(k==='m'||k==='f'||k==='l')return;const p=g.s.p,n=p.length/3,ty=vy+topoPg(g.pg),v=g.pv,x=v.x,y=v.y,ox=Math.round(x-TQ/2),oy=Math.round(y-TQ/2),X=[],Y=[],poe=(a,b,m)=>{const i=X.length-1;if(i<0||Math.hypot(a-X[i],b-Y[i])>=m){X.push(a);Y.push(b)}};
@@ -331,7 +335,7 @@ const paraIn=()=>{cancelAnimationFrame(IN);IN=0;if(AS)vista(true)};
 function comeca(e,fer){const x=e.clientX-R0.left,y=e.clientY-R0.top,[i,ux,uy]=onde(x,y),q=P[i];if(!q)return;try{area.setPointerCapture(e.pointerId)}catch(z){}
  const b={id:e.pointerId,tp:e.pointerType,pg:i,q,x0:x,y0:y,t0:agora()};toque();if(RD&&(!RD.dk||RD.ab)){if(RD.dk){RD.ab='';pintaRd()}else fechaRd();b.sai=b.mudo=1}
  if(fer!=='laco'&&fer!=='bor'&&fer!=='txt'&&MA()){const f=figEm(q,ux,uy);if(f&&f.k==='a'){if(ux<f.x+f.h)MA().toca(q,f);else escolhe(q,[f]);return}}
- if(fer!=='laco'&&sel){const f=sel.fig;fechaSel();if(f)return} /* o primeiro toque fora de uma foto só tira a seleção dela */
+ if(fer==='las')seguraL(); if(fer!=='laco'&&sel){const f=sel.fig;fechaSel();if(f)return} /* o primeiro toque fora de uma foto só tira a seleção dela */
  if(fer==='bor'){G=Object.assign(b,{t:'bor',a:q.s,ux,uy,bot:C.f!=='bor'});if(!b.sai&&apagaEm(q,ux,uy,ux,uy,modoB()))G.vi=1;bolinha(x,y);return}
  if(fer==='laco'){G=Object.assign(b,{t:'laco',L:[ux,uy],d:`M${x} ${y}`});return}
  if(fer==='txt'&&b.sai)return;if(fer==='txt'){G=Object.assign(b,{t:'txt',ux,uy});return}
