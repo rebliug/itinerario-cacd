@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h11','Aulas: no Gran dá para escolher o curso (só São Luís) e as fileiras mostram vídeos inteiros, na ordem','Você queria achar o de São Luís e não ter vídeo cortado'],
  ['07h09','Anotações: com a caneta por perto (a bolinha), dedo e mão não mexem na folha; mão encostada também não','Você relatou a folha subindo e descendo com a mão no tablet'],
  ['07h06','Aulas: cada matéria ganhou uma foto de fundo na capa','Você achou as capas em branco'],
  ['07h00','Anotações: a versão nova agora entra sozinha mesmo com a nota aberta, numa pausa','Você quer que o tablet se atualize sem fazer nada'],
