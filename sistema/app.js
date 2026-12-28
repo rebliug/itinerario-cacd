@@ -7553,10 +7553,54 @@ async function ve(nome){const u=await liga(nome),C=document.getElementById('hdC'
  vizinhos(C,m,nome);
  if(t!=='img'){m.onloadedmetadata=()=>{const x=+g(mk);if(x&&x<m.duration-15)m.currentTime=x};m.ontimeupdate=()=>{if(m.currentTime>5)p(mk,String(Math.floor(m.currentTime)))};
   m.onerror=()=>diz('Este formato o navegador não toca. Use Baixar e abra no aparelho.')}
- m.src=u;
+ if(t==='video')filme(m,nome,u);else m.src=u;
  if(aberto!==nome){aberto=nome;marca(true)}
  C.querySelector('#hdV').onclick=()=>{if(m.pause){m.pause();m.removeAttribute('src')}history.back()};
  C.querySelector('#hdD').onclick=()=>faz(()=>abre(nome,true))}
+/* áudio e qualidade do filme. Original: o arquivo como é; se o áudio escolhido o navegador não toca (AC3, EAC3, DTS) ou não é o primeiro,
+   o computador do HD converte só o áudio, que toca junto da imagem. 1080p, 720p e 480p: o filme convertido em pedaços, que abre em qualquer aparelho */
+const QK='itin_hd_qual',CD={h264:'video/mp4; codecs="avc1.640028"',hevc:'video/mp4; codecs="hvc1.1.6.L120.90"',av1:'video/mp4; codecs="av01.0.08M.08"',vp9:'video/webm; codecs="vp9"',vp8:'video/webm; codecs="vp8"'};
+async function filme(m,nome,u){const cam=junta(nome),b=u.split('?b=')[1],ak='itin_hd_aud:'+cam,maca=/Apple/.test(navigator.vendor);let I=null;
+ try{I=await Promise.race([pede('video?p='+encodeURIComponent(cam)),new Promise((_,n)=>setTimeout(n,6000))])}catch(e){}
+ if(!m.isConnected)return;if(!I||!I.codec){m.src=u;return}
+ const hls=!!m.canPlayType('application/vnd.apple.mpegurl'),caixa=/\.(mp4|m4v|mov)$/i.test(nome)||(/\.webm$/i.test(nome)?!!m.canPlayType('video/webm'):/\.mkv$/i.test(nome)&&!maca),
+  imagem=caixa&&!!CD[I.codec]&&!!m.canPlayType(CD[I.codec]),toca=c=>/^(aac|mp3|opus|vorbis|flac)$/.test(c)||maca&&/^(ac3|eac3|alac)$/.test(c),L=I.audios;
+ let a=g(ak)===''?L.findIndex(x=>x.padrao):+g(ak);if(!L[a])a=0;
+ let q=g(QK)||'auto',baixou='',volta=null,A=null,ini=0,pronto=false,vez=0,espera=false,ctx=null,no=null,travas=[],pulo=0;
+ const B=document.createElement('div');B.className='hd-leg';
+ B.innerHTML=(L.length>1?`<select data-f="a" aria-label="Áudio">${L.map((x,i)=>`<option value="${i}"${i===a?' selected':''}>Áudio: ${es(x.nome)}</option>`).join('')}</select>`:'')+
+  (hls?`<select data-f="q" aria-label="Qualidade">${[['auto','Qualidade automática'],['orig','Original'+(I.alt?' ('+I.alt+'p)':'')],['1080','1080p'],['720','720p'],['480','480p']].filter(x=>!+x[0]||+x[0]<=Math.max(I.alt,480)).map(x=>`<option value="${x[0]}"${x[0]===q?' selected':''}>${x[1]}</option>`).join('')}</select>`:'')+'<small></small>';
+ (m.closest('.hd-vid')||m).after(B);const N=B.querySelector('small');
+ const usa=()=>!hls?'orig':q!=='auto'?q:baixou||(imagem?'orig':'720');
+ /* ---- áudio convertido, tocando junto da imagem ---- */
+ /* o som do próprio filme fica em volume zero, e não desligado: desligado, o Chrome para a imagem */
+ const mudo=sim=>{if(sim&&!no){try{ctx=new AudioContext();no=ctx.createGain();no.connect(ctx.destination);ctx.createMediaElementSource(m).connect(no)}catch(e){}}if(no)no.gain.value=sim?0:1;if(ctx)ctx.resume().catch(()=>{})};
+ const cala=()=>{vez++;espera=false;pronto=false;if(A){A.pause();A.removeAttribute('src');A.load();A=null}};
+ const busca=()=>{if(!A)return;const n=++vez;if(!m.paused){espera=true;m.pause()}pronto=false;ini=m.currentTime;A.pause();A.src=`${g(EK)}/som?b=${b}&a=${a}&t=${ini.toFixed(2)}`;
+  const vai=()=>{if(n!==vez||pronto)return;pronto=true;if(espera){espera=false;m.play().catch(()=>{})}};
+  A.oncanplay=vai;A.onerror=()=>{if(n===vez){N.textContent='O áudio não abriu.';vai()}}};
+ const ev=(n,f)=>m.addEventListener(n,f);
+ ev('play',()=>{if(ctx)ctx.resume().catch(()=>{});if(!A)return;if(!A.getAttribute('src')||A.ended||A.error&&!N.textContent)return busca();if(!pronto){espera=true;m.pause();return}A.play().catch(()=>{})});
+ ev('pause',()=>{if(A)A.pause()});ev('waiting',()=>{if(A)A.pause();
+  /* a internet não acompanha: a automática desce um degrau */
+  const h=Date.now();if(q!=='auto'||!hls||h-pulo<6000||m.currentTime<1)return;travas=travas.filter(x=>h-x<90000);travas.push(h);if(travas.length>2&&usa()!=='480'){travas=[];baixou=usa()==='720'||I.alt<=720?'480':'720';poe();N.textContent='Internet lenta: agora em '+baixou+'p.'}});
+ ev('playing',()=>{if(/^Prep/.test(N.textContent))N.textContent='';if(A&&pronto)A.play().catch(()=>{})});
+ ev('seeking',()=>{pulo=Date.now();if(A)A.pause()});ev('seeked',()=>{if(A&&Math.abs(ini+A.currentTime-m.currentTime)>.3)busca()});
+ ev('volumechange',()=>{if(A){A.volume=m.volume;A.muted=m.muted}});
+ ev('timeupdate',()=>{if(!A||!pronto||A.paused||m.paused||m.seeking)return;const d=ini+A.currentTime-m.currentTime;if(Math.abs(d)>1.5)return busca();A.playbackRate=m.playbackRate*(Math.abs(d)<.04?1:Math.min(1.1,Math.max(.9,1-d*.5)))});
+ ev('loadedmetadata',()=>{if(volta!==null){m.currentTime=volta;volta=null}
+  if(maca&&usa()==='orig'&&a){const T=m.audioTracks;if(T&&T.length>a)for(let i=0;i<T.length;i++)T[i].enabled=i===a;else if(hls){baixou='1080';poe()}}});
+ function poe(){const o=usa();if(m.currentTime>0){volta=m.currentTime;m.autoplay=!m.paused||espera}cala();pulo=Date.now();
+  if(o==='orig'){if(L[a]&&!maca&&(a||!toca(L[a].codec))){mudo(true);A=new Audio();A.preload='auto';A.volume=m.volume;A.muted=m.muted}else mudo(false);m.src=u}
+  else{mudo(false);N.textContent='Preparando o filme…';m.src=`${g(EK)}/hls?b=${b}&a=${a}&q=${o}`}}
+ m.onerror=()=>{if(!m.getAttribute('src'))return;if(usa()==='orig'&&hls){q='auto';baixou='720';const s=B.querySelector('[data-f=q]');if(s)s.value='auto';poe()}else diz('Este formato o navegador não toca. Use Baixar e abra no aparelho.')};
+ B.onchange=e=>{N.textContent='';if(e.target.dataset.f==='a'){a=+e.target.value;p(ak,String(a))}else{q=e.target.value;baixou='';p(QK,q==='auto'?'':q)}poe()};
+ /* televisão e caixas: AirPlay nos aparelhos da Apple, Transmitir no Chrome. O áudio convertido à parte não iria junto, então vai o filme em pedaços */
+ const tv=(t,f)=>{const x=document.createElement('button');x.className='b';x.textContent=t;x.onclick=()=>{if(A&&hls){baixou=I.alt>720?'1080':'720';q='auto';poe()}f()};N.before(x);return x};
+ if(m.webkitShowPlaybackTargetPicker){m.setAttribute('x-webkit-airplay','allow');const x=tv('AirPlay',()=>m.webkitShowPlaybackTargetPicker());x.hidden=true;m.addEventListener('webkitplaybacktargetavailabilitychanged',e=>{x.hidden=e.availability!=='available'})}
+ else if(m.remote&&m.remote.watchAvailability){const x=tv('Transmitir',()=>m.remote.prompt().catch(()=>{}));x.hidden=true;m.remote.watchAvailability(v=>{x.hidden=!v}).catch(()=>{})}
+ const fim=setInterval(()=>{if(!m.isConnected){clearInterval(fim);cala();if(ctx)ctx.close().catch(()=>{})}},2000);
+ if(!maca)m.crossOrigin='anonymous';poe()}
 /* enquanto o filme não chega, uma animação no lugar do desenho cinza do navegador */
 function carregando(m){const cx=document.createElement('div');cx.className='hd-vid';m.replaceWith(cx);cx.appendChild(m);
  cx.insertAdjacentHTML('beforeend','<div class="hd-car" role="status"><div class="hd-rolo"></div><span>Abrindo o filme…</span></div>');
@@ -7655,7 +7699,7 @@ const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;d
 .hd-c{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:0 0 8px}.hd-c button,.hd-n{border:0;background:none;color:var(--acc);font:600 15px var(--ui);min-height:40px;cursor:pointer;padding:4px 6px}
 .hd-l{display:flex;flex-direction:column}.hd-i{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);min-height:50px}
 .hd-i .hd-n{flex:none;min-width:40px;color:var(--ink)}.hd-i>.hd-n:first-child,.hd-i>span.hd-n{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.hd-b[hidden]{display:none}.hd-i small{color:var(--mut);white-space:nowrap}
-#hdM{min-height:20px;margin:8px 0;color:var(--mut)}#app .hd-m{display:block;width:100%;max-height:72vh;background:#000;border-radius:10px}audio.hd-m{background:none}aside{overflow-x:hidden!important}.hd-t{overflow-wrap:anywhere}.hd-leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.hd-leg select,.hd-leg .b{min-height:44px;max-width:100%}.hd-leg small{color:var(--mut)}.hd-est{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}.hd-est[hidden]{display:none}.hd-est label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.hd-est select{min-height:44px}
+#hdM{min-height:20px;margin:8px 0;color:var(--mut)}#app .hd-m{display:block;width:100%;max-height:72vh;background:#000;border-radius:10px}audio.hd-m{background:none}aside{overflow-x:hidden!important}.hd-t{overflow-wrap:anywhere}.hd-leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.hd-leg select,.hd-leg .b{min-height:44px;max-width:100%}.hd-leg small{color:var(--mut)}.hd-leg .b[hidden]{display:none}.hd-est{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}.hd-est[hidden]{display:none}.hd-est label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut)}.hd-est select{min-height:44px}
 .hd-t2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.hd-t2 input{flex:1;min-width:160px;min-height:44px}.hd-t2 select,.hd-t2 .b{min-height:44px}
 .hd-ic{width:30px;height:30px;flex:none}.hd-l .hd-i>.hd-n:first-child{display:flex;align-items:center;gap:10px}.hd-i>.hd-n:first-child span{min-width:0}.hd-v{color:var(--mut)}
 .hd-l.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.grade .hd-i{flex-wrap:wrap;justify-content:center;border:1px solid var(--line);border-radius:12px;padding:8px;align-content:flex-start}
@@ -7851,6 +7895,9 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h59','Escolher o áudio do filme','Dublado ou original no Meu HD; filmes que abriam mudos (AC3) agora têm som. Precisa ligar o HD com o programa atualizado'],
+ ['13h59','Qualidade do filme','Automática, Original, 1080p, 720p ou 480p; filme em MKV passa a abrir no iPhone'],
+ ['13h59','Filme na televisão','Botão AirPlay nos aparelhos da Apple e Transmitir no Chrome, quando houver uma tela por perto'],
  ['13h18','Legenda do seu jeito','No Meu HD, o botão Estilo muda tamanho, cor, fundo e posição; vale também em tela cheia'],
  ['12h42','Laser não apaga enquanto você usa','O que foi riscado fica inteiro até você parar; só depois de 1,5 segundo começa a apagar'],
  ['12h40','Menos placa de vídeo e bateria','A cena do Painel se mexe por 12 segundos e descansa; passe o mouse para acordar'],

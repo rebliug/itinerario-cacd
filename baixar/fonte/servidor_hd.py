@@ -14,7 +14,7 @@ def _garante():
     except ImportError:
         subprocess.call([sys.executable, '-m', 'pip', 'install', '--user', '--quiet', 'imageio-ffmpeg'])
 _garante()
-import json, time, hmac, hashlib, secrets, getpass, shutil, re, mimetypes, threading, gzip, zlib, urllib.request, urllib.parse
+import atexit, json, time, hmac, hashlib, secrets, getpass, shutil, re, mimetypes, tempfile, threading, gzip, zlib, urllib.request, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
@@ -211,7 +211,8 @@ class H(BaseHTTPRequestHandler):
             self.send_header('Access-Control-Allow-Private-Network', 'true')
             self.send_header('Vary', 'Origin')
         self.send_header('Content-Type', tipo)
-        self.send_header('Content-Length', str(tam))
+        if tam is not None:
+            self.send_header('Content-Length', str(tam))
         self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Cache-Control', 'no-store')
         for k, v in extra:
@@ -454,6 +455,66 @@ class H(BaseHTTPRequestHandler):
             raise Recusa(404, 'arquivo nao encontrado')
         self.manda({'vtt': legenda(c, q.get('id', ''))})
 
+    def do_bilhete(self, q):
+        v = bilhetes.get(q.get('b', ''))
+        if not v or v[0] < time.time():
+            raise Recusa(401, 'link vencido')
+        if not ffmpeg():
+            raise Recusa(501, 'este computador nao tem o ffmpeg')
+        return v[1]
+
+    def GET_video(self, q):
+        self.quem()
+        c = caminho(q.get('p', ''))
+        if not os.path.isfile(c):
+            raise Recusa(404, 'arquivo nao encontrado')
+        self.manda(sobre(c))
+
+    def GET_som(self, q):
+        """Uma faixa de audio do filme, a partir de um segundo, num formato que o navegador toca."""
+        c = self.do_bilhete(q)
+        if not som_vagas.acquire(blocking=False):
+            raise Recusa(503, 'muitos filmes tocando ao mesmo tempo')
+        p = None
+        try:
+            p = subprocess.Popen([ffmpeg(), '-nostdin', '-v', 'error', '-ss', '%.3f' % segundo(q.get('t')), '-i', c, '-map', '0:a:%d' % numero(q.get('a')),
+                                  '-af', 'aresample=48000:async=1:first_pts=0', '-ac', '2', '-c:a', 'libopus', '-b:a', '256k', '-f', 'webm', '-'],
+                                 stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, creationflags=SEM_JANELA)
+            x = p.stdout.read1(65536)
+            if not x:
+                raise Recusa(500, 'nao consegui ler esse audio')
+            self.close_connection = True
+            self.cabecas(200, 'audio/webm', None, [('Connection', 'close')])
+            while x:
+                self.wfile.write(x)
+                x = p.stdout.read1(65536)
+        finally:
+            if p:
+                p.kill()
+                p.stdout.close()
+                p.wait()
+            som_vagas.release()
+
+    def GET_hls(self, q):
+        """O filme convertido em pedacos: abre em qualquer aparelho e gasta menos internet."""
+        c = self.do_bilhete(q)
+        dur, alt, a = sobre(c)['dur'], altura(q.get('q')), numero(q.get('a'))
+        if not dur:
+            raise Recusa(500, 'nao sei a duracao deste video')
+        n = int(-(-dur // PEDACO))
+        l = ['#EXTM3U', '#EXT-X-VERSION:3', '#EXT-X-TARGETDURATION:%d' % (PEDACO + 1), '#EXT-X-MEDIA-SEQUENCE:0', '#EXT-X-PLAYLIST-TYPE:VOD', '#EXT-X-INDEPENDENT-SEGMENTS']
+        for i in range(n):
+            l += ['#EXTINF:%.3f,' % min(PEDACO, dur - i * PEDACO), 'pedaco?b=%s&a=%d&q=%d&i=%d' % (urllib.parse.quote(q['b']), a, alt, i)]
+        b = ('\n'.join(l + ['#EXT-X-ENDLIST', ''])).encode()
+        self.cabecas(200, 'application/vnd.apple.mpegurl', len(b))
+        self.wfile.write(b)
+
+    def GET_pedaco(self, q):
+        c = self.do_bilhete(q)
+        b = conversao((q['b'], numero(q.get('a')), altura(q.get('q'))), c).pega(numero(q.get('i')))
+        self.cabecas(200, 'video/mp2t', len(b))
+        self.wfile.write(b)
+
     def GET_texto(self, q):
         self.quem()
         c = caminho(q.get('p', ''))
@@ -659,6 +720,180 @@ def legenda(c, qual):
     return legendas_prontas[chave]
 
 
+SEM_JANELA = getattr(subprocess, 'CREATE_NO_WINDOW', 0)
+PEDACO = 6  # segundos de cada pedaco do filme convertido
+som_vagas = threading.BoundedSemaphore(4)
+sobre_prontos, conversoes = {}, {}
+
+
+def numero(v):
+    if not re.fullmatch(r'\d{1,6}', str(v or '0')):
+        raise Recusa(400, 'pedido invalido')
+    return int(v or 0)
+
+
+def segundo(v):
+    if not re.fullmatch(r'\d{1,6}(\.\d{1,6})?', str(v or '0')):
+        raise Recusa(400, 'pedido invalido')
+    return float(v or 0)
+
+
+def altura(v):
+    v = numero(v)
+    if v not in (1080, 720, 480):
+        raise Recusa(400, 'qualidade invalida')
+    return v
+
+
+def sobre(c):
+    """Duracao, imagem e faixas de audio do filme."""
+    chave = (c, os.path.getmtime(c))
+    if chave not in sobre_prontos:
+        if not ffmpeg():
+            raise Recusa(501, 'este computador nao tem o ffmpeg')
+        saida = roda_ffmpeg(['-i', c]).stderr.decode('utf-8', 'replace')
+        fs = fluxos(saida)
+        d = re.search(r'Duration: (\d+):(\d+):([\d.]+)', saida)
+        v = next((f for f in fs if f['tipo'] == 'Video' and '(attached pic)' not in f['resto']), None)
+        m = re.search(r'\b(\d{2,5})x(\d{2,5})\b', v['resto']) if v else None
+        sobre_prontos[chave] = {
+            'dur': int(d[1]) * 3600 + int(d[2]) * 60 + float(d[3]) if d else 0,
+            'codec': v['codec'] if v else '', 'larg': int(m[1]) if m else 0, 'alt': int(m[2]) if m else 0,
+            'audios': [{'nome': nome_faixa(f, i), 'codec': f['codec'], 'padrao': '(default)' in f['resto']} for i, f in enumerate(f for f in fs if f['tipo'] == 'Audio')]}
+    return sobre_prontos[chave]
+
+
+_placa = []
+
+
+def placa():
+    """O conversor da placa de video, se funcionar neste computador; senao, o do processador."""
+    with trava:
+        if not _placa:
+            for nome, ops in (('h264_nvenc', ['-preset', 'p4', '-forced-idr', '1']), ('h264_mf', []), ('libx264', ['-preset', 'superfast'])):
+                r = roda_ffmpeg(['-v', 'error', '-f', 'lavfi', '-i', 'color=s=640x360:d=0.2', '-pix_fmt', 'nv12', '-c:v', nome] + ops + ['-f', 'null', '-'])
+                if not r.returncode:
+                    _placa[:] = ['-c:v', nome] + ops
+                    break
+            else:
+                raise Recusa(501, 'este computador nao converte video')
+    return list(_placa)
+
+
+def tira(f):
+    """So para os pedacos temporarios, que podem ja ter sumido ou estar presos por um instante."""
+    try:
+        os.remove(f)
+    except OSError:
+        pass
+
+
+class Conversao:
+    """Um ffmpeg que vai fazendo os pedacos um pouco a frente de quem assiste. Se a pessoa pula, recomeca dali."""
+
+    def __init__(self, c, a, alt):
+        self.c, self.a, self.alt = c, a, alt
+        self.dir = tempfile.mkdtemp(prefix='hd_filme_')
+        self.p, self.ini, self.uso, self.fechada = None, 0, time.time(), False
+        self.trava = threading.Lock()
+
+    def arq(self, i):
+        return os.path.join(self.dir, '%d.ts' % i)
+
+    def para(self):
+        if self.p and self.p.poll() is None:
+            self.p.kill()
+            self.p.wait()
+
+    def comeca(self, i):
+        self.para()
+        for n in os.listdir(self.dir):
+            tira(os.path.join(self.dir, n))
+        taxa = {1080: 6000, 720: 3000, 480: 1300}[self.alt]
+        s = sobre(self.c)
+        args = [ffmpeg(), '-nostdin', '-v', 'error', '-readrate', '2', '-readrate_initial_burst', '40'] + (['-hwaccel', 'auto'] if s['alt'] > 1100 else []) + ['-ss', str(i * PEDACO), '-i', self.c, '-map', '0:V:0']
+        if s['audios']:
+            args += ['-map', '0:a:%d' % self.a, '-c:a', 'aac', '-ac', '2', '-b:a', '192k', '-af', 'aresample=48000:async=1:first_pts=0']
+        args += ['-vf', "scale=-2:'min(%d,ih)':flags=fast_bilinear,format=nv12" % self.alt] + placa()
+        args += ['-b:v', '%dk' % taxa, '-maxrate', '%dk' % (taxa * 3 // 2), '-bufsize', '%dk' % (taxa * 2), '-force_key_frames', 'expr:gte(t,n_forced*%d)' % PEDACO, '-bf', '0',
+                 '-output_ts_offset', str(i * PEDACO), '-f', 'hls', '-hls_time', str(PEDACO), '-hls_list_size', '0', '-hls_flags', 'temp_file',
+                 '-start_number', str(i), '-hls_segment_filename', os.path.join(self.dir, '%d.ts'), os.path.join(self.dir, 'l.m3u8')]
+        self.p = subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=SEM_JANELA)
+        self.ini = i
+
+    def pega(self, i):
+        with self.trava:
+            self.uso = time.time()
+            if self.fechada:
+                raise Recusa(503, 'tente de novo')
+            feitos = [int(n[:-3]) for n in os.listdir(self.dir) if re.fullmatch(r'\d+\.ts', n)]
+            perto = self.p and self.ini <= i <= max(feitos + [self.ini]) + 4
+            if i not in feitos and (not perto or self.p.poll() is not None or (feitos and i < min(feitos))):
+                self.comeca(i)
+            fim = time.time() + 40
+            while not os.path.exists(self.arq(i)):
+                if self.p.poll() is not None and not os.path.exists(self.arq(i)):
+                    raise Recusa(500, 'nao consegui converter este video')
+                if time.time() > fim:
+                    raise Recusa(504, 'a conversao demorou demais')
+                time.sleep(0.05)
+            with open(self.arq(i), 'rb') as f:
+                b = f.read()
+            for n in feitos:  # o que ja passou nao fica ocupando o disco
+                if n < i - 5:
+                    tira(self.arq(n))
+            self.uso = time.time()
+            return b
+
+    def fecha(self):
+        with self.trava:
+            self.fechada = True
+            self.para()
+            shutil.rmtree(self.dir, ignore_errors=True)
+
+
+def conversao(chave, c):
+    with trava:
+        velha = None
+        if chave not in conversoes:
+            # o mesmo filme em outra qualidade ou audio troca de conversao; no maximo duas pessoas ao mesmo tempo
+            velha = next((k for k in conversoes if k[0] == chave[0]), None)
+            if not velha and len(conversoes) >= 2:
+                velha = min(conversoes, key=lambda k: conversoes[k].uso)
+                if time.time() - conversoes[velha].uso < 30:
+                    raise Recusa(503, 'ja ha dois filmes sendo convertidos')
+            velha = conversoes.pop(velha) if velha else None
+            conversoes[chave] = Conversao(c, chave[1], chave[2])
+        r = conversoes[chave]
+    if velha:
+        velha.fecha()
+    return r
+
+
+def faxina(tudo=False):
+    with trava:
+        fora = [conversoes.pop(k) for k in list(conversoes) if tudo or conversoes[k].uso < time.time() - 120]
+    for x in fora:
+        x.fecha()
+
+
+def faxineira():
+    if ffmpeg():
+        try:
+            placa()  # escolhe o conversor ja ao ligar, para o primeiro filme nao esperar
+        except (Recusa, OSError, subprocess.SubprocessError):
+            pass
+    while True:
+        time.sleep(20)
+        try:
+            faxina()
+        except OSError:
+            pass
+
+
+atexit.register(faxina, True)
+
+
 class Servidor(ThreadingHTTPServer):
     def handle_error(self, request, client_address):
         # o navegador fechar a conexao no meio e normal: nao enche a janela de erro
@@ -684,6 +919,7 @@ def main():
     s = Servidor(('127.0.0.1', PORTA), H)
     # o servidor ja atende enquanto o Tailscale liga (o "serve" espera voce clicar em Enable na 1a vez)
     threading.Thread(target=publica_na_rede, daemon=True).start()
+    threading.Thread(target=faxineira, daemon=True).start()
     print('HD ligado. Deixe esta janela aberta (ou minimizada).')
     s.serve_forever()
 

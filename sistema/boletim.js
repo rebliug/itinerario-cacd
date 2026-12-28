@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['13h59','Escolher o áudio do filme','Dublado ou original no Meu HD; filmes que abriam mudos (AC3) agora têm som. Precisa ligar o HD com o programa atualizado'],
+ ['13h59','Qualidade do filme','Automática, Original, 1080p, 720p ou 480p; filme em MKV passa a abrir no iPhone'],
+ ['13h59','Filme na televisão','Botão AirPlay nos aparelhos da Apple e Transmitir no Chrome, quando houver uma tela por perto'],
  ['13h18','Legenda do seu jeito','No Meu HD, o botão Estilo muda tamanho, cor, fundo e posição; vale também em tela cheia'],
  ['12h42','Laser não apaga enquanto você usa','O que foi riscado fica inteiro até você parar; só depois de 1,5 segundo começa a apagar'],
  ['12h40','Menos placa de vídeo e bateria','A cena do Painel se mexe por 12 segundos e descansa; passe o mouse para acordar'],
