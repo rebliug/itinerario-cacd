@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h40','Menos placa de vídeo e bateria','A cena do Painel se mexe por 12 segundos e descansa; passe o mouse para acordar'],
+ ['12h40','Sem efeito de vidro','As barras usam cor cheia, que gasta menos'],
  ['12h34','Uma entrada só na barra de tarefas','No Windows, as janelas do Itinerário ficam agrupadas num ícone só'],
  ['12h30','Tela cheia com F11','No programa do Windows, F11 abre e fecha a tela cheia'],
  ['12h29','Abas fáceis de clicar','No Windows, o clique na aba vale até o topo da tela'],
