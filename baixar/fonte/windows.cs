@@ -657,6 +657,41 @@ static class Extensoes
 static class Programa
 {
     static string pasta;
+    // atualizacao sozinha: se o programa publicado no site for outro, troca o arquivo; vale na proxima abertura
+    const string Publicado = "https://rebliug.github.io/itinerario-cacd/baixar/";
+    static string Sha(byte[] b)
+    {
+        using (var h = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(h.ComputeHash(b)).Replace("-", "").ToLowerInvariant();
+    }
+    static void Atualiza(string instalado)
+    {
+        try
+        {
+            var eu = Application.ExecutablePath;
+            foreach (var p in new[] { eu, instalado }) { try { File.Delete(p + ".antigo"); } catch { } }
+            using (var w = new WebClient())
+            {
+                var agora = "?t=" + DateTime.UtcNow.Ticks;
+                var quero = w.DownloadString(Publicado + "versao.txt" + agora).Trim().ToLowerInvariant();
+                if (quero.Length != 64) return;
+                byte[] novo = null;
+                foreach (var p in new[] { instalado, eu })
+                {
+                    if (!File.Exists(p) || Sha(File.ReadAllBytes(p)) == quero) continue;
+                    if (novo == null)
+                    {
+                        novo = w.DownloadData(Publicado + "Itinerario.exe" + agora);
+                        if (Sha(novo) != quero) return;
+                    }
+                    File.WriteAllBytes(p + ".novo", novo);
+                    File.Delete(p + ".antigo");
+                    File.Move(p, p + ".antigo");   // o Windows deixa renomear um programa aberto
+                    try { File.Move(p + ".novo", p); } catch { File.Move(p + ".antigo", p); }
+                }
+            }
+        }
+        catch { }   // sem internet: tenta na proxima vez
+    }
     [STAThread]
     static void Main(string[] args)
     {
@@ -705,6 +740,8 @@ static class Programa
                     "Itinerário", MessageBoxButtons.YesNo) == DialogResult.Yes)
                 inicio = Regras.Site + "?e=" + DateTime.Now.Ticks + "#entrar=" + d;
         }
+        var t = new System.Threading.Thread(() => Atualiza(Path.Combine(pasta, "Itinerario.exe"))) { IsBackground = true };
+        t.Start();
         Application.Run(new Janela(pasta, inicio));
     }
     // copia o programa para a pasta dele, cria o atalho na área de trabalho e registra o itinerario://

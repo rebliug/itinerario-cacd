@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h24','Meu HD com legendas: a do arquivo, a da pasta ou uma do aparelho, com ajuste de tempo','para ver filme legendado'],
+ ['11h24','O programa do PC se atualiza sozinho','a versão nova vale na próxima vez que abrir'],
+ ['11h24','No Meu HD a seta de voltar do navegador volta a pasta ou o arquivo','navegação igual à de um site'],
  ['11h16','A janela do Meu HD não mostra mais erro quando uma conexão fecha no meio','era um aviso assustador sem problema nenhum'],
  ['11h01','O programa do PC deixa baixar arquivos do Meu HD','antes o bloqueio de sites barrava o download'],
  ['10h46','Meu HD já responde enquanto o Tailscale está ligando','a janela não fica mais travada esperando'],

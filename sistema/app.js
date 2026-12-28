@@ -7587,6 +7587,9 @@ async function entra(end,senha){const gid=g('itinerario_gh_gist'),videos=g('itin
   /* o endereço vai junto do progresso: os outros aparelhos já abrem preenchidos */
   try{if(S._hd!==end){S._hd=end;save()}}catch(e){}}
  finally{gh(gid,{'hd_desafio.txt':null}).catch(()=>{})}}
+/* a seta de voltar do navegador volta a pasta ou o arquivo em que se estava */
+let aberto='';
+function marca(nova){try{const s=Object.assign({},history.state,{p:'meuhd',F:(history.state||{}).F||{},hd:{pasta,aba,aberto}});history[nova?'pushState':'replaceState'](s,'')}catch(e){}}
 async function lista(){itens=(await pede('lista?p='+encodeURIComponent(pasta))).itens}
 const VID=/\.(mp4|m4v|webm|mov|mkv|avi|wmv|flv|ts)$/i,AUD=/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i,IMG=/\.(png|jpe?g|gif|webp|bmp)$/i;
 const liga=async nome=>g(EK)+'/baixar?b='+(await pede('bilhete',{json:{p:junta(nome)}})).b;
@@ -7600,7 +7603,8 @@ async function ve(nome){const u=await liga(nome),C=document.getElementById('hdC'
  if(t!=='img'){m.onloadedmetadata=()=>{const x=+g(mk);if(x&&x<m.duration-15)m.currentTime=x};m.ontimeupdate=()=>{if(m.currentTime>5)p(mk,String(Math.floor(m.currentTime)))};
   m.onerror=()=>diz('Este formato o navegador não toca. Use Baixar e abra no aparelho.')}
  m.src=u;
- C.querySelector('#hdV').onclick=()=>{if(m.pause){m.pause();m.removeAttribute('src')}faz(async()=>{diz('');await lista()})};
+ if(aberto!==nome){aberto=nome;marca(true)}
+ C.querySelector('#hdV').onclick=()=>{if(m.pause){m.pause();m.removeAttribute('src')}history.back()};
  C.querySelector('#hdD').onclick=()=>faz(()=>abre(nome,true))}
 /* legendas: as do arquivo ou da pasta, ou uma do aparelho (que fica guardada ao lado do filme) */
 const paraVtt=t=>{t=t.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');return t.startsWith('WEBVTT')?t:'WEBVTT\n\n'+t.replace(/(\d\d:\d\d:\d\d),(\d{1,3})/g,'$1.$2')};
@@ -7646,7 +7650,7 @@ function desenha(){const a=document.getElementById('app');
  a.innerHTML=`${topo()}<div class="hd-b"><button class="b ${aba==='arq'?'p':''}" data-a="arq">Arquivos</button><button class="b ${aba==='his'?'p':''}" data-a="his">Histórico</button>${aba==='arq'?'<button class="b" data-a="env">Enviar</button><button class="b" data-a="nova">Nova pasta</button>':''}<button class="b" data-a="sair">Sair</button></div><div id="hdM">${es(aviso)}</div><div id="hdC"></div><input type="file" id="hdF" multiple hidden>`;
  const C=a.querySelector('#hdC'),F=a.querySelector('#hdF');
  a.querySelector('.hd-b').onclick=e=>{const k=e.target.dataset.a;if(!k)return;
-  if(k==='arq')faz(async()=>{aba='arq';await lista()});if(k==='his')faz(async()=>{aba='his';const h=(await pede('historico')).itens;itens=h});
+  if(k==='arq')faz(async()=>{aba='arq';aberto='';marca(true);await lista()});if(k==='his')faz(async()=>{aba='his';aberto='';marca(true);itens=(await pede('historico')).itens});
   if(k==='env')F.click();if(k==='nova'){const n=prompt('Nome da pasta');if(n)faz(async()=>{await pede('pasta',{json:{p:junta(n)}});await lista()})}
   if(k==='sair'){pede('esquecer',{json:{guardada:g(DK)}}).catch(()=>{});p(DK,'');chave='';p(CK,'',sessionStorage);aviso='';desenha()}};
  F.onchange=()=>{const L=[...F.files];faz(async()=>{let i=0;for(const f of L)await sobe(f,++i,L.length);await lista();diz('Enviado.')})};
@@ -7654,8 +7658,8 @@ function desenha(){const a=document.getElementById('app');
  const P=pasta?pasta.split('/'):[];
  C.innerHTML=`<div class="hd-c"><button data-p="0">HD</button>${P.map((n,i)=>`<span>/</span><button data-p="${i+1}">${es(n)}</button>`).join('')}</div><div class="hd-l">${itens.map((x,i)=>`<div class="hd-i"><button class="hd-n" data-i="${i}">${x.pasta?'📁 ':''}${es(x.n)}</button>${x.pasta?'':`<small>${tam(x.tam)}</small><button class="hd-n" data-b="${i}" aria-label="Baixar">⬇</button>${/\.(txt|md|csv|json|srt|vtt|log|html?|css|js|py|xml|ini|bat|cmd)$/i.test(x.n)&&x.tam<2e6?`<button class="hd-n" data-e="${i}" aria-label="Editar">✎</button>`:''}`}${/^_(lixeira|versoes)(\/|$)/.test(junta(x.n))?'':`<button class="hd-n" data-x="${i}" aria-label="Apagar">🗑</button>`}</div>`).join('')||'Pasta vazia.'}</div>`;
  C.onclick=e=>{const d=e.target.dataset;
-  if(d.p!==undefined)faz(async()=>{pasta=P.slice(0,+d.p).join('/');await lista()});
-  else if(d.i!==undefined){const x=itens[+d.i];if(x.pasta)faz(async()=>{pasta=junta(x.n);await lista()});else abre(x.n).catch(er=>diz(er.message))}
+  if(d.p!==undefined)faz(async()=>{pasta=P.slice(0,+d.p).join('/');aberto='';marca(true);await lista()});
+  else if(d.i!==undefined){const x=itens[+d.i];if(x.pasta)faz(async()=>{pasta=junta(x.n);aberto='';marca(true);await lista()});else abre(x.n).catch(er=>diz(er.message))}
   else if(d.b!==undefined)faz(()=>abre(itens[+d.b].n,true));
   else if(d.e!==undefined)edita(itens[+d.e].n);
   else if(d.x!==undefined)apaga(itens[+d.x].n)}}
@@ -7664,9 +7668,11 @@ async function edita(nome){const cam=junta(nome);let r;try{r=await pede('texto?p
  C.innerHTML=`<h3>${es(nome)}</h3><textarea id="hdT" spellcheck="false"></textarea><div class="hd-b"><button class="b p" id="hdG">Salvar</button><button class="b" id="hdV">Voltar</button></div>`;
  const t=C.querySelector('#hdT');t.value=r.texto;C.onclick=null;
  C.querySelector('#hdG').onclick=async()=>{try{r.m=(await pede('salvar',{json:{p:cam,texto:t.value,m:r.m}})).m;diz('Salvo.')}catch(e){diz(e.message)}};
- C.querySelector('#hdV').onclick=()=>faz(async()=>{diz('');await lista()})}
+ aberto='';marca(true);C.querySelector('#hdV').onclick=()=>history.back()}
 function apaga(nome){if(confirm('Mandar "'+nome+'" para a lixeira do HD?'))faz(async()=>{await pede('apagar',{json:{p:junta(nome)}});await lista()})}
-E.meuhd=()=>{aviso='';desenha();if(chave)faz(async()=>{aba='arq';await lista()});
+E.meuhd=()=>{aviso='';const h=history.state&&history.state.p==='meuhd'&&history.state.hd;
+ if(h){pasta=h.pasta;aba=h.aba;aberto=h.aberto}else{aba='arq';aberto='';setTimeout(()=>{if(page==='meuhd')marca(false)},0)}
+ desenha();if(chave)faz(async()=>{if(aba==='his')itens=(await pede('historico')).itens;else await lista()}).then(()=>{if(aberto&&page==='meuhd'){const n=aberto;ve(n).catch(e=>diz(e.message))}});
  else if(g(DK)&&ende()){diz('Conectando…');faz(async()=>{await entra(ende(),null);pasta='';aba='arq';await lista()})}};
 })();
 }catch(e){__falha('meu_hd',e)}
@@ -7811,6 +7817,9 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h24','Meu HD com legendas: a do arquivo, a da pasta ou uma do aparelho, com ajuste de tempo','para ver filme legendado'],
+ ['11h24','O programa do PC se atualiza sozinho','a versão nova vale na próxima vez que abrir'],
+ ['11h24','No Meu HD a seta de voltar do navegador volta a pasta ou o arquivo','navegação igual à de um site'],
  ['11h16','A janela do Meu HD não mostra mais erro quando uma conexão fecha no meio','era um aviso assustador sem problema nenhum'],
  ['11h01','O programa do PC deixa baixar arquivos do Meu HD','antes o bloqueio de sites barrava o download'],
  ['10h46','Meu HD já responde enquanto o Tailscale está ligando','a janela não fica mais travada esperando'],
