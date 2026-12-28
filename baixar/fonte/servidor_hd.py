@@ -9,6 +9,10 @@ def _garante():
         import cryptography  # noqa
     except ImportError:
         subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--user', '--quiet', 'cryptography'])
+    try:
+        import imageio_ffmpeg  # noqa: traz o ffmpeg, para ler as legendas de dentro do filme
+    except ImportError:
+        subprocess.call([sys.executable, '-m', 'pip', 'install', '--user', '--quiet', 'imageio-ffmpeg'])
 _garante()
 import json, time, hmac, hashlib, secrets, getpass, shutil, re, mimetypes, threading, gzip, zlib, urllib.request, urllib.parse
 from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
@@ -577,6 +581,37 @@ LEG = ('.srt', '.vtt', '.ass', '.ssa')
 legendas_prontas = {}
 
 
+IDIOMAS = {'por': 'Português', 'pob': 'Português (Brasil)', 'eng': 'Inglês', 'spa': 'Espanhol', 'fre': 'Francês', 'fra': 'Francês',
+           'ger': 'Alemão', 'deu': 'Alemão', 'ita': 'Italiano', 'jpn': 'Japonês', 'kor': 'Coreano', 'chi': 'Chinês', 'zho': 'Chinês', 'rus': 'Russo'}
+
+
+def fluxos(saida):
+    """As faixas que o ffmpeg lista, cada uma com o titulo que o arquivo deu a ela."""
+    r, atual = [], None
+    for linha in saida.splitlines():
+        m = re.match(r'\s*Stream #0:\d+(?:\[\w+\])?(?:\((\w+)\))?: (\w+): (\w+)(.*)', linha)
+        if m:
+            atual = {'lingua': m[1] or '', 'tipo': m[2], 'codec': m[3], 'resto': m[4], 'titulo': ''}
+            r.append(atual)
+            continue
+        m = re.match(r'\s+title\s*: (.*)', linha)
+        if m and atual and not atual['titulo']:
+            atual['titulo'] = m[1].strip()
+    return r
+
+
+def nome_faixa(f, i):
+    lingua = IDIOMAS.get(f['lingua'], f['lingua'])
+    titulo = f['titulo']
+    if titulo and lingua and lingua.split(' ')[0].lower() not in titulo.lower():
+        nome = '%s: %s' % (lingua, titulo)
+    else:
+        nome = titulo or lingua or 'Faixa %d' % (i + 1)
+    if '(forced)' in f['resto']:
+        nome += ' (forçada)'
+    return nome
+
+
 def faixas(c):
     """Legendas do filme: arquivos ao lado dele e as que vem dentro do arquivo."""
     pasta, nome = os.path.split(c)
@@ -588,13 +623,11 @@ def faixas(c):
     imagem = 0
     if ffmpeg():
         saida = roda_ffmpeg(['-i', c]).stderr.decode('utf-8', 'replace')
-        i = 0
-        for m in re.finditer(r'Stream #0:\d+(?:\[\w+\])?(?:\((\w+)\))?: Subtitle: (\w+)', saida):
-            if m.group(2) in ('subrip', 'ass', 'ssa', 'mov_text', 'webvtt', 'text'):
-                r.append({'id': 'i:%d' % i, 'nome': 'Do arquivo: %s (%d)' % (m.group(1) or 'sem idioma', i + 1)})
+        for i, f in enumerate(f for f in fluxos(saida) if f['tipo'] == 'Subtitle'):
+            if f['codec'] in ('subrip', 'ass', 'ssa', 'mov_text', 'webvtt', 'text'):
+                r.append({'id': 'i:%d' % i, 'nome': nome_faixa(f, i)})
             else:
                 imagem += 1
-            i += 1
     return r, imagem
 
 

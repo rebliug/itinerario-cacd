@@ -998,6 +998,7 @@ static class Programa
         Application.EnableVisualStyles();
         if (args.Length > 1 && args[0] == "--teste") { Teste(args).GetAwaiter().GetResult(); return; }
         if (args.Length > 1 && args[0] == "--teste-abas") { TesteAbas(args[1]); return; }
+        if (args.Length > 1 && args[0] == "--roteiro") { Roteiro(args[1]); return; }
         var inicio = Regras.Site;
         Dictionary<string, object> volta = null;
         bool atualizado = args.Length > 1 && args[0] == "--volta";
@@ -1038,6 +1039,39 @@ static class Programa
         }) { IsBackground = true };
         janela.Shown += (s, e) => t.Start();
         janela.Show();
+        Application.Run(new ApplicationContext());
+    }
+    // teste guiado: segue o roteiro.txt da pasta dada, num perfil separado (sem as contas da pessoa).
+    // Só aceita pasta temporária, e não abre porta nenhuma para fora.
+    static void Roteiro(string dir)
+    {
+        dir = Path.GetFullPath(dir);
+        if (!dir.StartsWith(Path.GetFullPath(Path.GetTempPath()), StringComparison.OrdinalIgnoreCase)) return;
+        var saida = Path.Combine(dir, "resultado.txt"); File.WriteAllText(saida, "");
+        Action<string> diz = t => File.AppendAllText(saida, t + "\r\n");
+        var j = new Janela(dir, "about:blank");
+        j.Shown += async (s, e) =>
+        {
+            try
+            {
+                await Task.Delay(4000);
+                foreach (var linha in File.ReadAllLines(Path.Combine(dir, "roteiro.txt"), Encoding.UTF8))
+                {
+                    int i = linha.IndexOf(' '); if (i < 0) continue;
+                    string que = linha.Substring(0, i), v = linha.Substring(i + 1);
+                    var c = j.Atual.Web.CoreWebView2;
+                    if (que == "abrir") c.Navigate(v);
+                    else if (que == "esperar") await Task.Delay(int.Parse(v));
+                    else if (que == "js") diz(await c.ExecuteScriptAsync(v));
+                    else if (que == "foto") using (var f = File.Create(Path.Combine(dir, Path.GetFileName(v)))) await c.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, f);
+                }
+                diz("fim");
+            }
+            catch (Exception x) { diz("ERRO " + x.Message); }
+            foreach (var x in Janela.Todas.ToArray()) x.Close();
+            Application.ExitThread();
+        };
+        j.Show();
         Application.Run(new ApplicationContext());
     }
     static void TesteAbas(string dir)
