@@ -426,7 +426,7 @@ function pinca(){const g=G,L=[...DED.values()];if(L.length<2)return;const[a,b]=L
  const w=Math.hypot(a.x-b.x,a.y-b.y)||1,z=ajuste(AW);if(Math.abs(w-g.d0)>10||Math.hypot(cx-g.ux,cy-g.uy)>10)g.mex=1;g.k=lim(w/g.d0,z*.5/g.z0,z*6/g.z0);g.cx=cx;g.cy=cy;
  if(!g.rq)g.rq=requestAnimationFrame(()=>{g.rq=0;if(G!==g)return;VK=g.k;VX=g.cx-(g.ux-g.vx0)*g.k;VY=g.cy-(g.uy-g.vy0)*g.k;pos();if(Math.abs(g.k-1)>.02||g.pz){g.pz=1;mostraZ(g.z0*g.k)}if(g.k<.97)enche(4,1)})}
 /* caneta no ar: acompanha o botão. Vale na folha, na barra e em cima da própria roda */
-function noAr(e){if(e.pointerType!=='pen'||e.pressure>0||G)return;const t=agora(),x=e.clientX-R0.left,y=e.clientY-R0.top;if(uH&&t-uH.t<120)vH=vH*.6+.4*Math.hypot(x-uH.x,y-uH.y)/Math.max(4,t-uH.t);else vH=0;/* voltou para o ar: o gesto na folha acabou. Soltar o botão depois de apagar não é um clique */const era=gS?1:0;if(era)fimS();confereM(x,y,t);uPen=t;if(e.buttons){sinal(e);tBot=t;if(!uH||!uH.b)lg('ar'+e.buttons);if(!BT)BT={t,x,y,us:era};BT.mv=1;LB=0;grade(true);quieta(t)}else if(BT||gOn||tBot>0){const b=BT;BT=null;grade(false);lg('solta');clearTimeout(tQ);uQ=0;/* soltou o botão: a borracha sai na mesma hora */LB=0;tBot=-1e9;uH={x,y,t,b:0,n:nE};if(C.f!=='bor')bolinha();if(b&&t-b.t<SEG&&!b.us)clicou(b.x,b.y)}uH={x,y,t,b:e.buttons,n:nE}}
+function noAr(e){if(e.pointerType!=='pen'||e.pressure>0||G)return;const t=agora(),x=e.clientX-R0.left,y=e.clientY-R0.top;if(uH&&t-uH.t<120)vH=vH*.6+.4*Math.hypot(x-uH.x,y-uH.y)/Math.max(4,t-uH.t);else vH=0;/* voltou para o ar: o gesto na folha acabou. Soltar o botão depois de apagar não é um clique */const era=gS?1:0;if(era)fimS();confereM(x,y,t);uPen=t;if(e.buttons){sinal(e);tBot=t;if(!uH||!uH.b)lg('ar'+e.buttons);if(!BT)BT={t,x,y,us:era};BT.mv=1;LB=0;grade(true);quieta(t)}else if(BT||gOn||tBot>0){const b=BT;BT=null;grade(false);lg('solta');clearTimeout(tQ);uQ=0;/* soltou o botão: a borracha sai na mesma hora */LB=0;tBot=-1e9;uH={x,y,t,b:0,n:nE};if(C.f!=='bor')bolinha();if(b&&t-b.t<1500&&!b.us)apertou(b.x,b.y)}uH={x,y,t,b:e.buttons,n:nE}}
 /* o botão está apertado? Com a caneta no ar, quem responde é o último sinal dela: soltou, já é caneta de novo. Só onde o botão nunca aparece no ar é que vale a espera */
 const botaoP=()=>uH&&sabeB()?!!uH.b&&agora()-uH.t<70:agora()-tBot<450;
 /* aparelhos que mostram o botão com a caneta no ar */
@@ -439,8 +439,8 @@ function menuCan(e){mandaCx();lg('menu'+(e.target&&e.target.className?'':'?'));i
  if(gS){const n=nE;clearTimeout(gM);gM=setTimeout(()=>{if(gS&&n!==nE){lg('segue');return}recolhe();if(gS)fimS();setTimeout(()=>{if(!gS)semSel()},220)},320);return}recolhe();
  /* neles, o menu que chega com a caneta fora do ar é um toque na folha com o botão apertado: apaga ali e não abre a roda */
  if(sabeB()){if(!uH||t-uH.t<70)return;if(BT)BT.us=1;nE++;if(!gS&&Math.hypot(x-uH.x,y-uH.y)<60)toqueB(x,y,1);return}
- /* nos outros, o botão só chega como menu: sem outro sinal nem toque em seguida, foi um clique */const b=BT||(BT={t,x,y});b.mv=0;setTimeout(()=>{if(BT===b&&!b.mv&&!b.us&&!G&&!gS){BT=null;grade(false);clicou(b.x,b.y)}},420)}
-let u2=0;function cima(e){if(e.pointerType==='pen'&&BT&&BT.dn&&!G){const b=BT;BT=null;if(agora()-b.t<700)clicou(b.x,b.y);return}
+ /* nos outros, o botão só chega como menu: sem outro sinal nem toque em seguida, foi um clique */const b=BT||(BT={t,x,y});b.mv=0;setTimeout(()=>{if(BT===b&&!b.mv&&!b.us&&!G&&!gS){BT=null;grade(false);apertou(b.x,b.y)}},420)}
+let u2=0;function cima(e){if(e.pointerType==='pen'&&BT&&BT.dn&&!G){const b=BT;BT=null;if(agora()-b.t<1500)apertou(b.x,b.y);return}
  if(e.pointerType==='touch'){const tinha=DED.delete(e.pointerId);if(G&&G.t==='pin'){if(DED.size>=2)return;const g=G,sol=agora()-g.tt<70;G=null;cancelAnimationFrame(g.rq);
    uDois=agora();if(C.trava&&g.mex){vy=g.vy0+g.dy;vista()}
     if(!g.mex&&agora()-g.t0<280){vx=g.vx0;vy=g.vy0;vista(true);if(agora()-u2<480){u2=0;volta(PIL,RED)}else u2=agora()}
@@ -448,7 +448,7 @@ let u2=0;function cima(e){if(e.pointerType==='pen'&&BT&&BT.dn&&!G){const b=BT;BT
    else if(Math.abs(g.k-1)<.03){vx=g.vx0+g.cx-g.ux;vy=g.vy0+g.cy-g.uy;VX=vx;VY=vy;VK=1;assenta()}
    else{vx=g.vx0;vy=g.vy0;VK=1;zoom(g.z0*g.k,g.ux,g.uy,1);vx+=g.cx-g.ux;vy+=g.cy-g.uy;assenta()}
    DED.clear();return}if(!tinha&&!G)return}
- if(G&&e.pointerId===G.id)termina(e,e.type==='pointercancel')}
+ if(G&&e.pointerId===G.id){termina(e,e.type==='pointercancel');if(e.pointerType==='pen')soltaBor()}}
 
 /* ---------- roda da caneta ----------
    Um clique no botão da caneta, sem encostar na tela, abre a roda onde ela está: caneta no meio, espessura, cor, desfazer, refazer e favoritas.
@@ -476,6 +476,10 @@ function usaCan(f){if(f.t==='m'){C.mc=f.c;ferr('mar')}else{C.can=f.t;if(f.w){con
 const poeCor=c=>{const i=C.cores.indexOf(c);C.cx=null;if(i>=0)C.ci=i;else C.cx=c};
 function fechaRd(){if(RD){const e=RD.el;RD=null;C.rd=null;cfg();e.classList.add('fecha');setTimeout(()=>e.remove(),190)}}
 function clicou(x,y){if(soVe())return;if(RD&&!RD.dk)fechaRd();else abreRd(x,y)}
+/* um aperto no botão da caneta (no ar): a borracha fica presa até a ponta levantar do papel, aí volta a ferramenta de antes. Outro aperto antes de encostar desiste */
+let umaVez=null;
+function apertou(x,y){if(soVe())return;if(RD&&!RD.dk)fechaRd();const volta=umaVez||fA||'can';if(C.f==='bor'){umaVez=null;ferr(volta)}else{umaVez=C.f;ferr('bor');bolinha(x,y,true)}barra();lg('aperto '+C.f)}
+const soltaBor=()=>{const k=umaVez;if(!k)return;umaVez=null;if(C.f==='bor'){ferr(k);barra()}};
 function abreRd(x,y,dk){if(!RD){const el=cria('div','nt-rd');el.setAttribute('role','toolbar');el.setAttribute('aria-label','Roda da caneta');area.parentNode.appendChild(el);RD={el,nv:1};arrastaRd(el)}RD.dk=dk||'';RD.ab='';RD.x=x==null?AW/2:x;RD.y=y==null?AH/2:y;C.rd={dk:RD.dk,x:RD.x,y:RD.y};cfg();pintaRd()}
 /* tamanho do leque: tudo dentro dele é medido em 'pontos do leque', e o zoom dele vale para o conjunto */
 const kRd=()=>lim((C.rk||75)/100,.35,2.2);
