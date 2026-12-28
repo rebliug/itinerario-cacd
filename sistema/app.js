@@ -7659,6 +7659,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h56','Note: o menu "Copiar / Selecionar tudo" não deve mais ficar preso depois de apagar','Ele aparecia no canto de cima'],
  ['07h44','Note: borracha só com o botão segurado na folha; um clique no botão volta a abrir a roda','Você quer como no Samsung Notes'],
  ['07h41','Note: um aperto no botão da caneta prende a borracha até você levantar a ponta; aí volta a caneta','A borracha falhava ao segurar o botão'],
  ['07h38','Borracha: o gravador agora guarda o momento em que você solta o botão','O teste anterior gravou só o que veio depois'],
