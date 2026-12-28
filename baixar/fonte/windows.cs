@@ -148,13 +148,16 @@ class Tira : Control
     string Onde(Point p)
     {
         for (int i = 0; i < 3; i++) if (Janelinha(i).Contains(p)) return "j" + i;
-        for (int i = 0; i < J.Abas.Count; i++) if (Caixa(i).Contains(p)) return (TemX(i) && Fechar(i).Contains(p) ? "x" : "a") + i;
-        return Mais().Contains(p) ? "mais" : "";
+        // o desenho continua o mesmo, mas o clique vale até o topo da tela; fora do maximizado sobra um fio para redimensionar
+        if (J.WindowState != FormWindowState.Maximized && p.Y < Tema.P(4)) return "";
+        for (int i = 0; i < J.Abas.Count; i++) { var r = Caixa(i); if (new Rectangle(r.X, 0, r.Width, Height).Contains(p)) return (TemX(i) && Fechar(i).Contains(p) ? "x" : "a") + i; }
+        var m = Mais();
+        return new Rectangle(m.X, 0, m.Width, Height).Contains(p) ? "mais" : "";
     }
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
-        g.Clear(Tema.Tira);
+        g.Clear(Janela.DeTeste ? Color.FromArgb(122, 200, 245) : Tema.Tira);
         float raio = Tema.P(8);
         for (int i = 0; i < J.Abas.Count; i++)
         {
@@ -294,6 +297,7 @@ class Pilula : Panel
 
 class Janela : Form
 {
+    public static readonly bool DeTeste = Path.GetFileName(Application.ExecutablePath).IndexOf("TESTE", StringComparison.OrdinalIgnoreCase) >= 0;
     const string Nova = "about:blank";
     public readonly List<Aba> Abas = new List<Aba>();
     public Aba Atual;
@@ -354,10 +358,12 @@ class Janela : Form
             peca.Location = new Point(topo.Width - Tema.P(42), Tema.P(5));
         };
         Controls.Add(palco); Controls.Add(topo); Controls.Add(tira);
+        palco.Resize += (s, e) => { if (WindowState != FormWindowState.Minimized) foreach (Control x in palco.Controls) if (!x.Visible) x.Bounds = palco.ClientRectangle; };
         KeyDown += Atalho;
         Resize += (s, e) => tira.Invalidate();
         Load += async (s, e) => { if (trazida == null) await Liga(); else { amb = origem.amb; Recebe(trazida, 0); Ligado(); } };
     }
+    public async Task<string> LarguraReserva() { return reserva == null || reserva.Web.CoreWebView2 == null ? "sem reserva" : await reserva.Web.CoreWebView2.ExecuteScriptAsync("innerWidth+'x'+innerHeight"); }
     public Rectangle FaixaNaTela() { return tira.NaTela(); }
     void Ligado()
     {
@@ -619,7 +625,7 @@ class Janela : Form
         catch { }
         finally { dormindo = false; }
     }
-    void Titulo(Aba a) { if (a == Atual) Text = a.Nome + " - Itinerário"; tira.Invalidate(); }
+    void Titulo(Aba a) { if (a == Atual) Text = a.Nome + (DeTeste ? " - TESTE do Claude" : " - Itinerário"); tira.Invalidate(); }
     void Endereco(Aba a) { var s = a.Web.CoreWebView2.Source; if (a == Atual && !(a.Digitando && campo.Texto.Focused)) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; }
     public void Fecha(Aba a)
     {
@@ -645,6 +651,7 @@ class Janela : Form
         var a = new Aba { Dono = this };
         if (url == Regras.Site) { a.Nome = "Itinerário CACD"; try { a.Icone = Icon.ToBitmap(); } catch { } }
         palco.Controls.Add(a.Web);
+        a.Web.Bounds = palco.ClientRectangle;
         if (guardar) { reserva = a; var h = a.Web.Handle; }
         else { Abas.Add(a); Mostra(a); }
         // aba nova: o cursor já fica na barra, é só digitar
@@ -999,6 +1006,7 @@ static class Programa
         if (args.Length > 1 && args[0] == "--teste") { Teste(args).GetAwaiter().GetResult(); return; }
         if (args.Length > 1 && args[0] == "--teste-abas") { TesteAbas(args[1]); return; }
         if (args.Length > 1 && args[0] == "--roteiro") { Roteiro(args[1]); return; }
+        if (Janela.DeTeste) return;   // a versão de teste só roda nos testes: não instala nem mexe no programa de verdade
         var inicio = Regras.Site;
         Dictionary<string, object> volta = null;
         bool atualizado = args.Length > 1 && args[0] == "--volta";
@@ -1087,10 +1095,11 @@ static class Programa
                 await Task.Delay(9000);
                 for (int k = 0; k < 2; k++)
                 {
+                    var antes = await j.LarguraReserva();
                     var rel = Stopwatch.StartNew();
                     var n = await j.Abrir(Regras.Site, true);
                     var v = await n.Web.CoreWebView2.ExecuteScriptAsync("window.__arranque===false&&document.getElementById('app').children.length>0");
-                    diz("nova aba: " + rel.ElapsedMilliseconds + " ms pronta=" + v);
+                    diz("nova aba: " + rel.ElapsedMilliseconds + " ms pronta=" + v + " largura antes=" + antes + " depois=" + await n.Web.CoreWebView2.ExecuteScriptAsync("innerWidth+'x'+innerHeight"));
                     j.Fecha(n); await Task.Delay(3000);
                 }
                 var a = await j.Abrir("about:blank"); await Task.Delay(2000);
