@@ -1038,7 +1038,7 @@ static class Programa
             while (true)
             {
                 if (Atualiza(instalado)) { Janela.Pendente = true; return; }
-                System.Threading.Thread.Sleep(5 * 60 * 1000);
+                System.Threading.Thread.Sleep(30 * 1000);
             }
         }) { IsBackground = true };
         janela.Shown += (s, e) => t.Start();

@@ -71,7 +71,8 @@ for(const n of['pointerdown','keydown','wheel','touchmove'])addEventListener(n,(
 /* primeira visita (ainda sem cópia) ou sem internet: mostra direto; senão espera a resposta por até 1 segundo desde o começo */
 /* quem conferiu há pouco (outra aba, por exemplo) não espera de novo: a tela sai na hora e a conferida segue por trás */
 let ha=0;try{ha=+localStorage.getItem('itin_conferido')||0}catch(e){}
-if(SW.controller&&navigator.onLine!==false){pede(false);if(Date.now()-ha<600000)mostra();else ate(1000)}else{mostra();if(navigator.onLine!==false)pede(false)}
+if(SW.controller&&navigator.onLine!==false){pede(false);/* dentro do programa do Itinerário a tela sai na hora, sempre; versão nova troca depois, sem piscar */
+ if(/ItinApp/.test(navigator.userAgent)||Date.now()-ha<600000)mostra();else ate(1000)}else{mostra();if(navigator.onLine!==false)pede(false)}
 SW.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* daqui a pouco adianta o que ainda não foi baixado (vídeos, imagem em imagem) */
 setTimeout(()=>pede(true),6000);

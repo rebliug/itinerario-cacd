@@ -38,7 +38,7 @@ async function ve(nome){const u=await liga(nome),C=document.getElementById('hdC'
  C.onclick=null;document.querySelector('#app .hd-b').hidden=true;
  C.innerHTML=`<div class="hd-b">${bt('voltar','Voltar','id="hdV"')}${bt('baixar','Baixar','id="hdD"')}</div><h3 class="hd-t">${es(nome)}</h3>${t==='img'?`<img class="hd-m" alt="${es(nome)}">`:`<${t} class="hd-m" controls autoplay playsinline></${t}>`}`;
  const m=C.querySelector('.hd-m');
- if(t==='video')legendas(C,m,nome);
+ if(t==='video'){carregando(m);legendas(C,m,nome)}
  if(t==='img')gira(C,m,'itin_hd_giro:'+junta(nome));
  vizinhos(C,m,nome);
  if(t!=='img'){m.onloadedmetadata=()=>{const x=+g(mk);if(x&&x<m.duration-15)m.currentTime=x};m.ontimeupdate=()=>{if(m.currentTime>5)p(mk,String(Math.floor(m.currentTime)))};
@@ -47,6 +47,14 @@ async function ve(nome){const u=await liga(nome),C=document.getElementById('hdC'
  if(aberto!==nome){aberto=nome;marca(true)}
  C.querySelector('#hdV').onclick=()=>{if(m.pause){m.pause();m.removeAttribute('src')}history.back()};
  C.querySelector('#hdD').onclick=()=>faz(()=>abre(nome,true))}
+/* enquanto o filme não chega, uma animação no lugar do desenho cinza do navegador */
+function carregando(m){const cx=document.createElement('div');cx.className='hd-vid';m.replaceWith(cx);cx.appendChild(m);
+ cx.insertAdjacentHTML('beforeend','<div class="hd-car" role="status"><div class="hd-rolo"></div><span>Abrindo o filme…</span></div>');
+ const v=cx.lastChild;m.controls=false;m.poster='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAAAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==';
+ let t=0;const ok=()=>{clearTimeout(t);v.remove();m.controls=true};
+ for(const n of['loadeddata','playing','error'])m.addEventListener(n,ok,{once:true});
+ /* se o aparelho só baixa depois do toque, os botões aparecem assim mesmo */
+ t=setTimeout(ok,15000)}
 /* legendas: as do arquivo ou da pasta, ou uma do aparelho (que fica guardada ao lado do filme) */
 const paraVtt=t=>{t=t.replace(/^\ufeff/,'').replace(/\r\n?/g,'\n');return t.startsWith('WEBVTT')?t:'WEBVTT\n\n'+t.replace(/(\d\d:\d\d:\d\d),(\d{1,3})/g,'$1.$2')};
 function poe(m,txt){m.querySelectorAll('track').forEach(x=>x.remove());const tr=document.createElement('track');tr.kind='subtitles';tr.label='Legenda';tr.default=true;tr.src=URL.createObjectURL(new Blob([txt],{type:'text/vtt'}));m.appendChild(tr);
@@ -55,7 +63,7 @@ function atrasa(m,s){const k=m.textTracks[m.textTracks.length-1];if(!k||!k.cues)
 async function legendas(C,m,nome){const cam=junta(nome),mk='itin_hd_leg:'+cam,q='?p='+encodeURIComponent(cam);
  const B=document.createElement('div');B.className='hd-leg';
  B.innerHTML=`<select aria-label="Legenda"><option value="">Sem legenda</option></select><button class="b" data-l="arq">Legenda do aparelho</button><button class="b" data-l="-0.5">Legenda −0,5s</button><button class="b" data-l="0.5">Legenda +0,5s</button><input type="file" accept=".srt,.vtt" hidden><small></small>`;
- m.after(B);const S_=B.querySelector('select'),F=B.querySelector('input'),N=B.querySelector('small');
+ (m.closest('.hd-vid')||m).after(B);const S_=B.querySelector('select'),F=B.querySelector('input'),N=B.querySelector('small');
  const usa=async id=>{m.querySelectorAll('track').forEach(x=>x.remove());for(const k of m.textTracks)k.mode='disabled';p(mk,id);if(!id){N.textContent='';return}
   N.textContent='Carregando legenda…';try{poe(m,(await pede('legenda'+q+'&id='+encodeURIComponent(id))).vtt);N.textContent=''}catch(e){N.textContent=e.message}};
  S_.onchange=()=>usa(S_.value);
@@ -133,6 +141,8 @@ const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;d
 @media(max-width:760px){.hd-fl{bottom:calc(86px + env(safe-area-inset-bottom));right:12px}}
 .hd-veu{position:fixed;inset:0;z-index:300;padding:22px;background:var(--bg,#fff);pointer-events:none;display:flex}.hd-veu>div{flex:1;border:2px dashed #1f9d63;border-radius:28px;background:rgba(46,190,120,.16);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:var(--ink);font-size:22px;text-align:center;padding:20px}.hd-veu .ico{width:64px;height:64px;color:#1f9d63}
 #app #hdC{padding-bottom:70px}
+.hd-vid{position:relative;aspect-ratio:16/9;max-height:72vh;width:100%;background:radial-gradient(ellipse at center,#16323c,#05090b 75%);border-radius:14px;overflow:hidden}#app .hd-vid .hd-m{width:100%;height:100%;max-height:none;background:transparent;border-radius:0;object-fit:contain}
+.hd-car{position:absolute;inset:0;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;color:#e8f1ee;pointer-events:none}.hd-rolo{width:62px;height:62px;border-radius:50%;background:conic-gradient(from 0deg,transparent,#c9973a,#5ec196,transparent 85%);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));mask:radial-gradient(farthest-side,transparent calc(100% - 7px),#000 calc(100% - 6px));animation:hdRoda 1s linear infinite}@keyframes hdRoda{to{transform:rotate(360deg)}}.hd-car span{animation:hdPisca 1.6s ease-in-out infinite}@keyframes hdPisca{50%{opacity:.45}}
 #hdT{width:100%;min-height:55vh;font:14px/1.5 ui-monospace,monospace}`;document.head.appendChild(st);
 const topo=()=>`<h1>Meu HD</h1>`;
 /* o menu do lado nunca pode ficar arrastado para o lado (cortava os nomes) */
