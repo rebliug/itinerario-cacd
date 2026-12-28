@@ -474,8 +474,8 @@ def main():
         return esvazia()
     if not os.path.exists(CONF):
         while True:
-            a = getpass.getpass('Crie a senha do HD (12 ou mais caracteres; ela nao aparece na tela): ')
-            if len(a) >= 12 and a == getpass.getpass('Repita: '):
+            a = getpass.getpass('Crie a senha do HD (10 ou mais caracteres; ela nao aparece na tela): ')
+            if len(a) >= 10 and a == getpass.getpass('Repita: '):
                 break
             print('Muito curta ou diferente. De novo.')
         grava_senha(a)
