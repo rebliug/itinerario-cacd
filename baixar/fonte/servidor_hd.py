@@ -511,6 +511,13 @@ def tailscale():
             return c
 
 
+class Servidor(ThreadingHTTPServer):
+    def handle_error(self, request, client_address):
+        # o navegador fechar a conexao no meio e normal: nao enche a janela de erro
+        if not isinstance(sys.exc_info()[1], (ConnectionError, TimeoutError)):
+            super().handle_error(request, client_address)
+
+
 def main():
     args = [a for a in sys.argv[1:] if a != '--esvaziar']
     raiz = args[0] if args else os.path.splitdrive(AQUI)[0] + os.sep
@@ -526,7 +533,7 @@ def main():
                 break
             print('Muito curta ou diferente. De novo.')
         grava_senha(a)
-    s = ThreadingHTTPServer(('127.0.0.1', PORTA), H)
+    s = Servidor(('127.0.0.1', PORTA), H)
     # o servidor ja atende enquanto o Tailscale liga (o "serve" espera voce clicar em Enable na 1a vez)
     threading.Thread(target=publica_na_rede, daemon=True).start()
     print('HD ligado. Deixe esta janela aberta (ou minimizada).')
