@@ -73,7 +73,7 @@ static class Regras
 }
 
 class Aba
-{
+{ public bool Digitando; 
     public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
     public string Nome = "Nova aba";
     public Image Icone;
@@ -210,7 +210,7 @@ class Tira : Control
         if (e.Button == MouseButtons.Middle && (o.StartsWith("a") || o.StartsWith("x"))) { J.Fecha(J.Abas[int.Parse(o.Substring(1))]); return; }
         if (e.Button != MouseButtons.Left) return;
         if (o.StartsWith("x")) J.Fecha(J.Abas[int.Parse(o.Substring(1))]);
-        else if (o == "mais") await J.Abrir(Regras.Site);
+        else if (o == "mais") await J.Abrir(Regras.Site, true);
         else if (o == "j0") J.WindowState = FormWindowState.Minimized;
         else if (o == "j1") J.Alterna();
         else if (o == "j2") J.Close();
@@ -339,7 +339,7 @@ class Janela : Form
         var k = e.KeyCode;
         if (k != Keys.T && k != Keys.W && k != Keys.Tab && k != Keys.L) return;
         e.Handled = true; e.SuppressKeyPress = true;
-        if (k == Keys.T) await Abrir(Regras.Site);
+        if (k == Keys.T) await Abrir(Regras.Site, true);
         else if (k == Keys.W) Fecha(Atual);
         else if (k == Keys.L) { campo.Texto.Focus(); campo.Texto.SelectAll(); }
         else if (Abas.Count > 1) Mostra(Abas[(Abas.IndexOf(Atual) + (e.Shift ? Abas.Count - 1 : 1)) % Abas.Count]);
@@ -350,7 +350,7 @@ class Janela : Form
         if (!t.Contains("://")) t = !t.Contains(" ") && t.Contains(".") ? "https://" + t : "https://www.google.com/search?safe=active&q=" + Uri.EscapeDataString(t);
         Vai(t);
     }
-    void Vai(string u) { try { Atual.Web.CoreWebView2.Navigate(u); Atual.Web.Focus(); } catch { } }
+    void Vai(string u) { try { Atual.Digitando = false; Atual.Web.CoreWebView2.Navigate(u); Atual.Web.Focus(); } catch { } }
     static void Bloqueia(CoreWebView2 c, string motivo)
     {
         c.NavigateToString("<meta charset=utf-8><title>Bloqueado</title><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
@@ -363,7 +363,7 @@ class Janela : Form
         if (a.Web.CoreWebView2 != null) { Endereco(a); a.Web.Focus(); }
     }
     void Titulo(Aba a) { if (a == Atual) Text = a.Nome + " - Itinerário"; tira.Invalidate(); }
-    void Endereco(Aba a) { var s = a.Web.CoreWebView2.Source; if (a == Atual) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; }
+    void Endereco(Aba a) { var s = a.Web.CoreWebView2.Source; if (a == Atual && !(a.Digitando && campo.Texto.Focused)) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; }
     public void Fecha(Aba a)
     {
         if (a == null) return;
@@ -373,11 +373,13 @@ class Janela : Form
         if (Atual == a) Mostra(Abas[Math.Min(i, Abas.Count - 1)]); else tira.Invalidate();
     }
     // cria a aba; url nulo = a própria página que pediu a janela vai preencher
-    public async Task<Aba> Abrir(string url)
+    public async Task<Aba> Abrir(string url, bool digitar = false)
     {
         if (amb == null) return null;
         var a = new Aba();
         Abas.Add(a); palco.Controls.Add(a.Web); Mostra(a);
+        // aba nova: o cursor já fica na barra, é só digitar
+        if (digitar) { a.Digitando = true; campo.Texto.Text = ""; Digitar(a); }
         await a.Web.EnsureCoreWebView2Async(amb);
         a.Web.KeyDown += Atalho;
         var c = a.Web.CoreWebView2;
@@ -427,14 +429,22 @@ class Janela : Form
         };
         c.ContainsFullScreenElementChanged += (s, e) => { if (a == Atual) TelaCheia(c.ContainsFullScreenElement); };
         if (url != null) c.Navigate(url);
+        if (digitar)
+        {
+            Digitar(a);
+            bool uma = false;
+            c.NavigationCompleted += (s, e) => { if (!uma) { uma = true; Digitar(a); } };
+        }
         return a;
     }
+    // a página carregando não pode tirar o cursor de quem vai digitar
+    void Digitar(Aba a) { if (a == Atual && a.Digitando && !IsDisposed) BeginInvoke((Action)(() => { if (a == Atual && a.Digitando) { Activate(); campo.Texto.Focus(); } })); }
     async Task Liga()
     {
         try
         {
             amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"));
-            await Abrir(inicio);
+            await Abrir(inicio, true);
         }
         catch (Exception)
         {

@@ -7698,6 +7698,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h55','Programa do computador: aba nova (Ctrl+T) já abre com o cursor na barra de pesquisa','pedido'],
  ['09h48','Conta com letras (y + x) funciona com y de perna comprida','pedido pela foto'],
  ['09h39','Leitor de conta à mão reconhece melhor o 4 aberto','virava "y ×"'],
  ['09h35','Atualização do site: a tela só congela, com a estrelinha no canto','como você pediu'],
