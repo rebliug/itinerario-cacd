@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h21','Abas que se separam','No Windows, puxe uma aba para fora para abrir outra janela e arraste de volta para juntar'],
+ ['12h21','Nova aba mais rápida','A tela aparece na hora, sem esperar conferir se há versão nova'],
  ['12h17','Programa do Windows mais leve','Abas fora da tela gastam menos memória e a aba de reserva só existe quando sobra memória'],
  ['12h13','HD nos telefones','O Meu HD pode abrir sem instalar o Tailscale no telefone; tentativas erradas bloqueiam só quem errou'],
  ['12h09','Meu HD com visual novo','Ícones animados nos botões, tela de soltar arquivos, Histórico e Sair no canto'],

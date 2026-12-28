@@ -63,13 +63,15 @@ if(!TEM){mostra();return}
 const ate=ms=>{clearTimeout(segue);segue=setTimeout(mostra,Math.max(0,ms-performance.now()))};
 SW.addEventListener('message',e=>{const d=e.data||{};
  if(d.itin==='baixando'){if(!mostrou){ate(8000);const q=document.getElementById('esq');if(q)q.classList.add('nova')}return}
- if(d.itin!=='versao'||!d.v)return;nova=!!MINHA&&d.v!==MINHA;alvo=d.v; if(!mostrou){if(!(nova&&troca()))mostra()}
+ if(d.itin!=='versao'||!d.v)return;try{localStorage.setItem('itin_conferido',Date.now())}catch(x){}nova=!!MINHA&&d.v!==MINHA;alvo=d.v; if(!mostrou){if(!(nova&&troca()))mostra()}
  else if(nova&&(!mexeu&&performance.now()<20000||Date.now()-voltou<6000))troca()});
 if(SW.startMessages)SW.startMessages();
 const pede=x=>{pediu=Date.now();const m={itin:'confere',extras:!!x};if(SW.controller)SW.controller.postMessage(m);else SW.ready.then(r=>r.active&&r.active.postMessage(m)).catch(()=>{})};
 for(const n of['pointerdown','keydown','wheel','touchmove'])addEventListener(n,()=>{mexeu=true},{capture:true,passive:true,once:true});
 /* primeira visita (ainda sem cópia) ou sem internet: mostra direto; senão espera a resposta por até 1 segundo desde o começo */
-if(SW.controller&&navigator.onLine!==false){pede(false);ate(1000)}else{mostra();if(navigator.onLine!==false)pede(false)}
+/* quem conferiu há pouco (outra aba, por exemplo) não espera de novo: a tela sai na hora e a conferida segue por trás */
+let ha=0;try{ha=+localStorage.getItem('itin_conferido')||0}catch(e){}
+if(SW.controller&&navigator.onLine!==false){pede(false);if(Date.now()-ha<600000)mostra();else ate(1000)}else{mostra();if(navigator.onLine!==false)pede(false)}
 SW.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* daqui a pouco adianta o que ainda não foi baixado (vídeos, imagem em imagem) */
 setTimeout(()=>pede(true),6000);

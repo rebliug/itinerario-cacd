@@ -1,3 +1,4 @@
+using System.Linq;
 // Itinerário para Windows: navegador de estudo (motor Chromium do próprio Windows, WebView2).
 using System;
 using System.Collections.Generic;
@@ -78,6 +79,7 @@ static class Regras
 
 class Aba
 { public bool Digitando; 
+    public Janela Dono;   // em que janela a aba está agora
     public DateTime Escondida = DateTime.MaxValue;   // desde quando está fora da tela
     public Dictionary<string, object> Guardado;   // o que vai para a próxima sessão
     public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
@@ -197,13 +199,30 @@ class Tira : Control
             Tema.Desenho(g, nomes[i], r.X + r.Width / 2f, r.Y + r.Height / 2f, em && i == 2 ? Color.White : Tema.Texto);
         }
     }
-    protected override void OnMouseMove(MouseEventArgs e) { var o = Onde(e.Location); if (o != sobre) { sobre = o; Invalidate(); } }
+    Aba pega; Point partida; bool puxando;
+    public int Posicao(Point naTela) { return Math.Max(0, Math.Min(J.Abas.Count, (PointToClient(naTela).X - Tema.P(8)) / Largura())); }
+    public Rectangle NaTela() { return RectangleToScreen(ClientRectangle); }
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        if (pega != null && e.Button == MouseButtons.Left)
+        {
+            if (!puxando && (Math.Abs(e.X - partida.X) > Tema.P(8) || Math.Abs(e.Y - partida.Y) > Tema.P(8))) puxando = true;
+            if (puxando)
+            {
+                bool dentro = e.Y > -Tema.P(20) && e.Y < Height + Tema.P(20) && e.X >= 0 && e.X < Width;
+                if (dentro) J.Ordena(pega, Math.Max(0, Math.Min(J.Abas.Count - 1, (e.X - Tema.P(8)) / Largura())));
+                Cursor = dentro ? Cursors.Default : Cursors.SizeAll;
+                return;
+            }
+        }
+        var o = Onde(e.Location); if (o != sobre) { sobre = o; Invalidate(); }
+    }
     protected override void OnMouseLeave(EventArgs e) { sobre = ""; Invalidate(); }
     protected override void OnMouseDown(MouseEventArgs e)
     {
         var o = Onde(e.Location);
         if (e.Button != MouseButtons.Left) return;
-        if (o.StartsWith("a")) J.Mostra(J.Abas[int.Parse(o.Substring(1))]);
+        if (o.StartsWith("a")) { pega = J.Abas[int.Parse(o.Substring(1))]; partida = e.Location; puxando = false; J.Mostra(pega); }
         else if (o == "")
         {
             if (e.Clicks == 2) { J.Alterna(); return; }
@@ -213,6 +232,9 @@ class Tira : Control
     }
     protected override async void OnMouseUp(MouseEventArgs e)
     {
+        var solta = pega; bool foi = puxando;
+        if (e.Button == MouseButtons.Left) { pega = null; puxando = false; Cursor = Cursors.Default; }
+        if (foi && e.Button == MouseButtons.Left) { if (J.Abas.Contains(solta)) J.LargaAba(solta, Cursor.Position); return; }
         var o = Onde(e.Location);
         if (e.Button == MouseButtons.Middle && (o.StartsWith("a") || o.StartsWith("x"))) { J.Fecha(J.Abas[int.Parse(o.Substring(1))]); return; }
         if (e.Button != MouseButtons.Left) return;
@@ -275,6 +297,8 @@ class Janela : Form
     const string Nova = "about:blank";
     public readonly List<Aba> Abas = new List<Aba>();
     public Aba Atual;
+    public static readonly List<Janela> Todas = new List<Janela>();   // a primeira guarda a sessão e cuida da atualização
+    readonly Janela origem; readonly Aba trazida;
     readonly Tira tira = new Tira();
     readonly Panel palco = new Panel { Dock = DockStyle.Fill }, topo = new Panel { Dock = DockStyle.Top };
     readonly Pilula campo = new Pilula();
@@ -287,9 +311,11 @@ class Janela : Form
     [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
     [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int t);
 
-    public Janela(string pasta, string inicio)
+    public Janela(string pasta, string inicio, Janela origem = null, Aba trazida = null)
     {
-        this.pasta = pasta; this.inicio = inicio;
+        this.pasta = pasta; this.inicio = inicio; this.origem = origem; this.trazida = trazida;
+        Todas.Add(this);
+        FormClosed += (s, e) => { Todas.Remove(this); pausa.Stop(); if (Todas.Count == 0) Application.ExitThread(); };
         using (var g = CreateGraphics()) Tema.E = g.DpiX / 96f;
         using (var k = Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"))
             Tema.Escuro = k != null && Equals(k.GetValue("AppsUseLightTheme"), 0);
@@ -330,7 +356,49 @@ class Janela : Form
         Controls.Add(palco); Controls.Add(topo); Controls.Add(tira);
         KeyDown += Atalho;
         Resize += (s, e) => tira.Invalidate();
-        Load += async (s, e) => await Liga();
+        Load += async (s, e) => { if (trazida == null) await Liga(); else { amb = origem.amb; Recebe(trazida, 0); Ligado(); } };
+    }
+    public Rectangle FaixaNaTela() { return tira.NaTela(); }
+    void Ligado()
+    {
+        pausa.Tick += async (s, e) => { if (Todas[0] == this) await Salva(); await Economiza(); if (Todas.Count > 0 && Todas[0] == this) await Reabre(); };
+        pausa.Start();
+    }
+    public void Ordena(Aba a, int i)
+    {
+        if (Abas.IndexOf(a) == i || !Abas.Remove(a)) return;
+        Abas.Insert(i, a); tira.Invalidate();
+    }
+    // a aba muda de janela sem recarregar: a página continua como estava
+    void Recebe(Aba a, int onde)
+    {
+        var de = a.Dono;
+        if (de == this) return;
+        palco.Controls.Add(a.Web);
+        int i = de.Abas.IndexOf(a); de.Abas.Remove(a); a.Dono = this;
+        Abas.Insert(Math.Max(0, Math.Min(Abas.Count, onde)), a);
+        Mostra(a);
+        if (de.Atual == a)
+        {
+            de.Atual = null;
+            if (de.Abas.Count > 0) de.Mostra(de.Abas[Math.Min(i, de.Abas.Count - 1)]);
+        }
+        de.tira.Invalidate();
+        if (de.Abas.Count == 0) de.Close();
+    }
+    // soltou a aba: em outra janela ela entra; fora das abas vira uma janela só dela
+    public void LargaAba(Aba a, Point p)
+    {
+        if (tira.NaTela().Contains(p)) return;
+        foreach (var j in Todas)
+            if (j != this && j.WindowState != FormWindowState.Minimized && j.tira.NaTela().Contains(p)) { j.Recebe(a, j.tira.Posicao(p)); j.Activate(); return; }
+        var area = Screen.FromPoint(p).WorkingArea;
+        var onde = new Point(Math.Max(area.Left, Math.Min(p.X - Tema.P(130), area.Right - Tema.P(400))), Math.Max(area.Top, Math.Min(p.Y - Tema.P(20), area.Bottom - Tema.P(300))));
+        if (Abas.Count == 1) { if (WindowState == FormWindowState.Maximized) WindowState = FormWindowState.Normal; Location = onde; return; }
+        var nova = new Janela(pasta, inicio, this, a);
+        nova.StartPosition = FormStartPosition.Manual; nova.WindowState = FormWindowState.Normal;
+        nova.Size = new Size(Math.Min(Tema.P(1000), area.Width), Math.Min(Tema.P(700), area.Height));
+        nova.Location = onde; nova.Show(); nova.Activate();
     }
     // tira a barra de título do Windows: as abas ficam no lugar dela, mantendo bordas, encaixe e sombra
     protected override void WndProc(ref Message m)
@@ -384,7 +452,7 @@ class Janela : Form
     }
     readonly Label zoom = new Label();
     // ---------- atualização com o programa aberto: espera uma pausa, guarda as abas e reabre no mesmo lugar ----------
-    public volatile bool Pendente;
+    public static volatile bool Pendente;
     public Dictionary<string, object> Volta;
     readonly System.Windows.Forms.Timer pausa = new System.Windows.Forms.Timer { Interval = 5000 };
     readonly Stopwatch aberto = Stopwatch.StartNew();
@@ -400,7 +468,7 @@ class Janela : Form
     {
         if (!(aberto.ElapsedMilliseconds < 20000 || WindowState == FormWindowState.Minimized || Parado() >= 60)) return false;
         if (cheia || !Enabled) return false;
-        foreach (var a in Abas) if (a.Web.CoreWebView2 == null || a.Web.CoreWebView2.IsDocumentPlayingAudio) return false;
+        foreach (var j in Todas) { if (j.cheia) return false; foreach (var a in j.Abas) if (a.Web.CoreWebView2 == null || a.Web.CoreWebView2.IsDocumentPlayingAudio) return false; }
         return true;
     }
     async Task Reabre()
@@ -409,7 +477,7 @@ class Janela : Form
         reabrindo = true;
         try
         {
-            foreach (var a in Abas.ToArray())
+            foreach (var a in Todas.SelectMany(x => x.Abas).ToArray())
             {
                 // escrevendo, fazendo simulado ou com nota aberta: fica para depois
                 var ocupado = await a.Web.CoreWebView2.ExecuteScriptAsync("(function(){try{var f=document.activeElement;if(f&&(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.isContentEditable))return true;if(document.querySelector('#rsc'))return true;return typeof page!=='undefined'&&page==='simulado'&&!!SIM&&!SIM.fim}catch(e){return false}})()");
@@ -418,8 +486,9 @@ class Janela : Form
             await Salva();
             if (!Livre()) return;
             Process.Start(Path.Combine(pasta, "Itinerario.exe"), "--volta " + Process.GetCurrentProcess().Id);
-            salvo = true;
-            Pendente = false; Close();
+            Pendente = false;
+            foreach (var x in Todas) x.salvo = true;
+            foreach (var x in Todas.ToArray()) x.Close();
         }
         catch { }
         finally { reabrindo = false; }
@@ -435,7 +504,7 @@ class Janela : Form
             var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
             var abas = new List<object>();
             int atual = 0;
-            foreach (var a in Abas.ToArray())
+            foreach (var a in Todas.SelectMany(x => x.Abas).ToArray())
             {
                 try
                 {
@@ -471,6 +540,7 @@ class Janela : Form
     protected override async void OnFormClosing(FormClosingEventArgs e)
     {
         base.OnFormClosing(e);
+        if (Todas.Count > 1) return;   // ainda há outra janela aberta
         // fechou a última aba: da próxima vez começa do zero
         if (Abas.Count == 0) { try { File.Delete(Path.Combine(pasta, "sessao.json")); } catch { } return; }
         if (salvo || amb == null || e.CloseReason == CloseReason.WindowsShutDown) return;
@@ -529,7 +599,7 @@ class Janela : Form
     [StructLayout(LayoutKind.Sequential)] class Ram { public int Tam = 64, Uso; public ulong Total, Livre, PagT, PagL, VirT, VirL, Ext; }
     [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In, Out] Ram r);
     // só deixa uma aba pronta de reserva quando sobra bastante memória
-    static bool Folga() { var r = new Ram(); return GlobalMemoryStatusEx(r) && r.Uso < 75 && r.Livre > 2500UL * 1024 * 1024; }
+    static bool Folga() { var r = new Ram(); return GlobalMemoryStatusEx(r) && r.Livre > 500UL * 1024 * 1024; }
     bool dormindo;
     async Task Economiza()
     {
@@ -569,7 +639,7 @@ class Janela : Form
     {
         if (amb == null) return null;
         // aba nova sai na hora: já tem um Itinerário carregado esperando
-        if (digitar && url == Regras.Site && reserva != null && pronto)
+        if (digitar && url == Regras.Site && reserva != null && reserva.Web.CoreWebView2 != null)
         {
             var r = reserva; reserva = null; pronto = false;
             Abas.Add(r); Mostra(r);
@@ -577,7 +647,7 @@ class Janela : Form
             Prepara();
             return r;
         }
-        var a = new Aba();
+        var a = new Aba { Dono = this };
         if (url == Regras.Site) { a.Nome = "Itinerário CACD"; try { a.Icone = Icon.ToBitmap(); } catch { } }
         palco.Controls.Add(a.Web);
         if (guardar) { reserva = a; var h = a.Web.Handle; }
@@ -585,8 +655,8 @@ class Janela : Form
         // aba nova: o cursor já fica na barra, é só digitar
         if (digitar) { a.Digitando = true; campo.Visible = true; campo.Texto.Text = ""; Digitar(a); }
         await a.Web.EnsureCoreWebView2Async(amb);
-        a.Web.KeyDown += Atalho;
-        a.Web.ZoomFactorChanged += (s, e) => { if (a == Atual) Zoom(true); };
+        a.Web.KeyDown += (s, e) => a.Dono.Atalho(s, e);
+        a.Web.ZoomFactorChanged += (s, e) => { if (a == a.Dono.Atual) a.Dono.Zoom(true); };
         var c = a.Web.CoreWebView2;
         c.Settings.AreDevToolsEnabled = false;
         c.Settings.UserAgent = c.Settings.UserAgent + " ItinApp/1";
@@ -602,7 +672,7 @@ class Janela : Form
         // o YouTube troca de vídeo sem abrir página nova
         c.SourceChanged += async (s, e) =>
         {
-            Endereco(a);
+            a.Dono.Endereco(a);
             Uri u; if (e.IsNewDocument || !Uri.TryCreate(c.Source, UriKind.Absolute, out u)) return;
             if (Regras.Short(u)) { Bloqueia(c, "Shorts está bloqueado."); return; }
             var v = Regras.Video(u); if (v == null) return;
@@ -616,11 +686,11 @@ class Janela : Form
         c.NewWindowRequested += async (s, e) =>
         {
             var espera = e.GetDeferral();
-            var n = await Abrir(null);
+            var n = await a.Dono.Abrir(null);
             e.NewWindow = n.Web.CoreWebView2; e.Handled = true; espera.Complete();
         };
-        c.WindowCloseRequested += (s, e) => BeginInvoke((Action)(() => Fecha(a)));
-        c.DocumentTitleChanged += (s, e) => { a.Nome = c.DocumentTitle == "" ? "Nova aba" : c.DocumentTitle; Titulo(a); };
+        c.WindowCloseRequested += (s, e) => a.Dono.BeginInvoke((Action)(() => a.Dono.Fecha(a)));
+        c.DocumentTitleChanged += (s, e) => { a.Nome = c.DocumentTitle == "" ? "Nova aba" : c.DocumentTitle; a.Dono.Titulo(a); };
         c.FaviconChanged += async (s, e) =>
         {
             try
@@ -630,18 +700,18 @@ class Janela : Form
                 a.Icone = m.Length > 0 ? Image.FromStream(m) : null;
             }
             catch { a.Icone = null; }
-            tira.Invalidate();
+            a.Dono.tira.Invalidate();
         };
-        c.ContainsFullScreenElementChanged += (s, e) => { if (a == Atual) TelaCheia(c.ContainsFullScreenElement); };
+        c.ContainsFullScreenElementChanged += (s, e) => { if (a == a.Dono.Atual) a.Dono.TelaCheia(c.ContainsFullScreenElement); };
         if (guardar) c.NavigationCompleted += (s, e) => { if (reserva == a) pronto = true; };
         if (url != null) c.Navigate(url);
         if (digitar || guardar)
         {
             Digitar(a);
             bool uma = false, pronta = false;
-            c.NavigationCompleted += (s, e) => { if (!uma) { uma = true; Digitar(a); BeginInvoke((Action)(() => BeginInvoke((Action)(() => pronta = true)))); } };
+            c.NavigationCompleted += (s, e) => { if (!uma) { uma = true; a.Dono.Digitar(a); a.Dono.BeginInvoke((Action)(() => a.Dono.BeginInvoke((Action)(() => pronta = true)))); } };
             // clicou na página: o endereço sai da frente
-            a.Web.GotFocus += (s, e) => { if (pronta && a == Atual) { a.Digitando = false; campo.Visible = false; } };
+            a.Web.GotFocus += (s, e) => { if (pronta && a == a.Dono.Atual) { a.Digitando = false; a.Dono.campo.Visible = false; } };
         }
         return a;
     }
@@ -758,8 +828,7 @@ class Janela : Form
         {
             amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true, AdditionalBrowserArguments = "--process-per-site" });
             if (Volta == null) await Abrir(inicio, true); else await Restaura();
-            pausa.Tick += async (s, e) => { await Salva(); await Economiza(); await Reabre(); };
-            pausa.Start();
+            Ligado();
             Prepara();
         }
         catch (Exception)
@@ -933,6 +1002,7 @@ static class Programa
         SetProcessDPIAware();
         Application.EnableVisualStyles();
         if (args.Length > 1 && args[0] == "--teste") { Teste(args).GetAwaiter().GetResult(); return; }
+        if (args.Length > 1 && args[0] == "--teste-abas") { TesteAbas(args[1]); return; }
         var inicio = Regras.Site;
         Dictionary<string, object> volta = null;
         bool atualizado = args.Length > 1 && args[0] == "--volta";
@@ -967,12 +1037,40 @@ static class Programa
             // confere na abertura e de 5 em 5 minutos (o arquivo de versão tem 65 bytes)
             while (true)
             {
-                if (Atualiza(instalado)) { janela.Pendente = true; return; }
+                if (Atualiza(instalado)) { Janela.Pendente = true; return; }
                 System.Threading.Thread.Sleep(5 * 60 * 1000);
             }
         }) { IsBackground = true };
         janela.Shown += (s, e) => t.Start();
-        Application.Run(janela);
+        janela.Show();
+        Application.Run(new ApplicationContext());
+    }
+    static void TesteAbas(string dir)
+    {
+        Directory.CreateDirectory(dir);
+        var saida = Path.Combine(dir, "resultado.txt"); File.WriteAllText(saida, "");
+        Action<string> diz = t => File.AppendAllText(saida, t + "\r\n");
+        var j = new Janela(dir, "about:blank");
+        j.Shown += async (s, e) =>
+        {
+            try
+            {
+                await Task.Delay(5000);
+                var a = await j.Abrir("about:blank"); await Task.Delay(2000);
+                await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca=7");
+                var area = Screen.PrimaryScreen.WorkingArea;
+                j.LargaAba(a, new Point(area.Left + area.Width / 2, area.Top + area.Height / 2)); await Task.Delay(2500);
+                diz("separou: janelas=" + Janela.Todas.Count + " abas=" + j.Abas.Count + "+" + a.Dono.Abas.Count + " pagina=" + await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca") + " visivel=" + a.Web.Visible);
+                var nova = a.Dono; var r = j.FaixaNaTela();
+                nova.LargaAba(a, new Point(r.Left + r.Width / 2, r.Top + r.Height / 2)); await Task.Delay(2500);
+                diz("voltou: janelas=" + Janela.Todas.Count + " abas=" + j.Abas.Count + " mesma=" + (a.Dono == j) + " pagina=" + await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca") + " visivel=" + a.Web.Visible);
+            }
+            catch (Exception x) { diz("ERRO " + x); }
+            foreach (var x in Janela.Todas.ToArray()) x.Close();
+            Application.ExitThread();
+        };
+        j.Show();
+        Application.Run(new ApplicationContext());
     }
     // copia o programa para a pasta dele, cria o atalho na área de trabalho e registra o itinerario://
     static string Instala()
