@@ -527,11 +527,23 @@ class Janela : Form
         if (Atual == a) Mostra(Abas[Math.Min(i, Abas.Count - 1)]); else tira.Invalidate();
     }
     // cria a aba; url nulo = a própria página que pediu a janela vai preencher
-    public async Task<Aba> Abrir(string url, bool digitar = false)
+    public async Task<Aba> Abrir(string url, bool digitar = false, bool guardar = false)
     {
         if (amb == null) return null;
+        // aba nova sai na hora: já tem um Itinerário carregado esperando
+        if (digitar && url == Regras.Site && reserva != null && pronto)
+        {
+            var r = reserva; reserva = null; pronto = false;
+            Abas.Add(r); Mostra(r);
+            r.Digitando = true; campo.Visible = true; campo.Texto.Text = ""; Digitar(r);
+            Prepara();
+            return r;
+        }
         var a = new Aba();
-        Abas.Add(a); palco.Controls.Add(a.Web); Mostra(a);
+        if (url == Regras.Site) { a.Nome = "Itinerário CACD"; try { a.Icone = Icon.ToBitmap(); } catch { } }
+        palco.Controls.Add(a.Web);
+        if (guardar) { reserva = a; var h = a.Web.Handle; }
+        else { Abas.Add(a); Mostra(a); }
         // aba nova: o cursor já fica na barra, é só digitar
         if (digitar) { a.Digitando = true; campo.Visible = true; campo.Texto.Text = ""; Digitar(a); }
         await a.Web.EnsureCoreWebView2Async(amb);
@@ -583,8 +595,9 @@ class Janela : Form
             tira.Invalidate();
         };
         c.ContainsFullScreenElementChanged += (s, e) => { if (a == Atual) TelaCheia(c.ContainsFullScreenElement); };
+        if (guardar) c.NavigationCompleted += (s, e) => { if (reserva == a) pronto = true; };
         if (url != null) c.Navigate(url);
-        if (digitar)
+        if (digitar || guardar)
         {
             Digitar(a);
             bool uma = false, pronta = false;
@@ -593,6 +606,15 @@ class Janela : Form
             a.Web.GotFocus += (s, e) => { if (pronta && a == Atual) { a.Digitando = false; campo.Visible = false; } };
         }
         return a;
+    }
+    Aba reserva; bool pronto, preparando;
+    async void Prepara()
+    {
+        if (preparando) return;
+        preparando = true;
+        await Task.Delay(2500);   // primeiro a aba que a pessoa pediu
+        try { if (reserva == null && !IsDisposed) await Abrir(Regras.Site, false, true); } catch { reserva = null; }
+        preparando = false;
     }
     // a página carregando não pode tirar o cursor de quem vai digitar
     void Digitar(Aba a) { if (a == Atual && a.Digitando && !IsDisposed) BeginInvoke((Action)(() => { if (a == Atual && a.Digitando) { Activate(); campo.Texto.Focus(); } })); }
@@ -700,6 +722,7 @@ class Janela : Form
             if (Volta == null) await Abrir(inicio, true); else await Restaura();
             pausa.Tick += async (s, e) => { await Salva(); await Reabre(); };
             pausa.Start();
+            Prepara();
         }
         catch (Exception)
         {
