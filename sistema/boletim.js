@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h25','Nova aba na hora','No Windows, sempre há uma aba do Itinerário pronta esperando o clique no +'],
  ['12h23','Filme abrindo mais bonito','Animação enquanto o vídeo do Meu HD carrega'],
  ['12h23','Programa instantâneo','A tela abre na hora e o programa confere versão nova a cada 30 segundos'],
  ['12h21','Abas que se separam','No Windows, puxe uma aba para fora para abrir outra janela e arraste de volta para juntar'],

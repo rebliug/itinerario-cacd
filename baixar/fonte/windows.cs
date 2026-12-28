@@ -596,10 +596,6 @@ class Janela : Form
         if (a.Web.CoreWebView2 == null) return;
         try { a.Web.CoreWebView2.MemoryUsageTargetLevel = naTela ? CoreWebView2MemoryUsageTargetLevel.Normal : CoreWebView2MemoryUsageTargetLevel.Low; } catch { }
     }
-    [StructLayout(LayoutKind.Sequential)] class Ram { public int Tam = 64, Uso; public ulong Total, Livre, PagT, PagL, VirT, VirL, Ext; }
-    [DllImport("kernel32.dll")] static extern bool GlobalMemoryStatusEx([In, Out] Ram r);
-    // só deixa uma aba pronta de reserva quando sobra bastante memória
-    static bool Folga() { var r = new Ram(); return GlobalMemoryStatusEx(r) && r.Livre > 500UL * 1024 * 1024; }
     bool dormindo;
     async Task Economiza()
     {
@@ -607,8 +603,7 @@ class Janela : Form
         dormindo = true;
         try
         {
-            if (reserva != null && pronto && !Folga()) { var r = reserva; reserva = null; pronto = false; palco.Controls.Remove(r.Web); r.Web.Dispose(); }
-            bool baixinho = WindowState == FormWindowState.Minimized;
+                        bool baixinho = WindowState == FormWindowState.Minimized;
             foreach (var a in Abas.ToArray())
             {
                 var c = a.Web.IsDisposed ? null : a.Web.CoreWebView2;
@@ -720,8 +715,8 @@ class Janela : Form
     {
         if (preparando) return;
         preparando = true;
-        await Task.Delay(2500);   // primeiro a aba que a pessoa pediu
-        try { if (reserva == null && !IsDisposed && Folga()) await Abrir(Regras.Site, false, true); } catch { reserva = null; }
+        await Task.Delay(700);   // primeiro a aba que a pessoa pediu
+        try { if (reserva == null && !IsDisposed) await Abrir(Regras.Site, false, true); } catch { reserva = null; }
         preparando = false;
     }
     // a página carregando não pode tirar o cursor de quem vai digitar
@@ -1055,12 +1050,20 @@ static class Programa
         {
             try
             {
-                await Task.Delay(5000);
+                await Task.Delay(9000);
+                for (int k = 0; k < 2; k++)
+                {
+                    var rel = Stopwatch.StartNew();
+                    var n = await j.Abrir(Regras.Site, true);
+                    var v = await n.Web.CoreWebView2.ExecuteScriptAsync("window.__arranque===false&&document.getElementById('app').children.length>0");
+                    diz("nova aba: " + rel.ElapsedMilliseconds + " ms pronta=" + v);
+                    j.Fecha(n); await Task.Delay(3000);
+                }
                 var a = await j.Abrir("about:blank"); await Task.Delay(2000);
                 await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca=7");
                 var area = Screen.PrimaryScreen.WorkingArea;
                 j.LargaAba(a, new Point(area.Left + area.Width / 2, area.Top + area.Height / 2)); await Task.Delay(2500);
-                diz("separou: janelas=" + Janela.Todas.Count + " abas=" + j.Abas.Count + "+" + a.Dono.Abas.Count + " pagina=" + await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca") + " visivel=" + a.Web.Visible);
+                diz("sessao=" + File.Exists(Path.Combine(dir, "sessao.json")) + " separou: janelas=" + Janela.Todas.Count + " abas=" + j.Abas.Count + "+" + a.Dono.Abas.Count + " pagina=" + await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca") + " visivel=" + a.Web.Visible);
                 var nova = a.Dono; var r = j.FaixaNaTela();
                 nova.LargaAba(a, new Point(r.Left + r.Width / 2, r.Top + r.Height / 2)); await Task.Delay(2500);
                 diz("voltou: janelas=" + Janela.Todas.Count + " abas=" + j.Abas.Count + " mesma=" + (a.Dono == j) + " pagina=" + await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca") + " visivel=" + a.Web.Visible);
