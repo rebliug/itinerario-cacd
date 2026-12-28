@@ -323,7 +323,6 @@ function bolinha(x,y,ar){const b=$('.nt-bo',area);clearTimeout(tBo);if(x==null){
 const SAI=90,compr=g=>{const p=g.s.p;let t=0;for(let i=3;i<p.length;i+=3)t+=Math.hypot(p[i]-p[i-3],p[i+1]-p[i-2]);return t*Z};
 const DED=new Map();let IN=0;
 const paraIn=()=>{cancelAnimationFrame(IN);IN=0;if(AS)vista(true)};
-function inercia(a,b){paraIn();let t=agora();const f=()=>{const n=agora(),d=Math.min(40,n-t);t=n;vx+=a*d;vy+=b*d;const k=Math.pow(.9965,d);a*=k;b*=k;const y=vy;vista();if(Math.abs(y-vy)>.5)b=0;IN=Math.hypot(a,b)>.02?requestAnimationFrame(f):0;if(!IN)vista(true)};IN=requestAnimationFrame(f)}
 function comeca(e,fer){const x=e.clientX-R0.left,y=e.clientY-R0.top,[i,ux,uy]=onde(x,y),q=P[i];if(!q)return;try{area.setPointerCapture(e.pointerId)}catch(z){}
  const b={id:e.pointerId,tp:e.pointerType,pg:i,q,x0:x,y0:y,t0:agora()};toque();if(RD&&(!RD.dk||RD.ab)){if(RD.dk){RD.ab='';pintaRd()}else fechaRd();b.sai=b.mudo=1}
  if(fer!=='laco'&&fer!=='bor'&&fer!=='txt'&&MA()){const f=figEm(q,ux,uy);if(f&&f.k==='a'){if(ux<f.x+f.h)MA().toca(q,f);else escolhe(q,[f]);return}}
@@ -390,7 +389,7 @@ function termina(e,cancela){const g=G;G=null;clearTimeout(g.tm);if(g.sm){semF2()
  if(g.t==='laco'){$('.nt-lz path',area).setAttribute('d','');if(!cancela)laca(g);return}
  if(g.t==='txt'){if(!cancela)texto(g);return}
  if(g.t==='esp'){$('.nt-es',area).hidden=true;if(!cancela&&Math.abs(g.dy)>3)abreEsp(g);return}
- if(g.t==='pan'&&!cancela){if(g.dir&&!g.mex){clicou(g.x0,g.y0);return}if(!g.mex&&agora()-g.t0<300){const[i,x,y]=onde(g.x0,g.y0),q=P[i];if(q&&!N.ver&&!fita(q,x,y)){const f=figEm(q,x,y);if(f&&f.k==='a'&&(LER||x<f.x+f.h)&&MA())MA().toca(q,f);else if(LER){if(MA())MA().pontoLido(q,x,y)}else if(f)escolhe(q,[f]);else{const z=q&&formaEm(q,x,y);if(z)abreForma(q,z);else fechaSel()}}vista(true)}else if(g.par)return;else if(Math.hypot(g.vx,g.vy)>.12&&agora()-g.tt<70)inercia(g.vx,g.vy);else vista(true)}}
+ if(g.t==='pan'&&!cancela){if(g.dir&&!g.mex){clicou(g.x0,g.y0);return}if(!g.mex&&agora()-g.t0<300){const[i,x,y]=onde(g.x0,g.y0),q=P[i];if(q&&!N.ver&&!fita(q,x,y)){const f=figEm(q,x,y);if(f&&f.k==='a'&&(LER||x<f.x+f.h)&&MA())MA().toca(q,f);else if(LER){if(MA())MA().pontoLido(q,x,y)}else if(f)escolhe(q,[f]);else{const z=q&&formaEm(q,x,y);if(z)abreForma(q,z);else fechaSel()}}vista(true)}else if(g.par)return;else vista(true)/* soltou: fica onde está, sem embalo */}}
 /* foto que está embaixo do dedo */
 function figEm(q,x,y){for(let i=q.s.length-1;i>=0;i--){const s=q.s[i];if(!cxa(s))continue;const g=-(s.g||0),u=x-s.x-s.w/2,v=y-s.y-s.h/2,a=u*Math.cos(g)-v*Math.sin(g),b=u*Math.sin(g)+v*Math.cos(g);if(Math.abs(a)<=s.w/2&&Math.abs(b)<=s.h/2)return s}return null}
 /* toque na fita mostra ou esconde o que ela cobre */
@@ -438,8 +437,8 @@ let u2=0;function cima(e){if(e.pointerType==='pen'&&BT&&BT.dn&&!G){const b=BT;BT
  if(e.pointerType==='touch'){const tinha=DED.delete(e.pointerId);if(G&&G.t==='pin'){if(DED.size>=2)return;const g=G,sol=agora()-g.tt<70;G=null;cancelAnimationFrame(g.rq);
    uDois=agora();if(C.trava&&g.mex){vy=g.vy0+g.dy;vista()}
     if(!g.mex&&agora()-g.t0<280){vx=g.vx0;vy=g.vy0;vista(true);if(agora()-u2<480){u2=0;volta(PIL,RED)}else u2=agora()}
-   else if(C.trava){if(sol&&g.dy&&Math.abs(g.vy)>.12)inercia(0,g.vy);else vista(true)}
-   else if(Math.abs(g.k-1)<.03){vx=g.vx0+g.cx-g.ux;vy=g.vy0+g.cy-g.uy;VX=vx;VY=vy;VK=1;if(sol&&Math.hypot(g.vx,g.vy)>.12)inercia(g.vx,g.vy);else assenta()}
+   else if(C.trava){vista(true)}
+   else if(Math.abs(g.k-1)<.03){vx=g.vx0+g.cx-g.ux;vy=g.vy0+g.cy-g.uy;VX=vx;VY=vy;VK=1;assenta()}
    else{vx=g.vx0;vy=g.vy0;VK=1;zoom(g.z0*g.k,g.ux,g.uy,1);vx+=g.cx-g.ux;vy+=g.cy-g.uy;assenta()}
    DED.clear();return}if(!tinha&&!G)return}
  if(G&&e.pointerId===G.id)termina(e,e.type==='pointercancel')}
