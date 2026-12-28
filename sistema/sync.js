@@ -180,7 +180,7 @@ function juntaHist(x,y){const g=new Map(),poe=(L,i)=>{for(const h of L){if(!h)co
 function junta(a,b){const o=JSON.parse(JSON.stringify(b));
  for(const k in a){if(k==='_t')continue;const x=a[k],y=o[k];
   if(y==null){o[k]=x;continue}
-  if(k==='ntLg'){/* registro da caneta: vale o mais novo, inteiro (um aparelho parado não passa o antigo por cima) */if((x.t||0)>(y.t||0))o[k]=x;continue}
+  if(k==='ntLg'||k==='ntBr'){/* registro da caneta: vale o mais novo, inteiro (um aparelho parado não passa o antigo por cima) */if((x.t||0)>(y.t||0))o[k]=x;continue}
   if(k==='hist'&&Array.isArray(x)&&Array.isArray(y)){o[k]=juntaHist(x,y);continue}
   if(Array.isArray(x)&&Array.isArray(y)){const vi=new Set(y.map(v=>JSON.stringify(v)));for(const v of x){const j=JSON.stringify(v);if(!vi.has(j)){vi.add(j);y.push(v)}}
    if(k==='hist')y.sort((p,q)=>((p&&p[0])||0)-((q&&q[0])||0));else if(k==='dias')y.sort();continue}

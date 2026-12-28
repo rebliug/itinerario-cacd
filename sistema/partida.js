@@ -5,7 +5,7 @@
 const VK='itin_volta',TK='itin_troca',ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
 const SW=navigator.serviceWorker,TEM=!!SW&&(location.protocol==='https:'||/^(localhost|127\.)/.test(location.hostname));
 const MINHA=(document.querySelector('meta[name=versao]')||{}).content||'';
-let mostrou=false,nova=false,alvo='',mexeu=false,saiu=0,pediu=0,segue=null;
+let mostrou=false,nova=false,alvo='',mexeu=false,saiu=0,pediu=0,segue=null,voltou=0;
 /* recarregou por causa de versão nova: volta para a mesma tela, no mesmo ponto */
 let volta=null;try{volta=JSON.parse(ss.get(VK)||'null')}catch(e){}ss.set(VK,null);
 if(!volta||!volta.p||Date.now()-volta.t>60000)volta=null;
@@ -58,7 +58,7 @@ const ate=ms=>{clearTimeout(segue);segue=setTimeout(mostra,Math.max(0,ms-perform
 SW.addEventListener('message',e=>{const d=e.data||{};
  if(d.itin==='baixando'){if(!mostrou){ate(8000);const q=document.getElementById('esq');if(q)q.classList.add('nova')}return}
  if(d.itin!=='versao'||!d.v)return;nova=!!MINHA&&d.v!==MINHA;alvo=d.v; if(!mostrou){if(!(nova&&troca()))mostra()}
- else if(nova&&!mexeu&&performance.now()<20000)troca()});
+ else if(nova&&(!mexeu&&performance.now()<20000||Date.now()-voltou<6000))troca()});
 if(SW.startMessages)SW.startMessages();
 const pede=x=>{pediu=Date.now();const m={itin:'confere',extras:!!x};if(SW.controller)SW.controller.postMessage(m);else SW.ready.then(r=>r.active&&r.active.postMessage(m)).catch(()=>{})};
 for(const n of['pointerdown','keydown','wheel','touchmove'])addEventListener(n,()=>{mexeu=true},{capture:true,passive:true,once:true});
@@ -71,7 +71,9 @@ setTimeout(()=>pede(true),6000);
 setInterval(()=>{if(!document.hidden&&!nova&&navigator.onLine!==false&&Date.now()-pediu>25000)pede(false)},10000);
 /* ao sair, já confere: se tiver versão nova, ela entra na volta */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saiu=Date.now();if(Date.now()-pediu>60000)pede(false);return}
- if(nova&&Date.now()-saiu>5000)troca();else if(Date.now()-pediu>300000)pede(false)});
+ voltou=Date.now();if(nova&&Date.now()-saiu>5000)troca();else if(Date.now()-pediu>15000)pede(false)});
+/* voltou a internet ou a página saiu do congelador (iPhone): confere na hora */
+addEventListener('online',()=>pede(false));addEventListener('pageshow',e=>{if(e.persisted){voltou=Date.now();pede(false)}});
 window.__versaoNova=()=>nova;
 /* com a nota aberta o site também se atualiza: espera uma pausa sem toque, guarda tudo e volta para a mesma folha. Vídeo aberto ou tela cheia: só quando a pessoa sai da tela */
 let uToque=Date.now(),indo=false;for(const n of['pointerdown','pointermove','keydown','wheel','touchmove'])addEventListener(n,()=>{uToque=Date.now()},{capture:true,passive:true});

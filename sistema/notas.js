@@ -431,7 +431,7 @@ function noAr(e){if(e.pointerType!=='pen'||e.pressure>0||G)return;const t=agora(
 const botaoP=()=>uH&&sabeB()?!!uH.b&&agora()-uH.t<70:agora()-tBot<450;
 /* aparelhos que mostram o botão com a caneta no ar */
 const sabeB=()=>Object.keys(REG).some(k=>/^move \S*\/[1-9]\d*$/.test(k)&&REG[k]>12);
-function menuCan(e){lg('menu'+(e.target&&e.target.className?'':'?'));if(!(agora()-uPen<900||gOn)||G||soVe())return;sinal(e);const x=e.clientX-R0.left,y=e.clientY-R0.top,t=agora();tBot=t;grade(true);
+function menuCan(e){mandaCx();lg('menu'+(e.target&&e.target.className?'':'?'));if(!(agora()-uPen<900||gOn)||G||soVe())return;sinal(e);const x=e.clientX-R0.left,y=e.clientY-R0.top,t=agora();tBot=t;grade(true);
  /* com um apagar em curso, o menu é o aviso de que a caneta saiu da folha: acaba o gesto e some a seleção. Se a caneta ainda andar, não era o fim */
  if(gS){/* o lugar que vem neste aviso não é o da ponta (chega a centenas de pontos dela): só serve para o registro, nunca para apagar */lg('u'+(gS.c||0)+':'+Math.round(agora()-(gS.u||agora()))+':'+Math.round(Math.hypot(x-gS.tx,y-gS.ty)))}
  /* segurando parado, o navegador avisa o menu logo no começo do apagar: a caneta continua na folha */if(gS&&gS.c<=1){lg('longo');return}
@@ -530,6 +530,12 @@ const temSel=()=>{const g=area&&$('.nt-gd',area);if(g&&g.tagName==='TEXTAREA'&&g
 /* o navegador pode ter guardado o último texto selecionado mesmo sem ele existir mais: uma seleção de mentira, feita e desfeita, avisa que acabou */
 function sacode(){if(!raiz||digita()||gS||G||uH&&uH.b&&agora()-uH.t<200)return;const t=cria('textarea');t.readOnly=true;t.value=' ';t.setAttribute('inputmode','none');t.setAttribute('aria-hidden','true');t.style.cssText='position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;border:0;padding:0;pointer-events:none';raiz.prepend(t);t.focus({preventScroll:true});t.setSelectionRange(0,1);requestAnimationFrame(()=>{t.blur();t.remove();const s=getSelection();if(s&&s.rangeCount&&!digita())s.removeAllRanges();foraF();lg('sacode')})}
 /* registro do que a caneta e o navegador avisaram nos últimos gestos: vai junto com o progresso, para eu achar defeito sem supor. Só nomes de aviso e tempos, nada do que está escrito */
+/* caixa-preta da borracha: guarda os avisos crus do aparelho (junta os repetidos) e manda uma cópia 3 s depois do "menu" que chega ao soltar o botão */
+const CX=[];let tCx=0,uCx=0;const cxAviso=e=>{if(!N)return;const t=Math.round(performance.now()),p=e.pointerType,k=e.type.replace('pointer','p.').replace('touch','t.').replace('mouse','m.')+(p?' '+p[0]+(e.buttons||0)+(e.pressure>0?'T':''):e.touches?' '+e.touches.length:e.buttons!=null?' '+e.buttons:'');
+ for(let i=CX.length-1;i>=0&&i>=CX.length-4;i--)if(CX[i].k===k&&t-CX[i].f<300){CX[i].n++;CX[i].f=t;return}
+ CX.push({k,d:Math.min(9999,t-uCx),n:1,f:t});uCx=t;if(CX.length>90)CX.shift()};
+for(const n of['pointerdown','pointermove','pointerrawupdate','pointerup','pointercancel','pointerover','pointerout','gotpointercapture','lostpointercapture','touchstart','touchmove','touchend','touchcancel','mousedown','mousemove','mouseup','contextmenu','selectstart','selectionchange'])(n==='selectionchange'?document:window).addEventListener(n,cxAviso,{capture:true,passive:true});
+const mandaCx=()=>{clearTimeout(tCx);tCx=setTimeout(()=>{if(CONV0||typeof S==='undefined')return;S.ntBr={v:(document.querySelector('meta[name=versao]')||{}).content||'',ap:window.__meuAp||'',t:Date.now(),l:CX.map(x=>x.d+' '+x.k+(x.n>1?' x'+x.n:'')).join(';').slice(-2400)};save()},3000)};
 let LG=[],tLg=0,nSl=0,ultLg=0;const lg=x=>{const t=agora();if(t-ultLg>4000)LG.push('|');LG.push(Math.round(Math.min(9999,t-ultLg))+x);ultLg=t;if(LG.length>150)LG.splice(0,LG.length-150)};
 const guardaLg=()=>{clearTimeout(tLg);tLg=setTimeout(()=>{if(CONV0||typeof S==='undefined')return;try{const v=(document.querySelector('meta[name=versao]')||{}).content||'';S.ntLg={v,ap:window.__meuAp||'',t:Date.now(),l:LG.join(' ').slice(-1800),d:DE.slice(-20).map(Math.round),q:Math.round(LQ),...(window.__olhar&&__olhar.on?{c:Object.assign({e:__olhar.est,a:__olhar.teste.A},__olhar.inf)}:{})};window.__ghLento=true;try{save()}finally{window.__ghLento=false}}catch(e){}},6000)};
 /* quanto demora entre a caneta encostar com o botão e o navegador começar a avisar por onde ela anda: medido aqui, para o círculo esperar o tempo certo */

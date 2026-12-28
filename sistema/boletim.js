@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h28','Borracha: o aparelho grava o que acontece quando você solta o botão da caneta','O erro continua e preciso ver o que o Android manda'],
+ ['07h28','Atualização: confere na hora ao voltar para o site ou quando a internet volta','Você quer todos os aparelhos sempre na versão nova'],
  ['07h24','O registro da caneta de um aparelho não é mais apagado pelo de outro','Sem ele eu não consigo ver o defeito da borracha'],
  ['07h22','Aulas: segue o tema claro ou escuro do aparelho e usa a tela inteira','Você estava no modo claro e via tudo escuro, com espaço sobrando'],
  ['07h22','Menu com ícones e letras maiores em tela grande','Você achou os ícones pequenos'],
