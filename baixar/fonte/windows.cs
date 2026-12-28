@@ -429,13 +429,16 @@ class Janela : Form
     public void Alterna() { WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; }
     void TelaCheia(bool sim)
     {
-        if (sim == cheia) return;
+        if (sim == cheia || (!sim && cheiaF11)) return;
         cheia = sim; topo.Visible = tira.Visible = !sim;
         if (sim) { antes = WindowState; WindowState = FormWindowState.Normal; FormBorderStyle = FormBorderStyle.None; WindowState = FormWindowState.Maximized; }
         else { WindowState = FormWindowState.Normal; FormBorderStyle = FormBorderStyle.Sizable; WindowState = antes; }
     }
+    bool cheiaF11;
     async void Atalho(object s, KeyEventArgs e)
     {
+        // F11: tela cheia do programa inteiro, e de novo para voltar
+        if (e.KeyCode == Keys.F11) { e.Handled = true; e.SuppressKeyPress = true; cheiaF11 = !cheiaF11; TelaCheia(cheiaF11); return; }
         if (!e.Control) return;
         var k = e.KeyCode;
         if (k != Keys.T && k != Keys.W && k != Keys.Tab && k != Keys.L) return;
