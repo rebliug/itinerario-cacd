@@ -381,6 +381,8 @@ class Janela : Form
         c.NavigateToString("<meta charset=utf-8><title>Bloqueado</title><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
     }
     readonly Label zoom = new Label();
+    // ainda na primeira página, sem nada digitado: dá para reabrir sem perder nada
+    public bool Parado { get { return Abas.Count == 1 && !Abas[0].Digitando && !campo.Visible; } }
     readonly System.Windows.Forms.Timer some = new System.Windows.Forms.Timer { Interval = 2000 };
     bool mostraZoom;
     // quanto a página está ampliada: aparece na barra; em 100% some sozinho. Clicar volta a 100%.
@@ -694,8 +696,9 @@ static class Programa
     {
         using (var h = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(h.ComputeHash(b)).Replace("-", "").ToLowerInvariant();
     }
-    static void Atualiza(string instalado)
+    static bool Atualiza(string instalado)
     {
+        bool trocou = false;
         try
         {
             var eu = Application.ExecutablePath;
@@ -704,7 +707,7 @@ static class Programa
             {
                 var agora = "?t=" + DateTime.UtcNow.Ticks;
                 var quero = w.DownloadString(Publicado + "versao.txt" + agora).Trim().ToLowerInvariant();
-                if (quero.Length != 64) return;
+                if (quero.Length != 64) return false;
                 byte[] novo = null;
                 foreach (var p in new[] { instalado, eu })
                 {
@@ -712,16 +715,17 @@ static class Programa
                     if (novo == null)
                     {
                         novo = w.DownloadData(Publicado + "Itinerario.exe" + agora);
-                        if (Sha(novo) != quero) return;
+                        if (Sha(novo) != quero) return false;
                     }
                     File.WriteAllBytes(p + ".novo", novo);
                     File.Delete(p + ".antigo");
                     File.Move(p, p + ".antigo");   // o Windows deixa renomear um programa aberto
-                    try { File.Move(p + ".novo", p); } catch { File.Move(p + ".antigo", p); }
+                    try { File.Move(p + ".novo", p); if (p == instalado) trocou = true; } catch { File.Move(p + ".antigo", p); }
                 }
             }
         }
         catch { }   // sem internet: tenta na proxima vez
+        return trocou;
     }
     [STAThread]
     static void Main(string[] args)
@@ -771,9 +775,31 @@ static class Programa
                     "Itinerário", MessageBoxButtons.YesNo) == DialogResult.Yes)
                 inicio = Regras.Site + "?e=" + DateTime.Now.Ticks + "#entrar=" + d;
         }
-        var t = new System.Threading.Thread(() => Atualiza(Path.Combine(pasta, "Itinerario.exe"))) { IsBackground = true };
-        t.Start();
-        Application.Run(new Janela(pasta, inicio));
+        var janela = new Janela(pasta, inicio);
+        bool mexeu = args.Length > 0;
+        janela.Deactivate += (s, e) => mexeu = true;
+        var t = new System.Threading.Thread(() =>
+        {
+            var instalado = Path.Combine(pasta, "Itinerario.exe");
+            var relogio = System.Diagnostics.Stopwatch.StartNew();
+            // versão nova achada logo na abertura: reabre já nela
+            if (Atualiza(instalado) && relogio.ElapsedMilliseconds < 20000 && !mexeu)
+            {
+                try
+                {
+                    janela.BeginInvoke((Action)(() =>
+                    {
+                        if (mexeu || !janela.Parado) return;
+                        try { System.Diagnostics.Process.Start(instalado); janela.Close(); } catch { }
+                    }));
+                }
+                catch { }
+            }
+            // programa aberto por muito tempo: continua conferindo; a nova entra na próxima abertura
+            while (true) { System.Threading.Thread.Sleep(30 * 60 * 1000); Atualiza(instalado); }
+        }) { IsBackground = true };
+        janela.Shown += (s, e) => t.Start();
+        Application.Run(janela);
     }
     // copia o programa para a pasta dele, cria o atalho na área de trabalho e registra o itinerario://
     static string Instala()

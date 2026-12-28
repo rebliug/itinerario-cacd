@@ -7418,9 +7418,9 @@ if(!window.__soLe)try{
    Se o site for fechado no meio, continua de onde parou na próxima vez. */
 (function(){
 if(!('serviceWorker'in navigator)||!window.caches)return;
-let indo=false,el=null,some=0;
-const diz=(t,dur)=>{if(!el){el=document.createElement('div');el.id='offAviso';el.setAttribute('role','status');document.body.appendChild(el)}
- el.textContent=t;el.hidden=!t||page==='rascunho';clearTimeout(some);if(dur)some=setTimeout(()=>{el.hidden=true},dur)};
+let indo=false;
+/* o download acontece calado: nada aparece na tela */
+const diz=()=>{};
 async function lista(){const r=await fetch(__arq('offline.json'));if(!r.ok)throw new Error('lista '+r.status);const L=await r.json();
  const u=[...L.arquivos,...L.fotos].map(a=>new URL(a,location.href).href);
  for(const[pasta,nomes]of Object.entries(L.figuras))for(const n of nomes)u.push(new URL('../itinerario-cacd-arquivos/'+pasta+n,location.href).href);
@@ -7436,7 +7436,7 @@ async function baixa(){if(indo||navigator.onLine===false||!navigator.serviceWork
     diz('Baixando para usar sem internet: '+Math.floor((todos.length-falta.length+ok)/todos.length*100)+'%')}};
   await Promise.all([um(),um(),um(),um(),um(),um()]);
   if(ok===falta.length)diz('Pronto para usar sem internet ✓',6000);else diz('Faltou baixar '+(falta.length-ok)+' arquivos. Continua com internet.',8000)
- }catch(e){console.warn('offline',e.message);if(el)el.hidden=true}finally{indo=false}}
+ }catch(e){console.warn('offline',e.message)}finally{indo=false}}
 window.__baixaTudo=baixa;
 setTimeout(baixa,9000);
 addEventListener('online',()=>setTimeout(baixa,3000));
@@ -7776,6 +7776,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h45','Download para usar sem internet ficou invisível','O aviso com a porcentagem não aparece mais'],
+ ['11h45','Programa do computador se atualiza sozinho','Se achar versão nova ao abrir, reabre já nela'],
  ['11h43','Endereço só em página nova no programa do computador','A barra de endereço aparece no Ctrl+T ou no +, e não mais ao trocar de aba'],
  ['11h41','Porcentagem da aula voltou para o lugar','O texto "3% assistido" aparecia solto no canto esquerdo'],
  ['11h41','Zoom visível no programa do computador','Ao usar Ctrl + ou Ctrl − a porcentagem aparece na barra de endereço'],
