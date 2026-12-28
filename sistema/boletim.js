@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h09','O botão Baixar programa some para quem já baixou','não precisa oferecer de novo'],
  ['08h52','O significado da palavra se apaga aos poucos quando o tempo acaba','sumia de uma vez'],
  ['08h46','O roteiro fecha no tempo escolhido e mostra o total','a soma ficava em 3h57 e não aparecia'],
  ['08h46','Roteiro mostra quantas questões cada matéria tem na prova','em vez de quantos pontos vale'],
