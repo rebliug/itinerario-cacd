@@ -17,12 +17,11 @@ for(const[k,n]of Object.entries(MAPA)){const e=D.icons[n];if(!e)throw new Error(
 const js=`/* icones.js: ícones Lucide (ISC, https://lucide.dev) animados; gerado por ferramentas/icones_anim/gerar.mjs */
 window.__ico=(function(){const I=${JSON.stringify(I)};
 const st=document.createElement('style');st.textContent=${JSON.stringify('.ico{overflow:visible}.ico *{transform-box:view-box}'+css.join('')+'.ico.vai,.ico.vai *{animation-iteration-count:1!important}@media(prefers-reduced-motion:reduce){.ico.vai,.ico.vai *{animation:none!important}}')};document.head.appendChild(st);
-/* a animação toca uma vez: ao passar o mouse ou tocar no botão, e nos ícones do título ao abrir a tela. A caneta não dispara. */
-const tempo=new WeakMap();
+/* só anima quando o mouse passa em cima: precisa o mouse se mexer (tela que se redesenha sozinha não dispara) */
+const tempo=new WeakMap();let ultimo=null;
 const toca=s=>{if(!s||tempo.has(s))return;s.classList.add('vai');tempo.set(s,setTimeout(()=>{s.classList.remove('vai');tempo.delete(s)},2800))};
-const alvo=e=>{if(e.pointerType==='pen')return;const b=e.target.closest&&e.target.closest('button,a,summary,label,[onclick],[role=button]');if(!b||b.contains(e.relatedTarget))return;b.querySelectorAll('svg.ico').forEach((s,i)=>{if(i<3)toca(s)})};
-addEventListener('pointerover',alvo,true);addEventListener('pointerdown',alvo,true);addEventListener('focusin',alvo,true);
-addEventListener('load',()=>{const g=window.go;if(!g)return;window.go=function(){const r=g.apply(this,arguments);setTimeout(()=>[...document.querySelectorAll('#app h1 svg.ico,#app h2 svg.ico,#app .card svg.ico')].slice(0,8).forEach(toca),60);return r}});
+addEventListener('pointermove',e=>{if(e.pointerType!=='mouse'||!e.target.closest)return;const b=e.target.closest('button,a,summary,svg.ico');if(b===ultimo)return;ultimo=b;if(!b)return;
+ (b.matches('svg.ico')?[b]:[...b.querySelectorAll('svg.ico')].slice(0,3)).forEach(toca)},{capture:true,passive:true});
 return(n,c)=>{const x=I[n];return \`<svg class="ico\${c?' '+c:''}\${x?' a-'+x[0]:''}" viewBox="0 0 24 24" style="fill:none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">\${x?x[1]:''}</svg>\`}})();
 `;
 fs.writeFileSync(R+'../../sistema/icones.js',js);console.log(Object.keys(I).length,'ícones',feito.size,'animados',js.length,'bytes');
