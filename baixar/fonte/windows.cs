@@ -70,33 +70,64 @@ static class Regras
     }
 }
 
+class Aba
+{
+    public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
+    public Panel Guia = new Panel { Height = 32, Margin = new Padding(0, 4, 2, 0), Cursor = Cursors.Hand };
+    public Label Nome = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Padding = new Padding(8, 0, 0, 0), Text = "Nova aba", UseMnemonic = false };
+    public Button X = new Button { Text = "\u00d7", Dock = DockStyle.Right, Width = 30, FlatStyle = FlatStyle.Flat, AccessibleName = "Fechar aba", TabStop = false };
+}
+
 class Janela : Form
 {
-    readonly WebView2 web = new WebView2 { Dock = DockStyle.Fill };
+    static readonly Color Fundo = Color.FromArgb(13, 54, 64), Ativa = Color.FromArgb(232, 240, 241), Parada = Color.FromArgb(30, 82, 94);
+    const string Nova = "about:blank";
     readonly TextBox barra = new TextBox { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 11f), BorderStyle = BorderStyle.FixedSingle };
+    readonly Panel palco = new Panel { Dock = DockStyle.Fill };
+    readonly FlowLayoutPanel tira = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, WrapContents = false, BackColor = Fundo, Padding = new Padding(4, 0, 0, 0) };
+    readonly Button mais;
+    readonly List<Aba> abas = new List<Aba>();
     readonly string pasta, inicio;
+    CoreWebView2Environment amb;
+    Aba at;
 
     public Janela(string pasta, string inicio)
     {
         this.pasta = pasta; this.inicio = inicio;
-        Text = "Itinerário"; Width = 1200; Height = 800; WindowState = FormWindowState.Maximized;
+        Text = "Itinerário"; Width = 1200; Height = 800; WindowState = FormWindowState.Maximized; KeyPreview = true;
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-        var topo = new TableLayoutPanel { Dock = DockStyle.Top, Height = 40, ColumnCount = 5, Padding = new Padding(4, 3, 4, 3), BackColor = Color.FromArgb(13, 54, 64) };
+        var topo = new TableLayoutPanel { Dock = DockStyle.Top, Height = 40, ColumnCount = 5, Padding = new Padding(4, 3, 4, 3), BackColor = Ativa };
         for (int i = 0; i < 4; i++) topo.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40));
         topo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        topo.Controls.Add(Botao("\u2190", "Voltar", () => { if (web.CanGoBack) web.GoBack(); }), 0, 0);
-        topo.Controls.Add(Botao("\u2192", "Avançar", () => { if (web.CanGoForward) web.GoForward(); }), 1, 0);
-        topo.Controls.Add(Botao("\u21bb", "Recarregar", () => { if (web.CoreWebView2 != null) web.Reload(); }), 2, 0);
+        topo.Controls.Add(Botao("\u2190", "Voltar", () => { if (at != null && at.Web.CanGoBack) at.Web.GoBack(); }), 0, 0);
+        topo.Controls.Add(Botao("\u2192", "Avançar", () => { if (at != null && at.Web.CanGoForward) at.Web.GoForward(); }), 1, 0);
+        topo.Controls.Add(Botao("\u21bb", "Recarregar", () => { if (at != null && at.Web.CoreWebView2 != null) at.Web.Reload(); }), 2, 0);
         topo.Controls.Add(Botao("\u2302", "Itinerário", () => Vai(Regras.Site)), 3, 0);
         topo.Controls.Add(barra, 4, 0);
         barra.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Digitado(barra.Text.Trim()); } };
-        Controls.Add(web); Controls.Add(topo);
+        mais = Botao("+", "Nova aba", async () => await Abrir(Regras.Site));
+        mais.Dock = DockStyle.None; mais.Size = new Size(36, 32); mais.Margin = new Padding(2, 4, 0, 0); mais.ForeColor = Color.White;
+        tira.Controls.Add(mais);
+        tira.Resize += (s, e) => Ajusta();
+        Controls.Add(palco); Controls.Add(topo); Controls.Add(tira);
+        KeyDown += Atalho;
         Load += async (s, e) => await Liga();
     }
     Button Botao(string t, string nome, Action a)
     {
-        var b = new Button { Text = t, AccessibleName = nome, Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat, ForeColor = Color.White, Font = new Font("Segoe UI Symbol", 12f), Margin = new Padding(0) };
+        var b = new Button { Text = t, AccessibleName = nome, Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat, ForeColor = Fundo, Font = new Font("Segoe UI Symbol", 12f), Margin = new Padding(0) };
         b.FlatAppearance.BorderSize = 0; b.Click += (s, e) => a(); return b;
+    }
+    async void Atalho(object s, KeyEventArgs e)
+    {
+        if (!e.Control) return;
+        var k = e.KeyCode;
+        if (k != Keys.T && k != Keys.W && k != Keys.Tab && k != Keys.L) return;
+        e.Handled = true; e.SuppressKeyPress = true;
+        if (k == Keys.T) await Abrir(Regras.Site);
+        else if (k == Keys.W) Fecha(at);
+        else if (k == Keys.L) { barra.Focus(); barra.SelectAll(); }
+        else if (abas.Count > 1) Mostra(abas[(abas.IndexOf(at) + (e.Shift ? abas.Count - 1 : 1)) % abas.Count]);
     }
     void Digitado(string t)
     {
@@ -104,57 +135,106 @@ class Janela : Form
         if (!t.Contains("://")) t = !t.Contains(" ") && t.Contains(".") ? "https://" + t : "https://www.google.com/search?safe=active&q=" + Uri.EscapeDataString(t);
         Vai(t);
     }
-    void Vai(string u) { try { web.CoreWebView2.Navigate(u); } catch { } }
-    void Bloqueia(string motivo)
+    void Vai(string u) { try { at.Web.CoreWebView2.Navigate(u); } catch { } }
+    static void Bloqueia(CoreWebView2 c, string motivo)
     {
-        web.CoreWebView2.NavigateToString("<meta charset=utf-8><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
+        c.NavigateToString("<meta charset=utf-8><title>Bloqueado</title><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
     }
-    async Task Liga()
+    void Ajusta()
     {
-        try
+        if (abas.Count == 0) return;
+        int w = Math.Max(70, Math.Min(230, (tira.ClientSize.Width - 50) / abas.Count - 2));
+        foreach (var a in abas) a.Guia.Width = w;
+    }
+    void Mostra(Aba a)
+    {
+        at = a;
+        foreach (var x in abas)
         {
-            var amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"));
-            await web.EnsureCoreWebView2Async(amb);
+            bool sim = x == a;
+            x.Web.Visible = sim;
+            x.Guia.BackColor = sim ? Ativa : Parada;
+            x.Nome.ForeColor = x.X.ForeColor = sim ? Fundo : Color.White;
         }
-        catch (Exception)
-        {
-            MessageBox.Show("Falta o componente WebView2 da Microsoft. Vou abrir a página oficial para instalar.", "Itinerário");
-            Process.Start("https://developer.microsoft.com/microsoft-edge/webview2/"); Close(); return;
-        }
-        var c = web.CoreWebView2;
+        Titulo(a);
+        if (a.Web.CoreWebView2 != null) { Endereco(a); a.Web.Focus(); }
+    }
+    void Titulo(Aba a) { if (a == at) Text = a.Nome.Text + " - Itinerário"; }
+    void Endereco(Aba a) { var s = a.Web.CoreWebView2.Source; if (a == at) barra.Text = s.StartsWith("data:") || s == Nova ? "" : s; }
+    void Fecha(Aba a)
+    {
+        if (a == null) return;
+        int i = abas.IndexOf(a); if (i < 0) return;
+        abas.RemoveAt(i); tira.Controls.Remove(a.Guia); palco.Controls.Remove(a.Web);
+        a.Web.Dispose(); a.Guia.Dispose();
+        if (abas.Count == 0) { Close(); return; }
+        Ajusta();
+        if (at == a) Mostra(abas[Math.Min(i, abas.Count - 1)]);
+    }
+    // cria a aba; url nulo = a própria página que pediu a janela vai preencher
+    async Task<Aba> Abrir(string url)
+    {
+        if (amb == null) return null;
+        var a = new Aba();
+        a.X.FlatAppearance.BorderSize = 0;
+        a.Guia.Controls.Add(a.Nome); a.Guia.Controls.Add(a.X);
+        a.Nome.Click += (s, e) => Mostra(a);
+        a.Nome.MouseUp += (s, e) => { if (e.Button == MouseButtons.Middle) Fecha(a); };
+        a.X.Click += (s, e) => Fecha(a);
+        abas.Add(a); tira.Controls.Add(a.Guia); tira.Controls.SetChildIndex(mais, tira.Controls.Count - 1);
+        palco.Controls.Add(a.Web);
+        Ajusta(); Mostra(a);
+        await a.Web.EnsureCoreWebView2Async(amb);
+        a.Web.KeyDown += Atalho;
+        var c = a.Web.CoreWebView2;
         c.Settings.AreDevToolsEnabled = false;
         c.Settings.UserAgent = c.Settings.UserAgent + " ItinApp/1";
         c.NavigationStarting += async (s, e) =>
         {
             Uri u; if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out u)) return;
             if (u.Scheme == "data" || u.Scheme == "about") return;
-            if (!Regras.SiteLivre(u)) { e.Cancel = true; Bloqueia(u.Host + " está bloqueado: aqui só entra estudo."); return; }
-            if (Regras.Short(u)) { e.Cancel = true; Bloqueia("Shorts está bloqueado."); return; }
+            if (!Regras.SiteLivre(u)) { e.Cancel = true; Bloqueia(c, u.Host + " está bloqueado: aqui só entra estudo."); return; }
+            if (Regras.Short(u)) { e.Cancel = true; Bloqueia(c, "Shorts está bloqueado."); return; }
             var v = Regras.Video(u);
-            if (v != null && !await Regras.Educativo(v)) Bloqueia("Este vídeo não está marcado como educativo.");
+            if (v != null && !await Regras.Educativo(v)) Bloqueia(c, "Este vídeo não está marcado como educativo.");
         };
         // o YouTube troca de vídeo sem abrir página nova
         c.SourceChanged += async (s, e) =>
         {
-            barra.Text = c.Source.StartsWith("data:") ? "" : c.Source;
+            Endereco(a);
             Uri u; if (e.IsNewDocument || !Uri.TryCreate(c.Source, UriKind.Absolute, out u)) return;
-            if (Regras.Short(u)) { Bloqueia("Shorts está bloqueado."); return; }
+            if (Regras.Short(u)) { Bloqueia(c, "Shorts está bloqueado."); return; }
             var v = Regras.Video(u); if (v == null) return;
             var fonte = c.Source;
             await c.ExecuteScriptAsync("document.querySelectorAll('video').forEach(v=>v.pause())");
             bool ok = await Regras.Educativo(v);
             if (c.Source != fonte) return;
             if (ok) await c.ExecuteScriptAsync("document.querySelectorAll('video').forEach(v=>v.play())");
-            else Bloqueia("Este vídeo não está marcado como educativo.");
+            else Bloqueia(c, "Este vídeo não está marcado como educativo.");
         };
-        c.NewWindowRequested += (s, e) =>
+        c.NewWindowRequested += async (s, e) =>
         {
-            Uri u; if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out u)) return;
-            if (u.Host == "accounts.google.com") return; // janela de login precisa continuar ligada à página
-            e.Handled = true; c.Navigate(e.Uri);
+            var espera = e.GetDeferral();
+            var n = await Abrir(null);
+            e.NewWindow = n.Web.CoreWebView2; e.Handled = true; espera.Complete();
         };
-        c.DocumentTitleChanged += (s, e) => Text = c.DocumentTitle == "" ? "Itinerário" : c.DocumentTitle;
-        Vai(inicio);
+        c.WindowCloseRequested += (s, e) => BeginInvoke((Action)(() => Fecha(a)));
+        c.DocumentTitleChanged += (s, e) => { a.Nome.Text = c.DocumentTitle == "" ? "Nova aba" : c.DocumentTitle; Titulo(a); };
+        if (url != null) c.Navigate(url);
+        return a;
+    }
+    async Task Liga()
+    {
+        try
+        {
+            amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"));
+            await Abrir(inicio);
+        }
+        catch (Exception)
+        {
+            MessageBox.Show("Falta o componente WebView2 da Microsoft. Vou abrir a página oficial para instalar.", "Itinerário");
+            Process.Start("https://developer.microsoft.com/microsoft-edge/webview2/"); Close();
+        }
     }
 }
 
