@@ -10,15 +10,11 @@ const temNaConta=()=>{try{return!!(S.apps&&S.apps[so])}catch(e){return false}};
 if(dentro){const anota=()=>{try{if(window.__ghLink&&__ghLink()&&!temNaConta()){S.apps={...S.apps,[so]:Date.now()};save()}}catch(e){}};setTimeout(anota,8000);setTimeout(anota,60000);window.addEventListener('progresso-sync',()=>setTimeout(anota,2000));return}
 const BK='itin_baixou',baixou=()=>{try{return!!localStorage.getItem(BK)}catch(e){return false}};
 function baixa(){const a=document.createElement('a');a.href='baixar/Itinerario.'+so;a.download='Itinerario.'+so;document.body.appendChild(a);a.click();a.remove();try{localStorage.setItem(BK,'1')}catch(e){}poe()}
-/* as configurações vão direto do site para o app, dentro do aparelho; nada disso fica no arquivo baixado */
-function passa(){const d=((window.__ghLink&&__ghLink())||'').split('#entrar=')[1];if(!d)return;
- location.href=so==='apk'?'intent://entrar?d='+d+'#Intent;scheme=itinerario;package=br.guilber.itinerario;end':'itinerario://entrar?d='+d}
 function caixa(){const c=document.createElement('div');c.className='prog';
  const b=(t,f,cl)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.className=cl;x.onclick=e=>{e.stopPropagation();f()};c.appendChild(x)};
- if(!baixou()&&!temNaConta())b('Baixar programa',baixa,'prog-b');else if(!temNaConta()&&window.__ghLink&&__ghLink())b('Levar minhas configurações',passa,'prog-c');return c}
+ if(!baixou()&&!temNaConta())b('Baixar programa',baixa,'prog-b');return c}
 const st=document.createElement('style');st.textContent=`.prog{display:grid;gap:6px;width:100%;order:3;flex-basis:100%;padding:6px 0 0}
 .prog button{min-height:42px;border-radius:12px;border:1.5px solid currentColor;background:none;font:650 13.5px/1.2 var(--ui);cursor:pointer;padding:6px 10px}
-.prog-c{font-weight:500!important;border-style:dashed!important}
 #side .prog button{color:#fff;border-color:rgba(255,255,255,.35)}#side .prog button:hover{background:rgba(255,255,255,.12)}
 @media(min-width:761px) and (max-width:1040px){body:not(.trilho-aberto) #side .prog{display:none}}
 #sideFoot:has(.prog){flex-wrap:wrap}`;document.head.appendChild(st);
