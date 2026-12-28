@@ -475,9 +475,7 @@ const canAt=()=>C.f==='mar'?'m':C.can,corAt=()=>C.f==='mar'?C.mc:corA();
 function usaCan(f){if(f.t==='m'){C.mc=f.c;ferr('mar')}else{C.can=f.t;if(f.w){const i=C.largs.indexOf(f.w);C.wx=null;if(i>=0)C.li=i;else C.wx=f.w}poeCor(f.c);ferr('can')}cfg();barra()}
 const poeCor=c=>{const i=C.cores.indexOf(c);C.cx=null;if(i>=0)C.ci=i;else C.cx=c};
 function fechaRd(){if(RD){const e=RD.el;RD=null;C.rd=null;cfg();e.classList.add('fecha');setTimeout(()=>e.remove(),190)}}
-/* dois cliques no botão (sem encostar) prendem a borracha; mais dois voltam para a caneta. Assim não precisa segurar o botão, que o Android só entrega como seleção de texto */
-let uCli=0;
-function clicou(x,y){if(soVe())return;const t=agora(),dois=t-uCli<600;uCli=dois?0:t;if(dois){if(RD&&!RD.dk)fechaRd();ferr(C.f==='bor'?fA||'can':'bor');barra();bolinha(x,y,true);lg('2cliques '+C.f);return}if(RD&&!RD.dk)fechaRd();else abreRd(x,y)}
+function clicou(x,y){if(soVe())return;if(RD&&!RD.dk)fechaRd();else abreRd(x,y)}
 function abreRd(x,y,dk){if(!RD){const el=cria('div','nt-rd');el.setAttribute('role','toolbar');el.setAttribute('aria-label','Roda da caneta');area.parentNode.appendChild(el);RD={el,nv:1};arrastaRd(el)}RD.dk=dk||'';RD.ab='';RD.x=x==null?AW/2:x;RD.y=y==null?AH/2:y;C.rd={dk:RD.dk,x:RD.x,y:RD.y};cfg();pintaRd()}
 /* tamanho do leque: tudo dentro dele é medido em 'pontos do leque', e o zoom dele vale para o conjunto */
 const kRd=()=>lim((C.rk||75)/100,.35,2.2);
