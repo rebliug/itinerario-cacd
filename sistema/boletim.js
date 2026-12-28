@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h57','Meu HD ficou mais fácil de usar','Busca, ordem, ícones por tipo, grade, arrastar para enviar e anterior/próximo'],
  ['11h52','Aba nova abre na hora no programa','O Itinerário já fica carregado esperando'],
  ['11h51','Programa do computador abre onde você parou','Lembra as abas, a tela e a altura de cada uma'],
  ['11h48','Programa do computador se atualiza aberto','Espera uma pausa, sem aula tocando, e volta nas mesmas abas'],

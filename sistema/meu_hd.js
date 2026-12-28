@@ -40,6 +40,7 @@ async function ve(nome){const u=await liga(nome),C=document.getElementById('hdC'
  const m=C.querySelector('.hd-m');
  if(t==='video')legendas(C,m,nome);
  if(t==='img')gira(C,m,'itin_hd_giro:'+junta(nome));
+ vizinhos(C,m,nome);
  if(t!=='img'){m.onloadedmetadata=()=>{const x=+g(mk);if(x&&x<m.duration-15)m.currentTime=x};m.ontimeupdate=()=>{if(m.currentTime>5)p(mk,String(Math.floor(m.currentTime)))};
   m.onerror=()=>diz('Este formato o navegador não toca. Use Baixar e abra no aparelho.')}
  m.src=u;
@@ -82,12 +83,41 @@ function sobe(f,i,n){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x
  x.onload=()=>{if(x.status<300)return ok();let t='Não enviou '+f.name;try{t=JSON.parse(x.responseText).erro}catch(e){}no(new Error(t))};x.onerror=()=>no(new Error('O envio de '+f.name+' caiu.'));x.send(f)})}
 const diz=t=>{aviso=t;const m=document.getElementById('hdM');if(m)m.textContent=t};
 async function faz(f){try{diz('');await f()}catch(e){diz(e.message);if(!chave&&page==='meuhd')desenha();return}if(page==='meuhd')desenha()}
+/* ---------- lista de arquivos: busca, ordem, ícones por tipo, lista ou grade (desenho e código próprios) ---------- */
+let busca='',ord=g('itin_hd_ord')||'nome',ver=g('itin_hd_ver')||'lista';
+const TIPOS=[[VID,'#d9534f'],[AUD,'#8e5bd1'],[IMG,'#2f9e6b'],[/\.pdf$/i,'#c0392b'],[/\.(docx?|odt|rtf|txt|md|epub)$/i,'#2d6cc0'],[/\.(xlsx?|ods|csv)$/i,'#1e8449'],[/\.(pptx?|odp)$/i,'#d9822b'],[/\.(zip|rar|7z|tar|gz|iso)$/i,'#8a6d3b'],[/\.(exe|msi|apk|ipa|bat|cmd)$/i,'#566573'],[/\.(js|py|html?|css|json|xml|ini|cs|java|c|cpp|sh)$/i,'#117a8b'],[/\.(srt|vtt|ass|ssa)$/i,'#7d6608']];
+const icone=x=>{if(x.pasta)return '<svg class="hd-ic" viewBox="0 0 32 32" aria-hidden="true"><path fill="#e2a93b" d="M3 8a3 3 0 0 1 3-3h7l3 3h10a3 3 0 0 1 3 3v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/><path fill="#f3c35a" d="M3 13h26v11a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3z"/></svg>';
+ const t=TIPOS.find(t=>t[0].test(x.n)),ext=(x.n.includes('.')?x.n.split('.').pop():'').slice(0,4).toUpperCase();
+ return `<svg class="hd-ic" viewBox="0 0 32 32" aria-hidden="true"><path fill="${t?t[1]:'#7f8c8d'}" d="M8 2h12l8 8v18a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/><path fill="#fff" opacity=".45" d="M20 2l8 8h-6a2 2 0 0 1-2-2z"/><text x="17" y="24" text-anchor="middle" font-size="6.2" font-weight="700" fill="#fff" font-family="sans-serif">${es(ext)}</text></svg>`};
+const quando=m=>m?new Date(m).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+/* os índices apontam para a lista original; pastas sempre primeiro */
+const ordem=()=>{const q=semAcento(busca.trim()),c=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
+ return itens.map((x,i)=>i).filter(i=>!q||semAcento(itens[i].n).includes(q)).sort((a,b)=>{const x=itens[a],y=itens[b];return (y.pasta-x.pasta)||(ord==='novos'?y.m-x.m:ord==='maiores'?y.tam-x.tam:0)||c.compare(x.n,y.n)})};
+const linha=i=>{const x=itens[i];return `<div class="hd-i"><button class="hd-n" data-i="${i}">${icone(x)}<span>${es(x.n)}</span></button><small class="hd-d">${quando(x.m)}</small>${x.pasta?'':`<small>${tam(x.tam)}</small><button class="hd-n" data-b="${i}" aria-label="Baixar">⬇</button>${/\.(txt|md|csv|json|srt|vtt|log|html?|css|js|py|xml|ini|bat|cmd)$/i.test(x.n)&&x.tam<2e6?`<button class="hd-n" data-e="${i}" aria-label="Editar">✎</button>`:''}`}${/^_(lixeira|versoes)(\/|$)/.test(junta(x.n))?'':`<button class="hd-n" data-x="${i}" aria-label="Apagar">🗑</button>`}</div>`};
+const linhas=()=>{const L=ordem();return L.map(linha).join('')||`<p class="hd-v">${busca?'Nada com esse nome.':'Pasta vazia.'}</p>`};
+/* anterior e próximo entre filmes, músicas e fotos da mesma pasta */
+function vizinhos(C,m,nome){const L=ordem().map(i=>itens[i]).filter(x=>!x.pasta&&[VID,AUD,IMG].some(r=>r.test(x.n))).map(x=>x.n),i=L.indexOf(nome);if(i<0||L.length<2)return;
+ const ir=d=>{const n=L[(i+d+L.length)%L.length];if(m.pause){m.pause();m.removeAttribute('src')}aberto=n;marca(false);ve(n).catch(e=>diz(e.message))};
+ for(const[t,d]of[['‹ Anterior',-1],['Próximo ›',1]]){const b=document.createElement('button');b.className='b';b.textContent=t;b.onclick=()=>ir(d);C.querySelector('.hd-b').appendChild(b)}
+ if(m.tagName==='IMG'){onkeydown=e=>{if(!m.isConnected){onkeydown=null;return}if(e.key==='ArrowLeft')ir(-1);if(e.key==='ArrowRight')ir(1)};
+  let x0=null;m.ontouchstart=e=>{x0=e.touches.length===1?e.touches[0].clientX:null};m.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60)ir(dx<0?1:-1)}}}
+/* arquivos arrastados para a tela são enviados para a pasta aberta */
+const manda=L=>faz(async()=>{let i=0;for(const f of L)await sobe(f,++i,L.length);await lista();diz('Enviado.')});
+const solta=()=>page==='meuhd'&&chave&&aba==='arq'&&!!document.querySelector('.hd-l');
+addEventListener('dragover',e=>{if(solta()&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+addEventListener('drop',e=>{if(!solta()||!e.dataTransfer.files.length)return;e.preventDefault();manda([...e.dataTransfer.files])});
 const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;display:flex;flex-direction:column;gap:10px}.hd-f input{width:100%;min-height:44px}
 .hd-b{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.hd-b .b{min-height:44px}
 .hd-c{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:0 0 8px}.hd-c button,.hd-n{border:0;background:none;color:var(--acc);font:600 15px var(--ui);min-height:40px;cursor:pointer;padding:4px 6px}
 .hd-l{display:flex;flex-direction:column}.hd-i{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);min-height:50px}
 .hd-i .hd-n{flex:none;min-width:40px;color:var(--ink)}.hd-i>.hd-n:first-child,.hd-i>span.hd-n{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.hd-b[hidden]{display:none}.hd-i small{color:var(--mut);white-space:nowrap}
 #hdM{min-height:20px;margin:8px 0;color:var(--mut)}#app .hd-m{display:block;width:100%;max-height:72vh;background:#000;border-radius:10px}audio.hd-m{background:none}aside{overflow-x:hidden!important}.hd-t{overflow-wrap:anywhere}.hd-leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.hd-leg select,.hd-leg .b{min-height:44px;max-width:100%}.hd-leg small{color:var(--mut)}
+.hd-t2{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}.hd-t2 input{flex:1;min-width:160px;min-height:44px}.hd-t2 select,.hd-t2 .b{min-height:44px}
+.hd-ic{width:30px;height:30px;flex:none}.hd-l .hd-i>.hd-n:first-child{display:flex;align-items:center;gap:10px}.hd-i>.hd-n:first-child span{min-width:0}.hd-v{color:var(--mut)}
+.hd-l.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.grade .hd-i{flex-wrap:wrap;justify-content:center;border:1px solid var(--line);border-radius:12px;padding:8px;align-content:flex-start}
+.grade .hd-i>.hd-n:first-child{flex:1 0 100%;flex-direction:column;text-align:center;font-size:13px}.grade .hd-ic{width:56px;height:56px}.grade .hd-i{gap:0}.grade .hd-i .hd-n{min-width:32px}.grade .hd-i small{flex:1 0 100%;text-align:center}.grade .hd-d,.grade .hd-v{grid-column:1/-1}.grade .hd-d{display:none}
+@media(max-width:560px){.hd-d{display:none}}
 #hdT{width:100%;min-height:55vh;font:14px/1.5 ui-monospace,monospace}`;document.head.appendChild(st);
 const topo=()=>`<h1>Meu HD</h1>`;
 /* o menu do lado nunca pode ficar arrastado para o lado (cortava os nomes) */
@@ -102,13 +132,17 @@ function desenha(){const a=document.getElementById('app');
   if(k==='arq')faz(async()=>{aba='arq';aberto='';marca(true);await lista()});if(k==='his')faz(async()=>{aba='his';aberto='';marca(true);itens=(await pede('historico')).itens});
   if(k==='env')F.click();if(k==='nova'){const n=prompt('Nome da pasta');if(n)faz(async()=>{await pede('pasta',{json:{p:junta(n)}});await lista()})}
   if(k==='sair'){pede('esquecer',{json:{guardada:g(DK)}}).catch(()=>{});p(DK,'');chave='';p(CK,'',sessionStorage);aviso='';desenha()}};
- F.onchange=()=>{const L=[...F.files];faz(async()=>{let i=0;for(const f of L)await sobe(f,++i,L.length);await lista();diz('Enviado.')})};
+ F.onchange=()=>manda([...F.files]);
  if(aba==='his'){C.innerHTML=`<div class="hd-l">${itens.map(h=>`<div class="hd-i"><span class="hd-n">${es(h.acao)}${h.caminho?': '+es(h.caminho):''}</span><small>${es(h.quem||'')} · ${new Date(h.t*1000).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')||'Nada ainda.'}</div>`;return}
  const P=pasta?pasta.split('/'):[];
- C.innerHTML=`<div class="hd-c"><button data-p="0">HD</button>${P.map((n,i)=>`<span>/</span><button data-p="${i+1}">${es(n)}</button>`).join('')}</div><div class="hd-l">${itens.map((x,i)=>`<div class="hd-i"><button class="hd-n" data-i="${i}">${x.pasta?'📁 ':''}${es(x.n)}</button>${x.pasta?'':`<small>${tam(x.tam)}</small><button class="hd-n" data-b="${i}" aria-label="Baixar">⬇</button>${/\.(txt|md|csv|json|srt|vtt|log|html?|css|js|py|xml|ini|bat|cmd)$/i.test(x.n)&&x.tam<2e6?`<button class="hd-n" data-e="${i}" aria-label="Editar">✎</button>`:''}`}${/^_(lixeira|versoes)(\/|$)/.test(junta(x.n))?'':`<button class="hd-n" data-x="${i}" aria-label="Apagar">🗑</button>`}</div>`).join('')||'Pasta vazia.'}</div>`;
- C.onclick=e=>{const d=e.target.dataset;
-  if(d.p!==undefined)faz(async()=>{pasta=P.slice(0,+d.p).join('/');aberto='';marca(true);await lista()});
-  else if(d.i!==undefined){const x=itens[+d.i];if(x.pasta)faz(async()=>{pasta=junta(x.n);aberto='';marca(true);await lista()});else abre(x.n).catch(er=>diz(er.message))}
+ C.innerHTML=`<div class="hd-c"><button data-p="0">HD</button>${P.map((n,i)=>`<span>/</span><button data-p="${i+1}">${es(n)}</button>`).join('')}</div><div class="hd-t2"><input id="hdQ" type="search" placeholder="Buscar nesta pasta" aria-label="Buscar nesta pasta" value="${es(busca)}"><select id="hdR" aria-label="Ordenar">${[['nome','Nome'],['novos','Mais novos'],['maiores','Maiores']].map(o=>`<option value="${o[0]}"${ord===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><button class="b" type="button" id="hdG2">${ver==='grade'?'Lista':'Grade'}</button></div><div class="hd-l${ver==='grade'?' grade':''}">${linhas()}</div>`;
+ const Lx=C.querySelector('.hd-l');
+ C.querySelector('#hdQ').oninput=e=>{busca=e.target.value;Lx.innerHTML=linhas()};
+ C.querySelector('#hdR').onchange=e=>{ord=e.target.value;p('itin_hd_ord',ord);Lx.innerHTML=linhas()};
+ C.querySelector('#hdG2').onclick=e=>{ver=ver==='grade'?'lista':'grade';p('itin_hd_ver',ver);Lx.classList.toggle('grade',ver==='grade');e.target.textContent=ver==='grade'?'Lista':'Grade'};
+ C.onclick=e=>{const d=(e.target.closest('[data-p],[data-i],[data-b],[data-e],[data-x]')||e.target).dataset;
+  if(d.p!==undefined)faz(async()=>{busca='';pasta=P.slice(0,+d.p).join('/');aberto='';marca(true);await lista()});
+  else if(d.i!==undefined){const x=itens[+d.i];if(x.pasta)faz(async()=>{busca='';pasta=junta(x.n);aberto='';marca(true);await lista()});else abre(x.n).catch(er=>diz(er.message))}
   else if(d.b!==undefined)faz(()=>abre(itens[+d.b].n,true));
   else if(d.e!==undefined)edita(itens[+d.e].n);
   else if(d.x!==undefined)apaga(itens[+d.x].n)}}
