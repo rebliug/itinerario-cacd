@@ -37,7 +37,7 @@ window.DADOS={sig:I.sq,q:abre(I.q),blocos:{},dq:abre(I.dq),provas:I.provas,disc:
 {const j=f=>JSON.parse(le('sistema/'+f)).q,cpa=j('cpa.json'),figs=new Set();
  for(const L of cpa.fig)for(const f of L||[])if(f)figs.add(f);
  for(const a of cpa.alt)for(const x of Object.values(a||{}))if(x&&x.i)figs.add(x.i);
- grava('sistema/offline.json',JSON.stringify({arquivos:['sistema/just.dat','sistema/links.dat'],fotos:fs.readdirSync(R+'fotos').sort().map(f=>'fotos/'+f),
+ grava('sistema/offline.json',JSON.stringify({arquivos:['sistema/just.dat','sistema/links.dat'],fotos:fs.readdirSync(R+'fotos',{recursive:true}).map(f=>String(f).replace(/\\/g,'/')).filter(f=>/\.\w+$/.test(f)).sort().map(f=>'fotos/'+f),
   figuras:{'enem/img/':[...new Set(j('enem.json').img.filter(Boolean))],'cpa/img/':[...figs]}}))}
 
 /* ---------- 2. código ---------- */

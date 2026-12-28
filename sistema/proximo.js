@@ -19,11 +19,15 @@ function opcoes(C){const o=[],s=window.__ss&&__ss.estado?__ss.estado():null,D=C.
  if(C.er)o.push({k:'erros',tp:'r',t:`Rever ${C.er===1?'1 erro':Math.min(C.er,20)+' erros'} do CACD`,p:'São questões que você errou e ainda não acertou.',m:12,v:52});
  if(C.fc)o.push({k:'flash',tp:'r',t:`Revisar ${C.fc} ${C.fc===1?'flashcard':'flashcards'}`,p:'Estão no dia certo de voltar.',m:Math.max(3,Math.round(Math.min(C.fc,30)*.4)),v:60});
  o.push({k:'cacd',tp:'q',t:'Questões do CACD: '+C.foco,p:C.porq[0].toUpperCase()+C.porq.slice(1)+'.',m:15,v:46});
- return o.sort((a,b)=>b.v-a.v)}
+ /* para quem tem horas pela frente: as próximas aulas ainda não vistas entram na fila, uma depois da outra */
+ const ja=new Set([D.prox,D.outra].filter(Boolean).map(x=>x.ci+'.'+x.ai)),A=window.AULAS_INST||[],fila=[];
+ const cs=A.map((c,ci)=>({c,ci})).sort((x,y)=>(perto?/SLMB/.test(y.c.nome)-/SLMB/.test(x.c.nome):0)||(y.ci===(D.prox&&D.prox.ci))-(x.ci===(D.prox&&D.prox.ci)));
+ for(const{c,ci}of cs){if(fila.length>=24)break;let n=0;c.aulas.forEach((a,ai)=>{if(n>=6||fila.length>=24||!a.u||ja.has(ci+'.'+ai)||window.__aulaVista&&__aulaVista(a.u))return;n++;const x={c,a,ci,ai,r:null};fila.push({k:'aula',tp:'a',t:a.t,p:`${C.curto(c.nome)}, aula ${a.n}.`,m:falta(x),v:40-fila.length*.1,ci,ai})})}
+ return o.concat(fila).sort((a,b)=>b.v-a.v)}
 /* roteiro: alterna aula e prática, e não passa do tempo */
 function monta(C,T){const L=opcoes(C),r=[];let t=T,ant='';
  const pega=(f)=>{const i=L.findIndex(x=>x.m<=t+3&&f(x));if(i<0)return false;const x=L.splice(i,1)[0];r.push(x);t-=x.m;ant=x.tp;return true};
- while(t>=4&&r.length<6){if(!(pega(x=>x.tp!==ant)||pega(()=>1)))break}
+ while(t>=4&&r.length<40){if(!(pega(x=>x.tp!==ant)||pega(()=>1)))break}
  if(!r.length&&L.length)r.push(L.reduce((a,b)=>b.m<a.m?b:a));
  return r}
 const chave=x=>x.k+(x.ai!=null?':'+x.ci+'.'+x.ai:'');
@@ -33,13 +37,15 @@ function feito(p){if(p.ok)return true;const s=window.__ss&&__ss.estado?__ss.esta
  if(s&&p.ini)return s.fim.some(f=>f.d>p.ini&&(p.k==='prova'?f.t==='Prova completa':p.k==='sserr'?f.t==='Só as erradas':p.k.startsWith('ssm:')?f.m===p.k.slice(4):p.k==='anda'));
  return false}
 let C=null;
-function plano(T){P={d:HJ(),T,au:!!C.D.prox,ps:monta(C,T).map(x=>({...x}))};guarda()}
+function plano(T){P={d:HJ(),T,n:2,au:!!C.D.prox,ps:monta(C,T).map(x=>({...x}))};guarda()}
 const IC={a:'tocar',q:'questoes',r:'cerebro'};
 const ico=k=>{try{return __ico(IC[k])||__ico('questoes')}catch(e){return''}};
 const tempo=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
 window.__px={
  html(c){C=c;if(!P||P.d!==HJ()||!P.ps||!P.ps.length)plano((P&&P.T)||60);
-  /* as aulas abrem um instante depois da página: se nada começou, refaz já com elas */else if(!P.au&&c.D.prox&&!P.ps.some(p=>p.ok||p.ini))plano(P.T);
+  /* as aulas abrem um instante depois da página: se nada começou, refaz já com elas */else if((!P.au&&c.D.prox||P.n!==2)&&!P.ps.some(p=>p.ok||p.ini))plano(P.T);
+  /* roteiro que não enche o tempo pedido (feito pela regra antiga): completa sem apagar o que já foi feito */
+  else if(P.n!==2){const u=new Set(P.ps.map(chave));let t=P.T-P.ps.reduce((a,p)=>a+p.m,0);for(const x of opcoes(C))if(t>=4&&x.m<=t+3&&!u.has(chave(x))){P.ps.push({...x});u.add(chave(x));t-=x.m}P.n=2;guarda()}
   const L=P.ps.map(feito),at=L.indexOf(false);P.ps.forEach((p,i)=>{if(L[i]&&!p.ok){p.ok=1;guarda()}});
   return`<div class="px"><p class="hm-oi">${c.oi}</p><div class="px-h"><h1>${at<0?'Roteiro feito.':'O que fazer agora'}</h1><div class="px-t" role="group" aria-label="Quanto tempo você tem">${TEM.map(([v,t])=>`<button type="button" class="${P.T===v?'on':''}" aria-pressed="${P.T===v}" onclick="__px.tempo(${v})">${t}</button>`).join('')}</div></div>
   <ol class="px-l">${P.ps.map((p,i)=>`<li class="${L[i]?'ok':i===at?'px-at':''} px-${p.tp}" style="--i:${i}"><button type="button" class="px-c" onclick="__px.marca(${i})" aria-label="${L[i]?'Desmarcar':'Marcar como feito'}">${L[i]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':ico(p.tp)}</button><div class="px-d"><b>${E(p.t)}</b><span>${E(p.p)}</span></div><em>${tempo(p.m)}</em>${L[i]?'':`<div class="px-b"><button type="button" class="b ${i===at?'g':''}" onclick="__px.vai(${i})">${i===at?'Começar':'Ir'}</button><button type="button" class="px-x" onclick="__px.troca(${i})">Trocar</button></div>`}</li>`).join('')}</ol>

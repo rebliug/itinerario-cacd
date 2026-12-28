@@ -151,3 +151,6 @@ titulo();encaixa();desenhaAbas();try{MQE.addEventListener('change',corBarra)}cat
   for(let r=1;r<t.rows.length;r++)[...t.rows[r].cells].forEach((td,i)=>{td.dataset.l=lab[i]||'';
    td.classList.add(i===0?'tit':td.querySelector('button,a.b,label.b')?'acao':td.textContent.trim()?'dado':'vazio')})}
  new MutationObserver(embrulha).observe(ap,{childList:true,subtree:true});embrulha()})();
+
+/* tela grande: menu com ícones e letras maiores */
+{const g=document.createElement('style');g.textContent='@media(min-width:1300px){aside .ic,aside .ic svg,aside nav svg{width:27px!important;height:27px!important}aside nav a,aside nav button{font-size:17px}}';document.head.appendChild(g)}

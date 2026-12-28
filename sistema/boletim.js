@@ -4,6 +4,9 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h22','Aulas: segue o tema claro ou escuro do aparelho e usa a tela inteira','Você estava no modo claro e via tudo escuro, com espaço sobrando'],
+ ['07h22','Menu com ícones e letras maiores em tela grande','Você achou os ícones pequenos'],
+ ['07h22','Painel: o roteiro agora enche o tempo pedido (4 horas dão 4 horas)','Você pediu 4 horas e o roteiro não chegava'],
  ['07h16','Anotações: soltar o botão da caneta com a ponta na folha não desliga mais a borracha','Você relatou que ela parava de funcionar'],
  ['07h11','Aulas: no Gran dá para escolher o curso (só São Luís) e as fileiras mostram vídeos inteiros, na ordem','Você queria achar o de São Luís e não ter vídeo cortado'],
  ['07h09','Anotações: com a caneta por perto (a bolinha), dedo e mão não mexem na folha; mão encostada também não','Você relatou a folha subindo e descendo com a mão no tablet'],

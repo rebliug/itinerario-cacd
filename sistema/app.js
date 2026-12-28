@@ -1292,9 +1292,9 @@ window.__vtDest=n=>{VTD=n;render()};
 window.__vtRola=(b,s)=>{const f=b.parentElement.querySelector('.vt-f');f.scrollBy({left:s*(f.clientWidth+10),behavior:'smooth'})};
 const cursoGran=()=>{try{return localStorage.getItem('itinerario_gran_curso')||''}catch(e){return''}};
 window.__granCurso=k=>{try{localStorage.setItem('itinerario_gran_curso',k)}catch(e){}VTD=0;render();window.scrollTo(0,0)};
-const vcss=document.createElement('style');vcss.textContent=`.vt{background:#0e1416;color:#fff;border-radius:18px;padding:0 0 22px;margin:14px 0 40px;overflow:hidden}
+const vcss=document.createElement('style');vcss.textContent=`.vt{background:var(--bg);color:var(--ink);border-radius:14px;padding:0 0 22px;margin:14px 0 40px;overflow:hidden}
 .vt>.b{margin:22px 16px 0}
-.vt-h{position:relative;display:flex;align-items:flex-end;min-height:min(62vw,440px);background:linear-gradient(135deg,#12505a,#0e1416)}
+.vt-h{color:#fff;border-radius:14px;overflow:hidden;position:relative;display:flex;align-items:flex-end;min-height:min(62vw,440px);background:linear-gradient(135deg,#12505a,#0e1416)}
 .vt-h>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vt-h>div{position:relative;width:100%;padding:90px 22px 18px;background:linear-gradient(transparent,rgba(14,20,22,.82) 55%,#0e1416)}
 .vt-h small{display:block;font-size:14px;opacity:.85}.vt-h strong{display:block;max-width:640px;font-size:clamp(21px,4.6vw,34px);line-height:1.15;margin:4px 0 14px;text-wrap:balance}
@@ -1302,17 +1302,16 @@ const vcss=document.createElement('style');vcss.textContent=`.vt{background:#0e1
 .vt-d{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,220px);gap:12px;margin-top:18px}.vt-d button{min-height:44px;padding:8px 0 0;border:0;border-top:3px solid rgba(255,255,255,.25);background:none;color:rgba(255,255,255,.65);font:600 12px var(--ui);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.vt-d button.on{border-color:#fff;color:#fff}
 .vt-p{scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;aspect-ratio:2/3;min-width:0;padding:14px 14px 18px;border:0;border-radius:12px;overflow:hidden;color:#fff;text-align:left;cursor:pointer;font:inherit;background:radial-gradient(120% 70% at 80% 0%,hsl(var(--h) 75% 55%),transparent 70%),linear-gradient(165deg,hsl(var(--h) 55% 30%),hsl(var(--h) 60% 9%))}
 .vt-p>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.vt-p::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,10,14,.08) 30%,rgba(6,10,14,.6) 60%,rgba(6,10,14,.94))}.vt-p>:is(strong,small){position:relative;z-index:1;text-shadow:0 1px 3px #000}.vt-p>.vt-pc{z-index:1}.vt-cr{margin:18px 14px 0;font-size:12px;opacity:.65}.vt-cr a{display:inline-block;margin:6px 12px 0 0;color:inherit}.vt-p strong{font:800 clamp(17px,4.4vw,22px)/1.15 var(--ui);overflow-wrap:break-word;hyphens:auto}.vt-p small{font-size:12px;opacity:.8}
-body.vt-pg,body.vt-pg main{background:#0e1416}body.vt-pg #app>h1{color:#fff}body.vt-pg .vt{border-radius:0;margin-inline:-14px}@media(min-width:861px){body.vt-pg .vt{margin-inline:-40px}}
-body.vt-pg .sub-abas{background:#0e1416;border-color:rgba(255,255,255,.18)}body.vt-pg .sub-abas :is(a,button):not(.on):not([aria-current]):not([aria-selected=true]){color:#fff}@media(max-width:860px){body.vt-pg .sub-abas :is(.on,[aria-current],[aria-selected=true]){color:#8edbea;border-color:#8edbea}}
+body.vt-pg main{max-width:none}
 .vt-play,.vt-mais{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 22px;border:0;border-radius:8px;font:700 16px var(--ui);cursor:pointer}.vt-play{background:#fff;color:#0e1416}.vt-mais{background:rgba(255,255,255,.22);color:#fff}
-.vt-s{margin:22px 0 0}.vt-s h2{margin:0 16px 10px;font-size:19px;color:#fff;border:0}.vt-s h2 button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.vt-s h2 em{font:500 13px var(--ui);font-style:normal;opacity:.65}.vt .vt-g{margin:30px 16px 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);font-size:15px;color:#f2b705}
-.vt-w{position:relative}.vt-f{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--n) - 1)*10px)/var(--n));--n:2;gap:10px;overflow-x:auto;margin-inline:16px;padding:4px 0 6px;scroll-snap-type:x mandatory;scrollbar-width:none}@media(min-width:600px){.vt-f{--n:3}}@media(min-width:1100px){.vt-f{--n:4}}@media(min-width:1500px){.vt-f{--n:6}}.vt-gk{margin:14px 0 12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.18);color:#fff}body.vt-pg .vt-gk .chip:not(.on){color:#0e1416;background:#fff}.vt-f::-webkit-scrollbar{display:none}
+.vt-s{margin:22px 0 0}.vt-s h2{margin:0 16px 10px;font-size:19px;color:var(--ink);border:0}.vt-s h2 button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vt-s h2 em{font:500 13px var(--ui);font-style:normal;opacity:.65}.vt .vt-g{margin:30px 16px 0;padding-top:16px;border-top:1px solid var(--line);font-size:15px;color:var(--acc)}
+.vt-w{position:relative}.vt-f{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - (var(--n) - 1)*10px)/var(--n));--n:2;gap:10px;overflow-x:auto;margin-inline:16px;padding:4px 0 6px;scroll-snap-type:x mandatory;scrollbar-width:none}@media(min-width:600px){.vt-f{--n:3}}@media(min-width:1100px){.vt-f{--n:4}}@media(min-width:1500px){.vt-f{--n:6}}.vt-gk{margin:14px 0 12px;padding-top:12px;border-top:1px solid var(--line)}.vt-f::-webkit-scrollbar{display:none}
 .vt-c{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.vt-img{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1c6570,#172a30)}.vt-img em{font:700 30px var(--ui);font-style:normal;opacity:.75}.vt-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.visto .vt-img img{opacity:.45}.vt-ok{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:6px;background:#1f7a45;font-size:12px}.vt-pc{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35)}.vt-pc u{display:block;height:100%;background:#f2b705}
+.vt-img{color:#fff;position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1c6570,#172a30)}.vt-img em{font:700 30px var(--ui);font-style:normal;opacity:.75}.vt-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.visto .vt-img img{opacity:.45}.vt-ok{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:6px;background:#1f7a45;color:#fff;font-size:12px}.vt-pc{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35)}.vt-pc u{display:block;height:100%;background:#f2b705}
 .vt-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3}.vt-c small{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-@media(hover:hover){.vt-c,.vt-p{transition:transform .18s}.vt-p:hover{filter:brightness(1.12)}.vt-f{padding-block:10px}}.vt-c:hover .vt-img{outline:2px solid #fff;outline-offset:-2px}.vt button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+@media(hover:hover){.vt-c,.vt-p{transition:transform .18s}.vt-p:hover{filter:brightness(1.12)}.vt-f{padding-block:10px}}.vt-c:hover .vt-img{outline:3px solid var(--acc);outline-offset:-3px}.vt button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .vt-seta{display:none;position:absolute;top:4px;bottom:44px;width:40px;z-index:2;border:0;background:rgba(10,15,17,.75);color:#fff;font-size:26px;cursor:pointer;opacity:0}.vt-seta.e{left:0}.vt-seta.d{right:0}
 @media(hover:hover){.vt-seta{display:block}.vt-w:hover .vt-seta,.vt-seta:focus-visible{opacity:1}}`;document.head.appendChild(vcss);
 /* Painel: a última aula começada e não terminada */
@@ -4624,6 +4623,9 @@ titulo();encaixa();desenhaAbas();try{MQE.addEventListener('change',corBarra)}cat
   for(let r=1;r<t.rows.length;r++)[...t.rows[r].cells].forEach((td,i)=>{td.dataset.l=lab[i]||'';
    td.classList.add(i===0?'tit':td.querySelector('button,a.b,label.b')?'acao':td.textContent.trim()?'dado':'vazio')})}
  new MutationObserver(embrulha).observe(ap,{childList:true,subtree:true});embrulha()})();
+
+/* tela grande: menu com ícones e letras maiores */
+{const g=document.createElement('style');g.textContent='@media(min-width:1300px){aside .ic,aside .ic svg,aside nav svg{width:27px!important;height:27px!important}aside nav a,aside nav button{font-size:17px}}';document.head.appendChild(g)}
 }catch(e){__falha('visual',e)}
 
 if(!window.__soLe)try{
@@ -5214,11 +5216,15 @@ function opcoes(C){const o=[],s=window.__ss&&__ss.estado?__ss.estado():null,D=C.
  if(C.er)o.push({k:'erros',tp:'r',t:`Rever ${C.er===1?'1 erro':Math.min(C.er,20)+' erros'} do CACD`,p:'São questões que você errou e ainda não acertou.',m:12,v:52});
  if(C.fc)o.push({k:'flash',tp:'r',t:`Revisar ${C.fc} ${C.fc===1?'flashcard':'flashcards'}`,p:'Estão no dia certo de voltar.',m:Math.max(3,Math.round(Math.min(C.fc,30)*.4)),v:60});
  o.push({k:'cacd',tp:'q',t:'Questões do CACD: '+C.foco,p:C.porq[0].toUpperCase()+C.porq.slice(1)+'.',m:15,v:46});
- return o.sort((a,b)=>b.v-a.v)}
+ /* para quem tem horas pela frente: as próximas aulas ainda não vistas entram na fila, uma depois da outra */
+ const ja=new Set([D.prox,D.outra].filter(Boolean).map(x=>x.ci+'.'+x.ai)),A=window.AULAS_INST||[],fila=[];
+ const cs=A.map((c,ci)=>({c,ci})).sort((x,y)=>(perto?/SLMB/.test(y.c.nome)-/SLMB/.test(x.c.nome):0)||(y.ci===(D.prox&&D.prox.ci))-(x.ci===(D.prox&&D.prox.ci)));
+ for(const{c,ci}of cs){if(fila.length>=24)break;let n=0;c.aulas.forEach((a,ai)=>{if(n>=6||fila.length>=24||!a.u||ja.has(ci+'.'+ai)||window.__aulaVista&&__aulaVista(a.u))return;n++;const x={c,a,ci,ai,r:null};fila.push({k:'aula',tp:'a',t:a.t,p:`${C.curto(c.nome)}, aula ${a.n}.`,m:falta(x),v:40-fila.length*.1,ci,ai})})}
+ return o.concat(fila).sort((a,b)=>b.v-a.v)}
 /* roteiro: alterna aula e prática, e não passa do tempo */
 function monta(C,T){const L=opcoes(C),r=[];let t=T,ant='';
  const pega=(f)=>{const i=L.findIndex(x=>x.m<=t+3&&f(x));if(i<0)return false;const x=L.splice(i,1)[0];r.push(x);t-=x.m;ant=x.tp;return true};
- while(t>=4&&r.length<6){if(!(pega(x=>x.tp!==ant)||pega(()=>1)))break}
+ while(t>=4&&r.length<40){if(!(pega(x=>x.tp!==ant)||pega(()=>1)))break}
  if(!r.length&&L.length)r.push(L.reduce((a,b)=>b.m<a.m?b:a));
  return r}
 const chave=x=>x.k+(x.ai!=null?':'+x.ci+'.'+x.ai:'');
@@ -5228,13 +5234,15 @@ function feito(p){if(p.ok)return true;const s=window.__ss&&__ss.estado?__ss.esta
  if(s&&p.ini)return s.fim.some(f=>f.d>p.ini&&(p.k==='prova'?f.t==='Prova completa':p.k==='sserr'?f.t==='Só as erradas':p.k.startsWith('ssm:')?f.m===p.k.slice(4):p.k==='anda'));
  return false}
 let C=null;
-function plano(T){P={d:HJ(),T,au:!!C.D.prox,ps:monta(C,T).map(x=>({...x}))};guarda()}
+function plano(T){P={d:HJ(),T,n:2,au:!!C.D.prox,ps:monta(C,T).map(x=>({...x}))};guarda()}
 const IC={a:'tocar',q:'questoes',r:'cerebro'};
 const ico=k=>{try{return __ico(IC[k])||__ico('questoes')}catch(e){return''}};
 const tempo=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
 window.__px={
  html(c){C=c;if(!P||P.d!==HJ()||!P.ps||!P.ps.length)plano((P&&P.T)||60);
-  /* as aulas abrem um instante depois da página: se nada começou, refaz já com elas */else if(!P.au&&c.D.prox&&!P.ps.some(p=>p.ok||p.ini))plano(P.T);
+  /* as aulas abrem um instante depois da página: se nada começou, refaz já com elas */else if((!P.au&&c.D.prox||P.n!==2)&&!P.ps.some(p=>p.ok||p.ini))plano(P.T);
+  /* roteiro que não enche o tempo pedido (feito pela regra antiga): completa sem apagar o que já foi feito */
+  else if(P.n!==2){const u=new Set(P.ps.map(chave));let t=P.T-P.ps.reduce((a,p)=>a+p.m,0);for(const x of opcoes(C))if(t>=4&&x.m<=t+3&&!u.has(chave(x))){P.ps.push({...x});u.add(chave(x));t-=x.m}P.n=2;guarda()}
   const L=P.ps.map(feito),at=L.indexOf(false);P.ps.forEach((p,i)=>{if(L[i]&&!p.ok){p.ok=1;guarda()}});
   return`<div class="px"><p class="hm-oi">${c.oi}</p><div class="px-h"><h1>${at<0?'Roteiro feito.':'O que fazer agora'}</h1><div class="px-t" role="group" aria-label="Quanto tempo você tem">${TEM.map(([v,t])=>`<button type="button" class="${P.T===v?'on':''}" aria-pressed="${P.T===v}" onclick="__px.tempo(${v})">${t}</button>`).join('')}</div></div>
   <ol class="px-l">${P.ps.map((p,i)=>`<li class="${L[i]?'ok':i===at?'px-at':''} px-${p.tp}" style="--i:${i}"><button type="button" class="px-c" onclick="__px.marca(${i})" aria-label="${L[i]?'Desmarcar':'Marcar como feito'}">${L[i]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':ico(p.tp)}</button><div class="px-d"><b>${E(p.t)}</b><span>${E(p.p)}</span></div><em>${tempo(p.m)}</em>${L[i]?'':`<div class="px-b"><button type="button" class="b ${i===at?'g':''}" onclick="__px.vai(${i})">${i===at?'Começar':'Ir'}</button><button type="button" class="px-x" onclick="__px.troca(${i})">Trocar</button></div>`}</li>`).join('')}</ol>
@@ -7650,6 +7658,9 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h22','Aulas: segue o tema claro ou escuro do aparelho e usa a tela inteira','Você estava no modo claro e via tudo escuro, com espaço sobrando'],
+ ['07h22','Menu com ícones e letras maiores em tela grande','Você achou os ícones pequenos'],
+ ['07h22','Painel: o roteiro agora enche o tempo pedido (4 horas dão 4 horas)','Você pediu 4 horas e o roteiro não chegava'],
  ['07h16','Anotações: soltar o botão da caneta com a ponta na folha não desliga mais a borracha','Você relatou que ela parava de funcionar'],
  ['07h11','Aulas: no Gran dá para escolher o curso (só São Luís) e as fileiras mostram vídeos inteiros, na ordem','Você queria achar o de São Luís e não ter vídeo cortado'],
  ['07h09','Anotações: com a caneta por perto (a bolinha), dedo e mão não mexem na folha; mão encostada também não','Você relatou a folha subindo e descendo com a mão no tablet'],
