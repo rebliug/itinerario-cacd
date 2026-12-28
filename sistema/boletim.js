@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h35','Atualização do site: a tela só congela, com a estrelinha no canto','como você pediu'],
+ ['09h35','Bolinha cinza no canto quando está olhando a nuvem','para separar da atualização'],
  ['09h30','Programa do tablet segue o modo claro ou escuro do aparelho (precisa instalar a versão nova)','ele ficava sempre escuro'],
  ['09h30','Janela de entrar cabe na tela com o teclado aberto','o campo ficava cortado'],
  ['09h27','Site se atualiza quase na hora: confere de 3 em 3 segundos e entra numa pausa de 1 segundo e meio','como você pediu'],

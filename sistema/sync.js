@@ -15,6 +15,13 @@ const bd=document.createElement('button');bd.type='button';bd.id='ghSelo';bd.inn
 bd.onclick=()=>window.__ghPainel();document.body.appendChild(bd);let txt='';
 const st=t=>{const i=String(t).split(' ')[0];txt=String(t).slice(i.length).trim();bd.dataset.st=/⚠|⏸/.test(i)?'al':/⏳|✏/.test(i)?'ir':tok?'ok':'';bd.lastChild.lastChild.textContent=txt;window.__contaPinta&&__contaPinta()};
 
+/* bolinha cinza no canto: está olhando na nuvem se há mudança para juntar */
+let olho=null,nOlho=0,some=0,desde=0;
+function olhando(){if(!olho){olho=document.createElement('div');olho.id='nuvem';olho.setAttribute('aria-hidden','true');olho.innerHTML='<i></i>';
+  const c=document.createElement('style');c.textContent='#nuvem{position:fixed;left:16px;bottom:16px;z-index:2147482900;width:28px;height:28px;border-radius:50%;background:rgba(126,136,142,.88);box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;transition:opacity .3s}#nuvem i{position:absolute;inset:4px;animation:nuvemGira .8s linear infinite}#nuvem i::after{content:"";position:absolute;left:50%;top:0;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff}#nuvem.fora{opacity:0;visibility:hidden}@keyframes nuvemGira{to{transform:rotate(1turn)}}';document.head.appendChild(c)}
+ if(!nOlho++){desde=Date.now();clearTimeout(some);if(!olho.isConnected)document.body.appendChild(olho);olho.className=''}
+ return()=>{if(--nOlho)return;some=setTimeout(()=>{olho.className='fora'},Math.max(0,900-(Date.now()-desde)))}}
+
 /* GitHub */
 async function api(p,o={}){const hd={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok};if(o.body)hd['Content-Type']='application/json';Object.assign(hd,o.headers||{});
  const r=await fetch(API+p,{method:o.method||'GET',headers:hd,body:o.body,cache:'no-store',keepalive:!!o.keepalive});
@@ -109,12 +116,13 @@ function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Entre de novo com 
 
 /* compara este aparelho com o online */
 async function sincroniza(){if(window.__soLe)return;if(!tok||!gid||parado||ocupado||!pronto||decidindo)return;
+ const fim=olhando();
  try{const r=await le(true);ultSync=Date.now();
   if(!r){envia();return}
   if(r==='igual'||vistos.has(vs(r.t))){if(pendente){if(!tm)agenda();if(pausa())stPausa()}else st('☁️ Salvo online');return}
   /* juntou com outra aba ou aparelho: sobe no próximo horário. Subir na hora fazia duas abas abertas ficarem respondendo uma à outra sem parar */
   if(recebe(r))agenda()}
- catch(e){falhou(e)}}
+ catch(e){falhou(e)}finally{fim()}}
 window.__ghAgora=sincroniza;
 window.__ghSync=()=>{if(window.__soLe||aplicando)return;S._t=Date.now();if(!window.__ghLento)rapido=true;if(pronto&&tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
 
@@ -124,7 +132,7 @@ const semPadrao=o=>{for(const k in DEF){const d=JSON.parse(JSON.stringify(DEF[k]
 const virgem=o=>!conta(o)&&!(o.hist||[]).length&&!Object.keys(o.horas||{}).some(k=>k[0]!=='_')&&!Object.keys(o.vt||{}).length;
 async function inicia(){
  if(!tok){st('📴 Só neste aparelho');return}
- st('⏳ Conectando…');
+ st('⏳ Conectando…');const fim=olhando();
  try{if(!gid){gid=await acha();ls.set(GK,gid)}
   if(!gid){await cria();pronto=true;st('☁️ Salvo online');return}
   const r=await le(false);ultSync=Date.now();pronto=true;
@@ -138,7 +146,7 @@ async function inicia(){
    else{const m=junta(copia(),r.o);m.vt=juntaVT(S.vt,r.o.vt);fixaBase(rt);aplica(m,Date.now());pendente=true;rapido=true;envia()}
    return}
   if(recebe(r))agenda()}
- catch(e){pronto=true;falhou(e)}}
+ catch(e){pronto=true;falhou(e)}finally{fim()}}
 
 /* primeira conexão neste aparelho */
 async function conecta(chave){tok=chave.trim();parado=false;etag='';pronto=false;

@@ -2520,6 +2520,13 @@ const bd=document.createElement('button');bd.type='button';bd.id='ghSelo';bd.inn
 bd.onclick=()=>window.__ghPainel();document.body.appendChild(bd);let txt='';
 const st=t=>{const i=String(t).split(' ')[0];txt=String(t).slice(i.length).trim();bd.dataset.st=/⚠|⏸/.test(i)?'al':/⏳|✏/.test(i)?'ir':tok?'ok':'';bd.lastChild.lastChild.textContent=txt;window.__contaPinta&&__contaPinta()};
 
+/* bolinha cinza no canto: está olhando na nuvem se há mudança para juntar */
+let olho=null,nOlho=0,some=0,desde=0;
+function olhando(){if(!olho){olho=document.createElement('div');olho.id='nuvem';olho.setAttribute('aria-hidden','true');olho.innerHTML='<i></i>';
+  const c=document.createElement('style');c.textContent='#nuvem{position:fixed;left:16px;bottom:16px;z-index:2147482900;width:28px;height:28px;border-radius:50%;background:rgba(126,136,142,.88);box-shadow:0 2px 8px rgba(0,0,0,.25);pointer-events:none;transition:opacity .3s}#nuvem i{position:absolute;inset:4px;animation:nuvemGira .8s linear infinite}#nuvem i::after{content:"";position:absolute;left:50%;top:0;width:7px;height:7px;margin-left:-3.5px;border-radius:50%;background:#fff}#nuvem.fora{opacity:0;visibility:hidden}@keyframes nuvemGira{to{transform:rotate(1turn)}}';document.head.appendChild(c)}
+ if(!nOlho++){desde=Date.now();clearTimeout(some);if(!olho.isConnected)document.body.appendChild(olho);olho.className=''}
+ return()=>{if(--nOlho)return;some=setTimeout(()=>{olho.className='fora'},Math.max(0,900-(Date.now()-desde)))}}
+
 /* GitHub */
 async function api(p,o={}){const hd={'Accept':'application/vnd.github+json','Authorization':'Bearer '+tok};if(o.body)hd['Content-Type']='application/json';Object.assign(hd,o.headers||{});
  const r=await fetch(API+p,{method:o.method||'GET',headers:hd,body:o.body,cache:'no-store',keepalive:!!o.keepalive});
@@ -2614,12 +2621,13 @@ function falhou(e){if(e&&e.code===401){parado=true;st('⚠️ Entre de novo com 
 
 /* compara este aparelho com o online */
 async function sincroniza(){if(window.__soLe)return;if(!tok||!gid||parado||ocupado||!pronto||decidindo)return;
+ const fim=olhando();
  try{const r=await le(true);ultSync=Date.now();
   if(!r){envia();return}
   if(r==='igual'||vistos.has(vs(r.t))){if(pendente){if(!tm)agenda();if(pausa())stPausa()}else st('☁️ Salvo online');return}
   /* juntou com outra aba ou aparelho: sobe no próximo horário. Subir na hora fazia duas abas abertas ficarem respondendo uma à outra sem parar */
   if(recebe(r))agenda()}
- catch(e){falhou(e)}}
+ catch(e){falhou(e)}finally{fim()}}
 window.__ghAgora=sincroniza;
 window.__ghSync=()=>{if(window.__soLe||aplicando)return;S._t=Date.now();if(!window.__ghLento)rapido=true;if(pronto&&tok&&gid&&!parado){pendente=true;st('✏️ Salvando em instantes');agenda()}};
 
@@ -2629,7 +2637,7 @@ const semPadrao=o=>{for(const k in DEF){const d=JSON.parse(JSON.stringify(DEF[k]
 const virgem=o=>!conta(o)&&!(o.hist||[]).length&&!Object.keys(o.horas||{}).some(k=>k[0]!=='_')&&!Object.keys(o.vt||{}).length;
 async function inicia(){
  if(!tok){st('📴 Só neste aparelho');return}
- st('⏳ Conectando…');
+ st('⏳ Conectando…');const fim=olhando();
  try{if(!gid){gid=await acha();ls.set(GK,gid)}
   if(!gid){await cria();pronto=true;st('☁️ Salvo online');return}
   const r=await le(false);ultSync=Date.now();pronto=true;
@@ -2643,7 +2651,7 @@ async function inicia(){
    else{const m=junta(copia(),r.o);m.vt=juntaVT(S.vt,r.o.vt);fixaBase(rt);aplica(m,Date.now());pendente=true;rapido=true;envia()}
    return}
   if(recebe(r))agenda()}
- catch(e){pronto=true;falhou(e)}}
+ catch(e){pronto=true;falhou(e)}finally{fim()}}
 
 /* primeira conexão neste aparelho */
 async function conecta(chave){tok=chave.trim();parado=false;etag='';pronto=false;
@@ -7690,6 +7698,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h35','Atualização do site: a tela só congela, com a estrelinha no canto','como você pediu'],
+ ['09h35','Bolinha cinza no canto quando está olhando a nuvem','para separar da atualização'],
  ['09h30','Programa do tablet segue o modo claro ou escuro do aparelho (precisa instalar a versão nova)','ele ficava sempre escuro'],
  ['09h30','Janela de entrar cabe na tela com o teclado aberto','o campo ficava cortado'],
  ['09h27','Site se atualiza quase na hora: confere de 3 em 3 segundos e entra numa pausa de 1 segundo e meio','como você pediu'],
@@ -8248,7 +8258,7 @@ function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__ar
  try{const s={p:page,F:JSON.parse(JSON.stringify(F))};if(page==='aulas'&&AC!=null)s.ac=AC;history.replaceState(s,'')}catch(e){}
  render();const q=document.getElementById('esq');
  /* quem estava numa nota não vê a página inicial nem o carregando: a tela fica lisa até a folha aparecer */
- if(q){if(q.classList.contains('lisa')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else setTimeout(()=>q.remove(),q.shadowRoot?350:0)/* o retrato só sai com a folha já desenhada */};f()}else q.remove()}
+ if(q){if(q.classList.contains('lisa')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else setTimeout(()=>q.remove(),q.shadowRoot?350:0)/* o retrato só sai com a folha já desenhada */};f()}else if(q.shadowRoot){/* o retrato sai quando as aulas e o desenho da tela já chegaram */Promise.race([Promise.resolve(window.__privCarga).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>q.remove(),500))}else q.remove()}
  if(volta)rola(volta.y);
  /* com a tela pronta: primeiro as aulas (já pedidas), depois os textos das questões do CACD, sem atrapalhar */
  Promise.resolve(window.__privCarga).catch(()=>{}).then(()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>__traz('cacd').catch(()=>{}),{timeout:1500}))}
@@ -8257,17 +8267,21 @@ const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')return false;
  if(document.fullscreenElement||document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q,#rsc'))return false;
  try{if(page==='teste'||page==='simulado'&&SIM&&!SIM.fim||page==='flash'&&FCI||page==='discursivas'&&DI!=null||page==='deslizar'&&!document.querySelector('.dz-ini'))return false}catch(e){}return true};
-/* nas Anotações a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), com uma estrela girando no canto */
+/* a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), só com a estrela girando no canto.
+   Quem redesenha o retrato na volta é o script do index.html, antes de qualquer outra coisa */
 const ESTRELA='<svg id="pvEst" viewBox="-12 -12 24 24" width="30" height="30" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;color:#d97a2b;animation:itinGira 1.1s linear infinite" aria-hidden="true"><path fill="currentColor" d="M0-11 2.4-2.4 11 0 2.4 2.4 0 11-2.4 2.4-11 0-2.4-2.4Z"/></svg><style>@keyframes itinGira{to{transform:rotate(360deg)}}</style>';
-function retrato(){const r=document.getElementById('rsc');if(!r)return;try{const c=r.cloneNode(true),A=r.querySelectorAll('canvas'),B=c.querySelectorAll('canvas');
- A.forEach((a,i)=>{const b=B[i];if(!a.width||!a.height||!a.offsetWidth){b.remove();return}const m=document.createElement('img'),e=getComputedStyle(a);m.className=a.className;m.src=a.toDataURL('image/webp',.8);
+function retrato(){if(!mostrou)return;try{const B0=document.body,c=B0.cloneNode(true),A=B0.querySelectorAll('canvas'),B=c.querySelectorAll('canvas');
+ A.forEach((a,i)=>{const b=B[i];if(!a.width||!a.height||!a.offsetWidth){b.remove();return}const m=document.createElement('img'),e=getComputedStyle(a);m.id=a.id;m.className=a.className;try{m.src=a.toDataURL('image/webp',.8)}catch(x){b.remove();return}
   for(const k of['position','left','top','width','height','zIndex','transform','transformOrigin','opacity','display','mixBlendMode','margin'])m.style[k]=e[k];b.replaceWith(m)});
- c.querySelectorAll('script,iframe,video,audio').forEach(x=>x.remove());
- let css='';for(const f of[...document.styleSheets,...(document.adoptedStyleSheets||[])])try{for(const g of f.cssRules)css+=g.cssText+'\n'}catch(e){}
- /* dentro do retrato não existe html nem body: tira esses começos das regras que valem agora */
- css=css.replace(/(?::root|html|body)(?:\[[^\]\s]*\]|\.[\w-]+|:not\([^)]*\))*\s+(?=[#.*])/g,m=>{try{return document.documentElement.matches(m.trim())||document.body.matches(m.trim())?'':m}catch(e){return m}});
- ss.set('itin_foto','<style>'+css.replace(/<\//g,'<\\/')+'</style>'+c.outerHTML+ESTRELA);
- const d=document.createElement('div');d.innerHTML=ESTRELA;(document.fullscreenElement||document.body).appendChild(d)}catch(e){ss.set('itin_foto',null)}}
+ c.querySelectorAll('script,iframe,video,audio,#esq,#pvEst,#nuvem').forEach(x=>x.remove());
+ /* o que foi digitado ou marcado vai junto */
+ const I=B0.querySelectorAll('input,textarea'),J=c.querySelectorAll('input,textarea');J.forEach((x,i)=>{const o=I[i];if(!o||o.type==='password'){x.removeAttribute('value');return}if(x.tagName==='TEXTAREA')x.textContent=o.value;else{o.checked?x.setAttribute('checked',''):x.removeAttribute('checked');if(o.type!=='file')x.setAttribute('value',o.value)}});
+ let css='';for(const f of[...document.styleSheets,...(document.adoptedStyleSheets||[])])try{for(const g of f.cssRules)css+=(f.href?g.cssText.replace(/url\("(?!data:|#)([^"]+)"\)/g,(m,u)=>'url("'+new URL(u,f.href).href+'")'):g.cssText)+'\n'}catch(e){}
+ css=css.replace(/:root/g,':is(html,.x)');/* dentro do retrato o :root não vale; o peso da regra fica o mesmo */
+ const at=e=>[...e.attributes].map(a=>[a.name,a.value]);
+ const rola=[...B0.querySelectorAll('#side')].map(x=>x.scrollTop)[0]||0;
+ ss.set('itin_foto',JSON.stringify({css,h:at(document.documentElement),b:at(B0),t:c.innerHTML+ESTRELA,y:scrollY,l:rola}));
+ const d=document.createElement('div');d.innerHTML=ESTRELA;(document.fullscreenElement||B0).appendChild(d)}catch(e){ss.set('itin_foto',null)}}
 /* só tenta uma vez cada versão, para nunca ficar recarregando em círculo */
 function troca(){if(!nova||!livre()||ss.get(TK)===alvo)return false;ss.set(TK,alvo);
  ss.set(VK,JSON.stringify(mostrou?aqui():Object.assign(volta||{p:page,F,y:0},{t:Date.now()})));retrato();location.reload();return true}

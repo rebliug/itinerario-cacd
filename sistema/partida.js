@@ -28,7 +28,7 @@ function mostra(){if(mostrou)return;mostrou=true;clearTimeout(segue);window.__ar
  try{const s={p:page,F:JSON.parse(JSON.stringify(F))};if(page==='aulas'&&AC!=null)s.ac=AC;history.replaceState(s,'')}catch(e){}
  render();const q=document.getElementById('esq');
  /* quem estava numa nota não vê a página inicial nem o carregando: a tela fica lisa até a folha aparecer */
- if(q){if(q.classList.contains('lisa')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else setTimeout(()=>q.remove(),q.shadowRoot?350:0)/* o retrato só sai com a folha já desenhada */};f()}else q.remove()}
+ if(q){if(q.classList.contains('lisa')&&page==='rascunho'){let n=0;const f=()=>{if(++n<100&&page==='rascunho'&&!document.querySelector('#rsc .nt-pg,.nt-jan,#ntL>*'))setTimeout(f,60);else setTimeout(()=>q.remove(),q.shadowRoot?350:0)/* o retrato só sai com a folha já desenhada */};f()}else if(q.shadowRoot){/* o retrato sai quando as aulas e o desenho da tela já chegaram */Promise.race([Promise.resolve(window.__privCarga).catch(()=>{}),new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(()=>q.remove(),500))}else q.remove()}
  if(volta)rola(volta.y);
  /* com a tela pronta: primeiro as aulas (já pedidas), depois os textos das questões do CACD, sem atrapalhar */
  Promise.resolve(window.__privCarga).catch(()=>{}).then(()=>(window.requestIdleCallback||(f=>setTimeout(f,200)))(()=>__traz('cacd').catch(()=>{}),{timeout:1500}))}
@@ -37,17 +37,21 @@ const livre=()=>{if(!mostrou)return true;const f=document.activeElement;
  if(f&&/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)&&f.type!=='checkbox')return false;
  if(document.fullscreenElement||document.querySelector('#salaFr,#ytPlayer,#app iframe,#app video,#rpBarra:not([hidden]),#lt.on,#pomoAviso,body.menu-on,.dz-q,#rsc'))return false;
  try{if(page==='teste'||page==='simulado'&&SIM&&!SIM.fim||page==='flash'&&FCI||page==='discursivas'&&DI!=null||page==='deslizar'&&!document.querySelector('.dz-ini'))return false}catch(e){}return true};
-/* nas Anotações a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), com uma estrela girando no canto */
+/* a troca de versão não pisca: a tela fica congelada (retrato guardado na própria aba), só com a estrela girando no canto.
+   Quem redesenha o retrato na volta é o script do index.html, antes de qualquer outra coisa */
 const ESTRELA='<svg id="pvEst" viewBox="-12 -12 24 24" width="30" height="30" style="position:fixed;left:16px;bottom:16px;z-index:2147483000;color:#d97a2b;animation:itinGira 1.1s linear infinite" aria-hidden="true"><path fill="currentColor" d="M0-11 2.4-2.4 11 0 2.4 2.4 0 11-2.4 2.4-11 0-2.4-2.4Z"/></svg><style>@keyframes itinGira{to{transform:rotate(360deg)}}</style>';
-function retrato(){const r=document.getElementById('rsc');if(!r)return;try{const c=r.cloneNode(true),A=r.querySelectorAll('canvas'),B=c.querySelectorAll('canvas');
- A.forEach((a,i)=>{const b=B[i];if(!a.width||!a.height||!a.offsetWidth){b.remove();return}const m=document.createElement('img'),e=getComputedStyle(a);m.className=a.className;m.src=a.toDataURL('image/webp',.8);
+function retrato(){if(!mostrou)return;try{const B0=document.body,c=B0.cloneNode(true),A=B0.querySelectorAll('canvas'),B=c.querySelectorAll('canvas');
+ A.forEach((a,i)=>{const b=B[i];if(!a.width||!a.height||!a.offsetWidth){b.remove();return}const m=document.createElement('img'),e=getComputedStyle(a);m.id=a.id;m.className=a.className;try{m.src=a.toDataURL('image/webp',.8)}catch(x){b.remove();return}
   for(const k of['position','left','top','width','height','zIndex','transform','transformOrigin','opacity','display','mixBlendMode','margin'])m.style[k]=e[k];b.replaceWith(m)});
- c.querySelectorAll('script,iframe,video,audio').forEach(x=>x.remove());
- let css='';for(const f of[...document.styleSheets,...(document.adoptedStyleSheets||[])])try{for(const g of f.cssRules)css+=g.cssText+'\n'}catch(e){}
- /* dentro do retrato não existe html nem body: tira esses começos das regras que valem agora */
- css=css.replace(/(?::root|html|body)(?:\[[^\]\s]*\]|\.[\w-]+|:not\([^)]*\))*\s+(?=[#.*])/g,m=>{try{return document.documentElement.matches(m.trim())||document.body.matches(m.trim())?'':m}catch(e){return m}});
- ss.set('itin_foto','<style>'+css.replace(/<\//g,'<\\/')+'</style>'+c.outerHTML+ESTRELA);
- const d=document.createElement('div');d.innerHTML=ESTRELA;(document.fullscreenElement||document.body).appendChild(d)}catch(e){ss.set('itin_foto',null)}}
+ c.querySelectorAll('script,iframe,video,audio,#esq,#pvEst,#nuvem').forEach(x=>x.remove());
+ /* o que foi digitado ou marcado vai junto */
+ const I=B0.querySelectorAll('input,textarea'),J=c.querySelectorAll('input,textarea');J.forEach((x,i)=>{const o=I[i];if(!o||o.type==='password'){x.removeAttribute('value');return}if(x.tagName==='TEXTAREA')x.textContent=o.value;else{o.checked?x.setAttribute('checked',''):x.removeAttribute('checked');if(o.type!=='file')x.setAttribute('value',o.value)}});
+ let css='';for(const f of[...document.styleSheets,...(document.adoptedStyleSheets||[])])try{for(const g of f.cssRules)css+=(f.href?g.cssText.replace(/url\("(?!data:|#)([^"]+)"\)/g,(m,u)=>'url("'+new URL(u,f.href).href+'")'):g.cssText)+'\n'}catch(e){}
+ css=css.replace(/:root/g,':is(html,.x)');/* dentro do retrato o :root não vale; o peso da regra fica o mesmo */
+ const at=e=>[...e.attributes].map(a=>[a.name,a.value]);
+ const rola=[...B0.querySelectorAll('#side')].map(x=>x.scrollTop)[0]||0;
+ ss.set('itin_foto',JSON.stringify({css,h:at(document.documentElement),b:at(B0),t:c.innerHTML+ESTRELA,y:scrollY,l:rola}));
+ const d=document.createElement('div');d.innerHTML=ESTRELA;(document.fullscreenElement||B0).appendChild(d)}catch(e){ss.set('itin_foto',null)}}
 /* só tenta uma vez cada versão, para nunca ficar recarregando em círculo */
 function troca(){if(!nova||!livre()||ss.get(TK)===alvo)return false;ss.set(TK,alvo);
  ss.set(VK,JSON.stringify(mostrou?aqui():Object.assign(volta||{p:page,F,y:0},{t:Date.now()})));retrato();location.reload();return true}
