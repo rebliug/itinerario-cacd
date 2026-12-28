@@ -39,6 +39,8 @@ static class Regras
     public static bool SiteLivre(Uri u)
     {
         if (u.Scheme != "https" && u.Scheme != "http") return false;
+        // arquivos do Meu HD: só o download, pela rede particular do Tailscale
+        if (u.Scheme == "https" && u.Host.EndsWith(".ts.net", StringComparison.OrdinalIgnoreCase) && u.AbsolutePath == "/baixar") return true;
         foreach (var d in Livres) if (Casa(u.Host.ToLowerInvariant(), d)) return true;
         return false;
     }
