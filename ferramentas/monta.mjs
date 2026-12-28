@@ -33,10 +33,17 @@ window.DADOS={sig:I.sq,q:abre(I.q),blocos:{},dq:abre(I.dq),provas:I.provas,disc:
  grava('sistema/dados_idx.js',idx);for(const k in T)grava(`sistema/${k}.json`,JSON.stringify(T[k]));
  console.log('dados conferidos: índice',kb(idx),'| textos',Object.keys(T).map(k=>k+' '+kb(JSON.stringify(T[k]))).join(', '))}
 
+/* ---------- lista do que fica guardado para usar sem internet ---------- */
+{const j=f=>JSON.parse(le('sistema/'+f)).q,cpa=j('cpa.json'),figs=new Set();
+ for(const L of cpa.fig)for(const f of L||[])if(f)figs.add(f);
+ for(const a of cpa.alt)for(const x of Object.values(a||{}))if(x&&x.i)figs.add(x.i);
+ grava('sistema/offline.json',JSON.stringify({arquivos:['sistema/just.dat','sistema/links.dat'],fotos:fs.readdirSync(R+'fotos').sort().map(f=>'fotos/'+f),
+  figuras:{'enem/img/':[...new Set(j('enem.json').img.filter(Boolean))],'cpa/img/':[...figs]}}))}
+
 /* ---------- 2. código ---------- */
-const ORDEM='conta_ini textos icones nucleo aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao hd aulas_pg inst_app slmb_q gran_pdf resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync conta simples fontes_of documentos livros redacoes horas analise agora sair tela_fundo rascunho visual pomodoro festas proximo home relax atualiza treino_pt sl_banco sl_just simulado_sl glossario_wiki glossario wiki_art wiki_foto wiki tesoura menu_grupos busca boletim arrasta arte vivo porta partida'.split(' ');
+const ORDEM='conta_ini textos icones nucleo aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao hd aulas_pg inst_app slmb_q gran_pdf resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync conta simples fontes_of documentos livros redacoes horas analise agora sair tela_fundo rascunho visual pomodoro festas proximo home relax atualiza treino_pt sl_banco sl_just simulado_sl glossario_wiki glossario wiki_art wiki_foto wiki offline tesoura menu_grupos busca boletim arrasta arte vivo porta partida'.split(' ');
 /* o que a tela do outro monitor não precisa */
-const PULA=new Set(['porta','sair','pomodoro','hd','rascunho','boletim','atualiza','relax','arrasta','baixar','partida','arte','vivo','festas','busca']);
+const PULA=new Set(['porta','sair','pomodoro','hd','rascunho','boletim','atualiza','relax','arrasta','baixar','partida','arte','vivo','festas','busca','offline']);
 let app=`/* gerado por ferramentas/monta.mjs: não editar aqui, editar os módulos em sistema/ */
 /* os estilos de cada módulo entram antes do tema, que sempre dá a palavra final */
 {const H=document.head,T=H.querySelector('link[href*="tema.css"]'),a=H.appendChild;if(T)H.appendChild=function(n){return n&&n.tagName==='STYLE'&&T.parentNode===H?H.insertBefore(n,T):a.call(H,n)}}

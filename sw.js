@@ -71,7 +71,7 @@ function copiaOuRede(e,chave){e.respondWith((async()=>{const c=await caches.open
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method==='GET'&&q.url.startsWith(RAIZ+'hd-fluxo/')){e.respondWith(hdFluxo(e));return}if(q.method!=='GET'||q.headers.has('range'))return;const u=new URL(q.url);if(u.origin!==location.origin)return;
  const p=limpo(q.url);if(p===RAIZ+'sw.js')return;
  if(q.mode==='navigate'&&(p===RAIZ||p===PAG)){e.respondWith((async()=>await(await caches.open(V)).match(PAG)||fetch(q))());if(andamento||Date.now()-quando>3000)e.waitUntil(confere().catch(()=>{}));return}
- if(!p.startsWith(RAIZ)){if(p.includes(ARQS))redeOuCopia(e,p,6000);return}
+ if(!p.startsWith(RAIZ)){if(p.includes(ARQS)){if(p.includes('/img/'))copiaOuRede(e,p);/* figura de questão não muda */else redeOuCopia(e,p,6000)}return}
  if(p.endsWith('/sistema/links.dat')){redeOuCopia(e,p,8000);return}
  if(p.endsWith('/sistema/just.dat')){redeOuCopia(e,p,4000);return}
  if(p.endsWith('/sistema/podcasts.js')){redeOuCopia(e,p,2500);return}
