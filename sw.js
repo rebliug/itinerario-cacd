@@ -69,7 +69,7 @@ function copiaOuRede(e,chave){e.respondWith((async()=>{const c=await caches.open
      await c.put(chave,k)})().catch(()=>{}))}return r}
   catch(x){return await c.match(chave,{ignoreSearch:true})||new Response('',{status:504})}})())}
 self.addEventListener('fetch',e=>{const q=e.request;if(q.method==='GET'&&q.url.startsWith(RAIZ+'hd-fluxo/')){e.respondWith(hdFluxo(e));return}if(q.method!=='GET'||q.headers.has('range'))return;const u=new URL(q.url);if(u.origin!==location.origin)return;
- const p=limpo(q.url);if(p===RAIZ+'sw.js')return;
+ const p=limpo(q.url);if(p===RAIZ+'sw.js'||p.startsWith(RAIZ+'baixar/'))return;
  if(q.mode==='navigate'&&(p===RAIZ||p===PAG)){e.respondWith((async()=>await(await caches.open(V)).match(PAG)||fetch(q))());if(andamento||Date.now()-quando>3000)e.waitUntil(confere().catch(()=>{}));return}
  if(!p.startsWith(RAIZ)){if(p.includes(ARQS)){if(p.includes('/img/'))copiaOuRede(e,p);/* figura de questão não muda */else redeOuCopia(e,p,6000)}return}
  if(p.endsWith('/sistema/links.dat')){redeOuCopia(e,p,8000);return}
