@@ -66,7 +66,7 @@ const oculta=k=>{try{return chaves(k).some(x=>S.aulaNao&&S.aulaNao[x])}catch(e){
 /* minuto para abrir o vídeo: vale também para a aula que já contou como vista (aos 90%), senão ela reabria no começo */
 const ondeP=k=>{const r=window.__vtRec&&__vtRec(k);return r&&r.t>=5?r:null};
 const TXA=a=>'aula '+a.n+' '+a.t;
-let SHOWO=false,AV=null,LADO=false;try{LADO=localStorage.getItem('sala_lado')==='0'}catch(e){}
+let SHOWO=false,AV=null,LADO=false,VTD=0;try{LADO=localStorage.getItem('sala_lado')==='0'}catch(e){}
 /* escola escolhida na lista de cursos (fica guardada neste aparelho) */
 let ESC='inst';try{const e=localStorage.getItem('aulas_escola');ESC=['gran','ld'].includes(e)?e:'inst'}catch(e){}
 const guardaEsc=e=>{ESC=e;try{localStorage.setItem('aulas_escola',e)}catch(x){}};
@@ -169,11 +169,21 @@ hm=window.__vtHm||(x=>x);
  let d=cont[0]?{i:AI.indexOf(cont[0].c),a:cont[0].a,j:cont[0].c.aulas.indexOf(cont[0].a),r:cont[0].r}:null;
  if(!d)for(const i of ids){const o=itens(i).find(o=>!vistaK(kaula(o.a.u)));if(o){d={i,a:o.a,j:o.j};break}}
  const did=d&&vid(d.a.u);
- const hero=d?`<div class="vt-h">${did?`<img src="https://i.ytimg.com/vi/${did}/maxresdefault.jpg" alt="" onload="if(this.naturalWidth<200)this.src='https://i.ytimg.com/vi/${did}/hqdefault.jpg'" onerror="this.remove()">`:''}<div><small>${esc(rotulo(AI[d.i]))}</small><strong>Aula ${d.a.n} · ${esc(d.a.t)}</strong><span><button type="button" class="vt-play" onclick="__salaIr(${d.i},${d.j})">${__ico('tocar')} ${d.r?'Continuar '+hm(d.r.t):'Assistir'}</button><button type="button" class="vt-mais" onclick="__aulasAbre(${d.i})">Ver o curso</button></span></div></div>`:'';
+ /* até três destaques: a aula parada e o começo pendente de outros cursos */
+ const dests=d?[d]:[];for(const i of ids){if(dests.length>=3)break;if(dests.some(x=>x.i===i))continue;const o=itens(i).find(o=>!vistaK(kaula(o.a.u)));if(o)dests.push({i,a:o.a,j:o.j})}
+ if(VTD>=dests.length)VTD=0;d=dests[VTD]||null;
+ const nomeCapa=i=>E==='inst'?nomeC(AI[i]):matDe(AI[i]);
+ const etq=i=>{const L=itens(i),f=L.filter(o=>vistaK(kaula(o.a.u))).length;return`<span class="vt-e"><i>${pl(L.length,'aula','aulas')}</i><i>${f?pl(f,'vista','vistas'):'Nova'}</i></span>`};
+ /* capas em pé, uma por curso: cor própria e o nome grande */
+ const poster=(i,n)=>{const L=itens(i),f=L.filter(o=>vistaK(kaula(o.a.u))).length;return`<button type="button" class="vt-p" style="--h:${(188+n*47)%360}" onclick="__aulasAbre(${i})"><strong>${esc(nomeCapa(i))}</strong><small>${f}/${L.length} vistas</small><i class="vt-pc"><u style="width:${L.length?Math.round(f/L.length*100):0}%"></u></i></button>`};
+ const comAula=ids.filter(i=>itens(i).length);
+ const escolha=dests.length>1?`<div class="vt-d">${dests.map((x,n)=>`<button type="button"${n===VTD?' class="on" aria-current="true"':''} onclick="__vtDest(${n})">${esc(nomeCapa(x.i))}</button>`).join('')}</div>`:'';
+ const hero=d?`<div class="vt-h">${did?`<img src="https://i.ytimg.com/vi/${did}/maxresdefault.jpg" alt="" onload="if(this.naturalWidth<200)this.src='https://i.ytimg.com/vi/${did}/hqdefault.jpg'" onerror="this.remove()">`:''}<div><small>${esc(rotulo(AI[d.i]))}</small><strong>Aula ${d.a.n} · ${esc(d.a.t)}</strong>${etq(d.i)}<span class="vt-bt"><button type="button" class="vt-play" onclick="__salaIr(${d.i},${d.j})">${__ico('tocar')} ${d.r?'Continuar '+hm(d.r.t):'Assistir'}</button><button type="button" class="vt-mais" onclick="__aulasAbre(${d.i})">Ver o curso</button></span>${escolha}</div></div>`:'';
  let ug=null;const filas=ids.map(i=>{const L=itens(i);if(!L.length)return'';const n=L.findIndex(o=>!vistaK(kaula(o.a.u))),f=L.filter(o=>vistaK(kaula(o.a.u))).length;let g='';if(E==='gran'&&grupoDe(AI[i])!==ug){ug=grupoDe(AI[i]);g=`<h3 class="vt-g">${ug.n}</h3>`}return g+fila(esc(E==='inst'?nomeC(AI[i]):matDe(AI[i]))+` <em>${f}/${L.length}</em>`,L.map(o=>capa(i,o)).join(''),i,Math.max(0,n))}).join('');
- app.innerHTML=`<h1>Minhas aulas</h1>${abas}<div class="vt">${hero}${cont.length?fila('Continuar assistindo',cont.slice(0,12).map(x=>capa(AI.indexOf(x.c),{a:x.a,j:x.c.aulas.indexOf(x.a)},rotulo(x.c))).join('')):''}${filas}${E==='inst'?`<button type="button" class="b" onclick="__aulasAbre('canal')">Canal do Instituto Diplomacia (${CN.length} vídeos públicos)</button>`:''}</div>`;
+ app.innerHTML=`<h1>Minhas aulas</h1>${abas}<div class="vt">${hero}${comAula.length>1?fila(E==='inst'?'Seus cursos':'Suas matérias',comAula.map(poster).join('')):''}${cont.length?fila('Continuar assistindo',cont.slice(0,12).map(x=>capa(AI.indexOf(x.c),{a:x.a,j:x.c.aulas.indexOf(x.a)},rotulo(x.c))).join('')):''}${filas}${E==='inst'?`<button type="button" class="b" onclick="__aulasAbre('canal')">Canal do Instituto Diplomacia (${CN.length} vídeos públicos)</button>`:''}</div>`;
  /* cada fileira já começa na próxima aula a ver */
- app.querySelectorAll('.vt-f[data-ini]').forEach(f=>{const c=f.children[+f.dataset.ini];if(c&&+f.dataset.ini)f.scrollLeft=c.offsetLeft-f.firstElementChild.offsetLeft})};
+ document.body.classList.add('vt-pg'); app.querySelectorAll('.vt-f[data-ini]').forEach(f=>{const c=f.children[+f.dataset.ini];if(c&&+f.dataset.ini)f.scrollLeft=c.offsetLeft-f.firstElementChild.offsetLeft})};
+window.__vtDest=n=>{VTD=n;render()};
 window.__vtRola=(b,s)=>{const f=b.parentElement.querySelector('.vt-f');f.scrollBy({left:s*f.clientWidth*.9,behavior:'smooth'})};
 const vcss=document.createElement('style');vcss.textContent=`.vt{background:#0e1416;color:#fff;border-radius:18px;padding:0 0 22px;margin:14px 0 40px;overflow:hidden}
 .vt>.b{margin:22px 16px 0}
@@ -181,7 +191,12 @@ const vcss=document.createElement('style');vcss.textContent=`.vt{background:#0e1
 .vt-h>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .vt-h>div{position:relative;width:100%;padding:90px 22px 18px;background:linear-gradient(transparent,rgba(14,20,22,.82) 55%,#0e1416)}
 .vt-h small{display:block;font-size:14px;opacity:.85}.vt-h strong{display:block;max-width:640px;font-size:clamp(21px,4.6vw,34px);line-height:1.15;margin:4px 0 14px;text-wrap:balance}
-.vt-h span{display:flex;flex-wrap:wrap;gap:10px}
+.vt-bt{display:flex;flex-wrap:wrap;gap:10px}.vt-e{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.vt-e i{padding:4px 10px;border:1px solid rgba(255,255,255,.3);border-radius:7px;font:600 12px var(--ui);font-style:normal}
+.vt-d{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,220px);gap:12px;margin-top:18px}.vt-d button{min-height:44px;padding:8px 0 0;border:0;border-top:3px solid rgba(255,255,255,.25);background:none;color:rgba(255,255,255,.65);font:600 12px var(--ui);text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}.vt-d button.on{border-color:#fff;color:#fff}
+.vt-p{scroll-snap-align:start;position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:8px;aspect-ratio:2/3;min-width:0;padding:14px 14px 18px;border:0;border-radius:12px;overflow:hidden;color:#fff;text-align:left;cursor:pointer;font:inherit;background:radial-gradient(120% 70% at 80% 0%,hsl(var(--h) 75% 55%),transparent 70%),linear-gradient(165deg,hsl(var(--h) 55% 30%),hsl(var(--h) 60% 9%))}
+.vt-p strong{font:800 clamp(17px,4.4vw,22px)/1.15 var(--ui);overflow-wrap:break-word;hyphens:auto}.vt-p small{font-size:12px;opacity:.8}
+body.vt-pg,body.vt-pg main{background:#0e1416}body.vt-pg #app>h1{color:#fff}body.vt-pg .vt{border-radius:0;margin-inline:-14px}@media(min-width:861px){body.vt-pg .vt{margin-inline:-40px}}
+body.vt-pg .sub-abas{background:#0e1416;border-color:rgba(255,255,255,.18)}body.vt-pg .sub-abas :is(a,button):not(.on):not([aria-current]):not([aria-selected=true]){color:#fff}@media(max-width:860px){body.vt-pg .sub-abas :is(.on,[aria-current],[aria-selected=true]){color:#8edbea;border-color:#8edbea}}
 .vt-play,.vt-mais{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 22px;border:0;border-radius:8px;font:700 16px var(--ui);cursor:pointer}.vt-play{background:#fff;color:#0e1416}.vt-mais{background:rgba(255,255,255,.22);color:#fff}
 .vt-s{margin:22px 0 0}.vt-s h2{margin:0 16px 10px;font-size:19px;color:#fff;border:0}.vt-s h2 button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
 .vt-s h2 em{font:500 13px var(--ui);font-style:normal;opacity:.65}.vt .vt-g{margin:30px 16px 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);font-size:15px;color:#f2b705}
@@ -190,7 +205,7 @@ const vcss=document.createElement('style');vcss.textContent=`.vt{background:#0e1
 .vt-img{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1c6570,#172a30)}.vt-img em{font:700 30px var(--ui);font-style:normal;opacity:.75}.vt-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .visto .vt-img img{opacity:.45}.vt-ok{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:6px;background:#1f7a45;font-size:12px}.vt-pc{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35)}.vt-pc u{display:block;height:100%;background:#f2b705}
 .vt-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3}.vt-c small{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vt-c:hover .vt-img{outline:2px solid #fff;outline-offset:-2px}.vt button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+@media(hover:hover){.vt-c,.vt-p{transition:transform .18s}.vt-c:hover,.vt-p:hover{transform:scale(1.05);z-index:1}.vt-f{padding-block:10px}}.vt-c:hover .vt-img{outline:2px solid #fff;outline-offset:-2px}.vt button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
 .vt-seta{display:none;position:absolute;top:4px;bottom:44px;width:40px;z-index:2;border:0;background:rgba(10,15,17,.75);color:#fff;font-size:26px;cursor:pointer;opacity:0}.vt-seta.e{left:0}.vt-seta.d{right:0}
 @media(hover:hover){.vt-seta{display:block}.vt-w:hover .vt-seta,.vt-seta:focus-visible{opacity:1}}`;document.head.appendChild(vcss);
 /* Painel: a última aula começada e não terminada */
@@ -199,6 +214,6 @@ function painelAula(){if(document.getElementById('painelAula'))return;const hero
  AI.forEach(c=>c.aulas.forEach(a=>{if(!a.u)return;const k=kaula(a.u),r=window.__vtGet&&window.__vtGet(k);if(r&&!oculta(k)&&!vistaK(k)&&(!x||(r.ts||0)>(x.r.ts||0)))x={c,a,k,r}}));
  if(!x)return;LV=[];const pc=x.r.d?Math.min(100,Math.round(x.r.t/x.r.d*100)):0;
  hero.insertAdjacentHTML('afterend',`<div class="card aula-cont painel-aula" id="painelAula"><span class="painel-aula-l">Continuar assistindo</span><b>Aula ${x.a.n} · ${esc(x.a.t)}</b><span class="sub">${esc(rotulo(x.c))}</span><div class="meter"><i style="width:${pc}%"></i></div>${botSala(AI.indexOf(x.c),x.c.aulas.indexOf(x.a),x.k)}</div>`)}
-const rp=window.render;window.render=function(){if(window.__salaOn&&!(page==='aulas'&&AC!==null&&AV!==null)){if(!(window.__pipAberto&&__pipAberto()))window.__ytFecha&&__ytFecha();window.__salaOn=false;if(page!=='aulas')AV=null}const o=rp.apply(this,arguments);try{if(page==='inicio'&&window.__privOk)painelAula()}catch(e){}return o};
+const rp=window.render;window.render=function(){document.body.classList.remove('vt-pg');if(window.__salaOn&&!(page==='aulas'&&AC!==null&&AV!==null)){if(!(window.__pipAberto&&__pipAberto()))window.__ytFecha&&__ytFecha();window.__salaOn=false;if(page!=='aulas')AV=null}const o=rp.apply(this,arguments);try{if(page==='inicio'&&window.__privOk)painelAula()}catch(e){}return o};
 window.__aulaVista=u=>{try{return vistaK(kaula(u))}catch(e){return false}};
 })();

@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['06h48','Aulas com fundo escuro, capas em pé por matéria e destaque que alterna entre cursos','Você pediu um layout melhor, tirando ideias de um site de exemplo'],
  ['06h42','Anotações: a folha para onde você solta os dedos, sem continuar deslizando','Você não quer que a tela ande sozinha'],
  ['06h39','Aba Aulas com visual novo: um destaque grande e fileiras de capas por matéria','Você pediu a aba de cursos no estilo da Netflix'],
  ['02h02','5 artigos de base novos e botão Aprender antes','cada assunto das questões aponta o artigo que ensina'],
