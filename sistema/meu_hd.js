@@ -39,6 +39,7 @@ async function ve(nome){const u=await liga(nome),C=document.getElementById('hdC'
  C.innerHTML=`<div class="hd-b"><button class="b" id="hdV">Voltar</button><button class="b" id="hdD">Baixar</button></div><h3 class="hd-t">${es(nome)}</h3>${t==='img'?`<img class="hd-m" alt="${es(nome)}">`:`<${t} class="hd-m" controls autoplay playsinline></${t}>`}`;
  const m=C.querySelector('.hd-m');
  if(t==='video')legendas(C,m,nome);
+ if(t==='img')gira(C,m,'itin_hd_giro:'+junta(nome));
  if(t!=='img'){m.onloadedmetadata=()=>{const x=+g(mk);if(x&&x<m.duration-15)m.currentTime=x};m.ontimeupdate=()=>{if(m.currentTime>5)p(mk,String(Math.floor(m.currentTime)))};
   m.onerror=()=>diz('Este formato o navegador não toca. Use Baixar e abra no aparelho.')}
  m.src=u;
@@ -65,6 +66,13 @@ async function legendas(C,m,nome){const cam=junta(nome),mk='itin_hd_leg:'+cam,q=
   if(r.imagem)N.textContent=r.imagem+' legenda(s) em formato de imagem no arquivo: o navegador não mostra.';
   const g0=localStorage.getItem(mk),i=g0===null?(r.faixas[0]&&r.faixas[0].id.startsWith('a:')?r.faixas[0].id:''):g0;
   if(i&&r.faixas.some(x=>x.id===i)){S_.value=i;await usa(i)}}catch(e){N.textContent=e.message}}
+/* foto deitada: o botão Girar vira de 90 em 90 graus e o aparelho lembra */
+function gira(C,m,k){const b=document.createElement('button');b.className='b';b.textContent='Girar';C.querySelector('.hd-b').appendChild(b);
+ let g=+localStorage.getItem(k)||0;
+ const poe=()=>{m.style.transform='';m.style.margin='';if(!g)return;const w=m.offsetWidth,h=m.offsetHeight;if(!w||!h)return;const lado=g%180!==0,s=lado?Math.min(C.clientWidth/h,innerHeight*.8/w):1;
+  m.style.transform=`rotate(${g}deg) scale(${s})`;if(lado)m.style.margin=`${(w*s-h)/2}px 0`};
+ m.style.objectFit='contain';m.addEventListener('load',poe);if(m.complete)poe();
+ b.onclick=()=>{g=(g+90)%360;p(k,String(g));poe()}}
 async function abre(nome,salvar){if(!salvar&&(VID.test(nome)||AUD.test(nome)||IMG.test(nome)))return ve(nome);
  const w=salvar?null:window.open('','_blank');
  try{const u=await liga(nome)+(salvar?'&salvar=1':'');
@@ -79,9 +87,11 @@ const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;d
 .hd-c{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:0 0 8px}.hd-c button,.hd-n{border:0;background:none;color:var(--acc);font:600 15px var(--ui);min-height:40px;cursor:pointer;padding:4px 6px}
 .hd-l{display:flex;flex-direction:column}.hd-i{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);min-height:50px}
 .hd-i .hd-n{flex:none;min-width:40px;color:var(--ink)}.hd-i>.hd-n:first-child,.hd-i>span.hd-n{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.hd-b[hidden]{display:none}.hd-i small{color:var(--mut);white-space:nowrap}
-#hdM{min-height:20px;margin:8px 0;color:var(--mut)}#app .hd-m{display:block;width:100%;max-height:72vh;background:#000;border-radius:10px}audio.hd-m{background:none}.hd-t{overflow-wrap:anywhere}.hd-leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.hd-leg select,.hd-leg .b{min-height:44px;max-width:100%}.hd-leg small{color:var(--mut)}
+#hdM{min-height:20px;margin:8px 0;color:var(--mut)}#app .hd-m{display:block;width:100%;max-height:72vh;background:#000;border-radius:10px}audio.hd-m{background:none}aside{overflow-x:hidden!important}.hd-t{overflow-wrap:anywhere}.hd-leg{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.hd-leg select,.hd-leg .b{min-height:44px;max-width:100%}.hd-leg small{color:var(--mut)}
 #hdT{width:100%;min-height:55vh;font:14px/1.5 ui-monospace,monospace}`;document.head.appendChild(st);
 const topo=()=>`<h1>Meu HD</h1>`;
+/* o menu do lado nunca pode ficar arrastado para o lado (cortava os nomes) */
+addEventListener('scroll',e=>{const a=e.target;if(a&&a.tagName==='ASIDE'&&a.scrollLeft)a.scrollLeft=0},true);
 function desenha(){const a=document.getElementById('app');
  if(!chave){a.innerHTML=`${topo()}<div class="card hd-f"><input id="hdE" placeholder="computador.rede.ts.net" autocapitalize="off" value="${es(ende())}"><input id="hdS" type="password" placeholder="Senha do HD" autocomplete="off"><button class="b p" id="hdO">Entrar</button><div id="hdM">${es(aviso)}</div></div>`;
   const vai=()=>{const b=a.querySelector('#hdO');b.disabled=true;const end=a.querySelector('#hdE').value,s=a.querySelector('#hdS').value;faz(async()=>{await entra(end,s);pasta='';aba='arq';await lista()}).then(()=>{b.disabled=false})};
