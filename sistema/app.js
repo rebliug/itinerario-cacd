@@ -6232,6 +6232,9 @@ const Q=new Map();B.Q.forEach((q,i)=>Q.set('s'+i,q));(window.__tpQ||[]).forEach(
 /* provas anteriores da prefeitura e questões das aulas do Gran: chegam protegidas, depois da página. A certa vem primeiro e a ordem do original fica em OR */
 const OR=new Map(),MAT={'Língua Portuguesa':'LP','Raciocínio Lógico':'RL','Informática':'IN','Legislação':'LG','Legislação do Município':'LG','Direito Constitucional':'LG','Direito Administrativo':'LG','Fiscal de Tributos':'TR','Goiás e São Luís':'GO','Direito Tributário':'TR','Contabilidade Pública':'TR'};
 let banco=0,indo=null;
+/* versões 2 e 3 (sl_versoes.js): chegam só quando for usar, ficam fora da prova e dos sorteios, e cada uma só aparece depois que a original foi respondida */
+let VOK=0,vind=null;
+const carregaV=()=>VOK?Promise.resolve():vind||(vind=new Promise((ok,no)=>{const s=document.createElement('script');s.src=__arq('sl_versoes.js');s.onload=ok;s.onerror=()=>{s.remove();no()};document.head.appendChild(s)}).then(()=>{const V=window.__slV||{Q:{},J:{}};for(const k in V.Q)Q.set(k,V.Q[k]);window.__slJ=Object.assign(window.__slJ||{},V.J);VOK=1}).finally(()=>{vind=null}));
 const traz=()=>banco===1||!window.__slmb?Promise.resolve():indo||(indo=__slmb.traz().then(()=>{const D=__slmb.dados(),P=__slmb.pinta;D.q.forEach(q=>{const m=MAT[q.m];if(!m||Q.has(q.id)||!(q.g>=0))return;if(q.x)B.T['x'+q.x]=P(D.p[q.x]);
  Q.set(q.id,[m,q.s||q.m,P(q.t),[q.a[q.g],...q.a.filter((x,i)=>i!==q.g)].map(P),q.k||'',q.x?'x'+q.x:0,q.f?q.f+(q.y?', '+q.y:''):'ITAME, '+q.y]);OR.set(q.id,q.a.map((x,i)=>i===q.g?0:i<q.g?i+1:i));const r=S.slmb&&S.slmb[q.id];if(r!=null)FE.set(q.id,r===q.g?1:0)});banco=1}).catch(()=>{banco=-1}).finally(()=>{indo=null}));
 /* o que já foi respondido fora do simulado também conta como visto */
@@ -6245,7 +6248,7 @@ const guarda=()=>{try{AT?localStorage.setItem(KA,JSON.stringify(AT)):localStorag
 const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 /* primeiro as que nunca viu, depois as que errou, por fim as que já acertou */
 const fila=ids=>{const v=D().v,n=i=>{const x=vi(v,i);return x==null?0:x?2:1};return mistura(ids.slice()).sort((a,b)=>n(a)-n(b))};
-const da=m=>[...Q.keys()].filter(i=>Q.get(i)[0]===m),q4=l=>l.filter(i=>Q.get(i)[3].length===4);
+const ehV=i=>/-v\d$/.test(i),da=m=>[...Q.keys()].filter(i=>!ehV(i)&&Q.get(i)[0]===m),q4=l=>l.filter(i=>Q.get(i)[3].length===4);
 /* sem repetir assunto enquanto houver outro */
 function tira(ids,n){const f=fila(ids),o=[],as=new Map();while(o.length<n&&f.length){let k=0,mn=1e9;f.slice(0,60).forEach((i,x)=>{const c=as.get(Q.get(i)[1])||0;if(c<mn){mn=c;k=x}});const i=f.splice(k,1)[0];as.set(Q.get(i)[1],(as.get(Q.get(i)[1])||0)+1);o.push(i)}return o}
 const juntaTx=l=>{const c=l.filter(i=>Q.get(i)[5]).sort((a,b)=>Q.get(a)[5]<Q.get(b)[5]?-1:1);return[...c,...l.filter(i=>!Q.get(i)[5])]};
@@ -6266,6 +6269,7 @@ window.__ss={
  prova:()=>comeca(prova(),'Prova completa',{lim:H4}),
  rapido:()=>comeca(juntaTx(mistura(MT.flatMap((m,k)=>tira(da(m[0]),k===0||k===5?3:1)))),'Treino rápido',{ja:1}),
  mat:m=>comeca(juntaTx(tira(da(m),10)),MM[m][1],{ja:1}),
+ versoes:()=>carregaV().then(()=>{const l=filaV().slice(0,20);if(l.length)comeca(juntaTx(l),'Versões 2 e 3',{ja:1});else render()}).catch(()=>{app.innerHTML='<div class="card ss-es" role="alert"><b>Não consegui abrir as versões das questões</b><p class="sub">Confira a internet.</p><div class="bar"><button type="button" class="b p" onclick="__ss.versoes()">Tentar de novo</button><button type="button" class="b" onclick="__ss.sai()">Voltar</button></div></div>'}),
  erros:()=>{const e=lista(D().v);if(e.length)comeca(juntaTx(mistura(e).slice(0,20)),'Só as erradas',{ja:1})},
  vai:n=>{const a=D().at;a.i=Math.max(0,Math.min(a.ids.length-1,n));guarda();render();const c=document.querySelector('.ss-q');if(c&&c.getBoundingClientRect().top<0)c.scrollIntoView({block:'start'})},
  resp:o=>{const a=D().at,i=a.i;if(a.r[i]===o){/* clicar de novo na marcada desmarca */
@@ -6303,7 +6307,11 @@ async function camera(){const na=!!(page==='simsl'&&document.querySelector('.ss-
  else if(camOn){camOn=false;camEst='';window.__olhaDe=null;let daNota=false;try{daNota=!!JSON.parse(localStorage.getItem('itin_nt')||'{}').cam}catch(e){}if(window.__olhar&&!(nota&&daNota))__olhar.para()}}
 setInterval(()=>{camera();rotulo()},1000);
 /* para refazer: o que errou e o que marcou como chute ou não sabia */
-const duvida=id=>!!(S.duv&&S.duv['ss:'+id]&&S.duv['ss:'+id].v),lista=v=>[...new Set([...Object.keys(v).filter(i=>v[i]===0),...Object.keys(S.duv||{}).filter(k=>k.startsWith('ss:')).map(k=>k.slice(3)).filter(duvida)])].filter(i=>Q.has(i));
+const duvida=id=>!!(S.duv&&S.duv['ss:'+id]&&S.duv['ss:'+id].v),lista=v=>[...new Set([...Object.keys(v).filter(i=>v[i]===0),...Object.keys(S.duv||{}).filter(k=>k.startsWith('ss:')).map(k=>k.slice(3)).filter(duvida)])].filter(i=>!ehV(i)&&Q.has(i));
+const orig=()=>{const v=D().v,o=[];for(const i of Q.keys())if(/^[st]\d+$/.test(i)&&vi(v,i)!=null)o.push(i);return o};
+const pendV=()=>{const v=D().v;let n=0,e=0;for(const i of orig()){if(v[i+'-v2']==null)n+=2;else if(v[i+'-v3']==null)n++;for(const k of ['-v2','-v3'])if(v[i+k]===0)e++}return{n,e}};
+function filaV(){const v=D().v,nv=[],er=[];for(const i of orig()){const a=i+'-v2',b=i+'-v3';if(!Q.has(a))continue;if(v[a]==null)nv.push([a,vi(v,i)]);else if(v[b]==null&&Q.has(b))nv.push([b,vi(v,i)]);for(const x of [a,b])if(v[x]===0)er.push(x)}
+ return nv.length?mistura(nv).sort((x,y)=>x[1]-y[1]).map(x=>x[0]):mistura(er)}
 function conta(a,i){const id=a.ids[i],q=Q.get(id),ok=a.r[i]===0?1:0;D().v[id]=ok;const d=S.duv&&S.duv['ss:'+id];if(d&&d.v&&String(d.a)!==String(a.ini))S.duv['ss:'+id]={v:'',t:Date.now()};S.hist.push([a.t[i]||Date.now(),ok,COD[q[0]]]);if(!S.dias.includes(hoje()))S.dias.push(hoje())}
 function fecha(){const a=D().at;pede=0;if(!a)return;if(!a.ja)a.ids.forEach((x,i)=>{if(a.r[i]!=null)conta(a,i)});
  const p={};let pt=0,mx=0;a.ids.forEach((id,i)=>{const m=Q.get(id)[0],w=MM[m][3],k=p[m]=p[m]||[0,0];k[1]++;mx+=w;if(a.r[i]===0){k[0]++;pt+=w}});
@@ -6353,7 +6361,7 @@ const st=document.createElement('style');st.textContent=`
 const F1='<svg viewBox="0 0 230 130" aria-hidden="true"><g fill="none" stroke="#5f88a8" stroke-width="3">'+[0,1,2,3].map(l=>[0,1,2,3].map(c=>`<circle cx="${62+c*42}" cy="${20+l*30}" r="10"/>`).join('')).join('')+'</g><g fill="#ffd24a"><circle cx="104" cy="20" r="10"/><circle cx="188" cy="50" r="10"/><circle cx="62" cy="80" r="10"/><circle cx="146" cy="110" r="10"/></g></svg>';
 const hm=s=>{s=Math.max(0,s);const h=Math.floor(s/3600),m=Math.floor(s/60)%60,z=x=>String(x).padStart(2,'0');return h?h+':'+z(m)+':'+z(s%60):z(m)+':'+z(s%60)};
 const dur=s=>s<60?s+' s':s<3600?Math.round(s/60)+' min':Math.floor(s/3600)+'h'+String(Math.round(s%3600/60)).padStart(2,'0');
-function inicio(){const d=D(),er=lista(d.v).length,dias=Math.ceil((new Date(2027,0,24)-Date.now())/864e5);
+function inicio(){const d=D(),er=lista(d.v).length,pv=pendV(),dias=Math.ceil((new Date(2027,0,24)-Date.now())/864e5);
  const n=Math.min(M.n,tem()),as=M.m.length===1?[...da(M.m[0]).reduce((c,i)=>c.set(Q.get(i)[1],(c.get(Q.get(i)[1])||0)+1),new Map())].sort((a,b)=>a[0].localeCompare(b[0],'pt')):[];
  app.innerHTML=`<h1>Simulado São Luís</h1>
  <div class="ss-go"><section class="card ss-mo"><h2>Montar simulado</h2>
@@ -6363,7 +6371,8 @@ function inicio(){const d=D(),er=lista(d.v).length,dias=Math.ceil((new Date(2027
  <h3 id="ssC">Correção</h3><div class="ss-qt" role="group" aria-labelledby="ssC">${[[0,'Na hora'],[1,'Só no final']].map(([v,t])=>`<button type="button" class="${M.fim===v?'on':''}" aria-pressed="${M.fim===v}" onclick="__ss.cfg('fim',${v})">${t}</button>`).join('')}</div>
  <button type="button" class="b p ss-ir" onclick="__ss.monta()">Começar ${n} ${n===1?'questão':'questões'}</button></section>
  <div class="ss-la"><button type="button" class="ss-p" onclick="__ss.prova()">${F1}<b>Prova completa</b><small>40 questões, 4 horas, 100 pontos${dias>0?`<br>Faltam ${dias} dias para a de verdade`:''}</small><span class="ss-bt">Começar</span></button>
- ${er?`<button type="button" class="ss-p r" onclick="__ss.erros()"><b>Refazer erradas e chutes</b><small>${er} ${er===1?'questão':'questões'}${er>20?', 20 por vez':''}</small></button>`:''}</div></div>
+ ${er?`<button type="button" class="ss-p r" onclick="__ss.erros()"><b>Refazer erradas e chutes</b><small>${er} ${er===1?'questão':'questões'}${er>20?', 20 por vez':''}</small></button>`:''}
+ ${pv.n||pv.e?`<button type="button" class="ss-p r" style="background:#5a3d8a" onclick="__ss.versoes()"><b>Versões 2 e 3</b><small>${pv.n?`${pv.n} ${pv.n===1?'versão':'versões'} das questões que você já respondeu${pv.n>20?', 20 por vez':''}`:`Refazer ${pv.e} ${pv.e===1?'versão errada':'versões erradas'}`}</small></button>`:''}</div></div>
  ${d.h.length?`<h2>Resultados</h2>${d.h.map((h,k)=>`<button type="button" class="ss-h" onclick="__ss.abre(${h.d})"><span><b>${esc(h.tipo)}</b><small>${new Date(h.d).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}, ${dur(h.s)}</small></span><b>${PC(h)?h.pt+' pts':h.c+' de '+h.n}</b></button>`).reverse().join('')}`:''}
  <h2>Provas e leis</h2><div class="ss-pv"><div><b>Lei Orgânica de São Luís de Montes Belos</b><a target="_blank" rel="noopener" href="https://acessoainformacao.saoluisdemontesbelos.go.leg.br/legislacao/lei/id=1">Abrir</a></div><div><b>Código do Meio Ambiente, Lei 1.624/2006</b><a target="_blank" rel="noopener" href="https://nucleogov.s3.us-east-2.amazonaws.com/cm_saoluisdemontesbelos/outros/0199c0f9f962821221af013200000342.pdf">Abrir</a></div><div><b>Mudança no Código do Meio Ambiente, Lei 2.006/2012</b><a target="_blank" rel="noopener" href="https://nucleogov.s3.us-east-2.amazonaws.com/cm_saoluisdemontesbelos/outros/1e3f554106659a1d3ba1c7f0fe039360.pdf">Abrir</a></div>${PV.map(p=>`<div><b>${p[0]}</b><a target="_blank" rel="noopener" href="${VB+p[1]}">Prova</a><a target="_blank" rel="noopener" href="${VB+p[2]}">Gabarito</a></div>`).join('')}</div>`}
 const alts=(q,o,r,f,volta,id,pop)=>{if(!f)return`<div class="ss-als">${o.map((x,p)=>`<button type="button" class="ss-al${x===r?' on':''}" onclick="__ss.resp(${x})"${x===r?' aria-pressed="true"':''}><i>${L[p]}</i><span>${q[3][x]}</span></button>`).join('')}</div>`;
@@ -6390,6 +6399,8 @@ function result(h){const pc=Math.round(h.pt/h.mx*100),ok=pc>=50,w=h.ids.map((id,
  <div class="chips" style="margin:0 0 14px">${[['err',`Para revisar <span class="chip-n">${ne}</span>`],['tudo',`Todas <span class="chip-n">${h.n}</span>`]].map(([k,t])=>`<button type="button" class="chip${fil===k?' on':''}" aria-pressed="${fil===k}" onclick="__ss.fil('${k}')">${t}</button>`).join('')}</div>
  ${w.map(i=>{const q=Q.get(h.ids[i]),m=MM[q[0]];return`<div class="ss-q" data-duv="ss:${h.ids[i]}" style="--c:${m[4]};margin:0 0 30px"><span class="ss-as">${i+1}. ${m[1]}: ${q[1]}</span>${q[5]?`<details class="ss-tx"><summary>Texto</summary>${B.T[q[5]]}</details>`:''}<div class="ss-e">${q[2]}</div>${alts(q,h.o[i],h.r[i],1,0,h.ids[i])}${sobra(h.ids[i],q)}</div>`}).join('')||'<p class="sub">Nenhuma errada.</p>'}`}
 function pagina(){const d=D();if(!banco)traz().then(()=>{if(page==='simsl'&&(!D().at||document.querySelector('.espera,.ss-es')))render()});
+ const hv=ver!=null&&d.h.find(x=>x.d===ver),pre=(d.at&&d.at.ids.some(ehV))||(hv&&hv.ids&&hv.ids.some(ehV));
+ if(pre&&!VOK){carregaV().then(()=>{if(page==='simsl')render()}).catch(()=>{app.innerHTML='<div class="card ss-es" role="alert"><b>Não consegui abrir as versões das questões</b><p class="sub">Confira a internet.</p><div class="bar"><button type="button" class="b p" onclick="__ss.denovo()">Tentar de novo</button><button type="button" class="b" onclick="__ss.sai()">Sair do simulado</button></div></div>'});app.innerHTML='<div class="espera" role="status"><i></i><i></i><i></i><p>Carregando…</p></div>';return}
  if(d.at){if(d.at.ids.every(i=>Q.has(i)))return corre(d.at);
   if(banco===1){d.at=null;return inicio()}
   if(banco<0){app.innerHTML='<div class="card ss-es" role="alert"><b>Não consegui abrir as questões deste simulado</b><p class="sub">Confira a internet.</p><div class="bar"><button type="button" class="b p" onclick="__ss.denovo()">Tentar de novo</button><button type="button" class="b" onclick="__ss.sai()">Sair do simulado</button></div></div>';return}
