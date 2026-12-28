@@ -417,7 +417,7 @@ function baixo(e){if(e.target.closest('.nt-tx,.nt-mais,.nt-zo,.nc-pl'))return;if
 function move(e){if(e.pointerType==='touch'&&temPen&&palma(e)&&DED.has(e.pointerId)){lg('palma'+Math.round(Math.max(e.width,e.height)));largaDedo();return}
  if(e.pointerType==='touch'&&DED.has(e.pointerId)){const d=DED.get(e.pointerId);d.x=e.clientX-R0.left;d.y=e.clientY-R0.top;if(G&&G.t==='pin'){pinca();return}}
  if(G){if(e.pointerId===G.id)anda(e);return}
- if(e.pointerType==='pen'){uPen=agora();if(e.pressure>0&&gS){/* a caneta voltou a falar encostada: quem diz se ainda é borracha é o botão */fimS();lg('toca'+e.buttons);tBot=sabeB()?-1e9:tBot;comeca(e,e.buttons&34||botaoP()?'bor':C.f);return}}
+ if(e.pointerType==='pen'){uPen=agora();if(e.pressure>0&&gS){/* a caneta voltou a falar encostada: quem diz se ainda é borracha é o botão */fimS();lg('toca'+e.buttons);tBot=sabeB()?-1e9:tBot;comeca(e,'bor');return}/* começou apagando: soltar o botão com a ponta na folha continua sendo borracha até levantar */}
  if(e.pointerType!=='touch'){if(C.f==='bor'||botaoP())bolinha(e.clientX-R0.left,e.clientY-R0.top,e.pointerType==='pen');else bolinha()}}
 /* dois dedos. Com o cadeado: só sobe e desce, e só se os dois forem para o mesmo lado. Sem ele: zoom e movimento, sem redesenhar nada durante o gesto */
 function pinca(){const g=G,L=[...DED.values()];if(L.length<2)return;const[a,b]=L,cx=(a.x+b.x)/2,cy=(a.y+b.y)/2,n=agora(),d=Math.max(1,n-g.tt);if(n>g.tt){g.vx=g.vx*.6+(cx-g.cx)/d*.4;g.vy=g.vy*.6+(cy-g.cy)/d*.4;g.tt=n}
@@ -435,7 +435,8 @@ function menuCan(e){lg('menu'+(e.target&&e.target.className?'':'?'));if(!(agora(
  /* com um apagar em curso, o menu é o aviso de que a caneta saiu da folha: acaba o gesto e some a seleção. Se a caneta ainda andar, não era o fim */
  if(gS){/* o lugar que vem neste aviso não é o da ponta (chega a centenas de pontos dela): só serve para o registro, nunca para apagar */lg('u'+(gS.c||0)+':'+Math.round(agora()-(gS.u||agora()))+':'+Math.round(Math.hypot(x-gS.tx,y-gS.ty)))}
  /* segurando parado, o navegador avisa o menu logo no começo do apagar: a caneta continua na folha */if(gS&&gS.c<=1){lg('longo');return}
- recolhe();if(gS){const n=nE;clearTimeout(gM);gM=setTimeout(()=>{if(gS&&n===nE)fimS();if(!gS)setTimeout(()=>{if(!gS)semSel()},220)},90);return}
+ /* o mesmo aviso chega quando se SOLTA O BOTÃO com a ponta ainda na folha: desfazer a seleção na hora matava a borracha. Espera um pouco: se a ponta continuar avisando, segue apagando; se calar, aí sim acaba */
+ if(gS){const n=nE;clearTimeout(gM);gM=setTimeout(()=>{if(gS&&n!==nE){lg('segue');return}recolhe();if(gS)fimS();setTimeout(()=>{if(!gS)semSel()},220)},320);return}recolhe();
  /* neles, o menu que chega com a caneta fora do ar é um toque na folha com o botão apertado: apaga ali e não abre a roda */
  if(sabeB()){if(!uH||t-uH.t<70)return;if(BT)BT.us=1;nE++;if(!gS&&Math.hypot(x-uH.x,y-uH.y)<60)toqueB(x,y,1);return}
  /* nos outros, o botão só chega como menu: sem outro sinal nem toque em seguida, foi um clique */const b=BT||(BT={t,x,y});b.mv=0;setTimeout(()=>{if(BT===b&&!b.mv&&!b.us&&!G&&!gS){BT=null;grade(false);clicou(b.x,b.y)}},420)}
