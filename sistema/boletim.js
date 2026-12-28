@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['14h17','Treino','Em Descanso: escolha os músculos no desenho e o site monta o treino pela recuperação de cada um; lembra a última carga, diz a meta de hoje e guarda o histórico. As fotos dos aparelhos vêm do HD'],
  ['13h59','Escolher o áudio do filme','Dublado ou original no Meu HD; filmes que abriam mudos (AC3) agora têm som. Precisa ligar o HD com o programa atualizado'],
  ['13h59','Qualidade do filme','Automática, Original, 1080p, 720p ou 480p; filme em MKV passa a abrir no iPhone'],
  ['13h59','Filme na televisão','Botão AirPlay nos aparelhos da Apple e Transmitir no Chrome, quando houver uma tela por perto'],
