@@ -5,7 +5,9 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.IO;
+using System.IO.Compression;
 using System.Net;
+using System.Web.Script.Serialization;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -30,7 +32,7 @@ static class Regras
         "wikipedia.org", "wiktionary.org", "wikisource.org", "wikimedia.org", "britannica.com",
         "google.com", "google.com.br", "gstatic.com", "googleusercontent.com", "youtube.com", "youtube-nocookie.com", "youtu.be",
         "deepl.com", "linguee.com.br", "linguee.com", "reverso.net", "rae.es", "priberam.org", "dicio.com.br", "michaelis.uol.com.br",
-        "cambridge.org", "oxfordlearnersdictionaries.com", "merriam-webster.com", "khanacademy.org", "claude.ai" };
+        "microsoftedge.microsoft.com", "cambridge.org", "oxfordlearnersdictionaries.com", "merriam-webster.com", "khanacademy.org", "claude.ai", "claude.com", "anthropic.com" };
     static readonly Dictionary<string, bool> videos = new Dictionary<string, bool>();
 
     public static bool Casa(string host, string d) { return host == d || host.EndsWith("." + d); }
@@ -109,8 +111,9 @@ static class Tema
             Func<float, float, PointF> q = (x, y) => new PointF(cx + x * u, cy + y * u);
             if (qual == "volta") { g.DrawLine(p, q(-7, 0), q(7, 0)); g.DrawLines(p, new[] { q(-1, -6), q(-7, 0), q(-1, 6) }); }
             else if (qual == "avanca") { g.DrawLine(p, q(-7, 0), q(7, 0)); g.DrawLines(p, new[] { q(1, -6), q(7, 0), q(1, 6) }); }
-            else if (qual == "recarrega") { g.DrawArc(p, cx - 6.5f * u, cy - 6.5f * u, 13 * u, 13 * u, -20, 310); g.DrawLines(p, new[] { q(7, -7), q(6.6f, -2), q(1.8f, -2.4f) }); }
+            else if (qual == "recarrega") { g.DrawArc(p, cx - 6.5f * u, cy - 6.5f * u, 13 * u, 13 * u, 0, 318); g.DrawLines(p, new[] { q(5, -8.2f), q(5, -4), q(0.8f, -4) }); }
             else if (qual == "casa") { g.DrawLines(p, new[] { q(-7.5f, -0.5f), q(0, -7), q(7.5f, -0.5f) }); g.DrawLines(p, new[] { q(-5, -2), q(-5, 7), q(5, 7), q(5, -2) }); }
+            else if (qual == "peca") g.DrawLines(p, new[] { q(-7, -4), q(-2.5f, -4), q(-2.5f, -7), q(1.5f, -7), q(1.5f, -4), q(5, -4), q(5, -0.5f), q(8, -0.5f), q(8, 3.5f), q(5, 3.5f), q(5, 7), q(-7, 7), q(-7, -4) });
             else if (qual == "mais") { g.DrawLine(p, q(-5.5f, 0), q(5.5f, 0)); g.DrawLine(p, q(0, -5.5f), q(0, 5.5f)); }
             else if (qual == "x") { g.DrawLine(p, q(-4, -4), q(4, 4)); g.DrawLine(p, q(4, -4), q(-4, 4)); }
             else if (qual == "min") g.DrawLine(p, q(-5, 0), q(5, 0));
@@ -298,8 +301,15 @@ class Janela : Form
             new Redondo("casa", "Itinerário", () => Vai(Regras.Site)) };
         for (int i = 0; i < botoes.Length; i++) { botoes[i].Location = new Point(Tema.P(8 + i * 38), Tema.P(5)); topo.Controls.Add(botoes[i]); }
         topo.Controls.Add(campo);
-        topo.Layout += (s, e) => campo.SetBounds(Tema.P(166), Tema.P(5), topo.Width - Tema.P(178), Tema.P(34));
-        campo.Texto.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Digitado(campo.Texto.Text.Trim()); } };
+        campo.Texto.KeyDown += (s, e) =>
+        {
+            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Digitado(campo.Texto.Text.Trim()); }
+            else if (e.Control && e.KeyCode == Keys.Back) { e.SuppressKeyPress = true; ApagaPalavra(campo.Texto); }
+        };
+        var peca = new Redondo("peca", "Extensões", () => { });
+        peca.Click += async (s, e) => await MenuExtensoes(peca);
+        topo.Controls.Add(peca);
+        topo.Layout += (s, e) => { campo.SetBounds(Tema.P(166), Tema.P(5), topo.Width - Tema.P(216), Tema.P(34)); peca.Location = new Point(topo.Width - Tema.P(42), Tema.P(5)); };
         Controls.Add(palco); Controls.Add(topo); Controls.Add(tira);
         KeyDown += Atalho;
         Resize += (s, e) => tira.Invalidate();
@@ -388,7 +398,7 @@ class Janela : Form
         c.NavigationStarting += async (s, e) =>
         {
             Uri u; if (!Uri.TryCreate(e.Uri, UriKind.Absolute, out u)) return;
-            if (u.Scheme == "data" || u.Scheme == "about") return;
+            if (u.Scheme == "data" || u.Scheme == "about" || u.Scheme == "chrome-extension" || u.Scheme == "extension") return;
             if (!Regras.SiteLivre(u)) { e.Cancel = true; Bloqueia(c, u.Host + " está bloqueado: aqui só entra estudo."); return; }
             if (Regras.Short(u)) { e.Cancel = true; Bloqueia(c, "Shorts está bloqueado."); return; }
             var v = Regras.Video(u);
@@ -439,18 +449,176 @@ class Janela : Form
     }
     // a página carregando não pode tirar o cursor de quem vai digitar
     void Digitar(Aba a) { if (a == Atual && a.Digitando && !IsDisposed) BeginInvoke((Action)(() => { if (a == Atual && a.Digitando) { Activate(); campo.Texto.Focus(); } })); }
+    static void ApagaPalavra(TextBox c)
+    {
+        if (c.SelectionLength > 0) { c.SelectedText = ""; return; }
+        int fim = c.SelectionStart, i = fim;
+        const string corta = " ./:?=&_-#";
+        while (i > 0 && corta.IndexOf(c.Text[i - 1]) >= 0) i--;
+        while (i > 0 && corta.IndexOf(c.Text[i - 1]) < 0) i--;
+        c.Text = c.Text.Remove(i, fim - i); c.SelectionStart = i;
+    }
+    async Task MenuExtensoes(Control onde)
+    {
+        if (Atual == null || Atual.Web.CoreWebView2 == null) return;
+        var c = Atual.Web.CoreWebView2;
+        var menu = new ContextMenuStrip();
+        string loja, id = Extensoes.DaLoja(c.Source, out loja);
+        var daqui = menu.Items.Add(id == null ? "Instalar: abra a página de uma extensão na loja" : "Instalar a extensão desta página", null, async (s, e) => await Instalar(() => Extensoes.Baixar(loja, id)));
+        daqui.Enabled = id != null;
+        menu.Items.Add("Abrir a loja do Chrome", null, (s, e) => Vai("https://chromewebstore.google.com/?hl=pt-BR"));
+        menu.Items.Add("Abrir a loja do Edge", null, (s, e) => Vai("https://microsoftedge.microsoft.com/addons?hl=pt-BR"));
+        menu.Items.Add("Instalar de um arquivo (.crx ou .zip)", null, async (s, e) =>
+        {
+            using (var d = new OpenFileDialog { Filter = "Extensão (*.crx;*.zip)|*.crx;*.zip" })
+                if (d.ShowDialog(this) == DialogResult.OK) await Instalar(() => Task.FromResult(File.ReadAllBytes(d.FileName)));
+        });
+        try
+        {
+            var lista = await c.Profile.GetBrowserExtensionsAsync();
+            menu.Items.Add(new ToolStripSeparator());
+            foreach (var x in lista)
+            {
+                var ext = x; var dir = Extensoes.Pasta(pasta, ext.Id);
+                // as que já vêm no Edge não têm pasta aqui e ficam de fora
+                if (dir == null) continue;
+                var item = new ToolStripMenuItem((ext.IsEnabled ? "" : "(desligada) ") + ext.Name);
+                string janela = Extensoes.Pagina(dir, false), opcoes = Extensoes.Pagina(dir, true);
+                if (janela != null) item.DropDownItems.Add("Abrir", null, async (s, e) => await Abrir("chrome-extension://" + ext.Id + "/" + janela));
+                if (opcoes != null) item.DropDownItems.Add("Opções", null, async (s, e) => await Abrir("chrome-extension://" + ext.Id + "/" + opcoes));
+                item.DropDownItems.Add(ext.IsEnabled ? "Desligar" : "Ligar", null, async (s, e) => { try { await ext.EnableAsync(!ext.IsEnabled); } catch { } });
+                item.DropDownItems.Add("Remover", null, async (s, e) => { try { await ext.RemoveAsync(); Extensoes.Esquece(pasta, ext.Id); } catch { } });
+                menu.Items.Add(item);
+            }
+        }
+        catch { }
+        menu.Show(onde, new Point(onde.Width, onde.Height), ToolStripDropDownDirection.BelowLeft);
+    }
+    async Task Instalar(Func<Task<byte[]>> pega)
+    {
+        if (MessageBox.Show("Uma extensão pode ler as páginas que você abre aqui, inclusive o seu site de estudos, onde fica a chave do GitHub. Instale só as que você confia.\n\nInstalar?",
+                "Itinerário", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
+        string dir = null;
+        try
+        {
+            UseWaitCursor = true;
+            dir = Extensoes.Desempacota(await pega(), pasta);
+            var ext = await Atual.Web.CoreWebView2.Profile.AddBrowserExtensionAsync(dir);
+            Extensoes.Anota(pasta, ext.Id, dir);
+            UseWaitCursor = false;
+            MessageBox.Show(ext.Name + " instalada. Recarregue a página.", "Itinerário");
+        }
+        catch (Exception erro)
+        {
+            UseWaitCursor = false;
+            try { if (dir != null) Directory.Delete(dir, true); } catch { }
+            MessageBox.Show("Não consegui instalar: " + erro.Message, "Itinerário");
+        }
+    }
     async Task Liga()
     {
         try
         {
-            amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"));
+            amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true });
             await Abrir(inicio, true);
         }
         catch (Exception)
         {
-            MessageBox.Show("Falta o componente WebView2 da Microsoft. Vou abrir a página oficial para instalar.", "Itinerário");
-            Process.Start("https://developer.microsoft.com/microsoft-edge/webview2/"); Close();
+            string tem = null; try { tem = CoreWebView2Environment.GetAvailableBrowserVersionString(); } catch { }
+            if (tem != null) MessageBox.Show("Feche o Itinerário que já está aberto e abra de novo.", "Itinerário");
+            else
+            {
+                MessageBox.Show("Falta o componente WebView2 da Microsoft. Vou abrir a página oficial para instalar.", "Itinerário");
+                Process.Start("https://developer.microsoft.com/microsoft-edge/webview2/");
+            }
+            Close();
         }
+    }
+}
+
+// extensões do Chrome/Edge: baixa o pacote da loja, abre numa pasta dele e entrega ao motor
+static class Extensoes
+{
+    public static string DaLoja(string url, out string loja)
+    {
+        loja = null;
+        var m = Regex.Match(url ?? "", "^https://(chromewebstore\\.google\\.com|microsoftedge\\.microsoft\\.com/addons)/detail/(?:[^/?#]+/)?([a-p]{32})");
+        if (!m.Success) return null;
+        loja = m.Groups[1].Value.StartsWith("chrome") ? "chrome" : "edge";
+        return m.Groups[2].Value;
+    }
+    public static async Task<byte[]> Baixar(string loja, string id)
+    {
+        var u = loja == "chrome"
+            ? "https://clients2.google.com/service/update2/crx?response=redirect&prodversion=131.0&acceptformat=crx2,crx3&x=id%3D" + id + "%26uc"
+            : "https://edge.microsoft.com/extensionwebstorebase/v1/crx?response=redirect&x=id%3D" + id + "%26installsource%3Dondemand%26uc";
+        using (var w = new WebClient()) return await w.DownloadDataTaskAsync(u);
+    }
+    // um .crx é um .zip com um cabeçalho na frente
+    static int InicioDoZip(byte[] b)
+    {
+        if (b.Length > 16 && b[0] == 'C' && b[1] == 'r' && b[2] == '2' && b[3] == '4')
+        {
+            if (BitConverter.ToInt32(b, 4) == 2) return 16 + BitConverter.ToInt32(b, 8) + BitConverter.ToInt32(b, 12);
+            return 12 + BitConverter.ToInt32(b, 8);
+        }
+        return 0;
+    }
+    public static string Desempacota(byte[] b, string pasta)
+    {
+        int i = InicioDoZip(b);
+        if (i < 0 || i >= b.Length) throw new Exception("o arquivo não é uma extensão.");
+        var raiz = Path.GetFullPath(Path.Combine(pasta, "extensoes", DateTime.Now.Ticks.ToString())) + Path.DirectorySeparatorChar;
+        Directory.CreateDirectory(raiz);
+        using (var z = new ZipArchive(new MemoryStream(b, i, b.Length - i), ZipArchiveMode.Read))
+            foreach (var e in z.Entries)
+            {
+                if (e.FullName.StartsWith("_metadata/")) continue;
+                var alvo = Path.GetFullPath(Path.Combine(raiz, e.FullName));
+                if (!alvo.StartsWith(raiz, StringComparison.Ordinal)) throw new Exception("pacote com caminho fora da pasta.");
+                if (e.Name == "") { Directory.CreateDirectory(alvo); continue; }
+                Directory.CreateDirectory(Path.GetDirectoryName(alvo));
+                using (var de = e.Open()) using (var para = File.Create(alvo)) de.CopyTo(para);
+            }
+        if (!File.Exists(raiz + "manifest.json")) { Directory.Delete(raiz, true); throw new Exception("não achei o manifest.json no pacote."); }
+        return raiz.TrimEnd(Path.DirectorySeparatorChar);
+    }
+    static string Lista(string pasta) { return Path.Combine(pasta, "extensoes", "lista.txt"); }
+    public static void Anota(string pasta, string id, string dir) { File.AppendAllText(Lista(pasta), id + "|" + dir + "\n"); }
+    public static string Pasta(string pasta, string id)
+    {
+        if (!File.Exists(Lista(pasta))) return null;
+        string achou = null;
+        foreach (var l in File.ReadAllLines(Lista(pasta))) if (l.StartsWith(id + "|")) achou = l.Substring(id.Length + 1);
+        return achou != null && Directory.Exists(achou) ? achou : null;
+    }
+    public static void Esquece(string pasta, string id)
+    {
+        var dir = Pasta(pasta, id);
+        var resto = new StringBuilder();
+        foreach (var l in File.ReadAllLines(Lista(pasta))) if (!l.StartsWith(id + "|")) resto.Append(l + "\n");
+        File.WriteAllText(Lista(pasta), resto.ToString());
+        try { if (dir != null) Directory.Delete(dir, true); } catch { }
+    }
+    // a janelinha (popup) ou a página de opções declarada no manifest
+    public static string Pagina(string dir, bool opcoes)
+    {
+        try
+        {
+            var texto = Regex.Replace(File.ReadAllText(Path.Combine(dir, "manifest.json")), "(?m)^\\s*//.*$", "");
+            var m = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(texto);
+            object o;
+            if (opcoes)
+            {
+                if (m.TryGetValue("options_page", out o)) return ((string)o).TrimStart('/');
+                if (m.TryGetValue("options_ui", out o) && ((Dictionary<string, object>)o).TryGetValue("page", out o)) return ((string)o).TrimStart('/');
+                return null;
+            }
+            foreach (var k in new[] { "action", "browser_action", "page_action" })
+                if (m.TryGetValue(k, out o) && ((Dictionary<string, object>)o).TryGetValue("default_popup", out o)) return ((string)o).TrimStart('/');
+        }
+        catch { }
+        return null;
     }
 }
 
