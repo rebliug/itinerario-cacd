@@ -54,7 +54,7 @@ window.__ss={
  sai:()=>{pede=0;D().at=null;ver=null;render();scrollTo(0,0)},
  /* para o Painel: o que já foi feito e o que está em andamento */
  estado(){const d=D(),a=d.at,v=d.v;return{anda:a?{t:a.tipo,i:a.i+1,n:a.ids.length,f:Object.keys(a.r).length}:null,erros:lista(v).length,mats:MT.map(m=>{const l=da(m[0]),f=l.filter(i=>vi(v,i)!=null);return{k:m[0],nome:m[1],pt:m[2]*m[3],n:l.length,f:f.length,c:f.filter(i=>vi(v,i)).length}}),prova:d.h.filter(PC).map(h=>h.d).pop()||null,fim:d.h.slice(-12).map(h=>({d:h.d,t:h.tipo,m:(MT.find(m=>m[1]===h.tipo)||[])[0]}))}},
- abre:k=>{ver=k;fil='err';render();scrollTo(0,0)},fil:k=>{fil=k;render()},denovo:()=>{banco=0;render()},fecha:()=>{ver=null;render();scrollTo(0,0)},Q};
+ abre:k=>{ver=k;fil='err';render();scrollTo(0,0)},fil:k=>{fil=k;render()},denovo:()=>{banco=0;render()},fecha:()=>{ver=null;render();scrollTo(0,0)},Q,traz,motivo:(id,q)=>motivo(id,q),textos:B.T,mats:MT};
 let pede=0,ver=null,fil='err',tk=0;
 /* ---------- presença no simulado: a câmera das Anotações (olhar.js) e o seu tempo médio por questão ---------- */
 let camOn=false,olhou=0,camEst='',tocou=0,carga=null,parado=false;

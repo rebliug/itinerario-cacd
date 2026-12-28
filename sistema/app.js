@@ -6248,7 +6248,7 @@ window.__ss={
  sai:()=>{pede=0;D().at=null;ver=null;render();scrollTo(0,0)},
  /* para o Painel: o que já foi feito e o que está em andamento */
  estado(){const d=D(),a=d.at,v=d.v;return{anda:a?{t:a.tipo,i:a.i+1,n:a.ids.length,f:Object.keys(a.r).length}:null,erros:lista(v).length,mats:MT.map(m=>{const l=da(m[0]),f=l.filter(i=>vi(v,i)!=null);return{k:m[0],nome:m[1],pt:m[2]*m[3],n:l.length,f:f.length,c:f.filter(i=>vi(v,i)).length}}),prova:d.h.filter(PC).map(h=>h.d).pop()||null,fim:d.h.slice(-12).map(h=>({d:h.d,t:h.tipo,m:(MT.find(m=>m[1]===h.tipo)||[])[0]}))}},
- abre:k=>{ver=k;fil='err';render();scrollTo(0,0)},fil:k=>{fil=k;render()},denovo:()=>{banco=0;render()},fecha:()=>{ver=null;render();scrollTo(0,0)},Q};
+ abre:k=>{ver=k;fil='err';render();scrollTo(0,0)},fil:k=>{fil=k;render()},denovo:()=>{banco=0;render()},fecha:()=>{ver=null;render();scrollTo(0,0)},Q,traz,motivo:(id,q)=>motivo(id,q),textos:B.T,mats:MT};
 let pede=0,ver=null,fil='err',tk=0;
 /* ---------- presença no simulado: a câmera das Anotações (olhar.js) e o seu tempo médio por questão ---------- */
 let camOn=false,olhou=0,camEst='',tocou=0,carga=null,parado=false;
@@ -7217,14 +7217,29 @@ function corpo(a,ja){let h='',L='',T=[],n=0;const S=[];const fl=()=>{if(L){h+=L=
  fl();ft();return{h,S}}
 const FT=t=>(window.__wf||{})[t];
 const foto=(a,cl)=>{const f=FT(a.t);return f?`<figure class="${cl}"><img src="fotos/${f[0]}" alt="${es(f[1])}" loading="lazy" decoding="async"><figcaption>${es(f[1])}<small><a href="${es(f[4])}" target="_blank" rel="noopener">Foto: ${es(f[2])}, ${es(f[3])}</a></small></figcaption></figure>`:''};
-let AT=null,CT='',BQ='',Y=0;const pilha=[];
-(window.__onde=window.__onde||{}).wiki={le:()=>AT&&AT.t,poe:t=>{AT=PT.get(nk(t||''))||null}};
+let AT=null,CT='',BQ='',Y=0,QE=null,qeOk=false;const pilha=[];
+/* Questões explicadas: cada questão do simulado de São Luís com a certa, as erradas, o porquê de cada uma e os artigos que ensinam a base. QE={m:matéria,a:assunto} */
+const semTag=h=>String(h||'').replace(/<[^>]+>/g,' ').replace(/&\w+;/g,' ');
+function base(txt){const r=re(),V=new Set();r.lastIndex=0;let m;while((m=r.exec(txt))&&V.size<8){const a=NOME.get(nk(m[0]));if(a&&(a.b||a.l)&&!(sig(a.t)&&!sig(m[0])))V.add(a)}return[...V]}
+const chips=L=>L.length?`<div class="wi-v"><b>Base:</b>${L.map(x=>`<a href="#" data-w="${es(x.t)}">${es(x.t)}</a>`).join('')}</div>`:'';
+function questao(id,q,n){const W=__ss.motivo(id,q),tx=q[5]&&__ss.textos[q[5]];
+ return`<section class="wi-qq" id="qe-${es(id)}"><h2>Questão ${n}</h2>${q[6]?`<small>${es(q[6])}</small>`:''}${tx?`<details><summary>Texto da questão</summary>${tx}</details>`:''}<div class="wi-en">${q[2]}</div>
+ ${q[3].map((o,i)=>`<div class="wi-al ${i?'no':'ok'}"><b>${i?'Errada':'Certa'}</b><div>${o}</div>${W&&W[i]?`<div class="wi-pq">${W[i]}</div>`:''}</div>`).join('')}
+ ${q[4]&&!(W&&W[0]===q[4])?`<div class="wi-ex">${q[4]}</div>`:''}${chips(base(semTag(q[2]+' '+q[3][0]+' '+(q[4]||'')+' '+((W&&W[0])||''))))}</section>`}
+function explicadas(){if(!window.__ss){app.innerHTML='<h1>Questões explicadas</h1>';return}
+ if(!qeOk){app.innerHTML='<h1>Questões explicadas</h1><div class="empty">Abrindo as questões…</div>';__ss.traz().finally(()=>{qeOk=true;if(page==='wiki'&&QE)render()});return}
+ const G=new Map();__ss.Q.forEach((q,id)=>{if(!G.has(q[0]))G.set(q[0],new Map());const M=G.get(q[0]),k=String(q[1]);if(!M.has(k))M.set(k,[]);M.get(k).push([id,q])});
+ const nome=k=>((__ss.mats.find(m=>m[0]===k)||[])[1])||k;
+ if(QE.a!=null){const L=(G.get(QE.m)||new Map()).get(QE.a)||[];
+  app.innerHTML=`<div class="bar wi-nav"><button type="button" class="b" onclick="__wk.qe()">‹ Assuntos</button></div><article class="wi"><h1 class="wi-h">${es(QE.a)}</h1><p>${es(nome(QE.m))}, ${L.length} ${L.length===1?'questão':'questões'}</p>${chips(base(QE.a))}${L.map(([id,q],i)=>questao(id,q,i+1)).join('')}</article>`;return}
+ app.innerHTML=`<h1>Questões explicadas</h1><div class="wi-t"><button type="button" class="b" onclick="__wk.ini()">‹ Wiki</button></div>${__ss.mats.map(([k,n])=>{const M=G.get(k);if(!M)return'';const t=[...M.values()].reduce((s,l)=>s+l.length,0);return`<details class="wi-md"><summary>${n} <small>${t} questões</small></summary><ul class="wi-az">${[...M.keys()].sort((a,b)=>a.localeCompare(b,'pt')).map(a=>`<li><a href="#" data-qm="${k}" data-qa="${es(a)}">${es(a)} (${M.get(a).length})</a></li>`).join('')}</ul></details>`}).join('')}`}
+(window.__onde=window.__onde||{}).wiki={le:()=>AT?AT.t:QE&&{qe:QE},poe:t=>{if(t&&t.qe){QE=t.qe;AT=null}else AT=PT.get(nk(t||''))||null}};
 const mp=window.__matPg;window.__matPg=()=>{if(typeof page!=='undefined'&&page==='wiki'&&AT&&window.__matCod){const c=(CAT.find(c=>c[0]===AT.c)||[])[1];return __matCod({GO:'Goiás e São Luís',LG:'Legislação',TR:'Direito Tributário',LP:'Língua Portuguesa',RL:'Raciocínio Lógico',IN:'Informática'}[c]||(AT.c==='Línguas'?'Língua Inglesa':AT.c))||''}return mp?mp():''};
 const abre=(t,volta)=>{const a=PT.get(nk(t))||NOME.get(nk(t));if(!a)return;if(AT&&!volta)pilha.push([AT.t,scrollY]);AT=a;if(page!=='wiki'){Y=0;go('wiki')}else{render();scrollTo(0,0)}};
 const folha=t=>{const a=PT.get(nk(t))||NOME.get(nk(t));return a?miolo(a):''};
 window.__wk={abre,A,folha,tem:t=>PT.has(nk(t))||NOME.has(nk(t)),
  volta(){const p=pilha.pop();if(p){AT=PT.get(nk(p[0]));render();scrollTo(0,p[1])}else{AT=null;render();scrollTo(0,0)}},
- ini(){AT=null;CT='';BQ='';pilha.length=0;render();scrollTo(0,0)},cat(c){CT=c;AT=null;BQ='';pilha.length=0;render();scrollTo(0,0)},
+ ini(){AT=null;QE=null;CT='';BQ='';pilha.length=0;render();scrollTo(0,0)},qe(m,a){AT=null;pilha.length=0;QE={m,a};render();scrollTo(0,0)},cat(c){CT=c;QE=null;AT=null;BQ='';pilha.length=0;render();scrollTo(0,0)},
  busca(v){BQ=v;const e=document.getElementById('wiL');if(e)e.innerHTML=lista()},sorte(){const G=A.filter(a=>a.g);abre(G[Math.floor(Math.random()*G.length)].t)},
  ir(i){const e=document.getElementById('wi-'+i);if(!e)return;const tp=document.getElementById('topo'),h=tp&&getComputedStyle(tp).display!=='none'?tp.getBoundingClientRect().height:0;scrollTo({top:e.getBoundingClientRect().top+scrollY-h-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
  treina(c){go('simsl');try{if(!__ss.estado().anda)__ss.mat(c)}catch(e){}}};
@@ -7236,8 +7251,8 @@ function lista(){const q=nk(BQ);
   return L.length?`<div class="wi-g">${L.map(cart).join('')}</div>`:'<div class="empty">Nenhum artigo com essas palavras.</div>'}
  if(CT){const L=A.filter(a=>a.c===CT),G=L.filter(a=>a.g),T=L.filter(a=>!a.g).sort(pt);return`<h2>${es(CT)}</h2>${G.length?`<div class="wi-g">${G.map(cart).join('')}</div>`:''}${T.length?`<h3>Termos</h3>${lin(T)}`:''}`}
  return`<div class="wi-cs">${CAT.map(([c])=>{const L=A.filter(a=>a.c===c),f=L.map(a=>FT(a.t)).find(Boolean);return L.length?`<button type="button" class="wi-c" onclick="__wk.cat('${c}')">${f?`<img src="fotos/${f[0]}" alt="" loading="lazy" decoding="async">`:''}<span><b>${c}</b><small>${L.length} artigos</small></span></button>`:''}).join('')}</div>`}
-function wiki(){if(AT)return artigo(AT);
- app.innerHTML=`<h1>Wiki</h1><div class="wi-t">${CT?'<button type="button" class="b" onclick="__wk.cat(\'\')">‹ Assuntos</button>':''}<input type="search" placeholder="Buscar na Wiki" aria-label="Buscar na Wiki" autocomplete="off" value="${es(BQ)}" oninput="__wk.busca(this.value)"><button type="button" class="b" onclick="__wk.sorte()">Artigo ao acaso</button></div><div id="wiL">${lista()}</div>`}
+function wiki(){if(AT)return artigo(AT);if(QE)return explicadas();
+ app.innerHTML=`<h1>Wiki</h1><div class="wi-t">${CT?'<button type="button" class="b" onclick="__wk.cat(\'\')">‹ Assuntos</button>':''}<input type="search" placeholder="Buscar na Wiki" aria-label="Buscar na Wiki" autocomplete="off" value="${es(BQ)}" oninput="__wk.busca(this.value)"><button type="button" class="b" onclick="__wk.sorte()">Artigo ao acaso</button><button type="button" class="b p" onclick="__wk.qe()">Questões explicadas</button></div><div id="wiL">${lista()}</div>`}
 function miolo(a){const ja=new Set(),l=rico(a.l,a,ja),{h,S}=corpo(a,ja);
  const m=A.filter(x=>x!==a&&!ja.has(x)&&(x.b||x.l).length&&x.n.includes(a.k)&&a.k.length>3).slice(0,8),V=[...ja,...m].slice(0,16);
  return`<article class="wi"><h1 class="wi-h">${es(a.t)}</h1>${foto(a,'wi-f')}<p class="wi-l">${l}</p>
@@ -7247,7 +7262,7 @@ function miolo(a){const ja=new Set(),l=rico(a.l,a,ja),{h,S}=corpo(a,ja);
 function artigo(a){const cod=(CAT.find(c=>c[0]===a.c)||[])[1];
  app.innerHTML=`<div class="bar wi-nav"><button type="button" class="b" onclick="__wk.volta()">‹ Voltar</button><button type="button" class="b" onclick="__wk.cat('${a.c}')">${a.c}</button><button type="button" class="b" onclick="print()">Salvar PDF</button></div>${miolo(a)}
  ${cod?`<div class="wi-q"><button type="button" class="b p" onclick="__wk.treina('${cod}')">Fazer questões de ${a.c}</button></div>`:a.rs?`<div class="wi-q"><button type="button" class="b p" onclick="__rsAbre('${a.rs.id}');setTimeout(()=>__rsVai('q'),60)">Fazer questões deste tema</button></div>`:''}`}
-document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#app [data-w],#app .wi-s [data-i]');if(!x)return;e.preventDefault();x.dataset.w!=null?abre(x.dataset.w):__wk.ir(x.dataset.i)});
+document.addEventListener('click',e=>{const x=e.target.closest&&e.target.closest('#app [data-w],#app .wi-s [data-i],#app [data-qa]');if(!x)return;e.preventDefault();if(x.dataset.qa!=null){__wk.qe(x.dataset.qm,x.dataset.qa);return}x.dataset.w!=null?abre(x.dataset.w):__wk.ir(x.dataset.i)});
 const st=document.createElement('style');st.textContent=`.wi-t{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 20px}.wi-t input{flex:1 1 220px;min-width:0;min-height:48px;font-size:17px}
 .wi-cs{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
 .wi-c{position:relative;display:flex;align-items:flex-end;min-height:150px;padding:0;border:0;border-radius:16px;overflow:hidden;background:#0e4a52;color:#fff;font:inherit;text-align:left;cursor:pointer}.wi-c img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.wi-c span{position:relative;width:100%;padding:48px 16px 13px;background:linear-gradient(transparent,rgba(5,20,26,.78) 45%,rgba(5,20,26,.92))}.wi-c b{display:block;font-size:18.5px;line-height:1.2}.wi-c small{font-size:14px;opacity:.92}
@@ -7260,6 +7275,8 @@ const st=document.createElement('style');st.textContent=`.wi-t{display:flex;flex
 .wi-f{float:right;width:min(46%,340px);margin:4px 0 14px 22px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.wi-f img{display:block;width:100%;height:auto}.wi-f figcaption{padding:9px 12px;font-size:14.5px;line-height:1.4}.wi-f small{display:block;margin-top:2px;font-size:12.5px}.wi-f small a{color:var(--mut)}
 .wi-s{display:inline-block;padding:12px 18px;margin:4px 0 6px;border:1px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}.wi-s ol{margin:4px 0 0;padding-left:20px}.wi-s li{margin:0}.wi-s a{display:inline-block;padding:7px 0;text-decoration:none}
 .wi-tb{overflow-x:auto;margin:6px 0 14px;clear:none}.wi table{border-collapse:collapse;min-width:min(100%,340px)}.wi th,.wi td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:16.5px;line-height:1.45}.wi th{background:var(--hov);font-weight:650}
+.wi-md summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;font-size:19px;font-weight:650;border-bottom:1px solid var(--line)}.wi-md small{font-weight:400;color:var(--mut);font-size:14.5px}
+.wi-qq>small{color:var(--mut)}.wi-qq img{max-width:100%;height:auto}.wi-en{margin:8px 0 12px;overflow-x:auto}.wi-al{border:1px solid var(--line);border-left:6px solid #c2453a;border-radius:12px;padding:10px 14px;margin:0 0 8px;background:var(--card)}.wi-al.ok{border-left-color:#2c8a4b}.wi-al>b{font-size:14px;color:#c2453a}.wi-al.ok>b{color:#2c8a4b}.wi-al p,.wi-en p{margin:0 0 6px}.wi-pq{margin-top:6px;color:var(--mut);font-size:16px}.wi-ex{margin:10px 0;padding:12px 14px;border-radius:12px;background:var(--hov)}.wi-v b{align-self:center}
 .wi-v{display:flex;flex-wrap:wrap;gap:4px 20px}.wi-v a{display:inline-flex;align-items:center;min-height:44px}.wi-q{margin:22px 0 0}.wi-q .b{min-height:50px}
 @media(max-width:640px){.wi-f{float:none;width:100%;margin:0 0 14px}.wi-f img{max-height:250px;object-fit:cover}.wi-cs{grid-template-columns:1fr 1fr;gap:10px}.wi-c{min-height:128px}.wi-c b{font-size:16.5px}.wi-c span{padding:34px 12px 10px}.wi-g{grid-template-columns:1fr}}
 @media(max-width:640px){.wi table.cartoes th,.wi table.cartoes td{background:none;border:0;padding:2px 0}}
@@ -7484,6 +7501,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['22h12','Questões explicadas dentro da Wiki','cada questão de São Luís com a certa, as erradas, o porquê e os artigos da base'],
  ['22h09','Tudo das questões fica no aparelho para usar sem internet','abra uma vez com internet e espere o aviso de pronto'],
  ['22h03','57 termos da Wiki ganharam texto completo','são os de Legislação e de Tributos que caem em São Luís'],
  ['20h46','Puxar a tela para baixo no celular não mostra mais a faixa preta','a área de cima fica da cor do topo'],
