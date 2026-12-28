@@ -14,5 +14,5 @@ document.addEventListener('error',e=>{const el=e.target;if(!el||!el.tagName)retu
  else if(el.tagName==='VIDEO'&&!el.dataset.vk/* aula: o próprio player tenta de novo ou volta para o YouTube */)falta(el,'🎬 Este vídeo fica só no seu PC.');
  else if(el.tagName==='SOURCE')falta(el.parentElement,'🎬 Este vídeo fica só no seu PC.')},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
- if(/^(https?:|#|mailto:|tel:|blob:|data:)/i.test(h))return;e.preventDefault();alert('📁 Esse arquivo fica só no seu PC.')},true);
+ if(/^(https?:|#|mailto:|tel:|blob:|data:|baixar\/)/i.test(h))return;e.preventDefault();alert('📁 Esse arquivo fica só no seu PC.')},true);
 })();

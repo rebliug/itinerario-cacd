@@ -2175,7 +2175,7 @@ document.addEventListener('error',e=>{const el=e.target;if(!el||!el.tagName)retu
  else if(el.tagName==='VIDEO'&&!el.dataset.vk/* aula: o próprio player tenta de novo ou volta para o YouTube */)falta(el,'🎬 Este vídeo fica só no seu PC.');
  else if(el.tagName==='SOURCE')falta(el.parentElement,'🎬 Este vídeo fica só no seu PC.')},true);
 document.addEventListener('click',e=>{const a=e.target.closest&&e.target.closest('a[href]');if(!a)return;const h=a.getAttribute('href')||'';
- if(/^(https?:|#|mailto:|tel:|blob:|data:)/i.test(h))return;e.preventDefault();alert('📁 Esse arquivo fica só no seu PC.')},true);
+ if(/^(https?:|#|mailto:|tel:|blob:|data:|baixar\/)/i.test(h))return;e.preventDefault();alert('📁 Esse arquivo fica só no seu PC.')},true);
 })();
 }catch(e){__falha('web',e)}
 
@@ -7487,7 +7487,7 @@ try{
 const ua=navigator.userAgent,toque=navigator.maxTouchPoints>1;
 if(window.ItinApp||/ItinApp/.test(ua))return;
 /* o tablet Samsung se apresenta como computador Linux: o toque entrega que é Android */
-const so=/Android/.test(ua)?'apk':/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&toque?'ipa':/Windows/.test(ua)?'exe':/Linux/.test(ua)&&toque?'apk':'';
+const so=/Android/.test(ua)?'apk':/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&toque?'ipa':/Windows/.test(ua)?'exe':/Linux/.test(ua)&&navigator.maxTouchPoints>0?'apk':'';
 if(!so)return;
 const BK='itin_baixou',baixou=()=>{try{return!!localStorage.getItem(BK)}catch(e){return false}};
 function baixa(){const a=document.createElement('a');a.href='baixar/Itinerario.'+so;a.download='Itinerario.'+so;document.body.appendChild(a);a.click();a.remove();try{localStorage.setItem(BK,'1')}catch(e){}poe()}
@@ -7501,8 +7501,7 @@ const st=document.createElement('style');st.textContent=`.prog{display:grid;gap:
 .prog button{min-height:42px;border-radius:12px;border:1.5px solid currentColor;background:none;font:650 13.5px/1.2 var(--ui);cursor:pointer;padding:6px 10px}
 .prog-c{font-weight:500!important;border-style:dashed!important}
 #side .prog button{color:#fff;border-color:rgba(255,255,255,.35)}#side .prog button:hover{background:rgba(255,255,255,.12)}
-body:not(.trilho-aberto) #side .prog{display:none}
-@media(max-width:760px){body #side .prog{display:grid}}
+@media(min-width:761px) and (max-width:1040px){body:not(.trilho-aberto) #side .prog{display:none}}
 #sideFoot:has(.prog){flex-wrap:wrap}`;document.head.appendChild(st);
 function poe(){const pe=document.getElementById('sideFoot');if(pe){const at=pe.querySelector('.prog'),n=caixa();if(!at)pe.appendChild(n);else if(at.textContent!==n.textContent)at.replaceWith(n)}
  const eu=document.querySelector('.ct-eu');if(eu){const at=eu.nextElementSibling,n=caixa();if(!at||!at.classList.contains('prog'))eu.after(n);else if(at.textContent!==n.textContent)at.replaceWith(n)}}
@@ -7688,6 +7687,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['08h18','Botão Baixar programa embaixo do seu nome','baixa o app certo para o aparelho (Android, Windows ou iPhone)'],
+ ['08h18','Programa de Windows é um navegador de estudo com abas','bloqueia redes sociais e vídeo que não é educativo'],
  ['08h03','Note: preparado para o app do tablet, que manda o botão da caneta direto','A borracha parava ao soltar o botão no navegador'],
  ['07h56','Note: o menu "Copiar / Selecionar tudo" não deve mais ficar preso depois de apagar','Ele aparecia no canto de cima'],
  ['07h44','Note: borracha só com o botão segurado na folha; um clique no botão volta a abrir a roda','Você quer como no Samsung Notes'],
