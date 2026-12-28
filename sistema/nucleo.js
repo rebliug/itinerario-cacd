@@ -17,6 +17,8 @@ const MENU=[['Estudo',[['inicio',__ico('casa'),'Painel'],['questoes',__ico('ques
  ['Descanso',[['treino',__ico('halter'),'Treino'],['videos',__ico('tv'),'Vídeos'],['podcasts',__ico('fone'),'Podcasts']]],
  ['Provas do Inep',[['enem',__ico('enem'),'Enem e Encceja'],['teste',__ico('alvo'),'Teste de nota']]],
  ['Ajustes',[['meuhd',__ico('disco'),'Meu HD'],['backup',__ico('disco'),'Backup do progresso']]]];
+/* robô do WhatsApp e Claude Code (robo.js): só no programa do Windows, na conta do dono */
+try{if(/ItinApp/.test(navigator.userAgent)&&/Windows/.test(navigator.userAgent)&&localStorage.getItem('itinerario_gh_chave'))MENU[MENU.length-1][1].unshift(['robo',__ico('conversa'),'Robô e Claude'])}catch(e){}
 let page='inicio',F={ano:'',mat:'',turno:'',st:'',busca:'',pg:0};
 /* enquanto os módulos carregam ninguém desenha: menu e tela são montados uma vez só, no fim (partida.js) */
 window.__arranque=true;
