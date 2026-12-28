@@ -1,0 +1,494 @@
+# Servidor do HD: o computador em que o HD estiver ligado entrega os arquivos ao site, so pela rede do Tailscale.
+# Tres travas juntas: senha do HD + prova do GitHub (rebliug) + senha dos videos.
+# Apagar pelo site so manda para a lixeira. Esvaziar so neste computador (servidor_hd.py --esvaziar).
+# Com o HD cheio, nao envia, nao edita e nao apaga.
+import os, sys, subprocess
+def _garante():
+    try:
+        import cryptography  # noqa
+    except ImportError:
+        subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--user', '--quiet', 'cryptography'])
+_garante()
+import json, time, hmac, hashlib, secrets, getpass, shutil, re, mimetypes, threading, gzip, zlib, urllib.request, urllib.parse
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+AQUI = os.path.dirname(os.path.abspath(__file__))
+PORTA = 8790
+DONO = 'rebliug'
+SITE_PRIV = 'https://rebliug.github.io/itinerario-cacd/sistema/privado.dat'
+GIST_API = 'https://api.github.com/gists/'
+ORIGENS = {'https://rebliug.github.io', 'null'}
+CONF = os.path.join(AQUI, 'config.json')
+HIST = os.path.join(AQUI, 'historico.jsonl')
+NOMES_FECHADOS = {'system volume information', '$recycle.bin', 'config.json'}
+TEXTO_MAX = 2 * 1024 * 1024
+RAIZ = os.path.splitdrive(AQUI)[0] + os.sep
+VERSOES = ''
+LIXEIRA = ''
+RESERVA = 1024 ** 3  # espaco que tem de sobrar no HD
+trava = threading.Lock()
+desafios, sessoes, bilhetes, erros = {}, {}, {}, []
+
+
+class Recusa(Exception):
+    def __init__(self, cod, msg):
+        self.cod, self.msg = cod, msg
+
+
+def prepara(raiz):
+    global RAIZ, VERSOES, LIXEIRA
+    RAIZ = os.path.realpath(raiz)
+    VERSOES = os.path.join(RAIZ, '_versoes')
+    LIXEIRA = os.path.join(RAIZ, '_lixeira')
+    os.makedirs(VERSOES, exist_ok=True)
+    os.makedirs(LIXEIRA, exist_ok=True)
+
+
+def cabe(extra=0):
+    if shutil.disk_usage(RAIZ).free - extra < RESERVA:
+        raise Recusa(507, 'HD cheio: nada de enviar, editar ou apagar ate quem esta com o HD liberar espaco')
+
+
+def hash_senha(s, sal):
+    return hashlib.pbkdf2_hmac('sha256', s.encode(), sal, 300000).hex()
+
+
+def grava_senha(s):
+    sal = secrets.token_bytes(16)
+    with open(CONF, 'w', encoding='utf-8') as f:
+        json.dump({'sal': sal.hex(), 'hash': hash_senha(s, sal)}, f)
+
+
+def senha_hd(s):
+    with open(CONF, encoding='utf-8') as f:
+        c = json.load(f)
+    return hmac.compare_digest(hash_senha(s, bytes.fromhex(c['sal'])), c['hash'])
+
+
+def baixa(url, n=40 * 1024 * 1024):
+    q = urllib.request.Request(url, headers={'User-Agent': 'servidor-hd', 'Cache-Control': 'no-cache'})
+    with urllib.request.urlopen(q, timeout=30) as r:
+        return r.read(n)
+
+
+def senha_videos(s):
+    s = re.sub(r'[^A-Z0-9]', '', str(s or '').upper())
+    if not s:
+        return False
+    b = baixa(SITE_PRIV)
+    if b[:4] != b'ICP1':
+        raise Recusa(502, 'nao consegui conferir a senha dos videos')
+    k = hashlib.pbkdf2_hmac('sha256', s.encode(), b[4:20], 200000, 32)
+    try:
+        AESGCM(k).decrypt(b[20:32], b[32:], None)
+        return True
+    except Exception:
+        return False
+
+
+def github(gid, nonce):
+    """Prova que quem pede consegue escrever num gist da conta do dono, sem mandar a chave para ca."""
+    if not re.fullmatch(r'[0-9a-f]{6,64}', str(gid or '')):
+        return False
+    try:
+        g = json.loads(baixa(GIST_API + gid + '?t=' + nonce))
+    except Exception:
+        raise Recusa(502, 'o GitHub nao respondeu agora')
+    arq = (g.get('files') or {}).get('hd_desafio.txt') or {}
+    return (g.get('owner') or {}).get('login', '').lower() == DONO and arq.get('content', '').strip() == nonce
+
+
+def anota(quem, ip, acao, caminho='', bytes_=None):
+    r = {'t': int(time.time()), 'quem': str(quem)[:60], 'acao': acao, 'caminho': caminho}
+    if bytes_ is not None:
+        r['bytes'] = bytes_
+    with trava, open(HIST, 'a', encoding='utf-8') as f:
+        f.write(json.dumps(r, ensure_ascii=False) + '\n')
+
+
+def dentro(a, b):
+    """a esta dentro de b (ou e o proprio b)? compara os arquivos de verdade, nao o texto do nome."""
+    while True:
+        if os.path.exists(a) and os.path.exists(b) and os.path.samefile(a, b):
+            return True
+        pai = os.path.dirname(a)
+        if pai == a:
+            return False
+        a = pai
+
+
+RESERVADOS = re.compile(r'^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$', re.I)
+
+
+def nome_ok(n):
+    return bool(n) and n not in ('.', '..') and not re.search(r'[<>:"/\\|?*\x00-\x1f]', n) and n[-1] not in '. ' and not RESERVADOS.match(n)
+
+
+def caminho(rel, escrever=False):
+    partes = [p for p in str(rel or '').replace('\\', '/').split('/') if p]
+    if any(not nome_ok(p) or p.lower() in NOMES_FECHADOS for p in partes):
+        raise Recusa(400, 'caminho nao permitido')
+    c = os.path.join(RAIZ, *partes)
+    real = os.path.realpath(c)
+    if os.path.commonpath([os.path.normcase(real), os.path.normcase(RAIZ)]) != os.path.normcase(RAIZ):
+        raise Recusa(403, 'fora do HD')
+    # a pasta do programa (senha e historico) nao se ve nem se muda pelo site
+    if dentro(real, AQUI) and os.path.normcase(AQUI) != os.path.normcase(RAIZ):
+        raise Recusa(403, 'pasta protegida')
+    if escrever and (dentro(real, VERSOES) or dentro(real, LIXEIRA)):
+        raise Recusa(403, 'a lixeira e as versoes antigas nao podem ser mudadas')
+    return c
+
+
+def rel_de(c):
+    return os.path.relpath(c, RAIZ).replace(os.sep, '/')
+
+
+def guarda_versao(c):
+    d = os.path.join(VERSOES, time.strftime('%Y-%m-%d'), os.path.dirname(rel_de(c)))
+    os.makedirs(d, exist_ok=True)
+    destino = os.path.join(d, time.strftime('%H%M%S-') + secrets.token_hex(3) + ' ' + os.path.basename(c))
+    shutil.copy2(c, destino)
+    return rel_de(destino)
+
+
+def troca_no_lugar(tmp, alvo):
+    """Nunca substitui sem antes guardar a copia do que havia."""
+    with trava:
+        if os.path.isdir(alvo):
+            raise Recusa(409, 'ja existe uma pasta com esse nome')
+        antiga = guarda_versao(alvo) if os.path.exists(alvo) else None
+        os.replace(tmp, alvo)
+    return antiga
+
+
+class H(BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    server_version = 'HD'
+    sys_version = ''
+    timeout = 120
+
+    def log_message(self, *a):
+        pass
+
+    def cabecas(self, cod, tipo, tam, extra=()):
+        self.send_response(cod)
+        o = self.headers.get('Origin')
+        if o in ORIGENS:
+            self.send_header('Access-Control-Allow-Origin', o)
+            self.send_header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS')
+            self.send_header('Access-Control-Allow-Headers', 'Authorization, Content-Type')
+            self.send_header('Access-Control-Allow-Private-Network', 'true')
+            self.send_header('Vary', 'Origin')
+        self.send_header('Content-Type', tipo)
+        self.send_header('Content-Length', str(tam))
+        self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Cache-Control', 'no-store')
+        for k, v in extra:
+            self.send_header(k, v)
+        self.end_headers()
+
+    def manda(self, obj, cod=200):
+        b = json.dumps(obj, ensure_ascii=False).encode()
+        self.cabecas(cod, 'application/json; charset=utf-8', len(b))
+        self.wfile.write(b)
+
+    def corpo_json(self):
+        n = int(self.headers.get('Content-Length') or 0)
+        if n > TEXTO_MAX * 2:
+            raise Recusa(413, 'grande demais')
+        try:
+            return json.loads(self.rfile.read(n) or b'{}')
+        except ValueError:
+            raise Recusa(400, 'pedido invalido')
+
+    def quem(self):
+        t = (self.headers.get('Authorization') or '').replace('Bearer ', '')
+        s = sessoes.get(t)
+        if not s or s[0] < time.time():
+            raise Recusa(401, 'entre de novo')
+        return s[1]
+
+    def do_OPTIONS(self):
+        self.cabecas(204, 'text/plain', 0)
+
+    def do_GET(self):
+        self.atende('GET')
+
+    def do_POST(self):
+        self.atende('POST')
+
+    def atende(self, m):
+        u = urllib.parse.urlsplit(self.path)
+        q = dict(urllib.parse.parse_qsl(u.query))
+        try:
+            host = (self.headers.get('Host') or '').rsplit(':', 1)[0].lower()
+            if host not in ('127.0.0.1', 'localhost') and not host.endswith('.ts.net'):
+                raise Recusa(403, 'endereco nao permitido')
+            f = getattr(self, m + '_' + u.path.strip('/'), None)
+            if not f:
+                raise Recusa(404, 'nao existe')
+            f(q)
+        except Recusa as e:
+            self.close_connection = True
+            self.manda({'erro': e.msg}, e.cod)
+        except (ConnectionError, TimeoutError):
+            self.close_connection = True
+        except PermissionError:
+            self.close_connection = True
+            self.manda({'erro': 'o Windows nao deixou mexer nesse arquivo'}, 403)
+        except OSError:
+            self.close_connection = True
+            self.manda({'erro': 'nao consegui ler ou gravar no HD'}, 500)
+
+    def GET_ola(self, q):
+        self.manda({'hd': True, 'nome': os.environ.get('COMPUTERNAME', 'computador')})
+
+    def POST_desafio(self, q):
+        self.corpo_json()  # o corpo tem de ser lido, senao atrapalha o pedido seguinte na mesma conexao
+        agora = time.time()
+        for k in [k for k, v in desafios.items() if v < agora]:
+            desafios.pop(k, None)
+        if len(desafios) > 50:
+            raise Recusa(429, 'muitas tentativas, espere um pouco')
+        n = secrets.token_hex(16)
+        desafios[n] = agora + 120
+        self.manda({'nonce': n})
+
+    def POST_entrar(self, q):
+        d = self.corpo_json()
+        quem = str(d.get('aparelho') or 'aparelho')[:60]
+        agora = time.time()
+        with trava:
+            erros[:] = [t for t in erros if t > agora - 900]
+            if len(erros) >= 5:
+                raise Recusa(429, 'cinco erros seguidos: espere 15 minutos')
+        nonce = str(d.get('nonce') or '')
+        if desafios.pop(nonce, 0) < agora:
+            raise Recusa(401, 'pedido vencido, tente de novo')
+        ok = senha_hd(str(d.get('senha') or '')) and github(d.get('gid'), nonce) and senha_videos(d.get('videos'))
+        if not ok:
+            with trava:
+                erros.append(agora)
+            anota(quem, self.client_address[0], 'tentativa recusada')
+            raise Recusa(401, 'nao entrou: confira a senha do HD, o GitHub e a senha dos videos')
+        t = secrets.token_urlsafe(32)
+        sessoes[t] = (agora + 12 * 3600, quem)
+        anota(quem, self.client_address[0], 'entrou')
+        self.manda({'chave': t})
+
+    def GET_lista(self, q):
+        self.quem()
+        c = caminho(q.get('p', ''))
+        if not os.path.isdir(c):
+            raise Recusa(404, 'pasta nao encontrada')
+        itens = []
+        with os.scandir(c) as it:
+            for e in it:
+                if e.name.lower() in NOMES_FECHADOS:
+                    continue
+                try:
+                    if dentro(e.path, AQUI) and os.path.normcase(AQUI) != os.path.normcase(RAIZ):
+                        continue
+                    st = e.stat()
+                    itens.append({'n': e.name, 'pasta': e.is_dir(), 'tam': st.st_size, 'm': st.st_mtime_ns // 1000000})
+                except OSError:
+                    continue
+        itens.sort(key=lambda x: (not x['pasta'], x['n'].lower()))
+        self.manda({'itens': itens})
+
+    def POST_bilhete(self, q):
+        quem = self.quem()
+        d = self.corpo_json()
+        c = caminho(d.get('p', ''))
+        if not os.path.isfile(c):
+            raise Recusa(404, 'arquivo nao encontrado')
+        b = secrets.token_urlsafe(24)
+        bilhetes[b] = (time.time() + 6 * 3600, c)
+        anota(quem, self.client_address[0], 'baixou ou abriu', rel_de(c))
+        self.manda({'b': b})
+
+    def GET_baixar(self, q):
+        v = bilhetes.get(q.get('b', ''))
+        if not v or v[0] < time.time():
+            raise Recusa(401, 'link vencido')
+        c = v[1]
+        tam = os.path.getsize(c)
+        ini, fim, cod, extra = 0, tam - 1, 200, []
+        r = re.fullmatch(r'bytes=(\d*)-(\d*)', self.headers.get('Range') or '')
+        if r and (r[1] or r[2]):
+            if r[1]:
+                ini = int(r[1])
+                fim = min(int(r[2]), tam - 1) if r[2] else tam - 1
+            else:
+                ini = max(0, tam - int(r[2]))
+            if ini > fim or ini >= tam:
+                raise Recusa(416, 'trecho fora do arquivo')
+            cod = 206
+            extra.append(('Content-Range', 'bytes %d-%d/%d' % (ini, fim, tam)))
+        tipo = mimetypes.guess_type(c)[0] or 'application/octet-stream'
+        if c.lower().endswith('.mkv'):
+            tipo = 'video/x-matroska'
+        ver = tipo.startswith(('video/', 'audio/', 'image/')) and 'svg' not in tipo or tipo == 'application/pdf'
+        nome = urllib.parse.quote(os.path.basename(c))
+        extra += [('Accept-Ranges', 'bytes'), ('Content-Disposition', ('inline' if ver and not q.get('salvar') else 'attachment') + "; filename*=UTF-8''" + nome)]
+        self.cabecas(cod, tipo if ver else 'application/octet-stream', max(0, fim - ini + 1), extra)
+        with open(c, 'rb') as f:
+            f.seek(ini)
+            falta = fim - ini + 1
+            while falta > 0:
+                x = f.read(min(falta, 262144))
+                if not x:
+                    break
+                self.wfile.write(x)
+                falta -= len(x)
+
+    def POST_enviar(self, q):
+        quem = self.quem()
+        pasta = caminho(q.get('p', ''), escrever=True)
+        nome = q.get('n', '')
+        if not nome_ok(nome) or not os.path.isdir(pasta):
+            raise Recusa(400, 'nome ou pasta invalidos')
+        alvo = caminho(q.get('p', '') + '/' + nome, escrever=True)
+        n = int(self.headers.get('Content-Length') or -1)
+        if n < 0:
+            raise Recusa(411, 'tamanho desconhecido')
+        cabe(n + (os.path.getsize(alvo) if os.path.isfile(alvo) else 0))
+        tmp = os.path.join(pasta, '.enviando-' + secrets.token_hex(6))
+        try:
+            with open(tmp, 'xb') as f:
+                falta = n
+                while falta:
+                    x = self.rfile.read(min(falta, 262144))
+                    if not x:
+                        raise Recusa(400, 'o envio parou no meio')
+                    f.write(x)
+                    falta -= len(x)
+            antiga = troca_no_lugar(tmp, alvo)
+        finally:
+            if os.path.exists(tmp):
+                os.remove(tmp)  # so o pedaco incompleto deste envio
+        anota(quem, self.client_address[0], 'trocou (versao guardada)' if antiga else 'enviou', rel_de(alvo), n)
+        self.manda({'ok': True, 'versao': antiga})
+
+    def GET_texto(self, q):
+        self.quem()
+        c = caminho(q.get('p', ''))
+        if os.path.getsize(c) > TEXTO_MAX:
+            raise Recusa(413, 'arquivo grande demais para editar aqui')
+        with open(c, 'rb') as f:
+            b = f.read()
+        try:
+            t = b.decode('utf-8')
+        except UnicodeDecodeError:
+            raise Recusa(415, 'nao e um arquivo de texto')
+        self.manda({'texto': t, 'm': os.stat(c).st_mtime_ns // 1000000})
+
+    def POST_salvar(self, q):
+        quem = self.quem()
+        d = self.corpo_json()
+        c = caminho(d.get('p', ''), escrever=True)
+        t = d.get('texto')
+        if not isinstance(t, str) or not os.path.isfile(c):
+            raise Recusa(400, 'pedido invalido')
+        if os.stat(c).st_mtime_ns // 1000000 != d.get('m'):
+            raise Recusa(409, 'o arquivo mudou em outro lugar: abra de novo')
+        cabe(len(t.encode('utf-8')) + os.path.getsize(c))
+        tmp = os.path.join(os.path.dirname(c), '.enviando-' + secrets.token_hex(6))
+        with open(tmp, 'xb') as f:
+            f.write(t.encode('utf-8'))
+        troca_no_lugar(tmp, c)
+        anota(quem, self.client_address[0], 'editou (versao guardada)', rel_de(c), len(t.encode()))
+        self.manda({'ok': True, 'm': os.stat(c).st_mtime_ns // 1000000})
+
+    def POST_apagar(self, q):
+        quem = self.quem()
+        c = caminho(self.corpo_json().get('p', ''), escrever=True)
+        if not os.path.lexists(c):
+            raise Recusa(404, 'nao encontrado')
+        for fixa in (RAIZ, AQUI, VERSOES, LIXEIRA):
+            if dentro(fixa, c):
+                raise Recusa(403, 'essa pasta o HD precisa')
+        cabe()
+        rel = rel_de(c)
+        d = os.path.join(LIXEIRA, time.strftime('%Y-%m-%d'), time.strftime('%H%M%S-') + secrets.token_hex(3), os.path.dirname(rel))
+        with trava:
+            os.makedirs(d, exist_ok=True)
+            os.rename(c, os.path.join(d, os.path.basename(c)))
+        anota(quem, self.client_address[0], 'mandou para a lixeira', rel)
+        self.manda({'ok': True})
+
+    def POST_pasta(self, q):
+        quem = self.quem()
+        d = self.corpo_json()
+        c = caminho(d.get('p', ''), escrever=True)
+        if os.path.exists(c):
+            raise Recusa(409, 'ja existe')
+        os.mkdir(c)
+        anota(quem, self.client_address[0], 'criou a pasta', rel_de(c))
+        self.manda({'ok': True})
+
+    def GET_historico(self, q):
+        self.quem()
+        linhas = []
+        if os.path.exists(HIST):
+            with open(HIST, encoding='utf-8') as f:
+                linhas = f.read().splitlines()[-500:]
+        self.manda({'itens': [json.loads(x) for x in reversed(linhas)]})
+
+
+def esvazia():
+    """So quem esta no computador do HD chega aqui: nao ha endereco no servidor que faca isto."""
+    for pasta, nome in ((LIXEIRA, 'a lixeira'), (VERSOES, 'as versoes antigas')):
+        n = tam = 0
+        for d, _, fs in os.walk(pasta):
+            for f in fs:
+                n += 1
+                tam += os.path.getsize(os.path.join(d, f))
+        print('%s: %d arquivos, %.1f MB' % (nome.capitalize(), n, tam / 1048576))
+        if n and input('Apagar de vez %s? Digite SIM: ' % nome).strip() == 'SIM':
+            for x in os.listdir(pasta):
+                c = os.path.join(pasta, x)
+                if os.path.isdir(c) and not os.path.islink(c):
+                    shutil.rmtree(c)
+                else:
+                    os.remove(c)
+            anota('computador do HD', '', 'esvaziou ' + nome)
+            print('Feito.')
+
+
+def tailscale():
+    for c in (shutil.which('tailscale'), r'C:\Program Files\Tailscale\tailscale.exe'):
+        if c and os.path.exists(c):
+            return c
+
+
+def main():
+    args = [a for a in sys.argv[1:] if a != '--esvaziar']
+    raiz = args[0] if args else os.path.splitdrive(AQUI)[0] + os.sep
+    if os.path.normcase(os.path.splitdrive(os.path.abspath(raiz))[0]) == os.path.normcase(os.environ.get('SystemDrive', 'C:')):
+        sys.exit('Este programa fica no HD externo. Ele nao abre o disco do Windows.')
+    prepara(raiz)
+    if '--esvaziar' in sys.argv:
+        return esvazia()
+    if not os.path.exists(CONF):
+        while True:
+            a = getpass.getpass('Crie a senha do HD (12 ou mais caracteres; ela nao aparece na tela): ')
+            if len(a) >= 12 and a == getpass.getpass('Repita: '):
+                break
+            print('Muito curta ou diferente. De novo.')
+        grava_senha(a)
+    s = ThreadingHTTPServer(('127.0.0.1', PORTA), H)
+    t = tailscale()
+    if t:
+        subprocess.run([t, 'serve', '--bg', str(PORTA)], check=False)
+        subprocess.run([t, 'serve', 'status'], check=False)
+    else:
+        print('Tailscale nao instalado: por enquanto so funciona neste computador.')
+    print('HD ligado. Deixe esta janela aberta (ou minimizada).')
+    s.serve_forever()
+
+
+if __name__ == '__main__':
+    main()

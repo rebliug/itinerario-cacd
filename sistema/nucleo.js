@@ -16,7 +16,7 @@ const MENU=[['Estudo',[['inicio',__ico('casa'),'Painel'],['questoes',__ico('ques
  ['Planejamento',[['horas',__ico('horas'),'Horas de estudo'],['analise',__ico('ideia'),'Análise'],['agenda',__ico('agenda'),'Agenda'],['lista',__ico('lista'),'Lista de estudos'],['trilha',__ico('bussola'),'Trilha'],['desempenho',__ico('grafico'),'Desempenho'],['mapa',__ico('fogo'),'Mapa de calor']]],
  ['Descanso',[['videos',__ico('tv'),'Vídeos'],['podcasts',__ico('fone'),'Podcasts']]],
  ['Provas do Inep',[['enem',__ico('enem'),'Enem e Encceja'],['teste',__ico('alvo'),'Teste de nota']]],
- ['Ajustes',[['backup',__ico('disco'),'Backup do progresso']]]];
+ ['Ajustes',[['meuhd',__ico('disco'),'Meu HD'],['backup',__ico('disco'),'Backup do progresso']]]];
 let page='inicio',F={ano:'',mat:'',turno:'',st:'',busca:'',pg:0};
 /* enquanto os módulos carregam ninguém desenha: menu e tela são montados uma vez só, no fim (partida.js) */
 window.__arranque=true;

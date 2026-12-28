@@ -1,0 +1,84 @@
+/* Meu HD: os arquivos do HD, entregues pelo computador em que ele está ligado (servidor_hd.py), só pela rede do Tailscale.
+   Entra com três coisas: senha do HD (digitada), o GitHub do dono (prova por um arquivo no gist) e a senha dos vídeos já guardada. Apagar só manda para a lixeira do HD; esvaziar só no computador do HD. */
+(function(){
+const E=window.EXTRA=window.EXTRA||{},EK='itin_hd_end',CK='itin_hd_chave';
+const g=(k,s=localStorage)=>{try{return s.getItem(k)||''}catch(e){return ''}},p=(k,v,s=localStorage)=>{try{v?s.setItem(k,v):s.removeItem(k)}catch(e){}};
+const es=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let chave=g(CK,sessionStorage),pasta='',itens=[],aba='arq',aviso='';
+const endereco=v=>{v=String(v||'').trim().replace(/\/+$/,'');if(v&&!/^https?:\/\//i.test(v))v='https://'+v;
+ return /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*\.ts\.net(:\d+)?$/i.test(v)||/^http:\/\/(127\.0\.0\.1|localhost):8790$/.test(v)?v:''};
+const tam=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+const junta=n=>(pasta?pasta+'/':'')+n;
+const aparelho=()=>{const u=navigator.userAgent;return /iPhone|iPad/.test(u)?'iPhone':/Android|Linux/.test(u)&&navigator.maxTouchPoints>0?'Android':/Windows/.test(u)?'Windows':'navegador'};
+async function pede(cam,o={}){const h={};if(chave)h.Authorization='Bearer '+chave;if(o.json){h['Content-Type']='application/json';o.body=JSON.stringify(o.json);o.method='POST'}
+ let r;try{r=await fetch(g(EK)+'/'+cam,{method:o.method||'GET',headers:h,body:o.body,cache:'no-store'})}catch(e){throw new Error('Não achei o computador do HD. Ele está ligado, com o Tailscale?')}
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&cam!=='entrar'){chave='';p(CK,'',sessionStorage)}throw new Error(j.erro||'erro '+r.status)}return j}
+const gh=async(id,files)=>{const r=await fetch('https://api.github.com/gists/'+id,{method:'PATCH',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+g('itinerario_gh_chave'),'Content-Type':'application/json'},body:JSON.stringify({files})});if(!r.ok)throw new Error('O GitHub não respondeu.')};
+async function entra(end,senha){const gid=g('itinerario_gh_gist'),videos=g('itinerario_priv')||(typeof S!=='undefined'&&S&&S._pv)||'';
+ end=endereco(end);if(!end)throw new Error('O endereço termina em .ts.net');
+ if(!gid||!g('itinerario_gh_chave'))throw new Error('Entre antes com o seu GitHub.');
+ if(!videos)throw new Error('Digite antes a senha dos vídeos em Minhas aulas.');
+ p(EK,end);chave='';const {nonce}=await pede('desafio',{json:{}});
+ await gh(gid,{'hd_desafio.txt':{content:nonce}});
+ try{chave=(await pede('entrar',{json:{senha,videos,gid,nonce,aparelho:aparelho()}})).chave;p(CK,chave,sessionStorage)}
+ finally{gh(gid,{'hd_desafio.txt':null}).catch(()=>{})}}
+async function lista(){itens=(await pede('lista?p='+encodeURIComponent(pasta))).itens}
+const VID=/\.(mp4|m4v|webm|mov|mkv|avi|wmv|flv|ts)$/i,AUD=/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i,IMG=/\.(png|jpe?g|gif|webp|bmp)$/i;
+const liga=async nome=>g(EK)+'/baixar?b='+(await pede('bilhete',{json:{p:junta(nome)}})).b;
+/* filme, música e foto abrem dentro do próprio site; o filme volta de onde parou */
+async function ve(nome){const u=await liga(nome),C=document.getElementById('hdC');if(!C)return;
+ const t=VID.test(nome)?'video':AUD.test(nome)?'audio':'img',mk='itin_hd_min:'+junta(nome);
+ C.onclick=null;document.querySelector('#app .hd-b').hidden=true;
+ C.innerHTML=`<div class="hd-b"><button class="b" id="hdV">Voltar</button><button class="b" id="hdD">Baixar</button></div><h3 class="hd-t">${es(nome)}</h3>${t==='img'?`<img class="hd-m" alt="${es(nome)}">`:`<${t} class="hd-m" controls autoplay playsinline></${t}>`}`;
+ const m=C.querySelector('.hd-m');
+ if(t!=='img'){m.onloadedmetadata=()=>{const x=+g(mk);if(x&&x<m.duration-15)m.currentTime=x};m.ontimeupdate=()=>{if(m.currentTime>5)p(mk,String(Math.floor(m.currentTime)))};
+  m.onerror=()=>diz('Este formato o navegador não toca. Use Baixar e abra no aparelho.')}
+ m.src=u;
+ C.querySelector('#hdV').onclick=()=>{if(m.pause){m.pause();m.removeAttribute('src')}faz(async()=>{diz('');await lista()})};
+ C.querySelector('#hdD').onclick=()=>faz(()=>abre(nome,true))}
+async function abre(nome,salvar){if(!salvar&&(VID.test(nome)||AUD.test(nome)||IMG.test(nome)))return ve(nome);
+ const w=salvar?null:window.open('','_blank');
+ try{const u=await liga(nome)+(salvar?'&salvar=1':'');
+  if(w)w.location=u;else{const a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove()}}catch(e){if(w)w.close();throw e}}
+function sobe(f,i,n){return new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open('POST',g(EK)+'/enviar?p='+encodeURIComponent(pasta)+'&n='+encodeURIComponent(f.name));x.setRequestHeader('Authorization','Bearer '+chave);
+ x.upload.onprogress=e=>{const m=document.getElementById('hdM');if(m&&e.total)m.textContent=`Enviando ${i}/${n}: ${f.name} ${Math.round(e.loaded/e.total*100)}%`};
+ x.onload=()=>{if(x.status<300)return ok();let t='Não enviou '+f.name;try{t=JSON.parse(x.responseText).erro}catch(e){}no(new Error(t))};x.onerror=()=>no(new Error('O envio de '+f.name+' caiu.'));x.send(f)})}
+const diz=t=>{aviso=t;const m=document.getElementById('hdM');if(m)m.textContent=t};
+async function faz(f){try{diz('');await f()}catch(e){diz(e.message);if(!chave&&page==='meuhd')desenha();return}if(page==='meuhd')desenha()}
+const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;display:flex;flex-direction:column;gap:10px}.hd-f input{width:100%;min-height:44px}
+.hd-b{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.hd-b .b{min-height:44px}
+.hd-c{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:0 0 8px}.hd-c button,.hd-n{border:0;background:none;color:var(--acc);font:600 15px var(--ui);min-height:40px;cursor:pointer;padding:4px 6px}
+.hd-l{display:flex;flex-direction:column}.hd-i{display:flex;gap:6px;align-items:center;border-bottom:1px solid var(--line);min-height:50px}
+.hd-i .hd-n{flex:none;min-width:40px;color:var(--ink)}.hd-i>.hd-n:first-child,.hd-i>span.hd-n{flex:1;min-width:0;text-align:left;overflow-wrap:anywhere}.hd-b[hidden]{display:none}.hd-i small{color:var(--mut);white-space:nowrap}
+#hdM{min-height:20px;margin:8px 0;color:var(--mut)}#app .hd-m{display:block;width:100%;max-height:72vh;background:#000;border-radius:10px}audio.hd-m{background:none}.hd-t{overflow-wrap:anywhere}
+#hdT{width:100%;min-height:55vh;font:14px/1.5 ui-monospace,monospace}`;document.head.appendChild(st);
+const topo=()=>`<h1>Meu HD</h1>`;
+function desenha(){const a=document.getElementById('app');
+ if(!chave){a.innerHTML=`${topo()}<div class="card hd-f"><input id="hdE" placeholder="computador.rede.ts.net" autocapitalize="off" value="${es(g(EK))}"><input id="hdS" type="password" placeholder="Senha do HD" autocomplete="off"><button class="b p" id="hdO">Entrar</button><div id="hdM">${es(aviso)}</div></div>`;
+  const vai=()=>{const b=a.querySelector('#hdO');b.disabled=true;const end=a.querySelector('#hdE').value,s=a.querySelector('#hdS').value;faz(async()=>{await entra(end,s);pasta='';aba='arq';await lista()}).then(()=>{b.disabled=false})};
+  a.querySelector('#hdO').onclick=vai;a.querySelector('#hdS').onkeydown=e=>{if(e.key==='Enter')vai()};return}
+ a.innerHTML=`${topo()}<div class="hd-b"><button class="b ${aba==='arq'?'p':''}" data-a="arq">Arquivos</button><button class="b ${aba==='his'?'p':''}" data-a="his">Histórico</button>${aba==='arq'?'<button class="b" data-a="env">Enviar</button><button class="b" data-a="nova">Nova pasta</button>':''}<button class="b" data-a="sair">Sair</button></div><div id="hdM">${es(aviso)}</div><div id="hdC"></div><input type="file" id="hdF" multiple hidden>`;
+ const C=a.querySelector('#hdC'),F=a.querySelector('#hdF');
+ a.querySelector('.hd-b').onclick=e=>{const k=e.target.dataset.a;if(!k)return;
+  if(k==='arq')faz(async()=>{aba='arq';await lista()});if(k==='his')faz(async()=>{aba='his';const h=(await pede('historico')).itens;itens=h});
+  if(k==='env')F.click();if(k==='nova'){const n=prompt('Nome da pasta');if(n)faz(async()=>{await pede('pasta',{json:{p:junta(n)}});await lista()})}
+  if(k==='sair'){chave='';p(CK,'',sessionStorage);aviso='';desenha()}};
+ F.onchange=()=>{const L=[...F.files];faz(async()=>{let i=0;for(const f of L)await sobe(f,++i,L.length);await lista();diz('Enviado.')})};
+ if(aba==='his'){C.innerHTML=`<div class="hd-l">${itens.map(h=>`<div class="hd-i"><span class="hd-n">${es(h.acao)}${h.caminho?': '+es(h.caminho):''}</span><small>${es(h.quem||'')} · ${new Date(h.t*1000).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')||'Nada ainda.'}</div>`;return}
+ const P=pasta?pasta.split('/'):[];
+ C.innerHTML=`<div class="hd-c"><button data-p="0">HD</button>${P.map((n,i)=>`<span>/</span><button data-p="${i+1}">${es(n)}</button>`).join('')}</div><div class="hd-l">${itens.map((x,i)=>`<div class="hd-i"><button class="hd-n" data-i="${i}">${x.pasta?'📁 ':''}${es(x.n)}</button>${x.pasta?'':`<small>${tam(x.tam)}</small><button class="hd-n" data-b="${i}" aria-label="Baixar">⬇</button>${/\.(txt|md|csv|json|srt|vtt|log|html?|css|js|py|xml|ini|bat|cmd)$/i.test(x.n)&&x.tam<2e6?`<button class="hd-n" data-e="${i}" aria-label="Editar">✎</button>`:''}`}${/^_(lixeira|versoes)(\/|$)/.test(junta(x.n))?'':`<button class="hd-n" data-x="${i}" aria-label="Apagar">🗑</button>`}</div>`).join('')||'Pasta vazia.'}</div>`;
+ C.onclick=e=>{const d=e.target.dataset;
+  if(d.p!==undefined)faz(async()=>{pasta=P.slice(0,+d.p).join('/');await lista()});
+  else if(d.i!==undefined){const x=itens[+d.i];if(x.pasta)faz(async()=>{pasta=junta(x.n);await lista()});else abre(x.n).catch(er=>diz(er.message))}
+  else if(d.b!==undefined)faz(()=>abre(itens[+d.b].n,true));
+  else if(d.e!==undefined)edita(itens[+d.e].n);
+  else if(d.x!==undefined)apaga(itens[+d.x].n)}}
+async function edita(nome){const cam=junta(nome);let r;try{r=await pede('texto?p='+encodeURIComponent(cam))}catch(e){diz(e.message);return}
+ const C=document.getElementById('hdC');if(!C)return;document.querySelector('.hd-b').hidden=true;
+ C.innerHTML=`<h3>${es(nome)}</h3><textarea id="hdT" spellcheck="false"></textarea><div class="hd-b"><button class="b p" id="hdG">Salvar</button><button class="b" id="hdV">Voltar</button></div>`;
+ const t=C.querySelector('#hdT');t.value=r.texto;C.onclick=null;
+ C.querySelector('#hdG').onclick=async()=>{try{r.m=(await pede('salvar',{json:{p:cam,texto:t.value,m:r.m}})).m;diz('Salvo.')}catch(e){diz(e.message)}};
+ C.querySelector('#hdV').onclick=()=>faz(async()=>{diz('');await lista()})}
+function apaga(nome){if(confirm('Mandar "'+nome+'" para a lixeira do HD?'))faz(async()=>{await pede('apagar',{json:{p:junta(nome)}});await lista()})}
+E.meuhd=()=>{aviso='';desenha();if(chave)faz(async()=>{aba='arq';await lista()})};
+})();
