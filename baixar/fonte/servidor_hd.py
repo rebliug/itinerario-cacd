@@ -1,4 +1,5 @@
-# Servidor do HD: o computador em que o HD estiver ligado entrega os arquivos ao site, so pela rede do Tailscale.
+# Servidor do HD: o computador em que o HD estiver ligado entrega os arquivos ao site pelo Tailscale.
+# Com o arquivo internet.txt nesta pasta o endereco abre na internet (Funnel); sem ele, so na rede do Tailscale.
 # Tres travas juntas: senha do HD + prova do GitHub (rebliug) + senha dos videos.
 # Apagar pelo site so manda para a lixeira. Esvaziar so neste computador (servidor_hd.py --esvaziar).
 # Com o HD cheio, nao envia, nao edita e nao apaga.
@@ -31,6 +32,7 @@ LIXEIRA = ''
 RESERVA = 1024 ** 3  # espaco que tem de sobrar no HD
 trava = threading.Lock()
 desafios, sessoes, bilhetes, erros = {}, {}, {}, []
+PEDIDO_MAX = 4096  # tamanho maximo de um pedido de quem ainda nao entrou
 
 
 class Recusa(Exception):
@@ -217,9 +219,13 @@ class H(BaseHTTPRequestHandler):
         self.cabecas(cod, 'application/json; charset=utf-8', len(b))
         self.wfile.write(b)
 
-    def corpo_json(self):
+    def ip(self):
+        # quem chega pelo Tailscale aparece como este computador; o endereco de verdade vem neste cabecalho
+        return (self.headers.get('X-Forwarded-For') or '').split(',')[-1].strip() or self.client_address[0]
+
+    def corpo_json(self, maximo=TEXTO_MAX * 2):
         n = int(self.headers.get('Content-Length') or 0)
-        if n > TEXTO_MAX * 2:
+        if n < 0 or n > maximo:
             raise Recusa(413, 'grande demais')
         try:
             return json.loads(self.rfile.read(n) or b'{}')
@@ -266,51 +272,61 @@ class H(BaseHTTPRequestHandler):
             self.manda({'erro': 'nao consegui ler ou gravar no HD'}, 500)
 
     def GET_ola(self, q):
-        self.manda({'hd': True, 'nome': os.environ.get('COMPUTERNAME', 'computador')})
+        self.manda({'hd': True, 'nome': 'computador'})
 
     def POST_desafio(self, q):
-        self.corpo_json()  # o corpo tem de ser lido, senao atrapalha o pedido seguinte na mesma conexao
-        agora = time.time()
-        for k in [k for k, v in desafios.items() if v < agora]:
-            desafios.pop(k, None)
-        if len(desafios) > 50:
-            raise Recusa(429, 'muitas tentativas, espere um pouco')
-        n = secrets.token_hex(16)
-        desafios[n] = agora + 120
+        self.corpo_json(PEDIDO_MAX)  # o corpo tem de ser lido, senao atrapalha o pedido seguinte na mesma conexao
+        agora, ip = time.time(), self.ip()
+        with trava:
+            for k in [k for k, v in desafios.items() if v[0] < agora]:
+                desafios.pop(k, None)
+            if sum(1 for v in desafios.values() if v[1] == ip) >= 10:
+                raise Recusa(429, 'muitas tentativas, espere um pouco')
+            while len(desafios) >= 500:
+                desafios.pop(next(iter(desafios)))
+            n = secrets.token_hex(16)
+            desafios[n] = (agora + 120, ip)
         self.manda({'nonce': n})
 
     def POST_entrar(self, q):
-        d = self.corpo_json()
+        d = self.corpo_json(PEDIDO_MAX)
         quem = str(d.get('aparelho') or 'aparelho')[:60]
-        agora = time.time()
-        with trava:
-            erros[:] = [t for t in erros if t > agora - 900]
-            if len(erros) >= 5:
-                raise Recusa(429, 'cinco erros seguidos: espere 15 minutos')
+        agora, ip = time.time(), self.ip()
         nonce = str(d.get('nonce') or '')
-        if desafios.pop(nonce, 0) < agora:
-            raise Recusa(401, 'pedido vencido, tente de novo')
-        ok = senha_hd(str(d.get('senha') or '')) and github(d.get('gid'), nonce) and senha_videos(d.get('videos'))
-        if not ok:
-            with trava:
-                erros.append(agora)
-            anota(quem, self.client_address[0], 'tentativa recusada')
-            raise Recusa(401, 'nao entrou: confira a senha do HD, o GitHub e a senha dos videos')
+        tentativa = (agora, ip)
+        # conta a tentativa antes de conferir: muitas ao mesmo tempo nao passam do limite
+        with trava:
+            erros[:] = [e for e in erros if e[0] > agora - 900]
+            if sum(1 for e in erros if e[1] == ip) >= 5 or len(erros) >= 40:
+                raise Recusa(429, 'muitos erros seguidos: espere 15 minutos')
+            erros.append(tentativa)
+        errou = False
+        try:
+            if desafios.pop(nonce, (0, ''))[0] < agora:
+                raise Recusa(401, 'pedido vencido, tente de novo')
+            if not (senha_hd(str(d.get('senha') or '')) and github(d.get('gid'), nonce) and senha_videos(d.get('videos'))):
+                errou = True
+                anota(quem, ip, 'tentativa recusada')
+                raise Recusa(401, 'nao entrou: confira a senha do HD, o GitHub e a senha dos videos')
+        finally:
+            if not errou:
+                with trava:
+                    erros.remove(tentativa)
         t = secrets.token_urlsafe(32)
         sessoes[t] = (agora + 12 * 3600, quem)
         ap = secrets.token_urlsafe(32)
         marca_aparelho(ap)
-        anota(quem, self.client_address[0], 'entrou')
+        anota(quem, ip, 'entrou')
         self.manda({'chave': t, 'aparelho': ap})
 
     def POST_voltar(self, q):
         """Aparelho que ja entrou: volta sozinho, sem a senha, mas ainda provando o GitHub."""
-        d = self.corpo_json()
+        d = self.corpo_json(PEDIDO_MAX)
         quem = str(d.get('aparelho') or 'aparelho')[:60]
         agora = time.time()
         ap = str(d.get('guardada') or '')
         nonce = str(d.get('nonce') or '')
-        if desafios.pop(nonce, 0) < agora:
+        if desafios.pop(nonce, (0, ''))[0] < agora:
             raise Recusa(401, 'pedido vencido, tente de novo')
         if hashlib.sha256(ap.encode()).hexdigest() not in aparelhos() or not github(d.get('gid'), nonce):
             raise Recusa(401, 'digite a senha do HD de novo')
@@ -644,8 +660,9 @@ def publica_na_rede():
     if not t:
         print('Tailscale nao instalado: por enquanto so funciona neste computador.')
         return
-    subprocess.run([t, 'serve', '--bg', str(PORTA)], check=False)
-    subprocess.run([t, 'serve', 'status'], check=False)
+    modo = 'funnel' if os.path.exists(os.path.join(AQUI, 'internet.txt')) else 'serve'
+    subprocess.run([t, modo, '--bg', str(PORTA)], check=False)
+    subprocess.run([t, modo, 'status'], check=False)
 
 
 if __name__ == '__main__':

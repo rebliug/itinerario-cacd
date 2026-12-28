@@ -7508,7 +7508,7 @@ const st=document.createElement('style');st.textContent=`:root .ss-al,:root .eq-
 }catch(e){__falha('tesoura',e)}
 
 try{
-/* Meu HD: os arquivos do HD, entregues pelo computador em que ele está ligado (servidor_hd.py), só pela rede do Tailscale.
+/* Meu HD: os arquivos do HD, entregues pelo computador em que ele está ligado (servidor_hd.py), pelo endereço do Tailscale.
    Entra com três coisas: senha do HD (digitada), o GitHub do dono (prova por um arquivo no gist) e a senha dos vídeos já guardada. Apagar só manda para a lixeira do HD; esvaziar só no computador do HD. */
 (function(){
 const E=window.EXTRA=window.EXTRA||{},EK='itin_hd_end',CK='itin_hd_chave',DK='itin_hd_aparelho';
@@ -7521,7 +7521,7 @@ const tam=n=>n<1024?n+' B':n<1048576?(n/1024).toFixed(0)+' KB':n<1073741824?(n/1
 const junta=n=>(pasta?pasta+'/':'')+n;
 const aparelho=()=>{const u=navigator.userAgent;return /iPhone|iPad/.test(u)?'iPhone':/Android|Linux/.test(u)&&navigator.maxTouchPoints>0?'Android':/Windows/.test(u)?'Windows':'navegador'};
 async function pede(cam,o={}){const h={};if(chave)h.Authorization='Bearer '+chave;if(o.json){h['Content-Type']='application/json';o.body=JSON.stringify(o.json);o.method='POST'}
- let r;try{r=await fetch(g(EK)+'/'+cam,{method:o.method||'GET',headers:h,body:o.body,cache:'no-store'})}catch(e){throw new Error('Não achei o computador do HD. Ele está ligado, com o Tailscale?')}
+ let r;try{r=await fetch(g(EK)+'/'+cam,{method:o.method||'GET',headers:h,body:o.body,cache:'no-store'})}catch(e){throw new Error('Não achei o computador do HD. Ele está ligado, com o programa do HD aberto?')}
  const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&cam!=='entrar'&&cam!=='voltar'){chave='';p(CK,'',sessionStorage)}throw new Error(j.erro||'erro '+r.status)}return j}
 const gh=async(id,files)=>{const r=await fetch('https://api.github.com/gists/'+id,{method:'PATCH',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+g('itinerario_gh_chave'),'Content-Type':'application/json'},body:JSON.stringify({files})});if(!r.ok)throw new Error('O GitHub não respondeu.')};
 const ende=()=>g(EK)||(typeof S!=='undefined'&&S&&S._hd)||'';
@@ -7825,6 +7825,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h13','HD nos telefones','O Meu HD pode abrir sem instalar o Tailscale no telefone; tentativas erradas bloqueiam só quem errou'],
  ['12h09','Meu HD com visual novo','Ícones animados nos botões, tela de soltar arquivos, Histórico e Sair no canto'],
  ['11h57','Meu HD ficou mais fácil de usar','Busca, ordem, ícones por tipo, grade, arrastar para enviar e anterior/próximo'],
  ['11h52','Aba nova abre na hora no programa','O Itinerário já fica carregado esperando'],
