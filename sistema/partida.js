@@ -67,8 +67,8 @@ if(SW.controller&&navigator.onLine!==false){pede(false);ate(1000)}else{mostra();
 SW.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* daqui a pouco adianta o que ainda não foi baixado (vídeos, imagem em imagem) */
 setTimeout(()=>pede(true),6000);
-/* com o site aberto, confere de 3 em 3 minutos: se saiu versão nova, o botão de atualizar ganha o ! */
-setInterval(()=>{if(!document.hidden&&!nova&&navigator.onLine!==false&&Date.now()-pediu>25000)pede(false)},10000);
+/* com o site aberto, confere de 3 em 3 segundos se saiu versão nova */
+setInterval(()=>{if(!document.hidden&&!nova&&navigator.onLine!==false&&Date.now()-pediu>2500)pede(false)},3000);
 /* ao sair, já confere: se tiver versão nova, ela entra na volta */
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saiu=Date.now();if(Date.now()-pediu>60000)pede(false);return}
  voltou=Date.now();if(nova&&Date.now()-saiu>5000)troca();else if(Date.now()-pediu>15000)pede(false)});
@@ -78,10 +78,10 @@ window.__versaoNova=()=>nova;
 /* com a nota aberta o site também se atualiza: espera uma pausa sem toque, guarda tudo e volta para a mesma folha. Vídeo aberto ou tela cheia: só quando a pessoa sai da tela */
 let uToque=Date.now(),indo=false;for(const n of['pointerdown','pointermove','keydown','wheel','touchmove'])addEventListener(n,()=>{uToque=Date.now()},{capture:true,passive:true});
 const PV2='#salaFr,#ytPlayer,#app iframe,#app video';
-async function trocaNota(esc){if(indo||!nova||!mostrou||ss.get(TK)===alvo)return;const nt=window.__nt,na=document.getElementById('rsc');if(na){if(!nt||!nt.parada()||document.querySelector(PV2)||!esc&&document.fullscreenElement)return;indo=true;try{await nt.salva()}catch(e){indo=false;return}if(!esc&&Date.now()-uToque<9000){indo=false;return}ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));retrato();location.reload()}else if(!esc)troca()}
+async function trocaNota(esc){if(indo||!nova||!mostrou||ss.get(TK)===alvo)return;const nt=window.__nt,na=document.getElementById('rsc');if(na){if(!nt||!nt.parada()||document.querySelector(PV2)||!esc&&document.fullscreenElement)return;indo=true;try{await nt.salva()}catch(e){indo=false;return}if(!esc&&Date.now()-uToque<1500){indo=false;return}ss.set(TK,alvo);ss.set(VK,JSON.stringify(aqui(true)));retrato();location.reload()}else if(!esc)troca()}
 /* atualiza sozinho na primeira pausa: a tela volta no mesmo ponto, com o desfazer */
 /* com o caderno na tela também: numa pausa sem toque guarda a nota, congela a imagem e volta na mesma folha (em tela cheia espera, para não sair dela) */
-setInterval(()=>{if(!nova||document.hidden||Date.now()-uToque<12000)return;document.getElementById('rsc')?trocaNota(false):troca()},3000);
+setInterval(()=>{if(!nova||document.hidden||Date.now()-uToque<1500)return;document.getElementById('rsc')?trocaNota(false):troca()},500);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&nova&&document.getElementById('rsc'))setTimeout(()=>{if(document.hidden)trocaNota(true)},1500)});
 /* que versão cada aparelho está usando: vai junto com o progresso da pessoa */
 (function(){if(window.__soLe||window.__conv)return;const UA=navigator.userAgent,nm=/iPhone/.test(UA)?'iPhone':/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1?'iPad':/Macintosh/.test(UA)?'Mac':/Android/.test(UA)?(Math.min(screen.width,screen.height)>=600?'tablet':'celular'):'computador',nav=/SamsungBrowser/.test(UA)?'Samsung':/Firefox/.test(UA)?'Firefox':/Edg\//.test(UA)?'Edge':/Chrome\//.test(UA)?'Chrome':'Safari';
