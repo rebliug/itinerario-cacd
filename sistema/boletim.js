@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h41','Porcentagem da aula voltou para o lugar','O texto "3% assistido" aparecia solto no canto esquerdo'],
+ ['11h41','Zoom visível no programa do computador','Ao usar Ctrl + ou Ctrl − a porcentagem aparece na barra de endereço'],
  ['11h31','Fotos do Meu HD ganharam o botão Girar','foto deitada fica em pé'],
  ['11h31','O menu do lado não fica mais cortado','ele podia ficar arrastado para o lado'],
  ['11h27','Ícones novos e animados em todo o site','eles se mexem uma vez quando você toca ou passa o mouse, sem ficar piscando'],

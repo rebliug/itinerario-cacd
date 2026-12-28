@@ -2243,7 +2243,7 @@ const pinta=()=>{const a=window.__ytAtual;const lugar=document.querySelector('.s
  const ses=(r.l||[]).slice(-6).reverse().map(s=>`<li>${dia(s.i)}: de ${hm(s.de)} até ${hm(s.ate)} <small>(${s.dev})</small></li>`).join('');
  const det=p.querySelector('details'),aberto=det?det.open:false;
  const html=`<div class="vt-top"><div class="vt-bar">${faixas(r,d)}${r.m?`<b style="left:${longe.toFixed(2)}%"></b>`:''}</div><button type="button" class="b vt-ap-b" onclick="__vtApAbre(this)">🗑 Apagar</button></div><details class="vt-det"${aberto?' open':''}><summary>
-  <span class="vt-txt">${r.t>=5||r.m>=5?`Parou em ${a.sem?'≈ ':''}<b>${hm(r.t||0)}</b>`:'Ainda não começou'}${d?` <span class="vt-de">de ${hm(d)}</span>`:''}<span class="vt-pc"> · <b>${pc}%</b> assistido</span></span>
+  <span class="vt-txt">${r.t>=5||r.m>=5?`Parou em ${a.sem?'≈ ':''}<b>${hm(r.t||0)}</b>`:'Ainda não começou'}${d?` <span class="vt-de">de ${hm(d)}</span>`:''}<span class="vt-pct"> · <b>${pc}%</b> assistido</span></span>
   <span class="vt-mais">Detalhes</span></summary>
   <div class="vt-corpo">
    <div class="vt-l3"><button class="b" type="button" onclick="__vtIr(${r.t||0})">⏪ Onde parei (${hm(r.t||0)})</button><button class="b" type="button" onclick="__vtIr(${r.m||0})">⏩ Mais longe (${hm(r.m||0)})</button></div>
@@ -7776,6 +7776,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h41','Porcentagem da aula voltou para o lugar','O texto "3% assistido" aparecia solto no canto esquerdo'],
+ ['11h41','Zoom visível no programa do computador','Ao usar Ctrl + ou Ctrl − a porcentagem aparece na barra de endereço'],
  ['11h31','Fotos do Meu HD ganharam o botão Girar','foto deitada fica em pé'],
  ['11h31','O menu do lado não fica mais cortado','ele podia ficar arrastado para o lado'],
  ['11h27','Ícones novos e animados em todo o site','eles se mexem uma vez quando você toca ou passa o mouse, sem ficar piscando'],

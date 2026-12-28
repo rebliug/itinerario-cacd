@@ -311,7 +311,17 @@ class Janela : Form
         var peca = new Redondo("peca", "Extensões", () => { });
         peca.Click += async (s, e) => await MenuExtensoes(peca);
         topo.Controls.Add(peca);
-        topo.Layout += (s, e) => { campo.SetBounds(Tema.P(166), Tema.P(5), topo.Width - Tema.P(216), Tema.P(34)); peca.Location = new Point(topo.Width - Tema.P(42), Tema.P(5)); };
+        zoom.Font = new Font("Segoe UI", 9.5f); zoom.ForeColor = Tema.Texto; zoom.BackColor = Tema.Campo; zoom.Cursor = Cursors.Hand;
+        zoom.TextAlign = ContentAlignment.MiddleCenter; zoom.Visible = false;
+        zoom.Click += (s, e) => { if (Atual != null) Atual.Web.ZoomFactor = 1; };
+        some.Tick += (s, e) => { some.Stop(); zoom.Visible = mostraZoom = false; topo.PerformLayout(); };
+        topo.Controls.Add(zoom);
+        topo.Layout += (s, e) =>
+        {
+            campo.SetBounds(Tema.P(166), Tema.P(5), topo.Width - Tema.P(216) - (mostraZoom ? Tema.P(72) : 0), Tema.P(34));
+            zoom.SetBounds(topo.Width - Tema.P(114), Tema.P(8), Tema.P(66), Tema.P(28));
+            peca.Location = new Point(topo.Width - Tema.P(42), Tema.P(5));
+        };
         Controls.Add(palco); Controls.Add(topo); Controls.Add(tira);
         KeyDown += Atalho;
         Resize += (s, e) => tira.Invalidate();
@@ -367,11 +377,25 @@ class Janela : Form
     {
         c.NavigateToString("<meta charset=utf-8><title>Bloqueado</title><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
     }
+    readonly Label zoom = new Label();
+    readonly System.Windows.Forms.Timer some = new System.Windows.Forms.Timer { Interval = 2000 };
+    bool mostraZoom;
+    // quanto a página está ampliada: aparece na barra; em 100% some sozinho. Clicar volta a 100%.
+    void Zoom(bool mudou)
+    {
+        if (Atual == null) return;
+        int pc = (int)Math.Round(Atual.Web.ZoomFactor * 100);
+        some.Stop();
+        mostraZoom = pc != 100 || mudou;
+        zoom.Text = pc + "%"; zoom.Visible = mostraZoom;
+        if (pc == 100 && mudou) some.Start();
+        topo.PerformLayout();
+    }
     public void Mostra(Aba a)
     {
         Atual = a;
         foreach (var x in Abas) x.Web.Visible = x == a;
-        Titulo(a); tira.Invalidate();
+        Titulo(a); tira.Invalidate(); Zoom(false);
         if (a.Web.CoreWebView2 != null) { Endereco(a); a.Web.Focus(); }
     }
     void Titulo(Aba a) { if (a == Atual) Text = a.Nome + " - Itinerário"; tira.Invalidate(); }
@@ -394,6 +418,7 @@ class Janela : Form
         if (digitar) { a.Digitando = true; campo.Texto.Text = ""; Digitar(a); }
         await a.Web.EnsureCoreWebView2Async(amb);
         a.Web.KeyDown += Atalho;
+        a.Web.ZoomFactorChanged += (s, e) => { if (a == Atual) Zoom(true); };
         var c = a.Web.CoreWebView2;
         c.Settings.AreDevToolsEnabled = false;
         c.Settings.UserAgent = c.Settings.UserAgent + " ItinApp/1";
