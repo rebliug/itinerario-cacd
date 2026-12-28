@@ -158,9 +158,41 @@ hm=window.__vtHm||(x=>x);
  const blocoGran=g=>{const L=gra.filter(i=>grupoDe(AI[i])===g);if(!L.length)return'';const N=L.map(conta),f=N.reduce((s,x)=>s+x[0],0),t=N.reduce((s,x)=>s+x[1],0),fora=N.reduce((s,x)=>s+x[2],0);
   return`<section class="card gran-curso gran-${g.k}" aria-labelledby="gran-${g.k}"><header><h2 id="gran-${g.k}">${g.n}</h2><p>${[g.s,pl(L.length,...g.u),pl(t,'aula','aulas')].filter(Boolean).join(', ')}</p>${prog(f,t)}</header>
   <div class="gran-mats">${L.map((i,j)=>{const[a,b]=N[j];return`<button type="button" class="gran-mat" onclick="__aulasAbre(${i})"><b>${esc(matDe(AI[i]))}</b>${prog(a,b)}<span class="gran-ir" aria-hidden="true">›</span></button>`}).join('')}</div></section>`};
- app.innerHTML=`<h1>Minhas aulas</h1>${abas}${blocoCont}
- ${E==='inst'?grupo('aulas-inst','Instituto Diplomacia',`${pl(ins.length,'curso','cursos')} · ${pl(tI,'vídeo','vídeos')}`,ins.map(cartao).join('')+`<button type="button" class="card aulas-curso" onclick="__aulasAbre('canal')"><b>Canal do Instituto Diplomacia</b><span class="sub">${CN.length} vídeos públicos</span></button>`)
-  :E==='ld'?__ldLista():`<div class="gran-lista">${GRUPOS.map(blocoGran).join('')}</div>`}`};
+ if(E==='ld'){app.innerHTML=`<h1>Minhas aulas</h1>${abas}${blocoCont}${__ldLista()}`;return}
+ /* vitrine: um destaque grande e, embaixo, uma fileira de capas por curso */
+ const ids=E==='inst'?ins:GRUPOS.flatMap(g=>gra.filter(i=>grupoDe(AI[i])===g));
+ const itens=i=>AI[i].aulas.map((a,j)=>({a,j})).filter(o=>o.a.u&&!oculta(kaula(o.a.u)));
+ const capa=(i,o,rot)=>{const c=AI[i],a=o.a,k=kaula(a.u),id=vid(a.u),v=vistaK(k),r=vt(k),pc=r&&r.d?Math.min(100,Math.round(r.t/r.d*100)):0;
+  return`<button type="button" class="vt-c${v?' visto':''}" onclick="__salaIr(${i},${o.j})"><span class="vt-img"><em>${a.n}</em>${id?`<img src="https://i.ytimg.com/vi/${id}/mqdefault.jpg" alt="" loading="lazy" decoding="async" onerror="this.remove()">`:''}${v?'<b class="vt-ok">✓ vista</b>':''}${pc&&!v?`<i class="vt-pc"><u style="width:${pc}%"></u></i>`:''}</span><span class="vt-t">${esc(a.t)}</span>${rot?`<small>${esc(rot)}</small>`:''}</button>`};
+ const fila=(t,cards,i,ini)=>`<section class="vt-s"><h2>${i==null?t:`<button type="button" onclick="__aulasAbre(${i})">${t} <span aria-hidden="true">›</span></button>`}</h2><div class="vt-w"><button type="button" class="vt-seta e" aria-label="Voltar na fileira" onclick="__vtRola(this,-1)">‹</button><div class="vt-f" data-ini="${ini||0}">${cards}</div><button type="button" class="vt-seta d" aria-label="Avançar na fileira" onclick="__vtRola(this,1)">›</button></div></section>`;
+ /* destaque: a aula parada mais recente; sem nenhuma, a primeira ainda não vista */
+ let d=cont[0]?{i:AI.indexOf(cont[0].c),a:cont[0].a,j:cont[0].c.aulas.indexOf(cont[0].a),r:cont[0].r}:null;
+ if(!d)for(const i of ids){const o=itens(i).find(o=>!vistaK(kaula(o.a.u)));if(o){d={i,a:o.a,j:o.j};break}}
+ const did=d&&vid(d.a.u);
+ const hero=d?`<div class="vt-h">${did?`<img src="https://i.ytimg.com/vi/${did}/maxresdefault.jpg" alt="" onload="if(this.naturalWidth<200)this.src='https://i.ytimg.com/vi/${did}/hqdefault.jpg'" onerror="this.remove()">`:''}<div><small>${esc(rotulo(AI[d.i]))}</small><strong>Aula ${d.a.n} · ${esc(d.a.t)}</strong><span><button type="button" class="vt-play" onclick="__salaIr(${d.i},${d.j})">${__ico('tocar')} ${d.r?'Continuar '+hm(d.r.t):'Assistir'}</button><button type="button" class="vt-mais" onclick="__aulasAbre(${d.i})">Ver o curso</button></span></div></div>`:'';
+ let ug=null;const filas=ids.map(i=>{const L=itens(i);if(!L.length)return'';const n=L.findIndex(o=>!vistaK(kaula(o.a.u))),f=L.filter(o=>vistaK(kaula(o.a.u))).length;let g='';if(E==='gran'&&grupoDe(AI[i])!==ug){ug=grupoDe(AI[i]);g=`<h3 class="vt-g">${ug.n}</h3>`}return g+fila(esc(E==='inst'?nomeC(AI[i]):matDe(AI[i]))+` <em>${f}/${L.length}</em>`,L.map(o=>capa(i,o)).join(''),i,Math.max(0,n))}).join('');
+ app.innerHTML=`<h1>Minhas aulas</h1>${abas}<div class="vt">${hero}${cont.length?fila('Continuar assistindo',cont.slice(0,12).map(x=>capa(AI.indexOf(x.c),{a:x.a,j:x.c.aulas.indexOf(x.a)},rotulo(x.c))).join('')):''}${filas}${E==='inst'?`<button type="button" class="b" onclick="__aulasAbre('canal')">Canal do Instituto Diplomacia (${CN.length} vídeos públicos)</button>`:''}</div>`;
+ /* cada fileira já começa na próxima aula a ver */
+ app.querySelectorAll('.vt-f[data-ini]').forEach(f=>{const c=f.children[+f.dataset.ini];if(c&&+f.dataset.ini)f.scrollLeft=c.offsetLeft-f.firstElementChild.offsetLeft})};
+window.__vtRola=(b,s)=>{const f=b.parentElement.querySelector('.vt-f');f.scrollBy({left:s*f.clientWidth*.9,behavior:'smooth'})};
+const vcss=document.createElement('style');vcss.textContent=`.vt{background:#0e1416;color:#fff;border-radius:18px;padding:0 0 22px;margin:14px 0 40px;overflow:hidden}
+.vt>.b{margin:22px 16px 0}
+.vt-h{position:relative;display:flex;align-items:flex-end;min-height:min(62vw,440px);background:linear-gradient(135deg,#12505a,#0e1416)}
+.vt-h>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.vt-h>div{position:relative;width:100%;padding:90px 22px 18px;background:linear-gradient(transparent,rgba(14,20,22,.82) 55%,#0e1416)}
+.vt-h small{display:block;font-size:14px;opacity:.85}.vt-h strong{display:block;max-width:640px;font-size:clamp(21px,4.6vw,34px);line-height:1.15;margin:4px 0 14px;text-wrap:balance}
+.vt-h span{display:flex;flex-wrap:wrap;gap:10px}
+.vt-play,.vt-mais{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:8px 22px;border:0;border-radius:8px;font:700 16px var(--ui);cursor:pointer}.vt-play{background:#fff;color:#0e1416}.vt-mais{background:rgba(255,255,255,.22);color:#fff}
+.vt-s{margin:22px 0 0}.vt-s h2{margin:0 16px 10px;font-size:19px;color:#fff;border:0}.vt-s h2 button{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vt-s h2 em{font:500 13px var(--ui);font-style:normal;opacity:.65}.vt .vt-g{margin:30px 16px 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.18);font-size:15px;color:#f2b705}
+.vt-w{position:relative}.vt-f{position:relative;display:grid;grid-auto-flow:column;grid-auto-columns:min(42vw,232px);gap:10px;overflow-x:auto;padding:4px 16px 6px;scroll-snap-type:x proximity;scroll-padding-left:16px;scrollbar-width:none}.vt-f::-webkit-scrollbar{display:none}
+.vt-c{scroll-snap-align:start;display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.vt-img{position:relative;display:grid;place-items:center;aspect-ratio:16/9;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,#1c6570,#172a30)}.vt-img em{font:700 30px var(--ui);font-style:normal;opacity:.75}.vt-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.visto .vt-img img{opacity:.45}.vt-ok{position:absolute;right:6px;top:6px;padding:2px 7px;border-radius:6px;background:#1f7a45;font-size:12px}.vt-pc{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.35)}.vt-pc u{display:block;height:100%;background:#f2b705}
+.vt-t{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.3}.vt-c small{font-size:12px;opacity:.7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vt-c:hover .vt-img{outline:2px solid #fff;outline-offset:-2px}.vt button:focus-visible{outline:3px solid #f2b705;outline-offset:2px}
+.vt-seta{display:none;position:absolute;top:4px;bottom:44px;width:40px;z-index:2;border:0;background:rgba(10,15,17,.75);color:#fff;font-size:26px;cursor:pointer;opacity:0}.vt-seta.e{left:0}.vt-seta.d{right:0}
+@media(hover:hover){.vt-seta{display:block}.vt-w:hover .vt-seta,.vt-seta:focus-visible{opacity:1}}`;document.head.appendChild(vcss);
 /* Painel: a última aula começada e não terminada */
 function painelAula(){if(document.getElementById('painelAula'))return;const hero=document.querySelector('#app > .hero');if(!hero)return;
  const AI=window.AULAS_INST||[];let x=null;

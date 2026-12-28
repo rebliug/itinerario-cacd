@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['06h39','Aba Aulas com visual novo: um destaque grande e fileiras de capas por matéria','Você pediu a aba de cursos no estilo da Netflix'],
  ['02h02','5 artigos de base novos e botão Aprender antes','cada assunto das questões aponta o artigo que ensina'],
  ['22h12','Questões explicadas dentro da Wiki','cada questão de São Luís com a certa, as erradas, o porquê e os artigos da base'],
  ['22h09','Tudo das questões fica no aparelho para usar sem internet','abra uma vez com internet e espere o aviso de pronto'],
