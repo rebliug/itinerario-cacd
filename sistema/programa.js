@@ -1,18 +1,15 @@
 /* botão "Baixar programa": embaixo do nome, baixa direto o arquivo certo para o aparelho */
 (function(){
 const ua=navigator.userAgent,toque=navigator.maxTouchPoints>1;
-const dentro=!!window.ItinApp||/ItinApp/.test(ua);
+/* dentro do próprio programa não aparece; no site aparece sempre */
+if(window.ItinApp||/ItinApp/.test(ua))return;
 /* o tablet Samsung se apresenta como computador Linux: o toque entrega que é Android */
 const so=/Android/.test(ua)?'apk':/iPhone|iPad|iPod/.test(ua)||/Macintosh/.test(ua)&&toque?'ipa':/Windows/.test(ua)?'exe':/Linux/.test(ua)&&navigator.maxTouchPoints>0?'apk':'';
 if(!so)return;
-/* quem já tem o programa: o próprio programa anota na conta, e os navegadores ligados a ela param de oferecer */
-const temNaConta=()=>{try{return!!(S.apps&&S.apps[so])}catch(e){return false}};
-if(dentro){const anota=()=>{try{if(window.__ghLink&&__ghLink()&&!temNaConta()){S.apps={...S.apps,[so]:Date.now()};save()}}catch(e){}};setTimeout(anota,8000);setTimeout(anota,60000);window.addEventListener('progresso-sync',()=>setTimeout(anota,2000));return}
-const BK='itin_baixou',baixou=()=>{try{return!!localStorage.getItem(BK)}catch(e){return false}};
-function baixa(){const a=document.createElement('a');a.href='baixar/Itinerario.'+so;a.download='Itinerario.'+so;document.body.appendChild(a);a.click();a.remove();try{localStorage.setItem(BK,'1')}catch(e){}poe()}
+function baixa(){const a=document.createElement('a');a.href='baixar/Itinerario.'+so;a.download='Itinerario.'+so;document.body.appendChild(a);a.click();a.remove();}
 function caixa(){const c=document.createElement('div');c.className='prog';
  const b=(t,f,cl)=>{const x=document.createElement('button');x.type='button';x.textContent=t;x.className=cl;x.onclick=e=>{e.stopPropagation();f()};c.appendChild(x)};
- if(!baixou()&&!temNaConta())b('Baixar programa',baixa,'prog-b');return c}
+ b('Baixar programa',baixa,'prog-b');return c}
 const st=document.createElement('style');st.textContent=`.prog{display:grid;gap:6px;width:100%;order:3;flex-basis:100%;padding:6px 0 0}
 .prog button{min-height:42px;border-radius:12px;border:1.5px solid currentColor;background:none;font:650 13.5px/1.2 var(--ui);cursor:pointer;padding:6px 10px}
 #side .prog button{color:#fff;border-color:rgba(255,255,255,.35)}#side .prog button:hover{background:rgba(255,255,255,.12)}

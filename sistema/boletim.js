@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h25','Baixar programa aparece sempre no site e nunca dentro do programa','como você pediu'],
  ['09h22','Seu nome não fica mais marcado depois de tocar fora','no tablet a marca continuava'],
  ['09h10','Saiu o botão Levar minhas configurações','você pediu para tirar'],
  ['09h09','O botão Baixar programa some para quem já baixou','não precisa oferecer de novo'],
