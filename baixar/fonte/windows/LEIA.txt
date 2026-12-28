@@ -1,0 +1,4 @@
+Para montar o programa do Windows numa maquina Linux com mono (mcs):
+1. copie estes arquivos, ../windows.cs (como Nav.cs) e ../servidor_hd.py para uma pasta;
+2. baixe o pacote NuGet Microsoft.Web.WebView2 para a subpasta nuget/;
+3. rode bash faz.sh (ajuste o caminho do repositorio na ultima linha) e copie o exe e o versao.txt para baixar/.
