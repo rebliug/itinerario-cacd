@@ -77,6 +77,7 @@ const st=document.createElement('style');st.textContent=`.wi-t{display:flex;flex
 .wi-tb{overflow-x:auto;margin:6px 0 14px;clear:none}.wi table{border-collapse:collapse;min-width:min(100%,340px)}.wi th,.wi td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top;font-size:16.5px;line-height:1.45}.wi th{background:var(--hov);font-weight:650}
 .wi-v{display:flex;flex-wrap:wrap;gap:4px 20px}.wi-v a{display:inline-flex;align-items:center;min-height:44px}.wi-q{margin:22px 0 0}.wi-q .b{min-height:50px}
 @media(max-width:640px){.wi-f{float:none;width:100%;margin:0 0 14px}.wi-f img{max-height:250px;object-fit:cover}.wi-cs{grid-template-columns:1fr 1fr;gap:10px}.wi-c{min-height:128px}.wi-c b{font-size:16.5px}.wi-c span{padding:34px 12px 10px}.wi-g{grid-template-columns:1fr}}
+@media(max-width:640px){.wi table.cartoes th,.wi table.cartoes td{background:none;border:0;padding:2px 0}}
 @media print{#side,#topo,#abas,#abasFundo,.sub-abas,.wi-nav,.wi-q,.wi-s,.wi-v{display:none!important}.wi{max-width:none}}`;document.head.appendChild(st);
 /* tocar em Wiki já estando nela volta para o começo; vindo de outra página, volta para onde estava, na mesma altura */
 const g0=window.go;window.go=function(p){const ja=typeof page!=='undefined'&&page==='wiki',a=typeof p==='string'?p:'';
