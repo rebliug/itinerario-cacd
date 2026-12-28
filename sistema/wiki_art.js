@@ -41,3 +41,93 @@ window.__wa=[["Goiás e São Luís","São Luís de Montes Belos","São Luís","M
 ["Informática","Windows","","Sistema que controla o computador e organiza arquivos e programas.","## Atalhos\n| Windows + E | Explorador de Arquivos\n| Windows + L | Bloquear a tela\n| Windows + D | Mostrar a área de trabalho\n| Windows + I | Configurações\n| Windows + Shift + S | Capturar parte da tela\n| Ctrl + Shift + Esc | Gerenciador de Tarefas\n| Alt + Tab | Trocar de janela\n| Shift + Delete | Excluir sem Lixeira\n## Arquivos\n| Texto | txt, docx, odt\n| Planilha | xlsx, ods, csv\n| Imagem | jpg, png, bmp\n| Vídeo | mp4, avi\n| Compactado | zip, rar\n| Programa | exe\n## Copiar e mover\n- Arrastar na mesma unidade move.\n- Arrastar para outra unidade copia.\n## Compactar\nBotão direito, Enviar para, Pasta compactada. Junta vários arquivos em um e reduz o tamanho."],
 ["Informática","Internet e e-mail","navegadores;e-mail","Como navegar, buscar e trocar mensagens.","## Navegador\n| Ctrl + T | Nova aba\n| Ctrl + Shift + T | Reabre a aba fechada\n| Ctrl + Shift + N | Janela anônima no Chrome e no Edge\n| Ctrl + Shift + P | Janela privativa no Firefox\n| F5 | Atualiza a página\nA janela anônima não guarda o histórico no computador, mas não esconde você da internet.\n## Busca no Google\n| \"frase exata\" | Só a frase como está\n| -palavra | Tira a palavra\n| site:gov.br | Só nesse endereço\n| filetype:pdf | Só esse tipo de arquivo\n## E-mail\n| Para | Destinatário principal\n| Cc | Cópia que todos veem\n| Cco | Cópia oculta\n| SMTP | Envia\n| IMAP | Lê e deixa no servidor\n| POP3 | Baixa as mensagens\n## Redes\n- LAN: rede local. WAN: rede de longa distância.\n- Roteador: liga a rede à internet.\n- DNS: troca o nome do site pelo número IP."],
 ["Informática","Segurança da informação","vírus;backup","Proteger dados contra perda, invasão e golpe.","## Ameaças\n| Vírus | Precisa de um arquivo para se espalhar\n| Worm | Espalha-se sozinho pela rede\n| Cavalo de Troia | Parece útil, mas esconde o mal\n| Ransomware | Tranca os arquivos e pede resgate\n| Spyware | Espiona\n| Phishing | Mensagem falsa para roubar dados\n## Proteção\n- Antivírus: procura programas maliciosos.\n- Firewall: controla o que entra e sai pela rede.\n- Verificação em duas etapas: pede uma segunda prova.\n- Atualizações: fecham falhas.\n## Backup\n| Completo | Copia tudo\n| Incremental | O que mudou desde o último backup de qualquer tipo\n| Diferencial | O que mudou desde o último completo\nGuarde uma cópia longe do computador.\n## Princípios\nConfidencialidade, integridade, disponibilidade e autenticidade."]];
+
+/* artigos da base que faltavam, e qual artigo ensina cada assunto das questões explicadas */
+window.__wa.push(
+["Fiscal de Tributos","Código Tributário Municipal de São Luís","","Regras de IPTU, ITBI, ISS e iluminação pública no município, com os artigos que costumam cair.",`## IPTU
+- O fato gerador ocorre em regra em **1º de janeiro** de cada ano (art. 21). Construção concluída no ano conta do habite-se ou da ocupação, o que vier antes.
+- Zona urbana: pelo menos **2** destes melhoramentos (art. 19, § 1º): meio-fio, água, esgoto, iluminação, escola ou posto a até 3 km.
+- Alíquotas na 1ª zona fiscal (art. 45): residencial 0,70%; não residencial 0,80%; lote sem construção 1,30%. O não edificado paga de 1,10% a 1,30%, conforme a zona.
+- Progressivo no tempo: acréscimo anual por 5 anos, com limite de 15% (art. 45, parágrafo único). Não vale para quem tem um só terreno para morar (art. 46).
+- Desconto à vista, conforme a data: 40%, 30%, 20% ou 10% (art. 54, LC nº 8/2010).
+- Vencido, fica **120 dias** em cobrança amigável antes da dívida ativa (art. 56).
+## ITBI
+- Alíquota geral de **3%** (art. 134, II). No financiamento habitacional, a parte financiada paga 1,5%.
+- Contribuinte: o **adquirente** (art. 138). Na permuta, cada um paga pelo que recebe.
+- Isenta a gleba rural de até **25 hectares** para cultivo da família, de quem não tem outro imóvel (art. 131, IV).
+- Documento particular: pagar em até **10 dias**. Escritura pública: no ato ou antes (art. 135).
+## ISS e iluminação
+- Engenharia e construção (item 7 da lista): **4%** (art. 88).
+- Isento da contribuição de iluminação pública: consumo de até **30 kWh** por mês (art. 186, I).`],
+["Fiscal de Tributos","Processo fiscal municipal","","Como o contribuinte contesta a cobrança no município: prazos, recurso, descontos da multa, consulta e parcelamento.",`## Prazos
+- Impugnar o lançamento: **15 dias** da intimação, com efeito suspensivo (art. 426).
+- Recurso voluntário: também 15 dias; quem julga é o **Secretário de Finanças** (arts. 445 e 447).
+- Contagem: exclui o dia do início e inclui o do vencimento. Prazos contínuos, que começam e vencem em dia de expediente (art. 417).
+- Certidão negativa: fornecida em até **5 dias** (art. 389).
+## Redução da multa (art. 272)
+| Quando paga ou parcela | Redução
+| No prazo da impugnação | 80%
+| No prazo do recurso, após a 1ª decisão | 50%
+## Consulta
+- Não suspende o prazo para pagar o tributo (art. 454).
+- Impede procedimento fiscal sobre o tema até o 15º dia depois da resposta (art. 453).
+## Parcelamento
+- IPTU e demais tributos imobiliários: até **18** vezes. Mobiliários: até 36 (art. 334).
+- Atraso de duas ou mais parcelas anula o acordo, vence o resto e leva à dívida ativa (art. 336).`],
+["Legislação","Lei Orgânica: tributos e orçamento","","O que a Lei Orgânica de São Luís diz sobre tributos, limites ao poder de tributar, orçamento e finanças.",`## Tributos
+- Taxa só por lei, por poder de polícia ou serviço público, e sem base de cálculo própria de imposto (art. 114).
+- Contribuição de melhoria: limite individual é a valorização do imóvel.
+- Impostos graduados pela capacidade econômica, sempre que possível (art. 116).
+- IPTU pode ser progressivo para garantir a função social (art. 113, § 1º).
+- ITBI não incide na formação do capital de empresa, salvo se ela vive de comprar, vender ou alugar imóveis (art. 113, § 2º).
+- O município pode cobrar dos servidores contribuição para a previdência e assistência deles (art. 117).
+## Limitações (art. 118)
+- Não exigir nem aumentar tributo sem lei.
+- Não diferenciar bens e serviços pela procedência ou destino.
+- Isenção ou anistia sem interesse público é nula.
+- Não limitar o tráfego por tributos, salvo pedágio em vias conservadas pelo Poder Público.
+- Imunidade dos templos: o que se liga às finalidades essenciais.
+## Orçamento
+- Relatório resumido da execução: até 30 dias depois de cada bimestre. Arrecadação de cada tributo: até o fim do mês seguinte (art. 119).
+- Prefeito não enviou a proposta: a Câmara faz a lei com base na vigente (art. 120). Ele só muda o projeto antes de começar a votação daquela parte.
+- LOA: orçamentos fiscal, da seguridade social e de investimento das empresas (art. 121).
+- Emenda não pode tirar dinheiro de pessoal nem do serviço da dívida. Emendas individuais: até 1,5% da receita corrente líquida (EC municipal nº 16/2025), metade para a saúde (art. 123).
+- Orçamento rejeitado: vale o em curso, atualizado (art. 124).
+## Finanças
+- Duodécimo da Câmara: até o dia **20** (art. 127).
+- Projeto de mais de um ano: tem de estar no PPA (art. 125). Começar investimento assim sem incluir é crime de responsabilidade (art. 126).
+- Crédito especial autorizado nos últimos quatro meses pode ser reaberto pelo saldo no ano seguinte (art. 126, § 2º).
+- Aumento de salário ou admissão: só com dotação prévia e suficiente; pessoal dentro dos limites de lei complementar (art. 128).`],
+["Fiscal de Tributos","Ética e crimes do fiscal","","Como o fiscal deve agir e o nome do crime em cada desvio.",`## Os crimes
+| Situação | Crime
+| Cobrar o que sabe ser indevido, ou cobrar de modo humilhante | Excesso de exação (art. 316, § 1º, do Código Penal)
+| Deixar de agir por amizade ou interesse pessoal | Prevaricação (art. 319 do Código Penal)
+| Exigir dinheiro para não lançar tributo | Crime contra a ordem tributária (Lei 8.137/1990, art. 3º, II)
+## Como agir
+- Fiscalizar parente: declarar-se impedido e pedir outro fiscal.
+- Presente oferecido por contribuinte: recusar.
+- Pedido de dados de empresa por terceiro: negar, por causa do sigilo fiscal (art. 198 do CTN).
+- Contribuinte nervoso: manter a calma, explicar e tratar com respeito.
+- Pedido de amigo para segurar um auto: recusar. O lançamento é vinculado e obrigatório.`],
+["Português","Pronomes oblíquos e colocação pronominal","colocação pronominal;pronomes oblíquos;próclise;ênclise;mesóclise","Qual pronome usar no lugar do complemento e onde colocá-lo: antes, no meio ou depois do verbo.",`## Qual pronome
+- **o, a, os, as** substituem objeto direto, sem preposição: comprei o livro, comprei-o.
+- **lhe, lhes** substituem objeto indireto, em geral de pessoa: obedeci ao pai, obedeci-lhe.
+- Verbo terminado em r, s ou z: cai a letra e entra **lo, la**: fazer + o = fazê-lo.
+- Verbo terminado em som nasal: **no, na**: fizeram + o = fizeram-no.
+- **Eu e tu** são sujeito; depois de preposição use mim e ti: entre mim e você. Mas: para eu fazer (eu é sujeito de fazer).
+## Onde colocar
+- **Próclise** (antes do verbo) quando há palavra que atrai: negação (não, nunca), advérbio sem vírgula, pronome relativo ou indefinido, pronome interrogativo, conjunção subordinativa, frase exclamativa ou de desejo.
+- **Mesóclise** (no meio): futuro do presente ou do pretérito sem palavra que atraia: dir-se-ia, far-se-á.
+- **Ênclise** (depois): regra geral no início da frase e depois de pausa: Disseram-me.
+## O que não pode
+- Começar frase com pronome átono na norma culta: "Me disseram" é errado; "Disseram-me" é certo.
+- Pôr pronome depois de particípio: "tinha dado-me" é errado.
+- Pôr ênclise em verbo no futuro: "farei-o" é errado; "fá-lo-ei" é certo.`]);
+window.__waQ={'Código Tributário Municipal':'Código Tributário Municipal de São Luís','Processo fiscal municipal':'Processo fiscal municipal','Lei Orgânica':'Lei Orgânica: tributos e orçamento','Ética':'Ética e crimes do fiscal','Ética do fiscal':'Ética e crimes do fiscal',
+'Pronomes oblíquos':'Pronomes oblíquos e colocação pronominal','Colocação pronominal':'Pronomes oblíquos e colocação pronominal','Espécies':'Tributo','Conceito de tributo':'Tributo','Taxas':'Tributo','Competência':'Tributo','Princípios':'Limitações ao poder de tributar','Imunidades':'Limitações ao poder de tributar',
+'Obrigação':'Obrigação e crédito tributário','Prazos':'Obrigação e crédito tributário','Suspensão':'Obrigação e crédito tributário','Extinção':'Obrigação e crédito tributário','Exclusão':'Obrigação e crédito tributário','Sujeito passivo':'Responsabilidade tributária','Sujeitos':'Responsabilidade tributária','Responsabilidade':'Responsabilidade tributária',
+'Orçamento':'Orçamento público','Orçamento: receita':'Receita e despesa pública','Orçamento: despesa':'Receita e despesa pública','Orçamento: LRF':'Lei de Responsabilidade Fiscal','Contabilidade':'Contabilidade básica',
+'Administração: poderes':'Poderes da Administração','Administração: poder de polícia':'Poderes da Administração','Administração: abuso de poder':'Poderes da Administração','Administração: princípios':'Princípios da Administração','Administração':'Princípios da Administração',
+'Estatuto dos Servidores':'Estatuto dos Servidores de São Luís','Servidores':'Estatuto dos Servidores de São Luís','Código do Meio Ambiente':'Código do Meio Ambiente de São Luís','Acesso à informação':'Lei de Acesso à Informação',
+'Economia':'Economia de Goiás','Cultura':'Cultura de Goiás','Aspectos físicos':'Cerrado','Meio ambiente':'Cerrado','Formação histórica':'História de Goiás','Formação de Goiás':'História de Goiás',
+'Negação':'Lógica proposicional','Equivalência':'Lógica proposicional','Argumentos':'Lógica proposicional','Sequências':'Sequências e progressões','Divisão proporcional':'Regra de três e proporção','Segurança':'Segurança da informação','Redes':'Internet e e-mail','Arquivos':'Windows','Atalhos':'Windows','Interpretação':'Interpretação de texto'};

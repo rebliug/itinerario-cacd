@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['02h02','5 artigos de base novos e botão Aprender antes','cada assunto das questões aponta o artigo que ensina'],
  ['22h12','Questões explicadas dentro da Wiki','cada questão de São Luís com a certa, as erradas, o porquê e os artigos da base'],
  ['22h09','Tudo das questões fica no aparelho para usar sem internet','abra uma vez com internet e espere o aviso de pronto'],
  ['22h03','57 termos da Wiki ganharam texto completo','são os de Legislação e de Tributos que caem em São Luís'],
