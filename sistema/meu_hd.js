@@ -1,7 +1,7 @@
 /* Meu HD: os arquivos do HD, entregues pelo computador em que ele está ligado (servidor_hd.py), só pela rede do Tailscale.
    Entra com três coisas: senha do HD (digitada), o GitHub do dono (prova por um arquivo no gist) e a senha dos vídeos já guardada. Apagar só manda para a lixeira do HD; esvaziar só no computador do HD. */
 (function(){
-const E=window.EXTRA=window.EXTRA||{},EK='itin_hd_end',CK='itin_hd_chave';
+const E=window.EXTRA=window.EXTRA||{},EK='itin_hd_end',CK='itin_hd_chave',DK='itin_hd_aparelho';
 const g=(k,s=localStorage)=>{try{return s.getItem(k)||''}catch(e){return ''}},p=(k,v,s=localStorage)=>{try{v?s.setItem(k,v):s.removeItem(k)}catch(e){}};
 const es=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 let chave=g(CK,sessionStorage),pasta='',itens=[],aba='arq',aviso='';
@@ -12,15 +12,19 @@ const junta=n=>(pasta?pasta+'/':'')+n;
 const aparelho=()=>{const u=navigator.userAgent;return /iPhone|iPad/.test(u)?'iPhone':/Android|Linux/.test(u)&&navigator.maxTouchPoints>0?'Android':/Windows/.test(u)?'Windows':'navegador'};
 async function pede(cam,o={}){const h={};if(chave)h.Authorization='Bearer '+chave;if(o.json){h['Content-Type']='application/json';o.body=JSON.stringify(o.json);o.method='POST'}
  let r;try{r=await fetch(g(EK)+'/'+cam,{method:o.method||'GET',headers:h,body:o.body,cache:'no-store'})}catch(e){throw new Error('Não achei o computador do HD. Ele está ligado, com o Tailscale?')}
- const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&cam!=='entrar'){chave='';p(CK,'',sessionStorage)}throw new Error(j.erro||'erro '+r.status)}return j}
+ const j=await r.json().catch(()=>({}));if(!r.ok){if(r.status===401&&cam!=='entrar'&&cam!=='voltar'){chave='';p(CK,'',sessionStorage)}throw new Error(j.erro||'erro '+r.status)}return j}
 const gh=async(id,files)=>{const r=await fetch('https://api.github.com/gists/'+id,{method:'PATCH',headers:{Accept:'application/vnd.github+json',Authorization:'Bearer '+g('itinerario_gh_chave'),'Content-Type':'application/json'},body:JSON.stringify({files})});if(!r.ok)throw new Error('O GitHub não respondeu.')};
+const ende=()=>g(EK)||(typeof S!=='undefined'&&S&&S._hd)||'';
 async function entra(end,senha){const gid=g('itinerario_gh_gist'),videos=g('itinerario_priv')||(typeof S!=='undefined'&&S&&S._pv)||'';
  end=endereco(end);if(!end)throw new Error('O endereço termina em .ts.net');
  if(!gid||!g('itinerario_gh_chave'))throw new Error('Entre antes com o seu GitHub.');
- if(!videos)throw new Error('Digite antes a senha dos vídeos em Minhas aulas.');
+ if(!videos&&senha!==null)throw new Error('Digite antes a senha dos vídeos em Minhas aulas.');
  p(EK,end);chave='';const {nonce}=await pede('desafio',{json:{}});
  await gh(gid,{'hd_desafio.txt':{content:nonce}});
- try{chave=(await pede('entrar',{json:{senha,videos,gid,nonce,aparelho:aparelho()}})).chave;p(CK,chave,sessionStorage)}
+ try{const r=senha===null?await pede('voltar',{json:{guardada:g(DK),gid,nonce,aparelho:aparelho()}}):await pede('entrar',{json:{senha,videos,gid,nonce,aparelho:aparelho()}});
+  chave=r.chave;p(CK,chave,sessionStorage);if(r.aparelho)p(DK,r.aparelho);
+  /* o endereço vai junto do progresso: os outros aparelhos já abrem preenchidos */
+  try{if(S._hd!==end){S._hd=end;save()}}catch(e){}}
  finally{gh(gid,{'hd_desafio.txt':null}).catch(()=>{})}}
 async function lista(){itens=(await pede('lista?p='+encodeURIComponent(pasta))).itens}
 const VID=/\.(mp4|m4v|webm|mov|mkv|avi|wmv|flv|ts)$/i,AUD=/\.(mp3|m4a|aac|ogg|opus|wav|flac)$/i,IMG=/\.(png|jpe?g|gif|webp|bmp)$/i;
@@ -54,7 +58,7 @@ const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;d
 #hdT{width:100%;min-height:55vh;font:14px/1.5 ui-monospace,monospace}`;document.head.appendChild(st);
 const topo=()=>`<h1>Meu HD</h1>`;
 function desenha(){const a=document.getElementById('app');
- if(!chave){a.innerHTML=`${topo()}<div class="card hd-f"><input id="hdE" placeholder="computador.rede.ts.net" autocapitalize="off" value="${es(g(EK))}"><input id="hdS" type="password" placeholder="Senha do HD" autocomplete="off"><button class="b p" id="hdO">Entrar</button><div id="hdM">${es(aviso)}</div></div>`;
+ if(!chave){a.innerHTML=`${topo()}<div class="card hd-f"><input id="hdE" placeholder="computador.rede.ts.net" autocapitalize="off" value="${es(ende())}"><input id="hdS" type="password" placeholder="Senha do HD" autocomplete="off"><button class="b p" id="hdO">Entrar</button><div id="hdM">${es(aviso)}</div></div>`;
   const vai=()=>{const b=a.querySelector('#hdO');b.disabled=true;const end=a.querySelector('#hdE').value,s=a.querySelector('#hdS').value;faz(async()=>{await entra(end,s);pasta='';aba='arq';await lista()}).then(()=>{b.disabled=false})};
   a.querySelector('#hdO').onclick=vai;a.querySelector('#hdS').onkeydown=e=>{if(e.key==='Enter')vai()};return}
  a.innerHTML=`${topo()}<div class="hd-b"><button class="b ${aba==='arq'?'p':''}" data-a="arq">Arquivos</button><button class="b ${aba==='his'?'p':''}" data-a="his">Histórico</button>${aba==='arq'?'<button class="b" data-a="env">Enviar</button><button class="b" data-a="nova">Nova pasta</button>':''}<button class="b" data-a="sair">Sair</button></div><div id="hdM">${es(aviso)}</div><div id="hdC"></div><input type="file" id="hdF" multiple hidden>`;
@@ -62,7 +66,7 @@ function desenha(){const a=document.getElementById('app');
  a.querySelector('.hd-b').onclick=e=>{const k=e.target.dataset.a;if(!k)return;
   if(k==='arq')faz(async()=>{aba='arq';await lista()});if(k==='his')faz(async()=>{aba='his';const h=(await pede('historico')).itens;itens=h});
   if(k==='env')F.click();if(k==='nova'){const n=prompt('Nome da pasta');if(n)faz(async()=>{await pede('pasta',{json:{p:junta(n)}});await lista()})}
-  if(k==='sair'){chave='';p(CK,'',sessionStorage);aviso='';desenha()}};
+  if(k==='sair'){pede('esquecer',{json:{guardada:g(DK)}}).catch(()=>{});p(DK,'');chave='';p(CK,'',sessionStorage);aviso='';desenha()}};
  F.onchange=()=>{const L=[...F.files];faz(async()=>{let i=0;for(const f of L)await sobe(f,++i,L.length);await lista();diz('Enviado.')})};
  if(aba==='his'){C.innerHTML=`<div class="hd-l">${itens.map(h=>`<div class="hd-i"><span class="hd-n">${es(h.acao)}${h.caminho?': '+es(h.caminho):''}</span><small>${es(h.quem||'')} · ${new Date(h.t*1000).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')||'Nada ainda.'}</div>`;return}
  const P=pasta?pasta.split('/'):[];
@@ -80,5 +84,6 @@ async function edita(nome){const cam=junta(nome);let r;try{r=await pede('texto?p
  C.querySelector('#hdG').onclick=async()=>{try{r.m=(await pede('salvar',{json:{p:cam,texto:t.value,m:r.m}})).m;diz('Salvo.')}catch(e){diz(e.message)}};
  C.querySelector('#hdV').onclick=()=>faz(async()=>{diz('');await lista()})}
 function apaga(nome){if(confirm('Mandar "'+nome+'" para a lixeira do HD?'))faz(async()=>{await pede('apagar',{json:{p:junta(nome)}});await lista()})}
-E.meuhd=()=>{aviso='';desenha();if(chave)faz(async()=>{aba='arq';await lista()})};
+E.meuhd=()=>{aviso='';desenha();if(chave)faz(async()=>{aba='arq';await lista()});
+ else if(g(DK)&&ende()){diz('Conectando…');faz(async()=>{await entra(ende(),null);pasta='';aba='arq';await lista()})}};
 })();

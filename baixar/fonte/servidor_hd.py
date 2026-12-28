@@ -24,6 +24,8 @@ HIST = os.path.join(AQUI, 'historico.jsonl')
 NOMES_FECHADOS = {'system volume information', '$recycle.bin', 'config.json'}
 TEXTO_MAX = 2 * 1024 * 1024
 RAIZ = os.path.splitdrive(AQUI)[0] + os.sep
+APAR = os.path.join(AQUI, 'aparelhos.json')  # aparelhos que ja entraram com a senha do HD
+VALE = 90 * 86400  # sem uso por esse tempo, o aparelho pede a senha outra vez
 VERSOES = ''
 LIXEIRA = ''
 RESERVA = 1024 ** 3  # espaco que tem de sobrar no HD
@@ -64,6 +66,27 @@ def senha_hd(s):
     with open(CONF, encoding='utf-8') as f:
         c = json.load(f)
     return hmac.compare_digest(hash_senha(s, bytes.fromhex(c['sal'])), c['hash'])
+
+
+def aparelhos():
+    try:
+        with open(APAR, encoding='utf-8') as f:
+            a = json.load(f)
+    except (OSError, ValueError):
+        a = {}
+    return {k: t for k, t in a.items() if t > time.time() - VALE}
+
+
+def marca_aparelho(chave, tira=False):
+    with trava:
+        a = aparelhos()
+        h = hashlib.sha256(chave.encode()).hexdigest()
+        if tira:
+            a.pop(h, None)
+        else:
+            a[h] = int(time.time())
+        with open(APAR, 'w', encoding='utf-8') as f:
+            json.dump(a, f)
 
 
 def baixa(url, n=40 * 1024 * 1024):
@@ -275,8 +298,32 @@ class H(BaseHTTPRequestHandler):
             raise Recusa(401, 'nao entrou: confira a senha do HD, o GitHub e a senha dos videos')
         t = secrets.token_urlsafe(32)
         sessoes[t] = (agora + 12 * 3600, quem)
+        ap = secrets.token_urlsafe(32)
+        marca_aparelho(ap)
         anota(quem, self.client_address[0], 'entrou')
+        self.manda({'chave': t, 'aparelho': ap})
+
+    def POST_voltar(self, q):
+        """Aparelho que ja entrou: volta sozinho, sem a senha, mas ainda provando o GitHub."""
+        d = self.corpo_json()
+        quem = str(d.get('aparelho') or 'aparelho')[:60]
+        agora = time.time()
+        ap = str(d.get('guardada') or '')
+        nonce = str(d.get('nonce') or '')
+        if desafios.pop(nonce, 0) < agora:
+            raise Recusa(401, 'pedido vencido, tente de novo')
+        if hashlib.sha256(ap.encode()).hexdigest() not in aparelhos() or not github(d.get('gid'), nonce):
+            raise Recusa(401, 'digite a senha do HD de novo')
+        marca_aparelho(ap)
+        t = secrets.token_urlsafe(32)
+        sessoes[t] = (agora + 12 * 3600, quem)
+        anota(quem, self.client_address[0], 'entrou sozinho')
         self.manda({'chave': t})
+
+    def POST_esquecer(self, q):
+        self.quem()
+        marca_aparelho(str(self.corpo_json().get('guardada') or ''), tira=True)
+        self.manda({'ok': True})
 
     def GET_lista(self, q):
         self.quem()

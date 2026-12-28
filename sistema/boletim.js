@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['10h43','Meu HD conecta sozinho nos aparelhos que já entraram (com o seu GitHub)','sem digitar endereço nem senha de novo'],
  ['10h39','Senha do HD aceita 10 caracteres ou mais','a senha que ele quer usar tem 10'],
  ['10h33','Programa do Windows leva junto o programa do HD (menu da peça: Ligar o HD neste computador)','qualquer computador com o programa pode servir o HD'],
  ['10h25','Pacote do programa do HD (ServidorHD.zip)','para pôr no HD com um download'],
