@@ -3,9 +3,11 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.IO;
 using System.Net;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -73,50 +75,263 @@ static class Regras
 class Aba
 {
     public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
-    public Panel Guia = new Panel { Height = 32, Margin = new Padding(0, 4, 2, 0), Cursor = Cursors.Hand };
-    public Label Nome = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, AutoEllipsis = true, Padding = new Padding(8, 0, 0, 0), Text = "Nova aba", UseMnemonic = false };
-    public Button X = new Button { Text = "\u00d7", Dock = DockStyle.Right, Width = 30, FlatStyle = FlatStyle.Flat, AccessibleName = "Fechar aba", TabStop = false };
+    public string Nome = "Nova aba";
+    public Image Icone;
+}
+
+static class Tema
+{
+    public static float E = 1f;
+    public static bool Escuro;
+    public static int P(float v) { return (int)Math.Round(v * E); }
+    static Color C(int claro, int escuro) { return Color.FromArgb(unchecked((int)0xFF000000) | (Escuro ? escuro : claro)); }
+    public static Color Tira { get { return C(0xDEE1E6, 0x1F2020); } }
+    public static Color Barra { get { return C(0xF7F8FA, 0x35363A); } }
+    public static Color Campo { get { return C(0xFFFFFF, 0x202124); } }
+    public static Color Borda { get { return C(0xD5D8DD, 0x4A4B4F); } }
+    public static Color Texto { get { return C(0x1B1B1F, 0xEDEDF0); } }
+    public static Color Fraco { get { return C(0x5F6368, 0xA9ABB0); } }
+    public static Color Sobre { get { return C(0xC9CDD4, 0x45464A); } }
+    public static Color SobreBarra { get { return C(0xE4E6EA, 0x47484C); } }
+    public static GraphicsPath Redondo(RectangleF r, float raio)
+    {
+        var p = new GraphicsPath(); float d = raio * 2;
+        p.AddArc(r.X, r.Y, d, d, 180, 90); p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+        p.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90); p.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+        p.CloseFigure(); return p;
+    }
+    // desenhos próprios, feitos com linhas
+    public static void Desenho(Graphics g, string qual, float cx, float cy, Color cor)
+    {
+        float u = E;
+        using (var p = new Pen(cor, 1.5f * u) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round })
+        {
+            Func<float, float, PointF> q = (x, y) => new PointF(cx + x * u, cy + y * u);
+            if (qual == "volta") { g.DrawLine(p, q(-7, 0), q(7, 0)); g.DrawLines(p, new[] { q(-1, -6), q(-7, 0), q(-1, 6) }); }
+            else if (qual == "avanca") { g.DrawLine(p, q(-7, 0), q(7, 0)); g.DrawLines(p, new[] { q(1, -6), q(7, 0), q(1, 6) }); }
+            else if (qual == "recarrega") { g.DrawArc(p, cx - 6.5f * u, cy - 6.5f * u, 13 * u, 13 * u, -20, 310); g.DrawLines(p, new[] { q(7, -7), q(6.6f, -2), q(1.8f, -2.4f) }); }
+            else if (qual == "casa") { g.DrawLines(p, new[] { q(-7.5f, -0.5f), q(0, -7), q(7.5f, -0.5f) }); g.DrawLines(p, new[] { q(-5, -2), q(-5, 7), q(5, 7), q(5, -2) }); }
+            else if (qual == "mais") { g.DrawLine(p, q(-5.5f, 0), q(5.5f, 0)); g.DrawLine(p, q(0, -5.5f), q(0, 5.5f)); }
+            else if (qual == "x") { g.DrawLine(p, q(-4, -4), q(4, 4)); g.DrawLine(p, q(4, -4), q(-4, 4)); }
+            else if (qual == "min") g.DrawLine(p, q(-5, 0), q(5, 0));
+            else if (qual == "max") g.DrawRectangle(p, cx - 4.5f * u, cy - 4.5f * u, 9 * u, 9 * u);
+            else if (qual == "rest") { g.DrawRectangle(p, cx - 4.5f * u, cy - 2.5f * u, 7 * u, 7 * u); g.DrawLines(p, new[] { q(-2, -2.5f), q(-2, -5), q(5, -5), q(5, 2), q(2.5f, 2) }); }
+            else if (qual == "cadeado") { g.DrawRectangle(p, cx - 4.5f * u, cy - 1 * u, 9 * u, 7 * u); g.DrawArc(p, cx - 3 * u, cy - 6 * u, 6 * u, 8 * u, 180, 180); }
+            else if (qual == "lupa") { g.DrawEllipse(p, cx - 5 * u, cy - 5 * u, 8 * u, 8 * u); g.DrawLine(p, q(2, 2), q(5.5f, 5.5f)); }
+        }
+    }
+}
+
+// a faixa do alto: abas, botão de nova aba e os três botões da janela
+class Tira : Control
+{
+    public Janela J;
+    string sobre = "";
+    public Tira() { SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); Dock = DockStyle.Top; }
+    [DllImport("user32.dll")] static extern bool ReleaseCapture();
+    [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
+    int Largura() { int n = Math.Max(1, J.Abas.Count); return Math.Max(Tema.P(48), Math.Min(Tema.P(240), (Width - Tema.P(46 * 3 + 48 + 30)) / n)); }
+    Rectangle Caixa(int i) { return new Rectangle(Tema.P(8) + i * Largura(), Tema.P(7), Largura(), Height - Tema.P(7)); }
+    Rectangle Fechar(int i) { var r = Caixa(i); int t = Tema.P(20); return new Rectangle(r.Right - t - Tema.P(8), r.Y + (r.Height - t) / 2, t, t); }
+    Rectangle Mais() { int t = Tema.P(28); return new Rectangle(Tema.P(14) + J.Abas.Count * Largura(), Tema.P(7) + (Height - Tema.P(7) - t) / 2, t, t); }
+    Rectangle Janelinha(int i) { int w = Tema.P(46); return new Rectangle(Width - w * (3 - i), 0, w, Tema.P(32)); }
+    bool TemX(int i) { return J.Abas[i] == J.Atual || Largura() > Tema.P(90); }
+    string Onde(Point p)
+    {
+        for (int i = 0; i < 3; i++) if (Janelinha(i).Contains(p)) return "j" + i;
+        for (int i = 0; i < J.Abas.Count; i++) if (Caixa(i).Contains(p)) return (TemX(i) && Fechar(i).Contains(p) ? "x" : "a") + i;
+        return Mais().Contains(p) ? "mais" : "";
+    }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.Clear(Tema.Tira);
+        float raio = Tema.P(8);
+        for (int i = 0; i < J.Abas.Count; i++)
+        {
+            var a = J.Abas[i]; var r = Caixa(i); bool ativa = a == J.Atual, em = sobre == "a" + i || sobre == "x" + i;
+            if (ativa)
+            {
+                // cantos redondos em cima e a curva que liga a aba à barra de baixo
+                using (var p = new GraphicsPath())
+                {
+                    float d = raio * 2;
+                    p.AddArc(r.X - d, r.Bottom - d, d, d, 90, -90);
+                    p.AddArc(r.X, r.Y, d, d, 180, 90);
+                    p.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+                    p.AddArc(r.Right, r.Bottom - d, d, d, 180, -90);
+                    p.CloseFigure();
+                    using (var b = new SolidBrush(Tema.Barra)) g.FillPath(b, p);
+                }
+            }
+            else if (em) using (var p = Tema.Redondo(new RectangleF(r.X + Tema.P(2), r.Y + Tema.P(2), r.Width - Tema.P(4), r.Height - Tema.P(6)), raio)) using (var b = new SolidBrush(Tema.Sobre)) g.FillPath(b, p);
+            if (!ativa && !em && i + 1 < J.Abas.Count && J.Abas[i + 1] != J.Atual)
+                using (var p = new Pen(Tema.Borda, 1.5f * Tema.E)) g.DrawLine(p, r.Right, r.Y + Tema.P(9), r.Right, r.Bottom - Tema.P(9));
+            int lado = Tema.P(16), meio = r.Y + (r.Height - lado) / 2, x = r.X + Tema.P(10);
+            if (a.Icone != null) g.DrawImage(a.Icone, x, meio, lado, lado);
+            else using (var p = new Pen(Tema.Fraco, 1.4f * Tema.E)) g.DrawEllipse(p, x + 2, meio + 2, lado - 4, lado - 4);
+            int fim = (TemX(i) ? Fechar(i).X : r.Right) - Tema.P(4), ini = x + lado + Tema.P(8);
+            if (fim - ini > Tema.P(12)) TextRenderer.DrawText(g, a.Nome, Font, new Rectangle(ini, r.Y, fim - ini, r.Height), ativa ? Tema.Texto : Tema.Fraco, TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            if (TemX(i))
+            {
+                var f = Fechar(i);
+                if (sobre == "x" + i) using (var b = new SolidBrush(Tema.SobreBarra)) g.FillEllipse(b, f);
+                Tema.Desenho(g, "x", f.X + f.Width / 2f, f.Y + f.Height / 2f, Tema.Fraco);
+            }
+        }
+        var m = Mais();
+        if (sobre == "mais") using (var b = new SolidBrush(Tema.Sobre)) g.FillEllipse(b, m);
+        Tema.Desenho(g, "mais", m.X + m.Width / 2f, m.Y + m.Height / 2f, Tema.Texto);
+        string[] nomes = { "min", J.WindowState == FormWindowState.Maximized ? "rest" : "max", "x" };
+        for (int i = 0; i < 3; i++)
+        {
+            var r = Janelinha(i); bool em = sobre == "j" + i;
+            if (em) using (var b = new SolidBrush(i == 2 ? Color.FromArgb(232, 17, 35) : Tema.Sobre)) g.FillRectangle(b, r);
+            Tema.Desenho(g, nomes[i], r.X + r.Width / 2f, r.Y + r.Height / 2f, em && i == 2 ? Color.White : Tema.Texto);
+        }
+    }
+    protected override void OnMouseMove(MouseEventArgs e) { var o = Onde(e.Location); if (o != sobre) { sobre = o; Invalidate(); } }
+    protected override void OnMouseLeave(EventArgs e) { sobre = ""; Invalidate(); }
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        var o = Onde(e.Location);
+        if (e.Button != MouseButtons.Left) return;
+        if (o.StartsWith("a")) J.Mostra(J.Abas[int.Parse(o.Substring(1))]);
+        else if (o == "")
+        {
+            if (e.Clicks == 2) { J.Alterna(); return; }
+            bool alto = e.Y < Tema.P(5) && J.WindowState != FormWindowState.Maximized;
+            ReleaseCapture(); SendMessage(J.Handle, 0xA1, (IntPtr)(alto ? 12 : 2), IntPtr.Zero); // arrasta a janela
+        }
+    }
+    protected override async void OnMouseUp(MouseEventArgs e)
+    {
+        var o = Onde(e.Location);
+        if (e.Button == MouseButtons.Middle && (o.StartsWith("a") || o.StartsWith("x"))) { J.Fecha(J.Abas[int.Parse(o.Substring(1))]); return; }
+        if (e.Button != MouseButtons.Left) return;
+        if (o.StartsWith("x")) J.Fecha(J.Abas[int.Parse(o.Substring(1))]);
+        else if (o == "mais") await J.Abrir(Regras.Site);
+        else if (o == "j0") J.WindowState = FormWindowState.Minimized;
+        else if (o == "j1") J.Alterna();
+        else if (o == "j2") J.Close();
+    }
+}
+
+class Redondo : Control
+{
+    readonly string qual; bool sobre;
+    public Redondo(string qual, string nome, Action a)
+    {
+        this.qual = qual; AccessibleName = nome; Cursor = Cursors.Default;
+        SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint, true);
+        Size = new Size(Tema.P(34), Tema.P(34)); Click += (s, e) => a();
+    }
+    protected override void OnMouseEnter(EventArgs e) { sobre = true; Invalidate(); }
+    protected override void OnMouseLeave(EventArgs e) { sobre = false; Invalidate(); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Tema.Barra);
+        if (sobre) using (var p = Tema.Redondo(new RectangleF(1, 1, Width - 2, Height - 2), Tema.P(6))) using (var b = new SolidBrush(Tema.SobreBarra)) g.FillPath(b, p);
+        Tema.Desenho(g, qual, Width / 2f, Height / 2f, Tema.Texto);
+    }
+}
+
+class Pilula : Panel
+{
+    public readonly TextBox Texto = new TextBox { BorderStyle = BorderStyle.None };
+    public Pilula()
+    {
+        SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true);
+        Texto.Font = new Font("Segoe UI", 10.5f); Texto.BackColor = Tema.Campo; Texto.ForeColor = Tema.Texto;
+        Controls.Add(Texto); Cursor = Cursors.IBeam;
+        Click += (s, e) => { Texto.Focus(); Texto.SelectAll(); };
+        Texto.Enter += (s, e) => { Invalidate(); BeginInvoke((Action)Texto.SelectAll); };
+        Texto.Leave += (s, e) => Invalidate();
+        Texto.TextChanged += (s, e) => Invalidate();
+    }
+    protected override void OnLayout(LayoutEventArgs e) { Texto.SetBounds(Tema.P(36), (Height - Texto.PreferredHeight) / 2, Width - Tema.P(52), Texto.PreferredHeight); }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias; g.Clear(Tema.Barra);
+        var r = new RectangleF(1, 1, Width - 3, Height - 3);
+        using (var p = Tema.Redondo(r, r.Height / 2))
+        {
+            using (var b = new SolidBrush(Tema.Campo)) g.FillPath(b, p);
+            using (var c = new Pen(Texto.Focused ? Color.FromArgb(0, 103, 192) : Tema.Borda, Texto.Focused ? 2f : 1f)) g.DrawPath(c, p);
+        }
+        Tema.Desenho(g, Texto.Text.StartsWith("https://") ? "cadeado" : "lupa", Tema.P(20), Height / 2f, Tema.Fraco);
+    }
 }
 
 class Janela : Form
 {
-    static readonly Color Fundo = Color.FromArgb(13, 54, 64), Ativa = Color.FromArgb(232, 240, 241), Parada = Color.FromArgb(30, 82, 94);
     const string Nova = "about:blank";
-    readonly TextBox barra = new TextBox { Dock = DockStyle.Fill, Font = new Font("Segoe UI", 11f), BorderStyle = BorderStyle.FixedSingle };
-    readonly Panel palco = new Panel { Dock = DockStyle.Fill };
-    readonly FlowLayoutPanel tira = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 36, WrapContents = false, BackColor = Fundo, Padding = new Padding(4, 0, 0, 0) };
-    readonly Button mais;
-    readonly List<Aba> abas = new List<Aba>();
+    public readonly List<Aba> Abas = new List<Aba>();
+    public Aba Atual;
+    readonly Tira tira = new Tira();
+    readonly Panel palco = new Panel { Dock = DockStyle.Fill }, topo = new Panel { Dock = DockStyle.Top };
+    readonly Pilula campo = new Pilula();
     readonly string pasta, inicio;
     CoreWebView2Environment amb;
-    Aba at;
+    bool cheia; FormWindowState antes;
+
+    [StructLayout(LayoutKind.Sequential)] struct R { public int L, T, D, B; }
+    [DllImport("user32.dll")] static extern bool IsZoomed(IntPtr h);
+    [DllImport("user32.dll")] static extern int GetSystemMetrics(int i);
+    [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int t);
 
     public Janela(string pasta, string inicio)
     {
         this.pasta = pasta; this.inicio = inicio;
-        Text = "Itinerário"; Width = 1200; Height = 800; WindowState = FormWindowState.Maximized; KeyPreview = true;
+        using (var g = CreateGraphics()) Tema.E = g.DpiX / 96f;
+        using (var k = Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"))
+            Tema.Escuro = k != null && Equals(k.GetValue("AppsUseLightTheme"), 0);
+        Text = "Itinerário"; Width = Tema.P(1200); Height = Tema.P(800); WindowState = FormWindowState.Maximized; KeyPreview = true;
+        BackColor = Tema.Tira; Font = new Font("Segoe UI", 9f);
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
-        var topo = new TableLayoutPanel { Dock = DockStyle.Top, Height = 40, ColumnCount = 5, Padding = new Padding(4, 3, 4, 3), BackColor = Ativa };
-        for (int i = 0; i < 4; i++) topo.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 40));
-        topo.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        topo.Controls.Add(Botao("\u2190", "Voltar", () => { if (at != null && at.Web.CanGoBack) at.Web.GoBack(); }), 0, 0);
-        topo.Controls.Add(Botao("\u2192", "Avançar", () => { if (at != null && at.Web.CanGoForward) at.Web.GoForward(); }), 1, 0);
-        topo.Controls.Add(Botao("\u21bb", "Recarregar", () => { if (at != null && at.Web.CoreWebView2 != null) at.Web.Reload(); }), 2, 0);
-        topo.Controls.Add(Botao("\u2302", "Itinerário", () => Vai(Regras.Site)), 3, 0);
-        topo.Controls.Add(barra, 4, 0);
-        barra.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Digitado(barra.Text.Trim()); } };
-        mais = Botao("+", "Nova aba", async () => await Abrir(Regras.Site));
-        mais.Dock = DockStyle.None; mais.Size = new Size(36, 32); mais.Margin = new Padding(2, 4, 0, 0); mais.ForeColor = Color.White;
-        tira.Controls.Add(mais);
-        tira.Resize += (s, e) => Ajusta();
+        tira.J = this; tira.Height = Tema.P(42); tira.Font = Font;
+        topo.Height = Tema.P(44); topo.BackColor = Tema.Barra;
+        var botoes = new[] {
+            new Redondo("volta", "Voltar", () => { if (Atual != null && Atual.Web.CanGoBack) Atual.Web.GoBack(); }),
+            new Redondo("avanca", "Avançar", () => { if (Atual != null && Atual.Web.CanGoForward) Atual.Web.GoForward(); }),
+            new Redondo("recarrega", "Recarregar", () => { if (Atual != null && Atual.Web.CoreWebView2 != null) Atual.Web.Reload(); }),
+            new Redondo("casa", "Itinerário", () => Vai(Regras.Site)) };
+        for (int i = 0; i < botoes.Length; i++) { botoes[i].Location = new Point(Tema.P(8 + i * 38), Tema.P(5)); topo.Controls.Add(botoes[i]); }
+        topo.Controls.Add(campo);
+        topo.Layout += (s, e) => campo.SetBounds(Tema.P(166), Tema.P(5), topo.Width - Tema.P(178), Tema.P(34));
+        campo.Texto.KeyDown += (s, e) => { if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Digitado(campo.Texto.Text.Trim()); } };
         Controls.Add(palco); Controls.Add(topo); Controls.Add(tira);
         KeyDown += Atalho;
+        Resize += (s, e) => tira.Invalidate();
         Load += async (s, e) => await Liga();
     }
-    Button Botao(string t, string nome, Action a)
+    // tira a barra de título do Windows: as abas ficam no lugar dela, mantendo bordas, encaixe e sombra
+    protected override void WndProc(ref Message m)
     {
-        var b = new Button { Text = t, AccessibleName = nome, Dock = DockStyle.Fill, FlatStyle = FlatStyle.Flat, ForeColor = Fundo, Font = new Font("Segoe UI Symbol", 12f), Margin = new Padding(0) };
-        b.FlatAppearance.BorderSize = 0; b.Click += (s, e) => a(); return b;
+        if (m.Msg == 0x83 && m.WParam != IntPtr.Zero && !cheia)
+        {
+            var antigo = (R)Marshal.PtrToStructure(m.LParam, typeof(R));
+            base.WndProc(ref m);
+            var r = (R)Marshal.PtrToStructure(m.LParam, typeof(R));
+            r.T = antigo.T + (IsZoomed(Handle) ? GetSystemMetrics(33) + GetSystemMetrics(92) : 0);
+            Marshal.StructureToPtr(r, m.LParam, false);
+            return;
+        }
+        base.WndProc(ref m);
+    }
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        int v = Tema.Escuro ? 1 : 0;
+        try { DwmSetWindowAttribute(Handle, 20, ref v, 4); } catch { }
+    }
+    public void Alterna() { WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized; }
+    void TelaCheia(bool sim)
+    {
+        if (sim == cheia) return;
+        cheia = sim; topo.Visible = tira.Visible = !sim;
+        if (sim) { antes = WindowState; WindowState = FormWindowState.Normal; FormBorderStyle = FormBorderStyle.None; WindowState = FormWindowState.Maximized; }
+        else { WindowState = FormWindowState.Normal; FormBorderStyle = FormBorderStyle.Sizable; WindowState = antes; }
     }
     async void Atalho(object s, KeyEventArgs e)
     {
@@ -125,9 +340,9 @@ class Janela : Form
         if (k != Keys.T && k != Keys.W && k != Keys.Tab && k != Keys.L) return;
         e.Handled = true; e.SuppressKeyPress = true;
         if (k == Keys.T) await Abrir(Regras.Site);
-        else if (k == Keys.W) Fecha(at);
-        else if (k == Keys.L) { barra.Focus(); barra.SelectAll(); }
-        else if (abas.Count > 1) Mostra(abas[(abas.IndexOf(at) + (e.Shift ? abas.Count - 1 : 1)) % abas.Count]);
+        else if (k == Keys.W) Fecha(Atual);
+        else if (k == Keys.L) { campo.Texto.Focus(); campo.Texto.SelectAll(); }
+        else if (Abas.Count > 1) Mostra(Abas[(Abas.IndexOf(Atual) + (e.Shift ? Abas.Count - 1 : 1)) % Abas.Count]);
     }
     void Digitado(string t)
     {
@@ -135,55 +350,34 @@ class Janela : Form
         if (!t.Contains("://")) t = !t.Contains(" ") && t.Contains(".") ? "https://" + t : "https://www.google.com/search?safe=active&q=" + Uri.EscapeDataString(t);
         Vai(t);
     }
-    void Vai(string u) { try { at.Web.CoreWebView2.Navigate(u); } catch { } }
+    void Vai(string u) { try { Atual.Web.CoreWebView2.Navigate(u); Atual.Web.Focus(); } catch { } }
     static void Bloqueia(CoreWebView2 c, string motivo)
     {
         c.NavigateToString("<meta charset=utf-8><title>Bloqueado</title><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
     }
-    void Ajusta()
+    public void Mostra(Aba a)
     {
-        if (abas.Count == 0) return;
-        int w = Math.Max(70, Math.Min(230, (tira.ClientSize.Width - 50) / abas.Count - 2));
-        foreach (var a in abas) a.Guia.Width = w;
-    }
-    void Mostra(Aba a)
-    {
-        at = a;
-        foreach (var x in abas)
-        {
-            bool sim = x == a;
-            x.Web.Visible = sim;
-            x.Guia.BackColor = sim ? Ativa : Parada;
-            x.Nome.ForeColor = x.X.ForeColor = sim ? Fundo : Color.White;
-        }
-        Titulo(a);
+        Atual = a;
+        foreach (var x in Abas) x.Web.Visible = x == a;
+        Titulo(a); tira.Invalidate();
         if (a.Web.CoreWebView2 != null) { Endereco(a); a.Web.Focus(); }
     }
-    void Titulo(Aba a) { if (a == at) Text = a.Nome.Text + " - Itinerário"; }
-    void Endereco(Aba a) { var s = a.Web.CoreWebView2.Source; if (a == at) barra.Text = s.StartsWith("data:") || s == Nova ? "" : s; }
-    void Fecha(Aba a)
+    void Titulo(Aba a) { if (a == Atual) Text = a.Nome + " - Itinerário"; tira.Invalidate(); }
+    void Endereco(Aba a) { var s = a.Web.CoreWebView2.Source; if (a == Atual) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; }
+    public void Fecha(Aba a)
     {
         if (a == null) return;
-        int i = abas.IndexOf(a); if (i < 0) return;
-        abas.RemoveAt(i); tira.Controls.Remove(a.Guia); palco.Controls.Remove(a.Web);
-        a.Web.Dispose(); a.Guia.Dispose();
-        if (abas.Count == 0) { Close(); return; }
-        Ajusta();
-        if (at == a) Mostra(abas[Math.Min(i, abas.Count - 1)]);
+        int i = Abas.IndexOf(a); if (i < 0) return;
+        Abas.RemoveAt(i); palco.Controls.Remove(a.Web); a.Web.Dispose();
+        if (Abas.Count == 0) { Close(); return; }
+        if (Atual == a) Mostra(Abas[Math.Min(i, Abas.Count - 1)]); else tira.Invalidate();
     }
     // cria a aba; url nulo = a própria página que pediu a janela vai preencher
-    async Task<Aba> Abrir(string url)
+    public async Task<Aba> Abrir(string url)
     {
         if (amb == null) return null;
         var a = new Aba();
-        a.X.FlatAppearance.BorderSize = 0;
-        a.Guia.Controls.Add(a.Nome); a.Guia.Controls.Add(a.X);
-        a.Nome.Click += (s, e) => Mostra(a);
-        a.Nome.MouseUp += (s, e) => { if (e.Button == MouseButtons.Middle) Fecha(a); };
-        a.X.Click += (s, e) => Fecha(a);
-        abas.Add(a); tira.Controls.Add(a.Guia); tira.Controls.SetChildIndex(mais, tira.Controls.Count - 1);
-        palco.Controls.Add(a.Web);
-        Ajusta(); Mostra(a);
+        Abas.Add(a); palco.Controls.Add(a.Web); Mostra(a);
         await a.Web.EnsureCoreWebView2Async(amb);
         a.Web.KeyDown += Atalho;
         var c = a.Web.CoreWebView2;
@@ -219,7 +413,19 @@ class Janela : Form
             e.NewWindow = n.Web.CoreWebView2; e.Handled = true; espera.Complete();
         };
         c.WindowCloseRequested += (s, e) => BeginInvoke((Action)(() => Fecha(a)));
-        c.DocumentTitleChanged += (s, e) => { a.Nome.Text = c.DocumentTitle == "" ? "Nova aba" : c.DocumentTitle; Titulo(a); };
+        c.DocumentTitleChanged += (s, e) => { a.Nome = c.DocumentTitle == "" ? "Nova aba" : c.DocumentTitle; Titulo(a); };
+        c.FaviconChanged += async (s, e) =>
+        {
+            try
+            {
+                var f = await c.GetFaviconAsync(CoreWebView2FaviconImageFormat.Png);
+                var m = new MemoryStream(); await f.CopyToAsync(m);
+                a.Icone = m.Length > 0 ? Image.FromStream(m) : null;
+            }
+            catch { a.Icone = null; }
+            tira.Invalidate();
+        };
+        c.ContainsFullScreenElementChanged += (s, e) => { if (a == Atual) TelaCheia(c.ContainsFullScreenElement); };
         if (url != null) c.Navigate(url);
         return a;
     }
@@ -258,6 +464,7 @@ static class Programa
         };
         Abre(args, lib);
     }
+    [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     static void Solta(string lib, string nome, string recurso)
     {
         var p = Path.Combine(lib, nome);
@@ -268,6 +475,7 @@ static class Programa
     static void Abre(string[] args, string lib)
     {
         CoreWebView2Environment.SetLoaderDllFolderPath(lib);
+        SetProcessDPIAware();
         Application.EnableVisualStyles();
         if (args.Length > 1 && args[0] == "--teste") { Teste(args).GetAwaiter().GetResult(); return; }
         var inicio = Regras.Site;
