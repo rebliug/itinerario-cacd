@@ -7101,8 +7101,10 @@ function abre(i){fecha();const[tt,x]=E[i],c=document.createElement('div');c.id='
  c.append(bt('×','Fechar',fecha,'gx'),bt('Estudar','Abrir a página de estudo',()=>{fecha();wiki(i)},'gm'),h,p,barra);document.body.append(c);
  /* some sozinho depois do tempo de leitura; enquanto o dedo ou o mouse está em cima, espera */
  const ms=Math.min(40000,Math.max(8000,x.length*80));
- const conta=()=>{clearTimeout(tm);barra.style.animation='none';barra.offsetWidth;barra.style.animation='glt '+ms+'ms linear forwards';tm=setTimeout(fecha,ms)};
- const para=()=>{clearTimeout(tm);barra.style.animation='none'};
+ const conta=()=>{clearTimeout(tm);barra.style.animation='none';barra.offsetWidth;barra.style.animation='glt '+ms+'ms linear forwards';c.classList.remove('sai');tm=setTimeout(some,ms)};
+ /* acabou o tempo: apaga aos poucos; um toque enquanto apaga traz de volta */
+ const some=()=>{c.classList.add('sai');tm=setTimeout(fecha,2000)};
+ const para=()=>{clearTimeout(tm);barra.style.animation='none';c.classList.remove('sai')};
  c.addEventListener('pointerenter',para);c.addEventListener('pointerdown',para);c.addEventListener('pointerleave',conta);c.addEventListener('pointercancel',conta);conta()}
 /* página de estudo dentro do site */
 const volta=[];
@@ -7114,7 +7116,7 @@ function wiki(i,voltando){const tt=typeof i==='number'?E[i][0]:i,antigo=document
  bt(volta.length?'‹ Voltar':'‹ Fechar',()=>{if(volta.length)wiki(volta.pop(),true);else fechaWiki()});bt('Salvar PDF',()=>window.print());bt('×',fechaWiki);
  const d=no('div','','wk-c');d.innerHTML=window.__wk?__wk.folha(tt):'';c.append(top,d);document.body.append(c)}
 function fechaWiki(){volta.length=0;document.getElementById('wk')?.remove()}
-st.textContent+='@keyframes glt{from{width:100%}to{width:0}}#glc i{display:block;height:3px;margin:12px 0 -6px;background:#f5c542;border-radius:2px}#glc h4{margin-right:150px}#glc button.gm{right:56px;width:auto;padding:0 14px;font-size:.95rem;background:#f5c542;color:#0e343d;border-radius:10px;font-weight:700}'+
+st.textContent+='#glc{animation:glin .3s ease-out;transition:opacity .25s}#glc.sai{opacity:0;transition:opacity 2s linear}@keyframes glin{from{opacity:0}}@keyframes glt{from{width:100%}to{width:0}}#glc i{display:block;height:3px;margin:12px 0 -6px;background:#f5c542;border-radius:2px}#glc h4{margin-right:150px}#glc button.gm{right:56px;width:auto;padding:0 14px;font-size:.95rem;background:#f5c542;color:#0e343d;border-radius:10px;font-weight:700}'+
 '#wk{position:fixed;inset:0;z-index:99998;overflow:auto;-webkit-overflow-scrolling:touch}#wk .wk-top{position:sticky;top:0;display:flex;gap:8px;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;background:#0e343d}#wk button{font:inherit;min-height:44px;min-width:44px;padding:0 14px;border-radius:10px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}#wk .wk-top button{color:#fff}'+
 '#wk .wk-c{max-width:860px;margin:0 auto;padding:18px 18px 60px;line-height:1.7;font-size:1.05rem}#wk h2{margin:0 0 8px;font-size:1.6rem}#wk h3{margin:22px 0 6px;font-size:1.15rem}#wk .wk-res{border-left:4px solid #f5c542;padding-left:12px}#wk .wk-nada{opacity:.65}#wk .wk-lig{display:flex;flex-wrap:wrap;gap:8px}'+
 '@media print{body:has(#wk)>*:not(#wk){display:none!important}#wk{position:static;overflow:visible;background:#fff!important;color:#000!important}#wk .wk-top,#wk .wk-lig,#wk .wk-nada{display:none!important}}';
@@ -7690,6 +7692,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['08h52','O significado da palavra se apaga aos poucos quando o tempo acaba','sumia de uma vez'],
  ['08h46','O roteiro fecha no tempo escolhido e mostra o total','a soma ficava em 3h57 e não aparecia'],
  ['08h46','Roteiro mostra quantas questões cada matéria tem na prova','em vez de quantos pontos vale'],
  ['08h43','Programa de Windows com o topo no estilo do Edge','abas arredondadas na barra da janela'],
