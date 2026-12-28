@@ -381,8 +381,68 @@ class Janela : Form
         c.NavigateToString("<meta charset=utf-8><title>Bloqueado</title><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
     }
     readonly Label zoom = new Label();
-    // ainda na primeira página, sem nada digitado: dá para reabrir sem perder nada
-    public bool Parado { get { return Abas.Count == 1 && !Abas[0].Digitando && !campo.Visible; } }
+    // ---------- atualização com o programa aberto: espera uma pausa, guarda as abas e reabre no mesmo lugar ----------
+    public volatile bool Pendente;
+    public Dictionary<string, object> Volta;
+    readonly System.Windows.Forms.Timer pausa = new System.Windows.Forms.Timer { Interval = 5000 };
+    readonly Stopwatch aberto = Stopwatch.StartNew();
+    bool reabrindo;
+    [StructLayout(LayoutKind.Sequential)] struct Toque { public uint Tam, Quando; }
+    [DllImport("user32.dll")] static extern bool GetLastInputInfo(ref Toque t);
+    static int Parado()   // segundos sem teclado nem mouse
+    {
+        var t = new Toque { Tam = 8 };
+        return GetLastInputInfo(ref t) ? (int)(unchecked((uint)Environment.TickCount - t.Quando) / 1000) : 0;
+    }
+    bool Livre()
+    {
+        if (!(aberto.ElapsedMilliseconds < 20000 || WindowState == FormWindowState.Minimized || Parado() >= 60)) return false;
+        if (cheia || !Enabled) return false;
+        foreach (var a in Abas) if (a.Web.CoreWebView2 == null || a.Web.CoreWebView2.IsDocumentPlayingAudio) return false;
+        return true;
+    }
+    async Task Reabre()
+    {
+        if (reabrindo || !Pendente || !Livre()) return;
+        reabrindo = true;
+        try
+        {
+            var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+            var abas = new List<object>();
+            int atual = Math.Max(0, Abas.IndexOf(Atual));
+            foreach (var a in Abas.ToArray())
+            {
+                var c = a.Web.CoreWebView2; var u = c.Source; string estado = null;
+                // escrevendo, fazendo simulado ou com nota aberta: fica para depois
+                var ocupado = await c.ExecuteScriptAsync("(function(){try{var f=document.activeElement;if(f&&(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.isContentEditable))return true;if(document.querySelector('#rsc'))return true;return typeof page!=='undefined'&&page==='simulado'&&!!SIM&&!SIM.fim}catch(e){return false}})()");
+                if (ocupado == "true") return;
+                if (u.StartsWith(Regras.Site))
+                    estado = json.Deserialize<string>(await c.ExecuteScriptAsync("(function(){dispatchEvent(new Event('pagehide'));return sessionStorage.getItem('itin_aqui')})()"));
+                abas.Add(new Dictionary<string, object> { { "u", u.StartsWith("http") ? u : Regras.Site }, { "e", estado } });
+            }
+            if (!Livre()) return;
+            File.WriteAllText(Path.Combine(pasta, "sessao.json"), json.Serialize(new Dictionary<string, object> { { "abas", abas }, { "atual", atual }, { "min", WindowState == FormWindowState.Minimized } }));
+            Process.Start(Path.Combine(pasta, "Itinerario.exe"), "--volta " + Process.GetCurrentProcess().Id);
+            Pendente = false; Close();
+        }
+        catch { }
+        finally { reabrindo = false; }
+    }
+    async Task Restaura()
+    {
+        var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
+        foreach (Dictionary<string, object> x in (System.Collections.IEnumerable)Volta["abas"])
+        {
+            var a = await Abrir(null);
+            var estado = x["e"] as string;
+            if (estado != null)
+                await a.Web.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("(function(){try{if(location.href.indexOf(" + json.Serialize(Regras.Site) + ")!==0||sessionStorage.getItem('itin_posto'))return;var v=JSON.parse(" + json.Serialize(estado) + ");v.t=Date.now();sessionStorage.setItem('itin_posto','1');sessionStorage.setItem('itin_volta',JSON.stringify(v))}catch(e){}})()");
+            a.Web.CoreWebView2.Navigate((string)x["u"]);
+        }
+        if (Abas.Count == 0) { await Abrir(inicio, true); return; }
+        Mostra(Abas[Math.Max(0, Math.Min((int)Volta["atual"], Abas.Count - 1))]);
+        if (Equals(Volta["min"], true)) WindowState = FormWindowState.Minimized;
+    }
     readonly System.Windows.Forms.Timer some = new System.Windows.Forms.Timer { Interval = 2000 };
     bool mostraZoom;
     // quanto a página está ampliada: aparece na barra; em 100% some sozinho. Clicar volta a 100%.
@@ -585,7 +645,9 @@ class Janela : Form
         try
         {
             amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true });
-            await Abrir(inicio, true);
+            if (Volta == null) await Abrir(inicio, true); else await Restaura();
+            pausa.Tick += async (s, e) => await Reabre();
+            pausa.Start();
         }
         catch (Exception)
         {
@@ -759,6 +821,13 @@ static class Programa
         Application.EnableVisualStyles();
         if (args.Length > 1 && args[0] == "--teste") { Teste(args).GetAwaiter().GetResult(); return; }
         var inicio = Regras.Site;
+        Dictionary<string, object> volta = null;
+        if (args.Length > 1 && args[0] == "--volta")
+        {
+            try { Process.GetProcessById(int.Parse(args[1])).WaitForExit(20000); } catch { }
+            var arq = Path.Combine(pasta, "sessao.json");
+            try { volta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(arq)); File.Delete(arq); } catch { }
+        }
         Instala();
         var m = args.Length > 0 ? Regex.Match(args[0], "^itinerario://entrar/?\\?d=([A-Za-z0-9_-]{20,4000})/?$") : null;
         if (m != null && m.Success)
@@ -776,27 +845,16 @@ static class Programa
                 inicio = Regras.Site + "?e=" + DateTime.Now.Ticks + "#entrar=" + d;
         }
         var janela = new Janela(pasta, inicio);
-        bool mexeu = args.Length > 0;
-        janela.Deactivate += (s, e) => mexeu = true;
+        janela.Volta = volta;
         var t = new System.Threading.Thread(() =>
         {
             var instalado = Path.Combine(pasta, "Itinerario.exe");
-            var relogio = System.Diagnostics.Stopwatch.StartNew();
-            // versão nova achada logo na abertura: reabre já nela
-            if (Atualiza(instalado) && relogio.ElapsedMilliseconds < 20000 && !mexeu)
+            // confere na abertura e de 5 em 5 minutos (o arquivo de versão tem 65 bytes)
+            while (true)
             {
-                try
-                {
-                    janela.BeginInvoke((Action)(() =>
-                    {
-                        if (mexeu || !janela.Parado) return;
-                        try { System.Diagnostics.Process.Start(instalado); janela.Close(); } catch { }
-                    }));
-                }
-                catch { }
+                if (Atualiza(instalado)) { janela.Pendente = true; return; }
+                System.Threading.Thread.Sleep(5 * 60 * 1000);
             }
-            // programa aberto por muito tempo: continua conferindo; a nova entra na próxima abertura
-            while (true) { System.Threading.Thread.Sleep(30 * 60 * 1000); Atualiza(instalado); }
         }) { IsBackground = true };
         janela.Shown += (s, e) => t.Start();
         Application.Run(janela);
