@@ -303,9 +303,12 @@ class Janela : Form
             new Redondo("casa", "Itinerário", () => Vai(Regras.Site)) };
         for (int i = 0; i < botoes.Length; i++) { botoes[i].Location = new Point(Tema.P(8 + i * 38), Tema.P(5)); topo.Controls.Add(botoes[i]); }
         topo.Controls.Add(campo);
+        // o endereço só aparece em página nova (Ctrl+T ou +) e no Ctrl+L
+        campo.Visible = false;
         campo.Texto.KeyDown += (s, e) =>
         {
             if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Digitado(campo.Texto.Text.Trim()); }
+            else if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; Atual.Digitando = false; campo.Visible = false; Atual.Web.Focus(); }
             else if (e.Control && e.KeyCode == Keys.Back) { e.SuppressKeyPress = true; ApagaPalavra(campo.Texto); }
         };
         var peca = new Redondo("peca", "Extensões", () => { });
@@ -363,7 +366,7 @@ class Janela : Form
         e.Handled = true; e.SuppressKeyPress = true;
         if (k == Keys.T) await Abrir(Regras.Site, true);
         else if (k == Keys.W) Fecha(Atual);
-        else if (k == Keys.L) { campo.Texto.Focus(); campo.Texto.SelectAll(); }
+        else if (k == Keys.L) { campo.Visible = true; campo.Texto.Focus(); campo.Texto.SelectAll(); }
         else if (Abas.Count > 1) Mostra(Abas[(Abas.IndexOf(Atual) + (e.Shift ? Abas.Count - 1 : 1)) % Abas.Count]);
     }
     void Digitado(string t)
@@ -372,7 +375,7 @@ class Janela : Form
         if (!t.Contains("://")) t = !t.Contains(" ") && t.Contains(".") ? "https://" + t : "https://www.google.com/search?safe=active&q=" + Uri.EscapeDataString(t);
         Vai(t);
     }
-    void Vai(string u) { try { Atual.Digitando = false; Atual.Web.CoreWebView2.Navigate(u); Atual.Web.Focus(); } catch { } }
+    void Vai(string u) { try { Atual.Digitando = false; campo.Visible = false; Atual.Web.CoreWebView2.Navigate(u); Atual.Web.Focus(); } catch { } }
     static void Bloqueia(CoreWebView2 c, string motivo)
     {
         c.NavigateToString("<meta charset=utf-8><title>Bloqueado</title><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
@@ -393,7 +396,8 @@ class Janela : Form
     }
     public void Mostra(Aba a)
     {
-        Atual = a;
+        if (Atual != null && Atual != a) Atual.Digitando = false;
+        Atual = a; campo.Visible = false;
         foreach (var x in Abas) x.Web.Visible = x == a;
         Titulo(a); tira.Invalidate(); Zoom(false);
         if (a.Web.CoreWebView2 != null) { Endereco(a); a.Web.Focus(); }
@@ -415,7 +419,7 @@ class Janela : Form
         var a = new Aba();
         Abas.Add(a); palco.Controls.Add(a.Web); Mostra(a);
         // aba nova: o cursor já fica na barra, é só digitar
-        if (digitar) { a.Digitando = true; campo.Texto.Text = ""; Digitar(a); }
+        if (digitar) { a.Digitando = true; campo.Visible = true; campo.Texto.Text = ""; Digitar(a); }
         await a.Web.EnsureCoreWebView2Async(amb);
         a.Web.KeyDown += Atalho;
         a.Web.ZoomFactorChanged += (s, e) => { if (a == Atual) Zoom(true); };
@@ -469,8 +473,10 @@ class Janela : Form
         if (digitar)
         {
             Digitar(a);
-            bool uma = false;
-            c.NavigationCompleted += (s, e) => { if (!uma) { uma = true; Digitar(a); } };
+            bool uma = false, pronta = false;
+            c.NavigationCompleted += (s, e) => { if (!uma) { uma = true; Digitar(a); BeginInvoke((Action)(() => BeginInvoke((Action)(() => pronta = true)))); } };
+            // clicou na página: o endereço sai da frente
+            a.Web.GotFocus += (s, e) => { if (pronta && a == Atual) { a.Digitando = false; campo.Visible = false; } };
         }
         return a;
     }

@@ -7776,6 +7776,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['11h43','Endereço só em página nova no programa do computador','A barra de endereço aparece no Ctrl+T ou no +, e não mais ao trocar de aba'],
  ['11h41','Porcentagem da aula voltou para o lugar','O texto "3% assistido" aparecia solto no canto esquerdo'],
  ['11h41','Zoom visível no programa do computador','Ao usar Ctrl + ou Ctrl − a porcentagem aparece na barra de endereço'],
  ['11h31','Fotos do Meu HD ganharam o botão Girar','foto deitada fica em pé'],
