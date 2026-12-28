@@ -527,14 +527,19 @@ def main():
             print('Muito curta ou diferente. De novo.')
         grava_senha(a)
     s = ThreadingHTTPServer(('127.0.0.1', PORTA), H)
-    t = tailscale()
-    if t:
-        subprocess.run([t, 'serve', '--bg', str(PORTA)], check=False)
-        subprocess.run([t, 'serve', 'status'], check=False)
-    else:
-        print('Tailscale nao instalado: por enquanto so funciona neste computador.')
+    # o servidor ja atende enquanto o Tailscale liga (o "serve" espera voce clicar em Enable na 1a vez)
+    threading.Thread(target=publica_na_rede, daemon=True).start()
     print('HD ligado. Deixe esta janela aberta (ou minimizada).')
     s.serve_forever()
+
+
+def publica_na_rede():
+    t = tailscale()
+    if not t:
+        print('Tailscale nao instalado: por enquanto so funciona neste computador.')
+        return
+    subprocess.run([t, 'serve', '--bg', str(PORTA)], check=False)
+    subprocess.run([t, 'serve', 'status'], check=False)
 
 
 if __name__ == '__main__':
