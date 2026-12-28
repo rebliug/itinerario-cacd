@@ -458,6 +458,34 @@ class Janela : Form
         while (i > 0 && corta.IndexOf(c.Text[i - 1]) < 0) i--;
         c.Text = c.Text.Remove(i, fim - i); c.SelectionStart = i;
     }
+    /* o programa do HD vai dentro deste: grava na pasta "Servidor HD" do disco escolhido e abre */
+    void LigaHD()
+    {
+        try
+        {
+            var discos = new System.Collections.Generic.List<System.IO.DriveInfo>();
+            var sistema = System.IO.Path.GetPathRoot(Environment.SystemDirectory);
+            foreach (var d in System.IO.DriveInfo.GetDrives())
+                if (d.IsReady && d.Name != sistema && (d.DriveType == System.IO.DriveType.Fixed || d.DriveType == System.IO.DriveType.Removable)) discos.Add(d);
+            /* quem ja tem a pasta vem primeiro; depois o maior */
+            discos.Sort((a, b) => { int x = Ja(b).CompareTo(Ja(a)); return x != 0 ? x : b.TotalSize.CompareTo(a.TotalSize); });
+            foreach (var d in discos)
+            {
+                if (!Ja(d) && MessageBox.Show("Ligar o HD " + d.Name + " " + d.VolumeLabel + " neste computador?", "Meu HD", MessageBoxButtons.YesNo) != DialogResult.Yes) continue;
+                var pasta = System.IO.Path.Combine(d.Name, "Servidor HD");
+                System.IO.Directory.CreateDirectory(pasta);
+                foreach (var nome in new[] { "servidor_hd.py", "LIGAR O HD.cmd", "ESVAZIAR LIXEIRA.cmd" })
+                    using (var de = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream(nome))
+                    using (var para = System.IO.File.Create(System.IO.Path.Combine(pasta, nome))) de.CopyTo(para);
+                System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(System.IO.Path.Combine(pasta, "LIGAR O HD.cmd")) { UseShellExecute = true, WorkingDirectory = pasta });
+                return;
+            }
+            if (discos.Count == 0) MessageBox.Show("Não há HD ligado neste computador.", "Meu HD");
+        }
+        catch (Exception ex) { MessageBox.Show("Não consegui ligar o HD: " + ex.Message, "Meu HD"); }
+    }
+    static bool Ja(System.IO.DriveInfo d) { return System.IO.File.Exists(System.IO.Path.Combine(d.Name, "Servidor HD", "servidor_hd.py")); }
+
     async Task MenuExtensoes(Control onde)
     {
         if (Atual == null || Atual.Web.CoreWebView2 == null) return;
@@ -466,6 +494,8 @@ class Janela : Form
         string loja, id = Extensoes.DaLoja(c.Source, out loja);
         var daqui = menu.Items.Add(id == null ? "Instalar: abra a página de uma extensão na loja" : "Instalar a extensão desta página", null, async (s, e) => await Instalar(() => Extensoes.Baixar(loja, id)));
         daqui.Enabled = id != null;
+        menu.Items.Add("Ligar o HD neste computador", null, (s, e) => LigaHD());
+        menu.Items.Add(new ToolStripSeparator());
         menu.Items.Add("Abrir a loja do Chrome", null, (s, e) => Vai("https://chromewebstore.google.com/?hl=pt-BR"));
         menu.Items.Add("Abrir a loja do Edge", null, (s, e) => Vai("https://microsoftedge.microsoft.com/addons?hl=pt-BR"));
         menu.Items.Add("Instalar de um arquivo (.crx ou .zip)", null, async (s, e) =>

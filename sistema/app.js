@@ -7785,6 +7785,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['10h33','Programa do Windows leva junto o programa do HD (menu da peça: Ligar o HD neste computador)','qualquer computador com o programa pode servir o HD'],
  ['10h25','Pacote do programa do HD (ServidorHD.zip)','para pôr no HD com um download'],
  ['10h21','Página Meu HD: arquivos do HD no site, filme toca direto, lixeira e histórico','pedido de 28/12: usar o HD de qualquer aparelho, com três travas'],
  ['09h58','Programa do computador: agora aceita extensões do Chrome e do Edge (botão de peça)','pedido'],
