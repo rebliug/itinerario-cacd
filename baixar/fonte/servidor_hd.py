@@ -419,6 +419,21 @@ class H(BaseHTTPRequestHandler):
         anota(quem, self.client_address[0], 'trocou (versao guardada)' if antiga else 'enviou', rel_de(alvo), n)
         self.manda({'ok': True, 'versao': antiga})
 
+    def GET_legendas(self, q):
+        self.quem()
+        c = caminho(q.get('p', ''))
+        if not os.path.isfile(c):
+            raise Recusa(404, 'arquivo nao encontrado')
+        r, imagem = faixas(c)
+        self.manda({'faixas': r, 'imagem': imagem})
+
+    def GET_legenda(self, q):
+        self.quem()
+        c = caminho(q.get('p', ''))
+        if not os.path.isfile(c):
+            raise Recusa(404, 'arquivo nao encontrado')
+        self.manda({'vtt': legenda(c, q.get('id', ''))})
+
     def GET_texto(self, q):
         self.quem()
         c = caminho(q.get('p', ''))
@@ -509,6 +524,90 @@ def tailscale():
     for c in (shutil.which('tailscale'), r'C:\Program Files\Tailscale\tailscale.exe'):
         if c and os.path.exists(c):
             return c
+
+
+def ffmpeg():
+    a = shutil.which('ffmpeg')
+    if a:
+        return a
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except Exception:
+        return None
+
+
+def roda_ffmpeg(args):
+    return subprocess.run([ffmpeg(), '-nostdin', '-hide_banner'] + args, capture_output=True, timeout=900,
+                          creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+
+
+def vtt(texto):
+    """SRT/VTT para VTT (o navegador so le VTT)."""
+    t = texto.lstrip('\ufeff').replace('\r\n', '\n').replace('\r', '\n')
+    if not t.startswith('WEBVTT'):
+        t = 'WEBVTT\n\n' + re.sub(r'(\d\d:\d\d:\d\d),(\d{1,3})', r'\1.\2', t)
+    return t
+
+
+def texto_de(b):
+    try:
+        return b.decode('utf-8-sig')
+    except UnicodeDecodeError:
+        return b.decode('cp1252', 'replace')
+
+
+LEG = ('.srt', '.vtt', '.ass', '.ssa')
+legendas_prontas = {}
+
+
+def faixas(c):
+    """Legendas do filme: arquivos ao lado dele e as que vem dentro do arquivo."""
+    pasta, nome = os.path.split(c)
+    base = os.path.splitext(nome)[0].lower()
+    lado = sorted(n for n in os.listdir(pasta) if n.lower().endswith(LEG))
+    lado.sort(key=lambda n: not n.lower().startswith(base))
+    videos = [n for n in os.listdir(pasta) if n.lower().endswith(('.mp4', '.mkv', '.avi', '.m4v', '.mov', '.webm'))]
+    r = [{'id': 'a:' + n, 'nome': n} for n in lado if n.lower().startswith(base) or len(videos) == 1]
+    imagem = 0
+    if ffmpeg():
+        saida = roda_ffmpeg(['-i', c]).stderr.decode('utf-8', 'replace')
+        i = 0
+        for m in re.finditer(r'Stream #0:\d+(?:\[\w+\])?(?:\((\w+)\))?: Subtitle: (\w+)', saida):
+            if m.group(2) in ('subrip', 'ass', 'ssa', 'mov_text', 'webvtt', 'text'):
+                r.append({'id': 'i:%d' % i, 'nome': 'Do arquivo: %s (%d)' % (m.group(1) or 'sem idioma', i + 1)})
+            else:
+                imagem += 1
+            i += 1
+    return r, imagem
+
+
+def legenda(c, qual):
+    tipo, _, v = qual.partition(':')
+    chave = (c, qual, os.path.getmtime(c))
+    if chave in legendas_prontas:
+        return legendas_prontas[chave]
+    if tipo == 'a':
+        if not nome_ok(v) or not v.lower().endswith(LEG):
+            raise Recusa(400, 'legenda nao permitida')
+        f = os.path.join(os.path.dirname(c), v)
+        if not os.path.isfile(f) or os.path.getsize(f) > 5_000_000:
+            raise Recusa(404, 'legenda nao encontrada')
+        if v.lower().endswith(('.srt', '.vtt')):
+            with open(f, 'rb') as h:
+                return vtt(texto_de(h.read()))
+        args = ['-i', f, '-f', 'webvtt', '-']
+    elif tipo == 'i' and v.isdigit():
+        args = ['-i', c, '-map', '0:s:' + v, '-f', 'webvtt', '-']
+    else:
+        raise Recusa(400, 'legenda nao permitida')
+    if not ffmpeg():
+        raise Recusa(501, 'este computador nao tem o ffmpeg')
+    p = roda_ffmpeg(args)
+    if p.returncode or not p.stdout:
+        raise Recusa(500, 'nao consegui ler essa legenda')
+    legendas_prontas[chave] = p.stdout.decode('utf-8', 'replace')
+    return legendas_prontas[chave]
 
 
 class Servidor(ThreadingHTTPServer):
