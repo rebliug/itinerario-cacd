@@ -4,6 +4,7 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['10h25','Pacote do programa do HD (ServidorHD.zip)','para pôr no HD com um download'],
  ['10h21','Página Meu HD: arquivos do HD no site, filme toca direto, lixeira e histórico','pedido de 28/12: usar o HD de qualquer aparelho, com três travas'],
  ['09h58','Programa do computador: agora aceita extensões do Chrome e do Edge (botão de peça)','pedido'],
  ['09h58','Programa do computador: Ctrl+Backspace apaga a palavra inteira na barra','pedido'],
