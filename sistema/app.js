@@ -5209,7 +5209,7 @@ function opcoes(C){const o=[],s=window.__ss&&__ss.estado?__ss.estado():null,D=C.
  if(s&&perto){
   if(s.erros>=3)o.push({k:'sserr',tp:'r',t:`Refazer ${Math.min(20,s.erros)} questões que você errou`,p:'Rever o erro logo depois fixa mais do que ver assunto novo.',m:Math.max(5,Math.round(Math.min(20,s.erros)*.8)),v:88});
   /* pontos que ainda estão em jogo em cada matéria: o peso na prova vezes o que falta dominar */
-  for(const m of s.mats){const dom=m.f>=5?m.c/m.f*Math.min(1,m.f/m.n+.4):0,pj=m.pt*(1-dom);o.push({k:'ssm:'+m.k,tp:'q',t:'10 questões de '+m.nome,p:`Vale ${m.pt} dos 100 pontos da prova. ${m.f?`Você acertou ${m.c} de ${m.f}.`:'Você ainda não treinou esta.'}`,m:12,v:44+pj})}
+  for(const m of s.mats){const dom=m.f>=5?m.c/m.f*Math.min(1,m.f/m.n+.4):0,pj=m.pt*(1-dom);o.push({k:'ssm:'+m.k,tp:'q',t:'10 questões de '+m.nome,p:`${m.q} questões na prova. ${m.f?`Você acertou ${m.c} de ${m.f}.`:'Você ainda não treinou esta.'}`,m:12,v:44+pj})}
   const ult=s.prova?Math.floor((Date.now()-s.prova)/864e5):null;o.push({k:'prova',tp:'q',t:'Simulado completo de São Luís',p:ult==null?'Você ainda não fez nenhum. É ele que mostra onde estão os pontos.':`O último foi há ${ult===0?'menos de um dia':ult===1?'1 dia':ult+' dias'}.`,m:150,v:ult==null?90:ult>=7?86:30});
  }
  if(D.prox){const x=D.prox;o.push({k:'aula',tp:'a',t:x.a.t,p:`${C.curto(x.c.nome)}, aula ${x.a.n}.${x.r&&x.r.t>=60?' Você parou no meio dela.':''}`,m:falta(x),v:x.r&&x.r.t>=60?84:72,ci:x.ci,ai:x.ai})}
@@ -5227,6 +5227,8 @@ function monta(C,T){const L=opcoes(C),r=[];let t=T,ant='';
  const pega=(f)=>{const i=L.findIndex(x=>x.m<=t+3&&f(x));if(i<0)return false;const x=L.splice(i,1)[0];r.push(x);t-=x.m;ant=x.tp;return true};
  while(t>=4&&r.length<40){if(!(pega(x=>x.tp!==ant)||pega(()=>1)))break}
  if(!r.length&&L.length)r.push(L.reduce((a,b)=>b.m<a.m?b:a));
+ /* o roteiro fecha no tempo pedido: o que faltar vai para o bloco de questões, que não tem tamanho fixo */
+ if(t>0&&r.length){const x=r.find(x=>x.k==='cacd')||r[r.length-1];if(x.tp!=='a')x.m+=t}
  return r}
 const chave=x=>x.k+(x.ai!=null?':'+x.ci+'.'+x.ai:'');
 /* feito sozinho: a aula ficou vista ou o treino foi entregue depois que o roteiro nasceu */
@@ -5235,17 +5237,17 @@ function feito(p){if(p.ok)return true;const s=window.__ss&&__ss.estado?__ss.esta
  if(s&&p.ini)return s.fim.some(f=>f.d>p.ini&&(p.k==='prova'?f.t==='Prova completa':p.k==='sserr'?f.t==='Só as erradas':p.k.startsWith('ssm:')?f.m===p.k.slice(4):p.k==='anda'));
  return false}
 let C=null;
-function plano(T){P={d:HJ(),T,n:2,au:!!C.D.prox,ps:monta(C,T).map(x=>({...x}))};guarda()}
+function plano(T){P={d:HJ(),T,n:3,au:!!C.D.prox,ps:monta(C,T).map(x=>({...x}))};guarda()}
 const IC={a:'tocar',q:'questoes',r:'cerebro'};
 const ico=k=>{try{return __ico(IC[k])||__ico('questoes')}catch(e){return''}};
 const tempo=m=>m<60?m+' min':Math.floor(m/60)+'h'+(m%60?String(m%60).padStart(2,'0'):'');
 window.__px={
  html(c){C=c;if(!P||P.d!==HJ()||!P.ps||!P.ps.length)plano((P&&P.T)||60);
-  /* as aulas abrem um instante depois da página: se nada começou, refaz já com elas */else if((!P.au&&c.D.prox||P.n!==2)&&!P.ps.some(p=>p.ok||p.ini))plano(P.T);
+  /* as aulas abrem um instante depois da página: se nada começou, refaz já com elas */else if((!P.au&&c.D.prox||P.n!==3)&&!P.ps.some(p=>p.ok||p.ini))plano(P.T);
   /* roteiro que não enche o tempo pedido (feito pela regra antiga): completa sem apagar o que já foi feito */
-  else if(P.n!==2){const u=new Set(P.ps.map(chave));let t=P.T-P.ps.reduce((a,p)=>a+p.m,0);for(const x of opcoes(C))if(t>=4&&x.m<=t+3&&!u.has(chave(x))){P.ps.push({...x});u.add(chave(x));t-=x.m}P.n=2;guarda()}
+  else if(P.n!==3){const u=new Set(P.ps.map(chave));let t=P.T-P.ps.reduce((a,p)=>a+p.m,0);for(const x of opcoes(C))if(t>=4&&x.m<=t+3&&!u.has(chave(x))){P.ps.push({...x});u.add(chave(x));t-=x.m}P.n=3;guarda()}
   const L=P.ps.map(feito),at=L.indexOf(false);P.ps.forEach((p,i)=>{if(L[i]&&!p.ok){p.ok=1;guarda()}});
-  return`<div class="px"><p class="hm-oi">${c.oi}</p><div class="px-h"><h1>${at<0?'Roteiro feito.':'O que fazer agora'}</h1><div class="px-t" role="group" aria-label="Quanto tempo você tem">${TEM.map(([v,t])=>`<button type="button" class="${P.T===v?'on':''}" aria-pressed="${P.T===v}" onclick="__px.tempo(${v})">${t}</button>`).join('')}</div></div>
+  return`<div class="px"><p class="hm-oi">${c.oi}</p><div class="px-h"><h1>${at<0?'Roteiro feito.':'O que fazer agora'}</h1><div class="px-t" role="group" aria-label="Quanto tempo você tem">${TEM.map(([v,t])=>`<button type="button" class="${P.T===v?'on':''}" aria-pressed="${P.T===v}" onclick="__px.tempo(${v})">${t}</button>`).join('')}</div><b class="px-tot">Total: ${tempo(P.ps.reduce((a,p)=>a+p.m,0))}</b></div>
   <ol class="px-l">${P.ps.map((p,i)=>`<li class="${L[i]?'ok':i===at?'px-at':''} px-${p.tp}" style="--i:${i}"><button type="button" class="px-c" onclick="__px.marca(${i})" aria-label="${L[i]?'Desmarcar':'Marcar como feito'}">${L[i]?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>':ico(p.tp)}</button><div class="px-d"><b>${E(p.t)}</b><span>${E(p.p)}</span></div><em>${tempo(p.m)}</em>${L[i]?'':`<div class="px-b"><button type="button" class="b ${i===at?'g':''}" onclick="__px.vai(${i})">${i===at?'Começar':'Ir'}</button><button type="button" class="px-x" onclick="__px.troca(${i})">Trocar</button></div>`}</li>`).join('')}</ol>
   ${at<0?`<button type="button" class="b g" onclick="__px.tempo(${P.T})">Montar outro</button>`:''}</div>`},
  tempo(T){plano(T);nasce=1;render()},
@@ -5263,6 +5265,7 @@ const st=document.createElement('style');st.textContent=`
 .px-t{display:flex;gap:4px;padding:4px;border-radius:999px;background:rgba(9,38,49,.72)}
 .px-t button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:#dbe8eb;font:600 14.5px var(--ui);cursor:pointer;white-space:nowrap}
 .px-t button:hover{background:rgba(255,255,255,.12)}.px-t .on,.px-t .on:hover{background:var(--ipe);color:#241b00}.px button:focus-visible{outline:3px solid var(--ipe);outline-offset:2px}
+.px-tot{color:#fff;font:700 15px var(--ui);white-space:nowrap;padding:8px 14px;border-radius:999px;background:rgba(9,38,49,.72)}
 .px-l{list-style:none;margin:0;padding:8px 14px;position:relative;border-radius:16px;background:rgba(9,38,49,.86)}
 .px-l li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:9px 0}
 .px-l li+li::before{content:"";position:absolute;left:21px;top:-13px;height:26px;width:3px;border-radius:2px;background:rgba(255,255,255,.2)}
@@ -6314,7 +6317,7 @@ window.__ss={
  volta:()=>{pede=0;const a=D().at;a.i=Math.max(0,a.ids.findIndex((x,i)=>a.r[i]==null));guarda();render()},
  sai:()=>{pede=0;D().at=null;ver=null;render();scrollTo(0,0)},
  /* para o Painel: o que já foi feito e o que está em andamento */
- estado(){const d=D(),a=d.at,v=d.v;return{anda:a?{t:a.tipo,i:a.i+1,n:a.ids.length,f:Object.keys(a.r).length}:null,erros:lista(v).length,mats:MT.map(m=>{const l=da(m[0]),f=l.filter(i=>vi(v,i)!=null);return{k:m[0],nome:m[1],pt:m[2]*m[3],n:l.length,f:f.length,c:f.filter(i=>vi(v,i)).length}}),prova:d.h.filter(PC).map(h=>h.d).pop()||null,fim:d.h.slice(-12).map(h=>({d:h.d,t:h.tipo,m:(MT.find(m=>m[1]===h.tipo)||[])[0]}))}},
+ estado(){const d=D(),a=d.at,v=d.v;return{anda:a?{t:a.tipo,i:a.i+1,n:a.ids.length,f:Object.keys(a.r).length}:null,erros:lista(v).length,mats:MT.map(m=>{const l=da(m[0]),f=l.filter(i=>vi(v,i)!=null);return{k:m[0],nome:m[1],pt:m[2]*m[3],q:m[2],n:l.length,f:f.length,c:f.filter(i=>vi(v,i)).length}}),prova:d.h.filter(PC).map(h=>h.d).pop()||null,fim:d.h.slice(-12).map(h=>({d:h.d,t:h.tipo,m:(MT.find(m=>m[1]===h.tipo)||[])[0]}))}},
  abre:k=>{ver=k;fil='err';render();scrollTo(0,0)},fil:k=>{fil=k;render()},denovo:()=>{banco=0;render()},fecha:()=>{ver=null;render();scrollTo(0,0)},Q,traz,motivo:(id,q)=>motivo(id,q),textos:B.T,mats:MT};
 let pede=0,ver=null,fil='err',tk=0;
 /* ---------- presença no simulado: a câmera das Anotações (olhar.js) e o seu tempo médio por questão ---------- */
@@ -7687,6 +7690,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['08h46','O roteiro fecha no tempo escolhido e mostra o total','a soma ficava em 3h57 e não aparecia'],
+ ['08h46','Roteiro mostra quantas questões cada matéria tem na prova','em vez de quantos pontos vale'],
  ['08h43','Programa de Windows com o topo no estilo do Edge','abas arredondadas na barra da janela'],
  ['08h18','Botão Baixar programa embaixo do seu nome','baixa o app certo para o aparelho (Android, Windows ou iPhone)'],
  ['08h18','Programa de Windows é um navegador de estudo com abas','bloqueia redes sociais e vídeo que não é educativo'],

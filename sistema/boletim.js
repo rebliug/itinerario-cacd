@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['08h46','O roteiro fecha no tempo escolhido e mostra o total','a soma ficava em 3h57 e não aparecia'],
+ ['08h46','Roteiro mostra quantas questões cada matéria tem na prova','em vez de quantos pontos vale'],
  ['08h43','Programa de Windows com o topo no estilo do Edge','abas arredondadas na barra da janela'],
  ['08h18','Botão Baixar programa embaixo do seu nome','baixa o app certo para o aparelho (Android, Windows ou iPhone)'],
  ['08h18','Programa de Windows é um navegador de estudo com abas','bloqueia redes sociais e vídeo que não é educativo'],
