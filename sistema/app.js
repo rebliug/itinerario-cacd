@@ -2685,6 +2685,7 @@ function juntaHist(x,y){const g=new Map(),poe=(L,i)=>{for(const h of L){if(!h)co
 function junta(a,b){const o=JSON.parse(JSON.stringify(b));
  for(const k in a){if(k==='_t')continue;const x=a[k],y=o[k];
   if(y==null){o[k]=x;continue}
+  if(k==='ntLg'){/* registro da caneta: vale o mais novo, inteiro (um aparelho parado não passa o antigo por cima) */if((x.t||0)>(y.t||0))o[k]=x;continue}
   if(k==='hist'&&Array.isArray(x)&&Array.isArray(y)){o[k]=juntaHist(x,y);continue}
   if(Array.isArray(x)&&Array.isArray(y)){const vi=new Set(y.map(v=>JSON.stringify(v)));for(const v of x){const j=JSON.stringify(v);if(!vi.has(j)){vi.add(j);y.push(v)}}
    if(k==='hist')y.sort((p,q)=>((p&&p[0])||0)-((q&&q[0])||0));else if(k==='dias')y.sort();continue}
@@ -7658,6 +7659,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h24','O registro da caneta de um aparelho não é mais apagado pelo de outro','Sem ele eu não consigo ver o defeito da borracha'],
  ['07h22','Aulas: segue o tema claro ou escuro do aparelho e usa a tela inteira','Você estava no modo claro e via tudo escuro, com espaço sobrando'],
  ['07h22','Menu com ícones e letras maiores em tela grande','Você achou os ícones pequenos'],
  ['07h22','Painel: o roteiro agora enche o tempo pedido (4 horas dão 4 horas)','Você pediu 4 horas e o roteiro não chegava'],
