@@ -36,7 +36,7 @@ const liga=async nome=>g(EK)+'/baixar?b='+(await pede('bilhete',{json:{p:junta(n
 async function ve(nome){const u=await liga(nome),C=document.getElementById('hdC');if(!C)return;
  const t=VID.test(nome)?'video':AUD.test(nome)?'audio':'img',mk='itin_hd_min:'+junta(nome);
  C.onclick=null;document.querySelector('#app .hd-b').hidden=true;
- C.innerHTML=`<div class="hd-b"><button class="b" id="hdV">Voltar</button><button class="b" id="hdD">Baixar</button></div><h3 class="hd-t">${es(nome)}</h3>${t==='img'?`<img class="hd-m" alt="${es(nome)}">`:`<${t} class="hd-m" controls autoplay playsinline></${t}>`}`;
+ C.innerHTML=`<div class="hd-b">${bt('voltar','Voltar','id="hdV"')}${bt('baixar','Baixar','id="hdD"')}</div><h3 class="hd-t">${es(nome)}</h3>${t==='img'?`<img class="hd-m" alt="${es(nome)}">`:`<${t} class="hd-m" controls autoplay playsinline></${t}>`}`;
  const m=C.querySelector('.hd-m');
  if(t==='video')legendas(C,m,nome);
  if(t==='img')gira(C,m,'itin_hd_giro:'+junta(nome));
@@ -68,7 +68,7 @@ async function legendas(C,m,nome){const cam=junta(nome),mk='itin_hd_leg:'+cam,q=
   const g0=localStorage.getItem(mk),i=g0===null?(r.faixas[0]&&r.faixas[0].id.startsWith('a:')?r.faixas[0].id:''):g0;
   if(i&&r.faixas.some(x=>x.id===i)){S_.value=i;await usa(i)}}catch(e){N.textContent=e.message}}
 /* foto deitada: o botão Girar vira de 90 em 90 graus e o aparelho lembra */
-function gira(C,m,k){const b=document.createElement('button');b.className='b';b.textContent='Girar';C.querySelector('.hd-b').appendChild(b);
+function gira(C,m,k){const b=document.createElement('button');b.className='b';b.innerHTML=(window.__ico?__ico('girar'):'')+'<span>Girar</span>';C.querySelector('.hd-b').appendChild(b);
  let g=+localStorage.getItem(k)||0;
  const poe=()=>{m.style.transform='';m.style.margin='';if(!g)return;const w=m.offsetWidth,h=m.offsetHeight;if(!w||!h)return;const lado=g%180!==0,s=lado?Math.min(C.clientWidth/h,innerHeight*.8/w):1;
   m.style.transform=`rotate(${g}deg) scale(${s})`;if(lado)m.style.margin=`${(w*s-h)/2}px 0`};
@@ -94,7 +94,8 @@ const semAcento=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase
 /* os índices apontam para a lista original; pastas sempre primeiro */
 const ordem=()=>{const q=semAcento(busca.trim()),c=new Intl.Collator('pt-BR',{numeric:true,sensitivity:'base'});
  return itens.map((x,i)=>i).filter(i=>!q||semAcento(itens[i].n).includes(q)).sort((a,b)=>{const x=itens[a],y=itens[b];return (y.pasta-x.pasta)||(ord==='novos'?y.m-x.m:ord==='maiores'?y.tam-x.tam:0)||c.compare(x.n,y.n)})};
-const linha=i=>{const x=itens[i];return `<div class="hd-i"><button class="hd-n" data-i="${i}">${icone(x)}<span>${es(x.n)}</span></button><small class="hd-d">${quando(x.m)}</small>${x.pasta?'':`<small>${tam(x.tam)}</small><button class="hd-n" data-b="${i}" aria-label="Baixar">⬇</button>${/\.(txt|md|csv|json|srt|vtt|log|html?|css|js|py|xml|ini|bat|cmd)$/i.test(x.n)&&x.tam<2e6?`<button class="hd-n" data-e="${i}" aria-label="Editar">✎</button>`:''}`}${/^_(lixeira|versoes)(\/|$)/.test(junta(x.n))?'':`<button class="hd-n" data-x="${i}" aria-label="Apagar">🗑</button>`}</div>`};
+const linha=i=>{const x=itens[i];return `<div class="hd-i"><button class="hd-n" data-i="${i}">${icone(x)}<span>${es(x.n)}</span></button><small class="hd-d">${quando(x.m)}</small>${x.pasta?'':`<small>${tam(x.tam)}</small><button class="hd-n" data-b="${i}" aria-label="Baixar" title="Baixar">${ic('baixar')}</button>${/\.(txt|md|csv|json|srt|vtt|log|html?|css|js|py|xml|ini|bat|cmd)$/i.test(x.n)&&x.tam<2e6?`<button class="hd-n" data-e="${i}" aria-label="Editar" title="Editar">${ic('editar')}</button>`:''}`}${/^_(lixeira|versoes)(\/|$)/.test(junta(x.n))?'':`<button class="hd-n" data-x="${i}" aria-label="Apagar" title="Apagar">${ic('apagar')}</button>`}</div>`};
+const modo=()=>ver==='grade'?ic('linhas')+'<span>Lista</span>':ic('grade')+'<span>Grade</span>';
 const linhas=()=>{const L=ordem();return L.map(linha).join('')||`<p class="hd-v">${busca?'Nada com esse nome.':'Pasta vazia.'}</p>`};
 /* anterior e próximo entre filmes, músicas e fotos da mesma pasta */
 function vizinhos(C,m,nome){const L=ordem().map(i=>itens[i]).filter(x=>!x.pasta&&[VID,AUD,IMG].some(r=>r.test(x.n))).map(x=>x.n),i=L.indexOf(nome);if(i<0||L.length<2)return;
@@ -105,8 +106,16 @@ function vizinhos(C,m,nome){const L=ordem().map(i=>itens[i]).filter(x=>!x.pasta&
 /* arquivos arrastados para a tela são enviados para a pasta aberta */
 const manda=L=>faz(async()=>{let i=0;for(const f of L)await sobe(f,++i,L.length);await lista();diz('Enviado.')});
 const solta=()=>page==='meuhd'&&chave&&aba==='arq'&&!!document.querySelector('.hd-l');
-addEventListener('dragover',e=>{if(solta()&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
-addEventListener('drop',e=>{if(!solta()||!e.dataTransfer.files.length)return;e.preventDefault();manda([...e.dataTransfer.files])});
+addEventListener('dragover',e=>{if(solta()&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();e.dataTransfer.dropEffect='copy';cobre(true)}});
+addEventListener('drop',e=>{cobre(false);if(!solta()||!e.dataTransfer.files.length)return;e.preventDefault();manda([...e.dataTransfer.files])});
+const ic=n=>window.__ico?__ico(n):'';
+const bt=(n,t,extra='')=>`<button class="b" ${extra}>${ic(n)}<span>${t}</span></button>`;
+/* arrastando um arquivo por cima: a tela inteira vira o lugar de soltar */
+let veu=null,veuT=0;
+function cobre(sim){clearTimeout(veuT);if(!sim){if(veu)veu.remove();veu=null;return}
+ if(!veu){veu=document.createElement('div');veu.className='hd-veu';veu.innerHTML=`<div>${ic('enviar')}<b>Solte os arquivos nesta tela</b></div>`;document.body.appendChild(veu)}
+ /* o navegador para de avisar quando o arquivo sai da janela */
+ veuT=setTimeout(()=>cobre(false),400)}
 const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;display:flex;flex-direction:column;gap:10px}.hd-f input{width:100%;min-height:44px}
 .hd-b{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.hd-b .b{min-height:44px}
 .hd-c{display:flex;flex-wrap:wrap;gap:2px;align-items:center;margin:0 0 8px}.hd-c button,.hd-n{border:0;background:none;color:var(--acc);font:600 15px var(--ui);min-height:40px;cursor:pointer;padding:4px 6px}
@@ -118,6 +127,12 @@ const st=document.createElement('style');st.textContent=`.hd-f{max-width:460px;d
 .hd-l.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}.grade .hd-i{flex-wrap:wrap;justify-content:center;border:1px solid var(--line);border-radius:12px;padding:8px;align-content:flex-start}
 .grade .hd-i>.hd-n:first-child{flex:1 0 100%;flex-direction:column;text-align:center;font-size:13px}.grade .hd-ic{width:56px;height:56px}.grade .hd-i{gap:0}.grade .hd-i .hd-n{min-width:32px}.grade .hd-i small{flex:1 0 100%;text-align:center}.grade .hd-d,.grade .hd-v{grid-column:1/-1}.grade .hd-d{display:none}
 @media(max-width:560px){.hd-d{display:none}}
+.hd-b .b,.hd-t2 .b{display:inline-flex;align-items:center;gap:8px}#app .hd-b .ico,#app .hd-t2 .ico,#app .hd-i .ico{width:20px;height:20px;flex:none}
+#app .hd-i .hd-n:not(:first-child){display:inline-flex;align-items:center;justify-content:center;color:var(--mut)}#app .hd-i .hd-n:not(:first-child):hover{color:var(--acc)}
+.hd-fl{position:fixed;right:18px;bottom:16px;z-index:70;display:flex;gap:10px}.hd-fl button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 6px 18px rgba(0,0,0,.14)}.hd-fl .ico{width:22px;height:22px}
+@media(max-width:760px){.hd-fl{bottom:calc(86px + env(safe-area-inset-bottom));right:12px}}
+.hd-veu{position:fixed;inset:0;z-index:300;padding:22px;background:var(--bg,#fff);pointer-events:none;display:flex}.hd-veu>div{flex:1;border:2px dashed #1f9d63;border-radius:28px;background:rgba(46,190,120,.16);display:flex;flex-direction:column;gap:14px;align-items:center;justify-content:center;color:var(--ink);font-size:22px;text-align:center;padding:20px}.hd-veu .ico{width:64px;height:64px;color:#1f9d63}
+#app #hdC{padding-bottom:70px}
 #hdT{width:100%;min-height:55vh;font:14px/1.5 ui-monospace,monospace}`;document.head.appendChild(st);
 const topo=()=>`<h1>Meu HD</h1>`;
 /* o menu do lado nunca pode ficar arrastado para o lado (cortava os nomes) */
@@ -126,20 +141,20 @@ function desenha(){const a=document.getElementById('app');
  if(!chave){a.innerHTML=`${topo()}<div class="card hd-f"><input id="hdE" placeholder="computador.rede.ts.net" autocapitalize="off" value="${es(ende())}"><input id="hdS" type="password" placeholder="Senha do HD" autocomplete="off"><button class="b p" id="hdO">Entrar</button><div id="hdM">${es(aviso)}</div></div>`;
   const vai=()=>{const b=a.querySelector('#hdO');b.disabled=true;const end=a.querySelector('#hdE').value,s=a.querySelector('#hdS').value;faz(async()=>{await entra(end,s);pasta='';aba='arq';await lista()}).then(()=>{b.disabled=false})};
   a.querySelector('#hdO').onclick=vai;a.querySelector('#hdS').onkeydown=e=>{if(e.key==='Enter')vai()};return}
- a.innerHTML=`${topo()}<div class="hd-b"><button class="b ${aba==='arq'?'p':''}" data-a="arq">Arquivos</button><button class="b ${aba==='his'?'p':''}" data-a="his">Histórico</button>${aba==='arq'?'<button class="b" data-a="env">Enviar</button><button class="b" data-a="nova">Nova pasta</button>':''}<button class="b" data-a="sair">Sair</button></div><div id="hdM">${es(aviso)}</div><div id="hdC"></div><input type="file" id="hdF" multiple hidden>`;
+ a.innerHTML=`${topo()}<div class="hd-b">${aba==='arq'?bt('enviar','Enviar','data-a="env"')+bt('novapasta','Nova pasta','data-a="nova"'):bt('voltar','Voltar','data-a="arq"')}</div><div id="hdM">${es(aviso)}</div><div id="hdC"></div><input type="file" id="hdF" multiple hidden><div class="hd-fl">${aba==='arq'?`<button data-a="his" aria-label="Histórico" title="Histórico">${ic('historico')}</button>`:''}<button data-a="sair" aria-label="Sair" title="Sair">${ic('sair')}</button></div>`;
  const C=a.querySelector('#hdC'),F=a.querySelector('#hdF');
- a.querySelector('.hd-b').onclick=e=>{const k=e.target.dataset.a;if(!k)return;
+ a.querySelector('.hd-b').onclick=a.querySelector('.hd-fl').onclick=e=>{const k=(e.target.closest('[data-a]')||{dataset:{}}).dataset.a;if(!k)return;
   if(k==='arq')faz(async()=>{aba='arq';aberto='';marca(true);await lista()});if(k==='his')faz(async()=>{aba='his';aberto='';marca(true);itens=(await pede('historico')).itens});
   if(k==='env')F.click();if(k==='nova'){const n=prompt('Nome da pasta');if(n)faz(async()=>{await pede('pasta',{json:{p:junta(n)}});await lista()})}
   if(k==='sair'){pede('esquecer',{json:{guardada:g(DK)}}).catch(()=>{});p(DK,'');chave='';p(CK,'',sessionStorage);aviso='';desenha()}};
  F.onchange=()=>manda([...F.files]);
  if(aba==='his'){C.innerHTML=`<div class="hd-l">${itens.map(h=>`<div class="hd-i"><span class="hd-n">${es(h.acao)}${h.caminho?': '+es(h.caminho):''}</span><small>${es(h.quem||'')} · ${new Date(h.t*1000).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></div>`).join('')||'Nada ainda.'}</div>`;return}
  const P=pasta?pasta.split('/'):[];
- C.innerHTML=`<div class="hd-c"><button data-p="0">HD</button>${P.map((n,i)=>`<span>/</span><button data-p="${i+1}">${es(n)}</button>`).join('')}</div><div class="hd-t2"><input id="hdQ" type="search" placeholder="Buscar nesta pasta" aria-label="Buscar nesta pasta" value="${es(busca)}"><select id="hdR" aria-label="Ordenar">${[['nome','Nome'],['novos','Mais novos'],['maiores','Maiores']].map(o=>`<option value="${o[0]}"${ord===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><button class="b" type="button" id="hdG2">${ver==='grade'?'Lista':'Grade'}</button></div><div class="hd-l${ver==='grade'?' grade':''}">${linhas()}</div>`;
+ C.innerHTML=`<div class="hd-c"><button data-p="0">HD</button>${P.map((n,i)=>`<span>/</span><button data-p="${i+1}">${es(n)}</button>`).join('')}</div><div class="hd-t2"><input id="hdQ" type="search" placeholder="Buscar nesta pasta" aria-label="Buscar nesta pasta" value="${es(busca)}"><select id="hdR" aria-label="Ordenar">${[['nome','Nome'],['novos','Mais novos'],['maiores','Maiores']].map(o=>`<option value="${o[0]}"${ord===o[0]?' selected':''}>${o[1]}</option>`).join('')}</select><button class="b" type="button" id="hdG2">${modo()}</button></div><div class="hd-l${ver==='grade'?' grade':''}">${linhas()}</div>`;
  const Lx=C.querySelector('.hd-l');
  C.querySelector('#hdQ').oninput=e=>{busca=e.target.value;Lx.innerHTML=linhas()};
  C.querySelector('#hdR').onchange=e=>{ord=e.target.value;p('itin_hd_ord',ord);Lx.innerHTML=linhas()};
- C.querySelector('#hdG2').onclick=e=>{ver=ver==='grade'?'lista':'grade';p('itin_hd_ver',ver);Lx.classList.toggle('grade',ver==='grade');e.target.textContent=ver==='grade'?'Lista':'Grade'};
+ C.querySelector('#hdG2').onclick=e=>{ver=ver==='grade'?'lista':'grade';p('itin_hd_ver',ver);Lx.classList.toggle('grade',ver==='grade');e.currentTarget.innerHTML=modo()};
  C.onclick=e=>{const d=(e.target.closest('[data-p],[data-i],[data-b],[data-e],[data-x]')||e.target).dataset;
   if(d.p!==undefined)faz(async()=>{busca='';pasta=P.slice(0,+d.p).join('/');aberto='';marca(true);await lista()});
   else if(d.i!==undefined){const x=itens[+d.i];if(x.pasta)faz(async()=>{busca='';pasta=junta(x.n);aberto='';marca(true);await lista()});else abre(x.n).catch(er=>diz(er.message))}
