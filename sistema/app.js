@@ -7835,6 +7835,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['12h34','Uma entrada só na barra de tarefas','No Windows, as janelas do Itinerário ficam agrupadas num ícone só'],
  ['12h30','Tela cheia com F11','No programa do Windows, F11 abre e fecha a tela cheia'],
  ['12h29','Abas fáceis de clicar','No Windows, o clique na aba vale até o topo da tela'],
  ['12h29','Sem pulo ao abrir aba','A aba de reserva já nasce no tamanho certo'],

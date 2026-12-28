@@ -1001,10 +1001,38 @@ static class Programa
         using (var i = Assembly.GetExecutingAssembly().GetManifestResourceStream(recurso))
         using (var o = File.Create(p)) i.CopyTo(o);
     }
+    static string Grupo { get { return Janela.DeTeste ? "Itinerario.CACD.Teste" : "Itinerario.CACD"; } }
+    [DllImport("shell32.dll", CharSet = CharSet.Unicode)] static extern int SetCurrentProcessExplicitAppUserModelID(string id);
+    [DllImport("shell32.dll")] static extern int GetCurrentProcessExplicitAppUserModelID(out IntPtr id);
+    [StructLayout(LayoutKind.Sequential, Pack = 4)] struct Chave { public Guid Formato; public int Id; }
+    [StructLayout(LayoutKind.Sequential)] struct Valor { public ushort Tipo, r1, r2, r3; public IntPtr Texto, resto; }
+    [ComImport, Guid("886D8EEB-8CF2-4446-8D02-CDBA1DBDCF99"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPropriedades { void GetCount(out uint n); void GetAt(uint i, out Chave c); void GetValue(ref Chave c, out Valor v); void SetValue(ref Chave c, ref Valor v); void Commit(); }
+    [ComImport, Guid("00021401-0000-0000-C000-000000000046")] class Atalhos { }
+    static Chave ChaveGrupo() { return new Chave { Formato = new Guid("9F4C2855-9F79-4B39-A8D0-E1D42DE1D5F3"), Id = 5 }; }
+    // o atalho leva o mesmo nome do programa, para o ícone fixado e a janela aberta serem um só
+    static string Marca(string atalho, bool gravar)
+    {
+        try
+        {
+            var o = (System.Runtime.InteropServices.ComTypes.IPersistFile)new Atalhos();
+            o.Load(atalho, gravar ? 2 : 0);
+            var p = (IPropriedades)o; var c = ChaveGrupo(); Valor v;
+            p.GetValue(ref c, out v);
+            var atual = v.Tipo == 31 ? Marshal.PtrToStringUni(v.Texto) : "";
+            if (!gravar || atual == Grupo) return atual;
+            var novo = new Valor { Tipo = 31, Texto = Marshal.StringToCoTaskMemUni(Grupo) };
+            p.SetValue(ref c, ref novo); p.Commit(); o.Save(atalho, true);
+            Marshal.FreeCoTaskMem(novo.Texto);
+            return Grupo;
+        }
+        catch (Exception e) { return "erro: " + e.Message; }
+    }
     static void Abre(string[] args, string lib)
     {
         CoreWebView2Environment.SetLoaderDllFolderPath(lib);
         SetProcessDPIAware();
+        try { SetCurrentProcessExplicitAppUserModelID(Grupo); } catch { }
         Application.EnableVisualStyles();
         if (args.Length > 1 && args[0] == "--teste") { Teste(args).GetAwaiter().GetResult(); return; }
         if (args.Length > 1 && args[0] == "--teste-abas") { TesteAbas(args[1]); return; }
@@ -1109,6 +1137,14 @@ static class Programa
                 await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca=7");
                 var area = Screen.PrimaryScreen.WorkingArea;
                 j.LargaAba(a, new Point(area.Left + area.Width / 2, area.Top + area.Height / 2)); await Task.Delay(2500);
+                IntPtr meu; GetCurrentProcessExplicitAppUserModelID(out meu);
+                var lnk = Path.Combine(dir, "teste.lnk");
+                var sh = Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+                var at = sh.GetType().InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, sh, new object[] { lnk });
+                at.GetType().InvokeMember("TargetPath", BindingFlags.SetProperty, null, at, new object[] { Application.ExecutablePath });
+                at.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, at, null);
+                Marca(lnk, true);
+                diz("grupo=" + Marshal.PtrToStringUni(meu) + " atalho=" + Marca(lnk, false));
                 diz("sessao=" + File.Exists(Path.Combine(dir, "sessao.json")) + " separou: janelas=" + Janela.Todas.Count + " abas=" + j.Abas.Count + "+" + a.Dono.Abas.Count + " pagina=" + await a.Web.CoreWebView2.ExecuteScriptAsync("window.marca") + " visivel=" + a.Web.Visible);
                 var nova = a.Dono; var r = j.FaixaNaTela();
                 nova.LargaAba(a, new Point(r.Left + r.Width / 2, r.Top + r.Height / 2)); await Task.Delay(2500);
@@ -1143,6 +1179,11 @@ static class Programa
             var at = t.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, sh, new object[] { Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory), "Itinerário.lnk") });
             at.GetType().InvokeMember("TargetPath", BindingFlags.SetProperty, null, at, new object[] { alvo });
             at.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, at, null);
+            var area = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+            var fixados = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Microsoft\\Internet Explorer\\Quick Launch\\User Pinned\\TaskBar");
+            foreach (var pasta2 in new[] { area, fixados })
+                if (Directory.Exists(pasta2))
+                    foreach (var a in Directory.GetFiles(pasta2, "Itiner*.lnk")) Marca(a, true);
         }
         catch { }
         return alvo;
