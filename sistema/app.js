@@ -7659,6 +7659,7 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['07h34','Note: dois cliques no botão da caneta (sem encostar) prendem a borracha; mais dois voltam para a caneta','A borracha falhava ao soltar o botão e depois de ficar parada'],
  ['07h28','Borracha: o aparelho grava o que acontece quando você solta o botão da caneta','O erro continua e preciso ver o que o Android manda'],
  ['07h28','Atualização: confere na hora ao voltar para o site ou quando a internet volta','Você quer todos os aparelhos sempre na versão nova'],
  ['07h24','O registro da caneta de um aparelho não é mais apagado pelo de outro','Sem ele eu não consigo ver o defeito da borracha'],
