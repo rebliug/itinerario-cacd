@@ -4,6 +4,8 @@
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h30','Programa do tablet segue o modo claro ou escuro do aparelho (precisa instalar a versão nova)','ele ficava sempre escuro'],
+ ['09h30','Janela de entrar cabe na tela com o teclado aberto','o campo ficava cortado'],
  ['09h27','Site se atualiza quase na hora: confere de 3 em 3 segundos e entra numa pausa de 1 segundo e meio','como você pediu'],
  ['09h25','Baixar programa aparece sempre no site e nunca dentro do programa','como você pediu'],
  ['09h22','Seu nome não fica mais marcado depois de tocar fora','no tablet a marca continuava'],

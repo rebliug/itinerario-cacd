@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- acompanha o modo claro ou escuro do aparelho; o site lê isso -->
+<resources><style name="Tema" parent="@android:style/Theme.DeviceDefault.DayNight">
+<item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item></style></resources>

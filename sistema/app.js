@@ -2829,7 +2829,9 @@ const st=document.createElement('style');st.textContent=`.ct-a{position:relative
 .ct-c{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,1fr);gap:6px;padding:4px 0}.ct-c label{display:grid;place-items:center;height:40px;cursor:pointer}:root .ct-c input[type=radio]{appearance:none;min-width:0;min-height:0;-webkit-appearance:none;width:30px;height:30px;margin:0;padding:0;border:0;border-radius:50%;background:var(--c);cursor:pointer;transition:transform .15s}.ct-c input:checked{box-shadow:0 0 0 3px var(--card),0 0 0 5.5px var(--c)}.ct-pe{background:#c0392b!important;border-color:#c0392b!important;color:#fff!important}
 .ct-q{display:grid;place-items:center;min-height:200px;padding:12px;margin-bottom:10px;border-radius:16px;background:#fff}.ct-q svg{width:210px;height:auto}.ct-w{display:grid;justify-items:center;gap:14px;padding:30px 10px 26px}.ct-w p{margin:0;font-size:16px;font-weight:620}.ct-w i,.ct-q i{width:34px;height:34px;border-radius:50%;border:3.5px solid var(--acc2);border-top-color:var(--acc);animation:ctG .8s linear infinite}
 .ct-p:focus{outline:0}.ct-v :focus-visible:not(.ct-p){outline:3px solid var(--acc);outline-offset:2px}@keyframes ctF{from{opacity:0}}@keyframes ctP{from{transform:translateY(16px) scale(.95);opacity:0}}@keyframes ctG{to{transform:rotate(1turn)}}
-@media(max-width:900px){.ct-v{padding:0;justify-content:center}.ct-p{width:100%;max-width:560px;max-height:86dvh;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;animation-name:ctS;animation-duration:.3s}@keyframes ctS{from{transform:translateY(40%);opacity:.4}}}@media(prefers-reduced-motion:reduce){.ct-v,.ct-p{animation:none!important}}`;document.head.appendChild(st);
+@media(max-width:900px){.ct-v{padding:0;justify-content:center}.ct-p{width:100%;max-width:560px;max-height:86dvh;padding:18px 16px calc(18px + env(safe-area-inset-bottom));border-radius:26px 26px 0 0;animation-name:ctS;animation-duration:.3s}@keyframes ctS{from{transform:translateY(40%);opacity:.4}}}@media(prefers-reduced-motion:reduce){.ct-v,.ct-p{animation:none!important}}@media(max-height:520px){.ct-v{align-items:flex-start;padding:8px 8px 0 12px}.ct-p{max-height:calc(100dvh - 12px);padding:10px 14px}.ct-p .ct-h{padding-bottom:2px}.ct-p .ct-p1{margin:6px 4px}.ct-p .ct-gh{min-height:42px}}`;document.head.appendChild(st);
+/* teclado do tablet aberto: o campo onde se escreve continua à vista */
+addEventListener('resize',()=>{const f=document.activeElement;if(f&&f.closest&&f.closest('.ct-p'))setTimeout(()=>f.scrollIntoView({block:'center'}),80)});
 acerta();addEventListener('progresso-sync',acerta);addEventListener('online',quemSou);
 })();
 }catch(e){__falha('conta',e)}
@@ -7688,6 +7690,8 @@ if(!window.__soLe)try{
 (function(){
 const ED=[
 ['2026-12-25','Edição de Natal',"Dia 25 e o site ganhou mais presentes que a árvore.",[
+ ['09h30','Programa do tablet segue o modo claro ou escuro do aparelho (precisa instalar a versão nova)','ele ficava sempre escuro'],
+ ['09h30','Janela de entrar cabe na tela com o teclado aberto','o campo ficava cortado'],
  ['09h27','Site se atualiza quase na hora: confere de 3 em 3 segundos e entra numa pausa de 1 segundo e meio','como você pediu'],
  ['09h25','Baixar programa aparece sempre no site e nunca dentro do programa','como você pediu'],
  ['09h22','Seu nome não fica mais marcado depois de tocar fora','no tablet a marca continuava'],
