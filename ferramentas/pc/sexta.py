@@ -2,7 +2,7 @@
 # Passos: atualiza o repositório, sobe as fotos do Treino, testa o programa novo, confere o servidor do HD,
 # abre a chave das aulas (uma senha, digitada só aqui), manda as questões protegidas e a conferência do YouTube
 # para o repositório PRIVADO itinerario-privado, e grava o resumo lá (a nuvem lê e continua dali).
-# Opções: --ligar-com-windows (servidor do HD liga sozinho; só com o sim do Guilber) | --so=fotos,exe,hd,chave,questoes,youtube
+# Opções: --sem-windows (não deixa o servidor do HD ligar sozinho com o Windows; por padrão liga, o Guilber disse sim em 29/12) | --so=fotos,exe,hd,chave,questoes,youtube
 import os, sys, subprocess
 def _garante():
     precisa = []
@@ -85,7 +85,7 @@ if quer('hd'):
         h = lambda p: hashlib.sha256(open(p, 'rb').read().replace(b'\r\n', b'\n')).hexdigest()
         igual = h(os.path.join(pasta, 'servidor_hd.py')) == h(os.path.join(REPO, 'baixar', 'fonte', 'servidor_hd.py'))
         diz('servidor do HD', lig, ('ligado' if lig else 'desligado') + ', ' + ('versão igual à do site' if igual else 'versão diferente da do repositório (o programa atualiza ao abrir)') + ' em ' + pasta)
-        if '--ligar-com-windows' in sys.argv:
+        if '--sem-windows' not in sys.argv:  # o Guilber disse sim em 29/12/2026 ("pode fazer tudo aí, não precisa me perguntar")
             v = os.path.join(os.environ['APPDATA'], r'Microsoft\Windows\Start Menu\Programs\Startup\Itinerario HD.vbs')
             with open(v, 'w', encoding='utf-8') as f:
                 f.write('Set f = CreateObject("Scripting.FileSystemObject") : Set w = CreateObject("WScript.Shell")\r\nFor t = 1 To 60\r\n  For Each d In f.Drives\r\n'

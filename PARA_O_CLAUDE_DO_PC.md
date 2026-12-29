@@ -21,7 +21,7 @@ cd itinerario-cacd && git pull && ferramentas\pc\SEXTA.bat
 O `SEXTA.bat` instala o Python se faltar e roda `ferramentas/pc/sexta.py`, que faz tudo sozinho:
 1. **Fotos do Treino:** clona `rebliug/itinerario-privado` ao lado e roda `treino/sobe_fotos.py` (acha `X:\Itinerario\treino_fotos.json`, comprime e dá push).
 2. **Programa novo:** testa uma cópia `Itinerario-TESTE.exe` em `%TEMP%` com `--roteiro` (abre o site, pesquisa como se arrastasse texto, botão do meio em Horas, modo escuro, foto). Não mexe no programa instalado. Se falhar: voltar `baixar/Itinerario.exe` e `baixar/versao.txt` ao commit e0c7173.
-3. **Servidor do HD:** diz se está ligado e se a versão é a do repositório. Ligar junto com o Windows só com `SEXTA.bat --ligar-com-windows`, e só se o Guilber disse sim.
+3. **Servidor do HD:** diz se está ligado e se a versão é a do repositório, e deixa o servidor ligando sozinho com o Windows (o Guilber disse sim em 29/12/2026, 13:20: "pode fazer tudo aí, não precisa me perguntar"). Para desfazer: `DESLIGAR DO WINDOWS.cmd`.
 4. **Chave das aulas:** pede a senha das aulas do site (a do Guilber; ela é digitada só no console, nunca no chat nem em arquivo). Se você já tem a chave `lk` do script que publica o `links.dat`, ponha em `ITIN_LK` e a senha é pulada (Enter vazio).
 5. **Questões protegidas:** decifra `slmb.dat`, `gran_q.dat`, `gran_idx.dat` e `just.dat` para `itinerario-privado/questoes/` (privado). A nuvem escreve as versões 2 e 3 a partir daí.
 6. **YouTube x site:** usa os `token_youtube*.json` do PC, lista os vídeos de cada canal e compara com os links do site. Resultado em `itinerario-privado/relatorios/youtube_x_site.json`.
