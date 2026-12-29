@@ -87,7 +87,7 @@ function render(){if(window.__arranque)return;const falta=(window.__PRECISA[page
  try{f()}catch(e){console.error(e);if(window.__telaErro)__telaErro(e,page);else throw e}}
 
 /* ---------- respostas e estatística ---------- */
-function marca(id,r,chute){window.PIN&&PIN.add(id);const q=byId[id],ok=q.g==='X'?null:r===q.g,T0=Date.now();S.resp[id]={r,ok,chute:!!chute,t:T0,n:(S.resp[id]?.n||0)+1,errou:(S.resp[id]?.errou)||ok===false};
+function marca(id,r,chute){window.PIN&&PIN.add(id);const q=byId[id],ok=q.g==='X'?null:r===q.g,T0=Date.now();{const p=S.resp[id],ps=p?(p.s!=null?p.s:p.ok?(p.errou?1:(p.n||1)):0):0,pe=p?(p.e!=null?p.e:(p.errou||p.ok===false?1:0)):0;S.resp[id]={r,ok,chute:!!chute,t:T0,n:(p?.n||0)+1,errou:(p?.errou)||ok===false,s:ok===true?ps+1:ok===false?0:ps,e:pe+(ok===false?1:0)}}
  const mc=window.__matCod?__matCod(q.materia):'';S.hist.push(mc?[T0,ok===null?2:ok?1:0,mc]:[T0,ok===null?2:ok?1:0]);if(!S.dias.includes(hoje()))S.dias.push(hoje());save()}
 function stats(list){let c=0,e=0;for(const q of list){const r=S.resp[q.id];if(!r||r.ok===null)continue;r.ok?c++:e++}return{c,e,nota:c-0.25*e,tot:c+e,taxa:c+e?c/(c+e):0}}
 function seguidos(){let n=0,d=new Date();if(!S.dias.includes(dstr(d)))d.setDate(d.getDate()-1);while(S.dias.includes(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
@@ -188,7 +188,7 @@ function simulado(){if(SIM&&!SIM.fim)return simRun();
    <label class="sim-chk"><input type="checkbox" id="smeio" checked> Metade Certo, metade Errado</label>
    <details class="sim-mais"><summary>Mais opções</summary>
     <div class="bar"><select id="sa" aria-label="Ano"><option value="">Todos os anos</option>${ANOS.map(a=>`<option>${a}</option>`).join('')}</select>
-    <select id="sn" aria-label="Ordem dos itens"><option value="nao">Priorizar não respondidos</option><option value="err">Priorizar errados</option><option value="">Aleatório</option></select></div>
+    <select id="sn" aria-label="Ordem dos itens"><option value="peso">Pelo meu histórico (erradas mais, dominadas menos)</option><option value="nao">Priorizar não respondidos</option><option value="err">Priorizar errados</option><option value="">Aleatório</option></select></div>
     <label class="sim-chk"><input type="checkbox" id="stm" checked> Cronômetro no ritmo da prova</label></details>
    <button type="button" class="b p sim-go" onclick="simStart()">Gerar simulado</button></div>
   <div class="card"><b>${__ico('errado')} Refazer meus erros</b><p class="sub">${nE?`${nE} ${nE===1?'item que você errou e ainda não acertou':'itens que você errou e ainda não acertou'} de novo (até 60 por simulado).`:'Você ainda não tem itens errados para refazer.'}</p>
@@ -205,6 +205,7 @@ function meioAMeio(L,n){const c=L.filter(q=>q.g==='C'),e=L.filter(q=>q.g==='E');
  const o=[...c.slice(0,a),...e.slice(0,b)];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 function simStart(){const ms=[...document.querySelectorAll('#chm .chip.on')].map(x=>x.textContent),a=sa.value,n=+sq.value;
  let L=Q.filter(q=>(!a||q.ano==a)&&(!ms.length||ms.includes(q.materia))&&q.g!=='X').sort(()=>Math.random()-.5);
+ if(sn.value==='peso'&&window.__peso){const P=new Map(__peso.ordena(L.map(q=>q.id),__peso.cacd).map((id,i)=>[id,i]));L.sort((x,y)=>P.get(x.id)-P.get(y.id))}
  if(sn.value==='nao')L.sort((x,y)=>(!!S.resp[x.id])-(!!S.resp[y.id]));if(sn.value==='err')L.sort((x,y)=>(S.resp[y.id]?.ok===false)-(S.resp[x.id]?.ok===false));
  L=umaDeQ(L);
  if(smeio.checked)L=meioAMeio(L,n);
@@ -482,6 +483,34 @@ function backup(){app.innerHTML=`<h1>Backup do progresso</h1>
  <p class="sub" style="margin:0">CACD ${Object.keys(S.resp).length} respondidas · Enem e Encceja ${Object.keys(S.er||{}).length} · CPA Bahia ${Object.keys(S.cpa||{}).length} · Simulado Solidário ${Object.keys(S.ssol||{}).length} · ${S.sims.length} simulados · ${Object.keys(S.fc).length} flashcards revisados.</p></div>`}
 function baixar(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:'application/json'}));a.download='backup-cacd-'+hoje()+'.json';a.click()}
 function restaura(f){if(!f)return;const r=new FileReader();r.onload=()=>{try{const o=JSON.parse(r.result);if(!o.resp)throw 0;if(confirm('Substituir o progresso atual pelo do arquivo?')){S=o;for(const k in DEF)if(S[k]==null)S[k]=DEF[k];save();side();render()}}catch(e){alert('Arquivo de backup inválido.')}};r.readAsText(f)}
+
+try{
+/* Sorteio pelo histórico: questão errada aparece mais; acertada seguidas vezes aparece cada vez menos.
+   De vez em quando entra uma das "dominadas" para conferir: acertou de novo, vai mais para frente; errou, volta a subir.
+   window.__peso.ordena(ids, st): devolve os ids na ordem de sorteio. st(id) -> null (nunca viu) ou {ok: último certo, s: acertos seguidos, e: erros, t: quando}. */
+(function(){
+const DIA=864e5;
+function peso(x,agora){if(!x)return 2.5;                          /* nunca viu: entra cedo */
+ if(!x.ok)return 6+Math.min(6,(x.e||1)*1.5);                        /* errou da última vez: bem mais provável */
+ const s=Math.max(1,+x.s||1),t=+x.t,intervalo=Math.pow(2.2,s); /* 1 acerto ~2 dias, 3 ~11, 5 ~50 */
+ const base=1.2/Math.pow(2,s-1)+Math.min(1.5,(x.e||0)*.3);         /* já errou antes: um pouco mais */
+ const f=t>0?Math.min(3,.4+(agora-t)/DIA/intervalo):1,w=Math.max(.02,base*f);   /* passou o tempo dela: volta a subir; sem data, nem sobe nem desce */
+ return isFinite(w)?w:1}
+const dominada=x=>x&&x.ok&&(x.s||1)>=3;
+function ordena(ids,st){const agora=Date.now(),L=ids.map(id=>{const x=st(id);return{id,x,k:Math.pow(Math.random(),1/peso(x,agora))}});
+ L.sort((a,b)=>b.k-a.k);                                            /* sorteio com peso sem repetir (Efraimidis–Spirakis) */
+ /* conferência: 1 dominada a cada 12 posições (começando num ponto sorteado, para listas curtas também terem chance), entre as dominadas que ficaram para trás */
+ const dom=L.filter(o=>dominada(o.x));if(!dom.length||L.length<8)return L.map(o=>o.id);
+ const fora=new Set(),o=[],off=Math.floor(Math.random()*12);let d=0;for(let i=dom.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[dom[i],dom[j]]=[dom[j],dom[i]]}
+ for(const it of L){if(fora.has(it.id))continue;if(o.length%12===off&&d<dom.length){let c=dom[d++];while(c&&fora.has(c.id))c=dom[d++];if(c){o.push(c.id);fora.add(c.id)}}
+  if(!fora.has(it.id)){o.push(it.id);fora.add(it.id)}}
+ return o}
+/* CACD: S.resp[id]={ok,n,errou,t,s,e}; s e e só existem nas respostas novas, as antigas são estimadas */
+const cacd=id=>{const r=window.S&&S.resp&&S.resp[id];if(!r||r.ok==null)return null;
+ const s=r.s!=null?r.s:r.ok?(r.errou?1:(r.n||1)):0,e=r.e!=null?r.e:(r.errou||r.ok===false?1:0);return{ok:!!r.ok,s,e,t:r.t}};
+window.__peso={ordena,peso,cacd};
+})();
+}catch(e){__falha('peso',e)}
 
 try{
 /* Busca que perdoa erro de digitação, usada em todas as pesquisas do site.
@@ -6254,8 +6283,11 @@ let AT=null;const KA='itin_ss_at';try{AT=JSON.parse(localStorage.getItem(KA)||'n
 const D=()=>({get v(){return S.sslv=S.sslv||{}},get h(){S.sslh=S.sslh||[];return S.sslh.sort((a,b)=>a.d-b.d)},get at(){return AT},set at(x){AT=x;guarda()}});
 const guarda=()=>{try{AT?localStorage.setItem(KA,JSON.stringify(AT)):localStorage.removeItem(KA)}catch(e){}};
 const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-/* primeiro as que nunca viu, depois as que errou, por fim as que já acertou */
-const fila=ids=>{const v=D().v,n=i=>{const x=vi(v,i);return x==null?0:x?2:1};return mistura(ids.slice()).sort((a,b)=>n(a)-n(b))};
+/* ordem de sorteio pelo histórico (peso.js): errada aparece mais, acertada seguidas vezes cada vez menos, e de vez em quando volta uma dominada para conferir */
+const histSL=()=>{const m=new Map();for(const h of D().h)(h.ids||[]).forEach((id,i)=>{const r=h.r&&h.r[i];if(r==null)return;const ok=r===0;let x=m.get(id);if(!x)m.set(id,x={ok,s:0,e:0,t:0});x.ok=ok;x.s=ok?x.s+1:0;if(!ok)x.e++;x.t=h.d||0});return m};
+const fila=ids=>{const v=D().v,m=histSL();if(!window.__peso){const n=i=>{const x=vi(v,i);return x==null?0:x?2:1};return mistura(ids.slice()).sort((a,b)=>n(a)-n(b))}
+ return __peso.ordena(ids,i=>{const x=m.get(i),u=vi(v,i);if(u==null)return x||null;const ok=!!u;if(!x)return{ok,s:ok?1:0,e:ok?0:1,t:0};
+  return x.ok===ok?x:{ok,s:ok?x.s+1:0,e:x.e+(ok?0:1),t:x.t}})};
 const ehV=i=>/-v\d$/.test(i),da=m=>[...Q.keys()].filter(i=>Q.get(i)[0]===m),q4=l=>l.filter(i=>Q.get(i)[3].length===4);
 /* sem repetir assunto enquanto houver outro */
 function tira(ids,n){const f=fila(ids),o=[],as=new Map(),fs=new Set();while(o.length<n&&f.length){let k=0,mn=1e9;f.slice(0,60).forEach((i,x)=>{const c=as.get(Q.get(i)[1])||0;if(c<mn){mn=c;k=x}});const i=f.splice(k,1)[0];if(fs.has(fam(i)))continue;fs.add(fam(i));as.set(Q.get(i)[1],(as.get(Q.get(i)[1])||0)+1);o.push(i)}return o}

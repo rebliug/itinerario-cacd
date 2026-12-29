@@ -24,8 +24,11 @@ let AT=null;const KA='itin_ss_at';try{AT=JSON.parse(localStorage.getItem(KA)||'n
 const D=()=>({get v(){return S.sslv=S.sslv||{}},get h(){S.sslh=S.sslh||[];return S.sslh.sort((a,b)=>a.d-b.d)},get at(){return AT},set at(x){AT=x;guarda()}});
 const guarda=()=>{try{AT?localStorage.setItem(KA,JSON.stringify(AT)):localStorage.removeItem(KA)}catch(e){}};
 const mistura=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-/* primeiro as que nunca viu, depois as que errou, por fim as que já acertou */
-const fila=ids=>{const v=D().v,n=i=>{const x=vi(v,i);return x==null?0:x?2:1};return mistura(ids.slice()).sort((a,b)=>n(a)-n(b))};
+/* ordem de sorteio pelo histórico (peso.js): errada aparece mais, acertada seguidas vezes cada vez menos, e de vez em quando volta uma dominada para conferir */
+const histSL=()=>{const m=new Map();for(const h of D().h)(h.ids||[]).forEach((id,i)=>{const r=h.r&&h.r[i];if(r==null)return;const ok=r===0;let x=m.get(id);if(!x)m.set(id,x={ok,s:0,e:0,t:0});x.ok=ok;x.s=ok?x.s+1:0;if(!ok)x.e++;x.t=h.d||0});return m};
+const fila=ids=>{const v=D().v,m=histSL();if(!window.__peso){const n=i=>{const x=vi(v,i);return x==null?0:x?2:1};return mistura(ids.slice()).sort((a,b)=>n(a)-n(b))}
+ return __peso.ordena(ids,i=>{const x=m.get(i),u=vi(v,i);if(u==null)return x||null;const ok=!!u;if(!x)return{ok,s:ok?1:0,e:ok?0:1,t:0};
+  return x.ok===ok?x:{ok,s:ok?x.s+1:0,e:x.e+(ok?0:1),t:x.t}})};
 const ehV=i=>/-v\d$/.test(i),da=m=>[...Q.keys()].filter(i=>Q.get(i)[0]===m),q4=l=>l.filter(i=>Q.get(i)[3].length===4);
 /* sem repetir assunto enquanto houver outro */
 function tira(ids,n){const f=fila(ids),o=[],as=new Map(),fs=new Set();while(o.length<n&&f.length){let k=0,mn=1e9;f.slice(0,60).forEach((i,x)=>{const c=as.get(Q.get(i)[1])||0;if(c<mn){mn=c;k=x}});const i=f.splice(k,1)[0];if(fs.has(fam(i)))continue;fs.add(fam(i));as.set(Q.get(i)[1],(as.get(Q.get(i)[1])||0)+1);o.push(i)}return o}

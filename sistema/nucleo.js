@@ -36,7 +36,7 @@ function render(){if(window.__arranque)return;const falta=(window.__PRECISA[page
  try{f()}catch(e){console.error(e);if(window.__telaErro)__telaErro(e,page);else throw e}}
 
 /* ---------- respostas e estatística ---------- */
-function marca(id,r,chute){window.PIN&&PIN.add(id);const q=byId[id],ok=q.g==='X'?null:r===q.g,T0=Date.now();S.resp[id]={r,ok,chute:!!chute,t:T0,n:(S.resp[id]?.n||0)+1,errou:(S.resp[id]?.errou)||ok===false};
+function marca(id,r,chute){window.PIN&&PIN.add(id);const q=byId[id],ok=q.g==='X'?null:r===q.g,T0=Date.now();{const p=S.resp[id],ps=p?(p.s!=null?p.s:p.ok?(p.errou?1:(p.n||1)):0):0,pe=p?(p.e!=null?p.e:(p.errou||p.ok===false?1:0)):0;S.resp[id]={r,ok,chute:!!chute,t:T0,n:(p?.n||0)+1,errou:(p?.errou)||ok===false,s:ok===true?ps+1:ok===false?0:ps,e:pe+(ok===false?1:0)}}
  const mc=window.__matCod?__matCod(q.materia):'';S.hist.push(mc?[T0,ok===null?2:ok?1:0,mc]:[T0,ok===null?2:ok?1:0]);if(!S.dias.includes(hoje()))S.dias.push(hoje());save()}
 function stats(list){let c=0,e=0;for(const q of list){const r=S.resp[q.id];if(!r||r.ok===null)continue;r.ok?c++:e++}return{c,e,nota:c-0.25*e,tot:c+e,taxa:c+e?c/(c+e):0}}
 function seguidos(){let n=0,d=new Date();if(!S.dias.includes(dstr(d)))d.setDate(d.getDate()-1);while(S.dias.includes(dstr(d))){n++;d.setDate(d.getDate()-1)}return n}
@@ -137,7 +137,7 @@ function simulado(){if(SIM&&!SIM.fim)return simRun();
    <label class="sim-chk"><input type="checkbox" id="smeio" checked> Metade Certo, metade Errado</label>
    <details class="sim-mais"><summary>Mais opções</summary>
     <div class="bar"><select id="sa" aria-label="Ano"><option value="">Todos os anos</option>${ANOS.map(a=>`<option>${a}</option>`).join('')}</select>
-    <select id="sn" aria-label="Ordem dos itens"><option value="nao">Priorizar não respondidos</option><option value="err">Priorizar errados</option><option value="">Aleatório</option></select></div>
+    <select id="sn" aria-label="Ordem dos itens"><option value="peso">Pelo meu histórico (erradas mais, dominadas menos)</option><option value="nao">Priorizar não respondidos</option><option value="err">Priorizar errados</option><option value="">Aleatório</option></select></div>
     <label class="sim-chk"><input type="checkbox" id="stm" checked> Cronômetro no ritmo da prova</label></details>
    <button type="button" class="b p sim-go" onclick="simStart()">Gerar simulado</button></div>
   <div class="card"><b>${__ico('errado')} Refazer meus erros</b><p class="sub">${nE?`${nE} ${nE===1?'item que você errou e ainda não acertou':'itens que você errou e ainda não acertou'} de novo (até 60 por simulado).`:'Você ainda não tem itens errados para refazer.'}</p>
@@ -154,6 +154,7 @@ function meioAMeio(L,n){const c=L.filter(q=>q.g==='C'),e=L.filter(q=>q.g==='E');
  const o=[...c.slice(0,a),...e.slice(0,b)];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 function simStart(){const ms=[...document.querySelectorAll('#chm .chip.on')].map(x=>x.textContent),a=sa.value,n=+sq.value;
  let L=Q.filter(q=>(!a||q.ano==a)&&(!ms.length||ms.includes(q.materia))&&q.g!=='X').sort(()=>Math.random()-.5);
+ if(sn.value==='peso'&&window.__peso){const P=new Map(__peso.ordena(L.map(q=>q.id),__peso.cacd).map((id,i)=>[id,i]));L.sort((x,y)=>P.get(x.id)-P.get(y.id))}
  if(sn.value==='nao')L.sort((x,y)=>(!!S.resp[x.id])-(!!S.resp[y.id]));if(sn.value==='err')L.sort((x,y)=>(S.resp[y.id]?.ok===false)-(S.resp[x.id]?.ok===false));
  L=umaDeQ(L);
  if(smeio.checked)L=meioAMeio(L,n);
