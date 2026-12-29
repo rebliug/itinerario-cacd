@@ -10,11 +10,13 @@ const ENCHE={
  cacd(o){confere(o,DADOS.sig);poe(DADOS.q,o.q);Object.assign(DADOS.blocos,o.blocos);poe(DADOS.dq,o.dq)},
  enem(o){confere(o,ENEM.sig);poe(ENEM.q,o.q);Object.assign(ENEM_C,o.c)},
  cpa(o){confere(o,CPA.sig);poe(CPA.q,o.q);for(const id in o.e)CPA_G[id].e=o.e[id]},
- docs(o){DOCS.length=0;DOCS.push(...o)}};
+ docs(o){DOCS.length=0;DOCS.push(...o)},
+ /* versões 2 e 3 dos itens do CACD: entram no fim do banco, como itens comuns (nucleo.js evita repetir a família no mesmo simulado) */
+ cacdv(o){for(const x of o.q){if(byId[x.id])continue;Q.push(x);byId[x.id]=x;POSQ.set(x.id,Q.length-1)}FCB=null}};
 window.__enche=ENCHE;
 const tem={},vez={};
 window.__tem=k=>!!tem[k];
 window.__traz=k=>tem[k]?Promise.resolve():vez[k]||(vez[k]=fetch(__arq(k+'.json')).then(r=>{if(!r.ok)throw new Error('texto '+k+' '+r.status);return r.json()}).then(o=>{ENCHE[k](o);tem[k]=true}).catch(e=>{delete vez[k];throw e}));
 /* de quais textos cada tela precisa */
-window.__PRECISA={questoes:['cacd'],salvas:['cacd'],simulado:['cacd'],flash:['cacd'],mapa:['cacd'],discursivas:['cacd'],deslizar:['cacd'],enem:['enem'],teste:['enem','cacd'],hub:['cpa'],documentos:['docs']};
+window.__PRECISA={questoes:['cacd','cacdv'],salvas:['cacd','cacdv'],simulado:['cacd','cacdv'],flash:['cacd','cacdv'],mapa:['cacd'],discursivas:['cacd'],deslizar:['cacd','cacdv'],enem:['enem'],teste:['enem','cacd'],hub:['cpa'],documentos:['docs']};
 })();

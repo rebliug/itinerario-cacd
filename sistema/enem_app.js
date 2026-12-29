@@ -141,7 +141,7 @@ window.enemTesteStart=function(){const[prova,ano]=eta.value.split('|'),x=prova==
  if(!L.length)return alert('Não há questões para essa escolha.');
  const lim=ete.checked?(!x&&pt[2]&&ano?pt[2]:L.length*180):0;
  S.esim={ids:L.map(q=>q.id),r:{},ini:Date.now(),lim,tipo:(x?`Encceja ${ano}`:ano?`Enem ${ano}`:'Enem (todos os anos)')+' · '+pt[0]};save();page='teste';side();enemTeste()};
-window.cacdTesteStart=function(){const a=cta.value,t=ctt.value,L=Q.filter(q=>q.ano==a&&q.turno===t);if(!L.length)return alert('Sem itens para essa escolha.');
+window.cacdTesteStart=function(){const a=cta.value,t=ctt.value,L=Q.filter(q=>!q.v&&q.ano==a&&q.turno===t);if(!L.length)return alert('Sem itens para essa escolha.');
  page='simulado';side();novoSim(L,`CACD ${a} · ${t}`,ctm.checked)};
 window.enemTeste=function(){clearInterval(ETICK);if(S.esim)return eRun();
  const turnos=[...new Set(Q.map(q=>q.turno))];

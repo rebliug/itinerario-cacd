@@ -25,13 +25,15 @@ const ENCHE={
  cacd(o){confere(o,DADOS.sig);poe(DADOS.q,o.q);Object.assign(DADOS.blocos,o.blocos);poe(DADOS.dq,o.dq)},
  enem(o){confere(o,ENEM.sig);poe(ENEM.q,o.q);Object.assign(ENEM_C,o.c)},
  cpa(o){confere(o,CPA.sig);poe(CPA.q,o.q);for(const id in o.e)CPA_G[id].e=o.e[id]},
- docs(o){DOCS.length=0;DOCS.push(...o)}};
+ docs(o){DOCS.length=0;DOCS.push(...o)},
+ /* versões 2 e 3 dos itens do CACD: entram no fim do banco, como itens comuns (nucleo.js evita repetir a família no mesmo simulado) */
+ cacdv(o){for(const x of o.q){if(byId[x.id])continue;Q.push(x);byId[x.id]=x;POSQ.set(x.id,Q.length-1)}FCB=null}};
 window.__enche=ENCHE;
 const tem={},vez={};
 window.__tem=k=>!!tem[k];
 window.__traz=k=>tem[k]?Promise.resolve():vez[k]||(vez[k]=fetch(__arq(k+'.json')).then(r=>{if(!r.ok)throw new Error('texto '+k+' '+r.status);return r.json()}).then(o=>{ENCHE[k](o);tem[k]=true}).catch(e=>{delete vez[k];throw e}));
 /* de quais textos cada tela precisa */
-window.__PRECISA={questoes:['cacd'],salvas:['cacd'],simulado:['cacd'],flash:['cacd'],mapa:['cacd'],discursivas:['cacd'],deslizar:['cacd'],enem:['enem'],teste:['enem','cacd'],hub:['cpa'],documentos:['docs']};
+window.__PRECISA={questoes:['cacd','cacdv'],salvas:['cacd','cacdv'],simulado:['cacd','cacdv'],flash:['cacd','cacdv'],mapa:['cacd'],discursivas:['cacd'],deslizar:['cacd','cacdv'],enem:['enem'],teste:['enem','cacd'],hub:['cpa'],documentos:['docs']};
 })();
 }catch(e){__falha('textos',e)}
 
@@ -196,14 +198,15 @@ function simulado(){if(SIM&&!SIM.fim)return simRun();
  <h2>Histórico</h2>${H.length?`<div class="card sim-hist">${H.map(s=>`<div class="sim-h"><div class="sim-h-t"><b>${esc(s.tipo||'Gerador')}</b><small>${dt(s.d)} · ${s.n} itens${s.dur?' · '+tm(s.dur):''}</small><small>${s.c} certos · ${s.e} errados · ${s.b} em branco · +1/−1: ${fmt(s.c-s.e)}</small></div><div class="sim-h-n"><b>${fmt(s.nota)}</b><small>${pc(s)}%</small></div></div>`).join('')}</div>`:'<div class="empty">Nenhum simulado feito ainda.</div>'}`}
 const SEG_ITEM=5*3600/120;
 function novoSim(L,tipo,tempo){SIM={ids:L.map(q=>q.id),r:{},ch:{},ini:Date.now(),lim:tempo?Math.round(L.length*SEG_ITEM):0,fim:false,tipo};saveSim();simRun()}
-function simOficial(){const L=Q.filter(q=>q.ano==oa.value&&q.turno===ot.value);novoSim(L,`CACD ${oa.value} · ${ot.value}`,otm.checked)}
-function simErros(){const L=Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false).sort(()=>Math.random()-.5).slice(0,60);if(!L.length)return alert('Você ainda não tem erros registrados.');novoSim(L,'Refazer erros',false)}
+function simOficial(){const L=Q.filter(q=>orig(q)&&q.ano==oa.value&&q.turno===ot.value);novoSim(L,`CACD ${oa.value} · ${ot.value}`,otm.checked)}
+function simErros(){const L=umaDeQ(Q.filter(q=>S.resp[q.id]&&S.resp[q.id].ok===false).sort(()=>Math.random()-.5)).slice(0,60);if(!L.length)return alert('Você ainda não tem erros registrados.');novoSim(L,'Refazer erros',false)}
 /* metade dos itens com gabarito Certo e metade Errado; se faltar de um lado, completa com o outro */
 function meioAMeio(L,n){const c=L.filter(q=>q.g==='C'),e=L.filter(q=>q.g==='E');n=Math.min(n,L.length);let a=Math.floor(n/2)+(n%2&&Math.random()<.5?1:0),b=n-a;if(a>c.length){b+=a-c.length;a=c.length}if(b>e.length){a=Math.min(c.length,a+b-e.length);b=e.length}
  const o=[...c.slice(0,a),...e.slice(0,b)];for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}return o}
 function simStart(){const ms=[...document.querySelectorAll('#chm .chip.on')].map(x=>x.textContent),a=sa.value,n=+sq.value;
  let L=Q.filter(q=>(!a||q.ano==a)&&(!ms.length||ms.includes(q.materia))&&q.g!=='X').sort(()=>Math.random()-.5);
  if(sn.value==='nao')L.sort((x,y)=>(!!S.resp[x.id])-(!!S.resp[y.id]));if(sn.value==='err')L.sort((x,y)=>(S.resp[y.id]?.ok===false)-(S.resp[x.id]?.ok===false));
+ L=umaDeQ(L);
  if(smeio.checked)L=meioAMeio(L,n);
  novoSim(L.slice(0,n),ms.length?ms.join(', '):'Todas as matérias',stm.checked)}
 function simRun(){clearInterval(TICK);
@@ -228,6 +231,8 @@ let FCI=null,FCV=false,FCD='';
 const fcDe=q=>({id:q.id,deck:q.materia,f:q.t,v:`${q.g==='C'?'CERTO':'ERRADO'}${q.c?' — '+q.c:''}`,ctx:q.ref+' · CACD '+q.ano});
 const fcMeus=()=>S.fcp.map((p,i)=>({id:'p'+i,deck:'Meu deck',f:p.f,v:p.v,ctx:p.m||'Pessoal'}));
 const POSQ=new Map(Q.map((q,i)=>[q.id,i]));let FCB=null;
+/* versões 2 e 3 (cacdv.json): entram no banco como itens comuns; a família (original, v2, v3) não se repete num mesmo simulado, e as provas oficiais e as contagens por prova usam só as originais */
+const famQ=q=>q.base||q.id,umaDeQ=L=>{const v=new Set();return L.filter(q=>!v.has(famQ(q))&&v.add(famQ(q)))},orig=q=>!q.v;
 function fcAll(){return[...(FCB=FCB||Q.filter(q=>q.g!=='X').map(fcDe)),...fcMeus()]}
 function fcDue(deck){const now=Date.now(),o=[],meus=[];
  for(const id in S.fc){const a=S.fc[id];if(!a||!(a.due<=now))continue;const q=byId[id];if(q){if(q.g!=='X'&&(!deck||q.materia===deck))o.push(q)}else meus.push(id)}
@@ -441,19 +446,19 @@ function desempenho(){const rows=MAT.map(m=>{const L=Q.filter(q=>q.materia===m),
  <div class="g2"><div class="card"><b>Acerto por matéria</b>${barH(rows.map(r=>({l:r.m,v:r.taxa,t:r.tot?pct(r.taxa):'–'})))}</div><div class="card"><b>Últimos 30 dias</b>${chartDias()}</div></div>
  <h2>Detalhe por matéria</h2><table><tr><th>Matéria</th><th>Respondidos</th><th>Certos</th><th>Errados</th><th>Acerto</th><th>Nota líquida</th></tr>
  ${rows.map(r=>`<tr><td>${r.m}</td><td>${r.tot} / ${r.n}</td><td>${r.c}</td><td>${r.e}</td><td>${r.tot?pct(r.taxa):'–'}</td><td><b>${fmt(r.nota)}</b></td></tr>`).join('')}</table>
- <h2>Por prova</h2><table><tr><th>Prova</th><th>Respondidos</th><th>Acerto</th><th>Nota líquida</th></tr>${ANOS.flatMap(a=>['manhã','tarde'].map(t=>{const L=Q.filter(q=>q.ano==a&&q.turno===t),s=stats(L);return`<tr><td>CACD ${a} · ${t}</td><td>${s.tot} / ${L.length}</td><td>${s.tot?pct(s.taxa):'–'}</td><td>${fmt(s.nota)}</td></tr>`})).join('')}</table>`}
+ <h2>Por prova</h2><table><tr><th>Prova</th><th>Respondidos</th><th>Acerto</th><th>Nota líquida</th></tr>${ANOS.flatMap(a=>['manhã','tarde'].map(t=>{const L=Q.filter(q=>orig(q)&&q.ano==a&&q.turno===t),s=stats(L);return`<tr><td>CACD ${a} · ${t}</td><td>${s.tot} / ${L.length}</td><td>${s.tot?pct(s.taxa):'–'}</td><td>${fmt(s.nota)}</td></tr>`})).join('')}</table>`}
 
 /* ---------- mapa de calor ---------- */
 const STOP=new Set('a o e de da do das dos que em no na nos nas um uma para por com como se ao à às os as é foi ser são mais mas ou entre sobre pelo pela pelos pelas sua seu suas seus não também já tal qual quando onde este esta esse essa isso texto julgue itens item seguir acerca respeito relação the of and to in a is that for as on with by be it its are from this an was which at or not has have were their his her they these can between been more than also into such other only most would there when after over correctly correct inferred according seguinte seguintes nesse nessa desse dessa dele dela cada sendo sido tem ter têm pode podem foram era eram assim mesmo mesma ainda bem vez período parágrafo primeiro segundo terceiro último trecho emprego sentido'.split(' '));
 function termos(L,n){const c={};for(const q of L)for(const w of q.t.toLowerCase().normalize('NFC').match(/[a-záéíóúâêôãõçà\-]{5,}/g)||[]){if(!STOP.has(w))c[w]=(c[w]||0)+1}return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n)}
 function mapa(){const sel=F.mat||MAT[0];const cor=(v,max)=>`background:rgba(31,107,79,${(0.08+0.75*v/max).toFixed(2)});color:${v/max>.55?'#fff':'inherit'}`;
- const cnt=(m,a)=>Q.filter(q=>q.materia===m&&q.ano==a).length,mx=Math.max(...MAT.flatMap(m=>ANOS.map(a=>cnt(m,a))));
- const ac=(m,a)=>{const s=stats(Q.filter(q=>q.materia===m&&q.ano==a));return s.tot?s.taxa:null};
+ const cnt=(m,a)=>Q.filter(q=>orig(q)&&q.materia===m&&q.ano==a).length,mx=Math.max(...MAT.flatMap(m=>ANOS.map(a=>cnt(m,a))));
+ const ac=(m,a)=>{const s=stats(Q.filter(q=>orig(q)&&q.materia===m&&q.ano==a));return s.tot?s.taxa:null};
  app.innerHTML=`<h1>Mapa de calor</h1>
  <div class="g2"><div><b>Itens por matéria e ano</b><table class="heat" style="margin-top:8px"><tr><th>Matéria</th>${ANOS.map(a=>`<th style="text-align:center">${a}</th>`).join('')}</tr>${MAT.map(m=>`<tr><td>${m}</td>${ANOS.map(a=>{const v=cnt(m,a);return`<td style="${cor(v,mx)}">${v}</td>`}).join('')}</tr>`).join('')}</table></div>
  <div><b>Seu acerto por matéria e ano</b><table class="heat" style="margin-top:8px"><tr><th>Matéria</th>${ANOS.map(a=>`<th style="text-align:center">${a}</th>`).join('')}</tr>${MAT.map(m=>`<tr><td>${m}</td>${ANOS.map(a=>{const v=ac(m,a);return v==null?'<td style="color:var(--mut)">–</td>':`<td style="background:${v>=.7?'var(--okb)':v>=.5?'var(--warnb)':'var(--badb)'}">${pct(v)}</td>`}).join('')}</tr>`).join('')}</table></div></div>
  <h2>Termos que mais aparecem nos itens</h2><div class="bar"><select onchange="F.mat=this.value;render()">${MAT.map(m=>opt(m,m,sel)).join('')}</select></div>
- <div class="card"><div class="chips">${termos(Q.filter(q=>q.materia===sel),40).map(([w,n])=>`<span class="chip" style="font-size:${12+Math.min(8,n)}px" onclick="go('questoes',{mat:'${sel}',busca:'${w}'})">${w} <b>${n}</b></span>`).join('')}</div></div>`}
+ <div class="card"><div class="chips">${termos(Q.filter(q=>orig(q)&&q.materia===sel),40).map(([w,n])=>`<span class="chip" style="font-size:${12+Math.min(8,n)}px" onclick="go('questoes',{mat:'${sel}',busca:'${w}'})">${w} <b>${n}</b></span>`).join('')}</div></div>`}
 
 
 /* ---------- aulas baixadas ---------- */
@@ -674,7 +679,7 @@ window.enemTesteStart=function(){const[prova,ano]=eta.value.split('|'),x=prova==
  if(!L.length)return alert('Não há questões para essa escolha.');
  const lim=ete.checked?(!x&&pt[2]&&ano?pt[2]:L.length*180):0;
  S.esim={ids:L.map(q=>q.id),r:{},ini:Date.now(),lim,tipo:(x?`Encceja ${ano}`:ano?`Enem ${ano}`:'Enem (todos os anos)')+' · '+pt[0]};save();page='teste';side();enemTeste()};
-window.cacdTesteStart=function(){const a=cta.value,t=ctt.value,L=Q.filter(q=>q.ano==a&&q.turno===t);if(!L.length)return alert('Sem itens para essa escolha.');
+window.cacdTesteStart=function(){const a=cta.value,t=ctt.value,L=Q.filter(q=>!q.v&&q.ano==a&&q.turno===t);if(!L.length)return alert('Sem itens para essa escolha.');
  page='simulado';side();novoSim(L,`CACD ${a} · ${t}`,ctm.checked)};
 window.enemTeste=function(){clearInterval(ETICK);if(S.esim)return eRun();
  const turnos=[...new Set(Q.map(q=>q.turno))];
