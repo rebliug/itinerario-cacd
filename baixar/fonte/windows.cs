@@ -92,6 +92,16 @@ static class Tema
     public static float E = 1f;
     public static bool Escuro;
     public static int P(float v) { return (int)Math.Round(v * E); }
+    // escuro quando o Windows está no modo escuro (dos apps ou do sistema, como a barra de tarefas)
+    public static bool LeEscuro()
+    {
+        try
+        {
+            using (var k = Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"))
+                return k != null && (Equals(k.GetValue("AppsUseLightTheme"), 0) || Equals(k.GetValue("SystemUsesLightTheme"), 0));
+        }
+        catch { return false; }
+    }
     static Color C(int claro, int escuro) { return Color.FromArgb(unchecked((int)0xFF000000) | (Escuro ? escuro : claro)); }
     public static Color Tira { get { return C(0xDEE1E6, 0x1F2020); } }
     public static Color Barra { get { return C(0xF7F8FA, 0x35363A); } }
@@ -136,7 +146,12 @@ class Tira : Control
 {
     public Janela J;
     string sobre = "";
-    public Tira() { SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); Dock = DockStyle.Top; }
+    public Tira() { SetStyle(ControlStyles.OptimizedDoubleBuffer | ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.ResizeRedraw, true); Dock = DockStyle.Top; AllowDrop = true; }
+    // texto selecionado arrastado para a barra de abas: pesquisa no Google numa aba nova
+    public static string TextoDe(IDataObject d) { try { return d == null ? null : (d.GetData(DataFormats.UnicodeText) ?? d.GetData(DataFormats.Text)) as string; } catch { return null; } }
+    protected override void OnDragEnter(DragEventArgs e) { e.Effect = string.IsNullOrWhiteSpace(TextoDe(e.Data)) ? DragDropEffects.None : DragDropEffects.Copy; }
+    protected override void OnDragOver(DragEventArgs e) { OnDragEnter(e); }
+    protected override void OnDragDrop(DragEventArgs e) { J.PesquisaNova(TextoDe(e.Data)); }
     [DllImport("user32.dll")] static extern bool ReleaseCapture();
     [DllImport("user32.dll")] static extern IntPtr SendMessage(IntPtr h, int m, IntPtr w, IntPtr l);
     int Largura() { int n = Math.Max(1, J.Abas.Count); return Math.Max(Tema.P(48), Math.Min(Tema.P(240), (Width - Tema.P(46 * 3 + 48 + 30)) / n)); }
@@ -321,8 +336,21 @@ class Janela : Form
         Todas.Add(this);
         FormClosed += (s, e) => { Todas.Remove(this); pausa.Stop(); if (Todas.Count == 0) Application.ExitThread(); };
         using (var g = CreateGraphics()) Tema.E = g.DpiX / 96f;
-        using (var k = Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"))
-            Tema.Escuro = k != null && Equals(k.GetValue("AppsUseLightTheme"), 0);
+        Tema.Escuro = Tema.LeEscuro();
+        if (!seguindoTema)
+        {
+            seguindoTema = true;
+            // trocou o modo claro/escuro do Windows: a barra de cima muda na hora, sem reabrir
+            try
+            {
+                SystemEvents.UserPreferenceChanged += (s, e) =>
+                {
+                    bool n = Tema.LeEscuro(); if (n == Tema.Escuro) return; Tema.Escuro = n;
+                    foreach (var j in Todas.ToArray()) if (j.IsHandleCreated && !j.IsDisposed) j.BeginInvoke((Action)j.AplicaTema);
+                };
+            }
+            catch { }
+        }
         Text = "Itinerário"; Width = Tema.P(1200); Height = Tema.P(800); WindowState = FormWindowState.Maximized; KeyPreview = true;
         BackColor = Tema.Tira; Font = new Font("Segoe UI", 9f);
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
@@ -448,11 +476,33 @@ class Janela : Form
         else if (k == Keys.L) { campo.Visible = true; campo.Texto.Focus(); campo.Texto.SelectAll(); }
         else if (Abas.Count > 1) Mostra(Abas[(Abas.IndexOf(Atual) + (e.Shift ? Abas.Count - 1 : 1)) % Abas.Count]);
     }
+    static bool seguindoTema;
+    public void AplicaTema()
+    {
+        BackColor = Tema.Tira; topo.BackColor = Tema.Barra;
+        campo.Texto.BackColor = Tema.Campo; campo.Texto.ForeColor = Tema.Texto;
+        zoom.ForeColor = Tema.Texto; zoom.BackColor = Tema.Campo;
+        int v = Tema.Escuro ? 1 : 0;
+        try { DwmSetWindowAttribute(Handle, 20, ref v, 4); } catch { }
+        Invalidate(true);
+    }
+    static string ParaUrl(string t)
+    {
+        t = t.Trim();
+        Uri u; if (!t.Contains(" ") && Uri.TryCreate(t, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https")) return t;
+        return !t.Contains(" ") && t.Contains(".") ? "https://" + t : "https://www.google.com/search?safe=active&q=" + Uri.EscapeDataString(t);
+    }
     void Digitado(string t)
     {
+        if (t.Trim() == "") return;
+        Vai(ParaUrl(t));
+    }
+    public async void PesquisaNova(string t)
+    {
+        t = Regex.Replace(t ?? "", "\\s+", " ").Trim();
         if (t == "") return;
-        if (!t.Contains("://")) t = !t.Contains(" ") && t.Contains(".") ? "https://" + t : "https://www.google.com/search?safe=active&q=" + Uri.EscapeDataString(t);
-        Vai(t);
+        if (t.Length > 300) t = t.Substring(0, char.IsHighSurrogate(t[299]) ? 299 : 300);
+        try { await Abrir(ParaUrl(t)); } catch { }
     }
     void Vai(string u) { try { Atual.Digitando = false; campo.Visible = false; Atual.Web.CoreWebView2.Navigate(u); Atual.Web.Focus(); } catch { } }
     static void Bloqueia(CoreWebView2 c, string motivo)

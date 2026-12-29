@@ -14,8 +14,13 @@ const AK='itin_aqui';let nav='';try{nav=performance.getEntriesByType('navigation
 if(!volta&&(nav==='reload'||nav==='back_forward'))try{volta=JSON.parse(ss.get(AK)||'null');if(!volta||!volta.p)volta=null}catch(e){volta=null}
 const OND=window.__onde||{};
 /* atalhos: #nota=ultima, #nota=nova, #nota=<código> e #ir=<página>. O endereço volta ao normal, para o F5 não repetir */
-const HA=/^#(nota|ir)=([\w-]{1,40})$/.exec(location.hash);if(HA&&(HA[1]==='nota'||['aulas','horas','analise','revisar','livros'].includes(HA[2]))){history.replaceState(null,'',location.pathname+location.search);volta=HA[1]==='nota'?{p:'rascunho',o:HA[2]}:{p:HA[2]}}
+const PGS=new Set((typeof MENU!=='undefined'?MENU:[]).flatMap(([,it])=>it.map(x=>x[0])));
+const HA=/^#(nota|ir)=([\w-]{1,40})$/.exec(location.hash);if(HA&&(HA[1]==='nota'||['aulas','horas','analise','revisar','livros'].includes(HA[2])||PGS.has(HA[2]))){history.replaceState(null,'',location.pathname+location.search);volta=HA[1]==='nota'?{p:'rascunho',o:HA[2]}:{p:HA[2]}}
 addEventListener('hashchange',()=>{if(/^#(nota|ir)=/.test(location.hash))location.reload()});
+/* botão do meio do mouse num item do menu ou num atalho: abre a página numa aba nova (no programa do Windows também) */
+const pgDe=e=>{const b=e.target.closest&&e.target.closest('button[onclick]');const m=b&&/^go\('([\w-]+)'\)$/.exec(b.getAttribute('onclick').trim());return m&&PGS.has(m[1])?m[1]:''};
+addEventListener('mousedown',e=>{if(e.button===1&&pgDe(e))e.preventDefault()},true);
+addEventListener('auxclick',e=>{if(e.button!==1)return;const p=pgDe(e);if(!p)return;e.preventDefault();e.stopPropagation();window.open(location.pathname+location.search+'#ir='+p,'_blank')},true);
 if(volta){page=volta.p;if(volta.F)F=Object.assign(F,volta.F);if(volta.o!=null&&OND[page])try{OND[page].poe(volta.o)}catch(e){}}
 /* o que está na tela agora: página, filtros, o que foi aberto dentro dela e a altura */
 const aqui=b=>{const o={p:page,F,y:Math.round(scrollY),t:Date.now()};if(b)o.b=1;if(OND[page])try{const v=OND[page].le();if(v!=null)o.o=v}catch(e){}return o};
