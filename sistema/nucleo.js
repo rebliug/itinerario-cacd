@@ -76,13 +76,13 @@ function qCard(q,modo){const r=S.resp[q.id];
  <button type="button" class="star ${S.fav[q.id]?'on':''}" title="Salvar" aria-label="Salvar questão" aria-pressed="${S.fav[q.id]?'true':'false'}" onclick="fav('${q.id}')">★</button></div>
  ${BL[q.b]?`<button class="b txtbtn" onclick="abreTexto('${q.id}')">${__ico('livro')} Ler o texto</button>`:''}
  <div class="txt">${esc(q.t)}</div>
- <div class="ans"><button class="b ${modo==='sim'?(SIM.r[q.id]==='C'?'sel':''):(r&&r.r==='C'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='C'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','C','${modo}')">Certo</button><button class="b ${modo==='sim'?(SIM.r[q.id]==='E'?'sel':''):(r&&r.r==='E'?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g==='E'?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','E','${modo}')">Errado</button>
+ <div class="ans${q.alt?' ans-alt':''}">${(q.alt?q.alt.map((a,k)=>['ABCDE'[k],'ABCDE'[k]+') '+esc(a)]):[['C','Certo'],['E','Errado']]).map(([v,lab])=>`<button class="b ${modo==='sim'?(SIM.r[q.id]===v?'sel':''):(r&&r.r===v?'sel '+(q.g==='X'?'':r.ok?'acerto':'erro'):(r&&!r.ok&&q.g===v?'gab':''))}" title="Clique de novo para desmarcar" onclick="resp('${q.id}','${v}','${modo}')">${lab}</button>`).join('')}
  ${modo==='sim'&&SIM.r[q.id]?`<button class="b" onclick="limpa('${q.id}')">Deixar em branco</button>`:''}
  ${modo==='sim'||!r?`<label class="chute"><input type="checkbox" id="ch${q.id}" ${modo==='sim'&&SIM.ch[q.id]?'checked':''}> <span>chutei</span></label>`:''}</div>
  ${modo!=='sim'&&r?fb(q,r):''}</div>`}
 function fb(q,r){const note=`<textarea class="note" placeholder="Sua anotação sobre este item" onchange="S.nota['${q.id}']=this.value;if(!this.value)delete S.nota['${q.id}'];save()">${esc(S.nota[q.id]||'')}</textarea>`;
  if(q.g==='X')return`<div class="fb nul"><b>Item anulado pela banca (não conta ponto).</b>${esc(q.c)}${note}</div>`;
- return `<div class="fb ${r.ok?'ok':'bad'}"><b>${r.ok?'✔ Você acertou.':'✘ Você errou.'} Gabarito oficial: ${q.g==='C'?'CERTO':'ERRADO'}</b>${q.c?esc(q.c):'<span style="color:var(--mut)">Comentário ainda não escrito para este item.</span>'}${note}</div>`}
+ return `<div class="fb ${r.ok?'ok':'bad'}"><b>${r.ok?'✔ Você acertou.':'✘ Você errou.'} Gabarito oficial: ${q.alt?'LETRA '+q.g:q.g==='C'?'CERTO':'ERRADO'}</b>${q.c?esc(q.c):'<span style="color:var(--mut)">Comentário ainda não escrito para este item.</span>'}${note}</div>`}
 function desmarca(id){const a=S.resp[id];if(!a)return;const i=S.hist.findIndex(h=>h[0]===a.t);if(i>=0)S.hist.splice(i,1);delete S.resp[id];save()}
 function resp(id,r,modo){const ch=document.getElementById('ch'+id);if(modo==='sim'){if(SIM.r[id]===r){delete SIM.r[id];delete SIM.ch[id]}else{SIM.r[id]=r;SIM.ch[id]=ch&&ch.checked}saveSim()}else if(S.resp[id]&&S.resp[id].r===r)desmarca(id);else marca(id,r,ch&&ch.checked);
  document.getElementById('q'+id).outerHTML=qCard(byId[id],modo);side()}
