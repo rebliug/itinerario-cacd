@@ -25,6 +25,7 @@ O `SEXTA.bat` instala o Python se faltar e roda `ferramentas/pc/sexta.py`, que f
 4. **Chave das aulas:** pede a senha das aulas do site (a do Guilber; ela é digitada só no console, nunca no chat nem em arquivo). Se você já tem a chave `lk` do script que publica o `links.dat`, ponha em `ITIN_LK` e a senha é pulada (Enter vazio).
 5. **Questões protegidas:** decifra `slmb.dat`, `gran_q.dat`, `gran_idx.dat` e `just.dat` para `itinerario-privado/questoes/` (privado). A nuvem escreve as versões 2 e 3 a partir daí.
 6. **YouTube x site:** usa os `token_youtube*.json` do PC, lista os vídeos de cada canal e compara com os links do site. Resultado em `itinerario-privado/relatorios/youtube_x_site.json`.
+   O resultado também traz `menu sk=… cabe=…`: o menu lateral agora diminui por igual para caber na tela sem rolar (fim de `sistema/menu_grupos.js`). Se aparecer `cabe=false` com `sk=1`, o ajuste não rodou: conferir e avisar a nuvem.
 7. Grava `itinerario-privado/relatorios/sexta.txt` e dá push: a nuvem lê e continua sem gastar o PC.
 
 Um passo só: `SEXTA.bat --so=fotos` (ou exe, hd, chave, questoes, youtube).

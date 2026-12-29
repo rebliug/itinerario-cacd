@@ -53,7 +53,9 @@ if quer('exe'):
     if os.path.isfile(os.path.join(REPO, 'baixar', 'Itinerario.exe')):
         shutil.copy(os.path.join(REPO, 'baixar', 'Itinerario.exe'), exe)
     with open(os.path.join(d, 'roteiro.txt'), 'w', encoding='utf-8') as f:
-        f.write('abrir https://rebliug.github.io/itinerario-cacd/\nesperar 9000\njs typeof go\nabas x\n'
+        f.write('abrir https://rebliug.github.io/itinerario-cacd/\nesperar 9000\njs typeof go\n'
+                "js (function(){var s=document.getElementById('side');return 'menu sk='+(s.style.getPropertyValue('--sk')||'1')+' cabe='+(s.scrollHeight<=s.clientHeight+1)})()\n"
+                'abas x\n'
                 'pesquisa direito internacional\nesperar 5000\nabas x\naba 0\n'
                 "js (function(){var b=[...document.querySelectorAll('#side button')].find(x=>/go\\('horas'\\)/.test(x.getAttribute('onclick')||''));if(!b)return 'sem botao';b.dispatchEvent(new MouseEvent('auxclick',{button:1,bubbles:true}));return 'ok'})()\n"
                 'esperar 6000\nabas x\nescuro 1\nescuro 0\nfoto tela.png\n')
