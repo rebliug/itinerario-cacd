@@ -14,7 +14,7 @@ def _garante():
     if precisa:
         subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--user', '--quiet', *precisa])
 _garante()
-import json, re, gzip, glob, shutil, getpass, hashlib, tempfile, time, string, urllib.request
+import json, re, gzip, shutil, getpass, hashlib, tempfile, time, string, urllib.request
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
@@ -26,14 +26,15 @@ def diz(passo, ok, txt):
     linha = ('OK   ' if ok else 'FALTA') + ' ' + passo + ': ' + txt
     print(linha); RES.append(linha)
 def git(d, *a, saida=False):
-    r = subprocess.run(['git', '-C', d, *a], capture_output=True, text=True)
+    r = subprocess.run(['git', '-C', d, *a], capture_output=True, text=True, encoding='utf-8', errors='replace')
     return r.stdout if saida else r.returncode
 def quer(nome):
     so = [a.split('=', 1)[1] for a in sys.argv if a.startswith('--so=')]
     return not so or nome in so[0].split(',')
 
 # ---------- 0. repositórios ----------
-git(REPO, 'pull', '--rebase', '--autostash')
+if git(REPO, 'pull', '--rebase', '--autostash'):
+    diz('atualizar', False, 'git pull do itinerario-cacd falhou: o teste usa o código que já está no PC')
 if not os.path.isdir(os.path.join(PRIV, '.git')):
     subprocess.call(['git', 'clone', 'https://github.com/rebliug/itinerario-privado', PRIV])
 git(PRIV, 'pull', '--rebase', '--autostash')
@@ -41,13 +42,16 @@ git(PRIV, 'pull', '--rebase', '--autostash')
 # ---------- 1. fotos do Treino ----------
 if quer('fotos'):
     s = os.path.join(PRIV, 'treino', 'sobe_fotos.py')
-    r = subprocess.run([sys.executable, s], capture_output=True, text=True) if os.path.isfile(s) else None
-    diz('fotos', bool(r and r.returncode == 0 and 'Pronto' in r.stdout), (r.stdout.strip().splitlines() or ['sem saída'])[-1] if r else 'faltou o repositório privado')
+    r = subprocess.run([sys.executable, s], capture_output=True, text=True, encoding='utf-8', errors='replace',
+                       env={**os.environ, 'PYTHONIOENCODING': 'utf-8'}) if os.path.isfile(s) else None
+    diz('fotos', bool(r and r.returncode == 0 and 'Pronto' in r.stdout), ((r.stdout + r.stderr).strip().splitlines() or ['sem saída'])[-1] if r else 'faltou o repositório privado')
 
 # ---------- 2. programa novo (cópia de TESTE, não mexe no instalado) ----------
 if quer('exe'):
     d = tempfile.mkdtemp(prefix='itin-sexta-')
-    exe = os.path.join(d, 'Itinerario-TESTE.exe'); shutil.copy(os.path.join(REPO, 'baixar', 'Itinerario.exe'), exe)
+    exe = os.path.join(d, 'Itinerario-TESTE.exe')
+    if os.path.isfile(os.path.join(REPO, 'baixar', 'Itinerario.exe')):
+        shutil.copy(os.path.join(REPO, 'baixar', 'Itinerario.exe'), exe)
     with open(os.path.join(d, 'roteiro.txt'), 'w', encoding='utf-8') as f:
         f.write('abrir https://rebliug.github.io/itinerario-cacd/\nesperar 9000\njs typeof go\nabas x\n'
                 'pesquisa direito internacional\nesperar 5000\nabas x\naba 0\n'
@@ -61,7 +65,8 @@ if quer('exe'):
     abas = [int(x) for x in re.findall(r'abas=(\d+)', t)]
     ok = '"function"' in t and len(abas) >= 2 and abas[1] > abas[0] and 'google.com/search' in t and 'fim' in t
     meio = len(abas) >= 3 and abas[2] > abas[1]
-    diz('programa', ok, ('botão do meio abriu aba nova | ' if meio else 'botão do meio não abriu no teste automático (conferir à mão) | ') + ' | '.join(l.strip() for l in t.splitlines() if l.strip())[:400] or 'não abriu (veja se o Windows bloqueou)')
+    msg = ' | '.join(l.strip() for l in t.splitlines() if l.strip())[:400]
+    diz('programa', ok, (('botão do meio abriu aba nova | ' if meio else 'botão do meio não abriu no teste automático (conferir à mão) | ') + msg) if msg else 'não abriu (veja se o Windows bloqueou ou se o %TEMP% difere do TMP)')
     if not ok:
         print('Se o programa novo não abre: voltar baixar/Itinerario.exe e baixar/versao.txt ao commit e0c7173.')
 
@@ -75,7 +80,7 @@ if quer('hd'):
         lig = False
     pasta = next((l + r':\Servidor HD' for l in string.ascii_uppercase if os.path.isfile(l + r':\Servidor HD\servidor_hd.py')), None)
     if pasta:
-        h = lambda p: hashlib.sha256(open(p, 'rb').read()).hexdigest()
+        h = lambda p: hashlib.sha256(open(p, 'rb').read().replace(b'\r\n', b'\n')).hexdigest()
         igual = h(os.path.join(pasta, 'servidor_hd.py')) == h(os.path.join(REPO, 'baixar', 'fonte', 'servidor_hd.py'))
         diz('servidor do HD', lig, ('ligado' if lig else 'desligado') + ', ' + ('versão igual à do site' if igual else 'versão diferente da do repositório (o programa atualiza ao abrir)') + ' em ' + pasta)
         if '--ligar-com-windows' in sys.argv:
@@ -131,19 +136,25 @@ if quer('questoes') and LK:
 if quer('youtube') and O:
     from google.oauth2.credentials import Credentials
     from googleapiclient.discovery import build
-    site = set(re.findall(r'(?:youtu\.be/|[?&]v=|embed/)([\w-]{11})', json.dumps(O)))
-    toks = []
+    acha = lambda x: set(re.findall(r'(?:youtu\.be/|[?&]v=|embed/)([\w-]{11})', json.dumps(x)))
+    site = acha(O)
+    try:
+        site |= acha(abre('links.dat'))  # links novos das aulas que o PC publica
+    except Exception:
+        pass
+    toks, FORA = [], {'AppData', 'node_modules', '.git', 'venv', '.venv', '$Recycle.Bin', 'Windows', 'Program Files', 'Program Files (x86)', 'System Volume Information'}
     for raiz in (os.path.expanduser('~'), *[l + ':\\' for l in 'DEF' if os.path.isdir(l + ':\\')]):
-        for p in glob.glob(os.path.join(raiz, '**', 'token_youtube*.json'), recursive=True):
-            if 'AppData' not in p and p not in toks:
-                toks.append(p)
-        if toks:
-            break
-    canais = []
+        for pasta_, dirs, arqs in os.walk(raiz):
+            dirs[:] = [x for x in dirs if x not in FORA and not x.startswith('.')]
+            toks += [os.path.join(pasta_, a) for a in arqs if a.startswith('token_youtube') and a.endswith('.json')]
+    canais, vistos = [], set()
     for p in toks:
         try:
             yt = build('youtube', 'v3', credentials=Credentials.from_authorized_user_file(p), cache_discovery=False)
             ch = yt.channels().list(part='snippet,contentDetails', mine=True).execute()['items'][0]
+            if ch['id'] in vistos:
+                continue
+            vistos.add(ch['id'])
             up, vids, pg = ch['contentDetails']['relatedPlaylists']['uploads'], [], None
             while True:
                 r = yt.playlistItems().list(part='snippet', playlistId=up, maxResults=50, pageToken=pg).execute()
@@ -164,5 +175,9 @@ if quer('youtube') and O:
 os.makedirs(os.path.join(PRIV, 'relatorios'), exist_ok=True)
 with open(os.path.join(PRIV, 'relatorios', 'sexta.txt'), 'w', encoding='utf-8') as f:
     f.write(time.strftime('%d/%m/%Y %H:%M') + '\n' + '\n'.join(RES) + '\n')
-git(PRIV, 'add', '-A'); git(PRIV, 'commit', '-m', 'Resultado do SEXTA (PC)'); git(PRIV, 'push')
+git(PRIV, 'add', '-A')
+if git(PRIV, 'commit', '-m', 'Resultado do SEXTA (PC)') and git(PRIV, 'diff', '--cached', '--quiet'):
+    git(PRIV, '-c', 'user.name=rebliug', '-c', 'user.email=rebliug@users.noreply.github.com', 'commit', '-m', 'Resultado do SEXTA (PC)')
+if git(PRIV, 'push'):
+    RES.append('FALTA envio: o push para o itinerario-privado falhou (login do GitHub neste PC?). A nuvem não vai ver o resultado.')
 print('\n'.join(['', 'RESUMO'] + RES))
