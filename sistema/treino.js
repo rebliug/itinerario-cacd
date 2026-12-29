@@ -1,6 +1,7 @@
 /* Treino: escolhe os músculos, monta o melhor treino pela recuperação de cada um, lembra a carga da última vez e guarda o histórico.
    S.trs: uma série por chave {e:exercício,kg,r:'12' ou '8+4',d:quando,t}; apagada vira {x:1,t}. S.trp: escolhas {v,t}. As duas juntam sozinhas entre aparelhos (sync.js).
-   As fotos dos aparelhos não ficam no site: vêm do HD, depois do login do Meu HD, e ficam guardadas no aparelho. */
+   As fotos dos aparelhos não ficam no site público: vêm do repositório privado rebliug/itinerario-privado (treino/fotos.json),
+   lidas com a chave do GitHub da conta; se a chave não abrir esse repositório, vêm do HD (Meu HD). Depois da primeira vez ficam guardadas no aparelho. */
 (function(){
 const X=window.EXTRA=window.EXTRA||{},es=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ic=n=>window.__ico?__ico(n):'',H36=36e5;
 /* músculo: [nome, séries por semana] */
@@ -140,12 +141,21 @@ function gera(ms,{forca=false}={}){const L=series(),R=recupera(L),W=semana(L),al
  const fim=['abdomen','lombar','panturrilha','antebraco'],ord=e=>(fim.includes(e.p[0])?10:0)+ms.indexOf(e.p.find(m=>ms.includes(m)))-(e.p.length+e.s.length)*.9;
  return{ex:quem.map(i=>V[i].e).sort((a,b)=>ord(a)-ord(b)).map(e=>e.id),testadas,fora:ms.filter(m=>!alvo.includes(m))}}
 window.__treino={gera,recupera,meta,semana,EX,MAQ,MU};
-/* ---------- fotos: vêm do HD uma vez e ficam no aparelho ---------- */
+/* ---------- fotos: vêm do repositório privado (ou do HD) uma vez e ficam no aparelho ---------- */
 let FT=null,ftEst='';const bd=()=>new Promise((ok,no)=>{const q=indexedDB.open('itin_treino',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
 const dono=()=>{try{return !!localStorage.getItem('itinerario_gh_chave')}catch(e){return false}};
+const PRIV='https://api.github.com/repos/rebliug/itinerario-privado/contents/treino/fotos.json',GHR='https://github.com/settings/tokens/new?scopes=gist,repo&description=Itiner%C3%A1rio%20CACD&default_expires_at=none';
+let semAcesso=false;
+async function doRepo(){const k=(localStorage.getItem('itinerario_gh_chave')||'').trim();
+ const r=await fetch(PRIV,{headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+k},cache:'no-store'});
+ if(r.status===401||r.status===403||r.status===404){semAcesso=true;throw new Error('sem acesso')}if(!r.ok)throw new Error('O GitHub não entregou as fotos.');
+ const j=await r.json();if(!j||!j.m||!j.w)throw new Error('As fotos ainda não foram enviadas ao GitHub.');semAcesso=false;return j}
 async function fotos(rede){if(!dono())return;if(!FT&&!rede)try{const b=await bd();FT=await new Promise(ok=>{const q=b.transaction('f').objectStore('f').get('fotos');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)});b.close()}catch(e){}
- if(FT&&!rede){desenha();return}if(!rede&&ftEst)return;if(!window.__hdArquivo)return;ftEst='Buscando as fotos…';if(rede)desenha();
- try{const j=await(await __hdArquivo('Itinerario/treino_fotos.json')).json();FT=j;ftEst='ok';const b=await bd();b.transaction('f','readwrite').objectStore('f').put(j,'fotos');b.close()}catch(e){ftEst=e.message||'Não consegui buscar as fotos.'}
+ if(FT&&!rede){desenha();return}if(!rede&&ftEst)return;ftEst='Buscando as fotos…';if(rede)desenha();
+ let j=null,erro='';try{j=await doRepo()}catch(e){erro=e.message}
+ if(!j&&window.__hdArquivo)try{j=await(await __hdArquivo('Itinerario/treino_fotos.json')).json();erro=''}catch(e){if(!semAcesso)erro=e.message||erro}
+ if(j){FT=j;ftEst='ok';try{const b=await bd();b.transaction('f','readwrite').objectStore('f').put(j,'fotos');b.close()}catch(e){}}
+ else ftEst=semAcesso?'A sua chave do GitHub não abre o repositório das fotos. Crie uma chave com acesso a repositórios e troque em Conta.':(erro||'Não consegui buscar as fotos.');
  desenha()}
 const foto=e=>{const c=e.mq?MAQ[e.mq][1][linhaDe(e.mq)||LINHAS.find(l=>MAQ[e.mq][1][l])]:'',f=FT&&(FT.w[e.id]||FT.m[c]);
  return f?`<img class="tr-f" src="${f.i||f}" alt="" loading="lazy"${f.a?` title="Ilustração: ${es(f.a)}, wger, ${es(f.l)}"`:''}>`:`<span class="tr-f tr-sem">${ic('halter')}</span>`};
@@ -189,7 +199,7 @@ function historico(){const L=series();if(!L.length)return '<div class="card"><p>
 function ajustes(){const q=ajBusca.toLowerCase(),est={'-9':'Excluído','-1':'Menos','0':'Normal','1':'Mais'};
  return `<div class="card"><h3>Aparelhos da minha unidade</h3><label class="tr-lin">Linha mais comum <select data-t="linha">${LINHAS.slice(0,4).map(l=>`<option${l===P('linha','Ultra')?' selected':''}>${l}</option>`).join('')}</select></label>
  <div class="tr-ap">${Object.entries(MAQ).map(([k,[n,L]])=>{const l=linhaDe(k),c=L[l]||L[LINHAS.find(x=>L[x])],f=FT&&FT.m[c];return `<div class="${l===''?'nao':''}">${f?`<img class="tr-f" src="${f}" alt="" loading="lazy">`:`<span class="tr-f tr-sem">${ic('halter')}</span>`}<b>${n}</b><small>${l===''?'':es(c.split('-').slice(0,2).join('-').toUpperCase())}</small><select data-maq="${k}" aria-label="${n}">${LINHAS.filter(x=>L[x]).map(x=>`<option${x===l?' selected':''}>${x}</option>`).join('')}<option value=""${l===''?' selected':''}>Não tem</option></select></div>`}).join('')}</div>
- ${dono()?`<button class="b" data-a="fotos">${FT?'Buscar as fotos de novo':'Buscar as fotos no HD'}</button> <small>${ftEst==='ok'?'':es(ftEst)}</small>`:''}</div>
+ ${dono()?`<button class="b" data-a="fotos">${FT?'Buscar as fotos de novo':'Buscar as fotos'}</button> <small>${ftEst==='ok'?'':es(ftEst)}${semAcesso&&ftEst!=='ok'?` <a href="${GHR}" target="_blank" rel="noopener">Criar a chave</a>`:''}</small>`:''}</div>
  <div class="card"><h3>Exercícios</h3><input type="search" data-t="busca" placeholder="Buscar exercício" value="${es(ajBusca)}"><div class="tr-ex">${EX.filter(e=>!q||(e.pt+' '+e.en).toLowerCase().includes(q)).map(e=>`<div><span>${nomeEx(e)}</span><select data-gx="${e.id}" aria-label="Preferência">${['1','0','-1','-9'].map(v=>`<option value="${v}"${+v===gosto(e.id)?' selected':''}>${est[v]}</option>`).join('')}</select>${e.tp==='p'?'<span></span>':`<label>de <input data-inc="${e.id}" inputmode="decimal" value="${n1(inc(e))}" aria-label="Aumento de carga em kg"> em kg</label>`}</div>`).join('')}</div></div>
  ${Object.entries(S.trp||{}).some(([k,x])=>k.startsWith('c:')&&x.v)?`<div class="card"><h3>Minhas coleções</h3>${Object.entries(S.trp).filter(([k,x])=>k.startsWith('c:')&&x.v).map(([k,x])=>`<button class="chip" data-dc="${k}" title="Apagar">${es(x.v.n)} ✕</button>`).join(' ')}</div>`:''}`}
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0&&x<1000?x:null};
