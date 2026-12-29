@@ -1153,6 +1153,10 @@ static class Programa
                     else if (que == "esperar") await Task.Delay(int.Parse(v));
                     else if (que == "js") diz(await c.ExecuteScriptAsync(v));
                     else if (que == "foto") using (var f = File.Create(Path.Combine(dir, Path.GetFileName(v)))) await c.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, f);
+                    else if (que == "pesquisa") j.PesquisaNova(v);   // como arrastar o texto para a barra de abas
+                    else if (que == "abas") diz("abas=" + j.Abas.Count + " atual=" + (j.Atual.Web.CoreWebView2 == null ? "" : j.Atual.Web.CoreWebView2.Source));
+                    else if (que == "escuro") { Tema.Escuro = v == "1"; j.AplicaTema(); diz("escuro=" + Tema.Escuro + " cor=" + j.BackColor.ToArgb().ToString("X")); }
+                    else if (que == "aba") { int n; if (int.TryParse(v, out n) && n >= 0 && n < j.Abas.Count) j.Mostra(j.Abas[n]); }
                 }
                 diz("fim");
             }

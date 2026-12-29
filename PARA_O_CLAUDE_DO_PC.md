@@ -11,13 +11,24 @@ O Guilber está quase sem limite no Claude Code do PC e pediu que a nuvem fizess
 - Memória das abas: já estava feita (commit cfb6cc4).
 - Versões 2 e 3 de todas as provas do CACD (3.218, em `sistema/cacdv.json`) misturadas no banco: mexi em `sistema/nucleo.js`, `sistema/textos.js`, `sistema/enem_app.js` e `sistema/tema.css` (commits d88cb01 e 093b6d5). Os itens de múltipla escolha de 2010 e 2013 agora mostram as alternativas. Prova oficial, teste de nota, tabela por prova e mapa de calor usam só as originais.
 
-## Falta (só o PC faz)
-1. [ ] **Fotos do Treino:** `git clone https://github.com/rebliug/itinerario-privado` e rodar `treino\sobe_fotos.bat` com o HD ligado (acha `X:\Itinerario\treino_fotos.json`, comprime em WEBP e dá push). Depois abrir o Treino no site e conferir as fotos.
-2. [ ] **Conferir o programa novo:** abrir, arrastar uma palavra para a barra de abas, trocar o modo escuro do Windows, botão do meio em "Horas e análise". Se o programa não abrir, voltar `baixar/Itinerario.exe` e `baixar/versao.txt` ao commit e0c7173 e avisar.
-3. [ ] **Servidor do HD ligar sozinho:** só com o sim do Guilber (é configuração do PC). Com o sim: copiar `baixar/fonte/windows/LIGAR JUNTO COM O WINDOWS.cmd` para `D:\Servidor HD\` e rodar uma vez. Desfazer: `DESLIGAR DO WINDOWS.cmd`.
-4. [ ] **Teste de senha do HD:** entrar no Meu HD por outro aparelho (a senha é ele que digita; nunca guardar senha em arquivo).
-5. [ ] **Conferência YouTube x site:** comparar os vídeos do canal dele (tokens do YouTube no PC) com os links das aulas no site e mandar o número ao canal.
-6. [ ] **Questões protegidas da ITAME (`sistema/slmb.dat`) e do Gran (`sistema/gran_q.dat`):** precisam da chave, que só o PC tem. Gerar versões 2 e 3 como a nuvem fez para as públicas (`sistema/sl_versoes.js`; modelos na pasta do Drive "Itinerario questoes v2v3"), criptografar de volta no mesmo formato ICL1 e montar com `node ferramentas/monta.mjs`. Alternativa mais barata: decifrar e mandar o texto à nuvem num arquivo privado (`itinerario-privado/questoes/`), que a nuvem escreve as versões.
+## Falta (só o PC faz) — UM comando
+Quando o limite voltar (sexta 01/01), rode só isto e mande o RESUMO ao Guilber:
+
+```
+cd itinerario-cacd && git pull && ferramentas\pc\SEXTA.bat
+```
+
+O `SEXTA.bat` instala o Python se faltar e roda `ferramentas/pc/sexta.py`, que faz tudo sozinho:
+1. **Fotos do Treino:** clona `rebliug/itinerario-privado` ao lado e roda `treino/sobe_fotos.py` (acha `X:\Itinerario\treino_fotos.json`, comprime e dá push).
+2. **Programa novo:** testa uma cópia `Itinerario-TESTE.exe` em `%TEMP%` com `--roteiro` (abre o site, pesquisa como se arrastasse texto, botão do meio em Horas, modo escuro, foto). Não mexe no programa instalado. Se falhar: voltar `baixar/Itinerario.exe` e `baixar/versao.txt` ao commit e0c7173.
+3. **Servidor do HD:** diz se está ligado e se a versão é a do repositório. Ligar junto com o Windows só com `SEXTA.bat --ligar-com-windows`, e só se o Guilber disse sim.
+4. **Chave das aulas:** pede a senha das aulas do site (a do Guilber; ela é digitada só no console, nunca no chat nem em arquivo). Se você já tem a chave `lk` do script que publica o `links.dat`, ponha em `ITIN_LK` e a senha é pulada (Enter vazio).
+5. **Questões protegidas:** decifra `slmb.dat`, `gran_q.dat`, `gran_idx.dat` e `just.dat` para `itinerario-privado/questoes/` (privado). A nuvem escreve as versões 2 e 3 a partir daí.
+6. **YouTube x site:** usa os `token_youtube*.json` do PC, lista os vídeos de cada canal e compara com os links do site. Resultado em `itinerario-privado/relatorios/youtube_x_site.json`.
+7. Grava `itinerario-privado/relatorios/sexta.txt` e dá push: a nuvem lê e continua sem gastar o PC.
+
+Um passo só: `SEXTA.bat --so=fotos` (ou exe, hd, chave, questoes, youtube).
+Depois: marque aqui o que deu OK, commit e push. Teste de senha do Meu HD por outro aparelho continua com o Guilber (ele digita a senha).
 
 ## Para montar o exe sem o PC (a nuvem já faz)
 Linux: `apt-get install mono-mcs mono-devel`, baixar o NuGet `microsoft.web.webview2` **1.0.2792.45** para `nuget/` e rodar `baixar/fonte/windows/faz.sh`.
