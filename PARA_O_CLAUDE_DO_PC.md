@@ -9,6 +9,7 @@ O Guilber está quase sem limite no Claude Code do PC e pediu que a nuvem fizess
   - a barra segue o modo escuro do Windows (AppsUseLightTheme ou SystemUsesLightTheme = 0) e troca na hora.
 - Site (`sistema/partida.js`): botão do meio num item do menu lateral abre a página numa aba nova (`#ir=pagina`, qualquer página do MENU).
 - Memória das abas: já estava feita (commit cfb6cc4).
+- Versões 2 e 3 de todas as provas do CACD (3.218, em `sistema/cacdv.json`) misturadas no banco: mexi em `sistema/nucleo.js`, `sistema/textos.js`, `sistema/enem_app.js` e `sistema/tema.css` (commits d88cb01 e 093b6d5). Os itens de múltipla escolha de 2010 e 2013 agora mostram as alternativas. Prova oficial, teste de nota, tabela por prova e mapa de calor usam só as originais.
 
 ## Falta (só o PC faz)
 1. [ ] **Fotos do Treino:** `git clone https://github.com/rebliug/itinerario-privado` e rodar `treino\sobe_fotos.bat` com o HD ligado (acha `X:\Itinerario\treino_fotos.json`, comprime em WEBP e dá push). Depois abrir o Treino no site e conferir as fotos.
