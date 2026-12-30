@@ -1,0 +1,90 @@
+interpretacao | Interpretação de texto: inferir o que o texto diz | interpretação de texto inferência concurso
+ironia | Ironia: dizer o contrário do que se quer dizer | ironia figura de linguagem
+tipologia | Tipos de texto: narrativo, descritivo, injuntivo, expositivo, argumentativo | tipologia textual sequências textuais
+coesao | Coesão referencial: o pronome que retoma uma palavra | coesão referencial pronome retomada
+argumentacao | Tese e tipos de argumento (dados, autoridade, exemplo) | tipos de argumento tese texto dissertativo
+conj_coord | Conjunções coordenativas: adversativas (mas) e conclusivas (portanto, logo) | conjunções coordenativas
+conj_sub | Conjunções subordinativas adverbiais: consecutiva, conformativa, causal, concessiva | conjunções subordinativas adverbiais
+pressupostos | Pressupostos, subentendidos e operadores argumentativos (até, inclusive) | pressupostos subentendidos operadores argumentativos
+dois_pontos | Uso dos dois-pontos | uso dos dois pontos pontuação
+virgula | Uso da vírgula: não separar sujeito e verbo; adjunto adverbial deslocado | uso da vírgula sujeito verbo concurso
+restritiva | Oração adjetiva restritiva e explicativa: a vírgula muda o sentido | orações adjetivas restritivas explicativas
+acentuacao | Regras de acentuação: oxítonas, paroxítonas e proparoxítonas | regras de acentuação proparoxítonas
+hiato | Acentuação dos hiatos (i e u tônicos: saúde, país) | acentuação hiatos i u
+acordo | Novo acordo ortográfico: ditongos abertos sem acento (ideia, assembleia) | novo acordo ortográfico acentuação ditongo aberto
+porques | Uso dos porquês: por que, porque, por quê, porquê | uso dos porquês
+ha_a | Há ou a: tempo que passou e tempo que vem | há ou a tempo
+ortografia | Ortografia: x, ch, s, ç, ss, xc (exceção) | ortografia x ch s ç ss xc
+derivacao | Formação de palavras por derivação: prefixal, sufixal, parassintética e regressiva | derivação prefixal sufixal parassintética regressiva
+composicao | Formação de palavras por composição: aglutinação e justaposição | composição aglutinação justaposição
+subst | Orações subordinadas substantivas (objetiva direta e outras) | orações subordinadas substantivas
+coord | Orações coordenadas (aditiva, adversativa, conclusiva...) | orações coordenadas
+variacao | Variação linguística e adequação da linguagem | variação linguística
+ambiguidade | Ambiguidade: frase com dois sentidos | ambiguidade português concurso
+impessoais | Verbos impessoais: haver (existir) e fazer (tempo) no singular | verbos impessoais haver fazer concordância
+conc_verbal | Concordância verbal (incluindo a voz passiva: "foram pagas as multas") | concordância verbal
+conc_nominal | Concordância nominal: anexo, é proibido, bastante, meio | concordância nominal anexo é proibido
+se | Partícula apassivadora e índice de indeterminação do sujeito (o "se") | partícula apassivadora índice de indeterminação do sujeito
+regencia | Regência verbal: preferir, assistir, aspirar, obedecer, informar | regência verbal assistir aspirar preferir obedecer
+relativo_prep | Pronome relativo com preposição (a que, de que, em que) | pronome relativo preposição regência
+crase | Crase: regra geral (preposição a + artigo a) | crase regra geral
+crase_casos | Crase facultativa e casos especiais (casa, possessivo, das... às, de... a) | crase facultativa casos especiais
+homonimos | Homônimos, parônimos e polissemia | homônimos parônimos
+figuras | Figuras de linguagem (personificação, metonímia, metáfora) | figuras de linguagem
+sujeito | Tipos de sujeito: simples, posposto, oculto, indeterminado | tipos de sujeito
+obliquos | Pronomes pessoais retos e oblíquos (o, a, lhe, me, nos) | pronomes pessoais retos e oblíquos
+obj | Objeto direto e objeto indireto | objeto direto e objeto indireto
+lo_no | Pronome o/a depois de verbo: vira lo (r, s, z) ou no (som nasal) | pronome lo no la na verbo terminado
+lhe_posse | Pronome oblíquo com sentido de posse ("roubaram-me a carteira") | pronome oblíquo valor possessivo
+eu_mim | Eu ou mim: "para eu fazer" e "entre mim e você" | para mim ou para eu
+consigo | Pronomes oblíquos tônicos e reflexivos (consigo, comigo, si) | consigo pronome reflexivo uso correto
+colocacao | Colocação pronominal: próclise, mesóclise e ênclise | colocação pronominal próclise mesóclise ênclise
+proclise | Próclise: as palavras que atraem o pronome (negativas, conjunções, advérbios, pronomes) | próclise palavras atrativas
+mesoclise | Mesóclise: futuro do presente e do pretérito | mesóclise
+enclise | Ênclise: o que é e quando usar | ênclise quando usar
+locucao | Colocação pronominal nas locuções verbais e tempos compostos (por que não há ênclise depois de particípio) | colocação pronominal locuções verbais tempo composto particípio
+participio | Formas nominais do verbo: particípio, gerúndio e infinitivo | formas nominais particípio gerúndio infinitivo
+rl_proposicoes | O que é proposição (frase que pode ser verdadeira ou falsa) |
+rl_negacao | Negação de proposições: e, ou, se...então (Leis de De Morgan) e todo, algum, nenhum |
+rl_equiv | Equivalências lógicas do "se... então" (contrapositiva e "não p ou q") |
+rl_tabela | Tabela-verdade dos conectivos (e, ou, se...então, se e somente se) |
+rl_tautologia | Tautologia, contradição e contingência |
+rl_argumentos | Argumentos válidos: modus ponens, modus tollens e falácias |
+rl_diagramas | Diagramas lógicos: todo, algum e nenhum |
+rl_verdade | Questões de verdade e mentira |
+rl_conjuntos | Problemas com conjuntos e diagrama de Venn |
+rl_pa | Progressão aritmética: termo geral e soma |
+rl_pg | Progressão geométrica: termo geral |
+rl_seq | Sequências numéricas e lógicas |
+rl_regra3 | Regra de três simples: grandezas diretas e inversas |
+rl_regra3c | Regra de três composta |
+rl_torneira | Problemas de torneiras e trabalho em conjunto |
+rl_porcent | Porcentagem |
+rl_aumentos | Aumentos e descontos sucessivos |
+rl_juros | Juros simples |
+rl_divisao | Divisão em partes direta e inversamente proporcionais |
+rl_media | Média aritmética e média ponderada |
+rl_moda | Média, moda e mediana |
+rl_escala | Razão, proporção e escala |
+rl_contagem | Princípio fundamental da contagem |
+in_atalhos | Atalhos do Windows que caem em concurso |
+in_explorador | Explorador de Arquivos: copiar, recortar, mover e excluir sem a Lixeira |
+in_zip | Compactação de arquivos (ZIP) |
+in_excel | Excel: fórmulas e funções básicas (SOMA, MÉDIA, MÁXIMO, ordem das contas) |
+in_excel_ref | Excel: referência relativa e absoluta (o cifrão $) |
+in_excel_se | Excel: função SE |
+in_excel_erros | Excel: erros (#DIV/0!, #N/D, #VALOR! e outros) |
+in_procv | Excel: PROCV |
+in_word | Word: noções, atalhos e cabeçalho e rodapé |
+in_word_rev | Word: Controlar Alterações e Pincel de Formatação |
+in_ppt | PowerPoint: apresentação, atalhos e transições |
+in_navegador | Navegadores e navegação anônima |
+in_busca | Operadores de busca do Google (aspas, site:) |
+in_seguranca | Malwares: vírus, cavalo de Troia, ransomware e phishing |
+in_backup | Backup completo, incremental e diferencial |
+in_2fa | Verificação em duas etapas |
+in_firewall | Firewall |
+in_email | E-mail: Para, Cc, Cco e os protocolos SMTP, POP e IMAP |
+in_nuvem | Computação e armazenamento em nuvem |
+in_redes | Redes: LAN, MAN, WAN e roteador |
+in_protocolos | HTTP, HTTPS e DNS |

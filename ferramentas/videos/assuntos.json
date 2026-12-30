@@ -1,0 +1,201 @@
+{
+ "Interpretação": [
+  "interpretacao"
+ ],
+ "Compreensão de texto": [
+  "interpretacao"
+ ],
+ "Interpretação de texto": [
+  "interpretacao"
+ ],
+ "Tipologia textual": [
+  "tipologia"
+ ],
+ "Sequências textuais": [
+  "tipologia"
+ ],
+ "Gêneros textuais": [
+  "tipologia"
+ ],
+ "Coesão": [
+  "coesao"
+ ],
+ "Coesão e coerência": [
+  "coesao"
+ ],
+ "Conectivos": [
+  "conj_coord",
+  "conj_sub"
+ ],
+ "Conjunções": [
+  "conj_coord",
+  "conj_sub"
+ ],
+ "Pressupostos": [
+  "pressupostos"
+ ],
+ "Pontuação": [
+  "virgula"
+ ],
+ "Acentuação": [
+  "acentuacao"
+ ],
+ "Ortografia": [
+  "ortografia"
+ ],
+ "Formação de palavras": [
+  "derivacao",
+  "composicao"
+ ],
+ "Período composto": [
+  "coord",
+  "subst"
+ ],
+ "Variação linguística": [
+  "variacao"
+ ],
+ "Ambiguidade": [
+  "ambiguidade"
+ ],
+ "Concordância": [
+  "conc_verbal",
+  "conc_nominal"
+ ],
+ "Concordância verbal": [
+  "conc_verbal"
+ ],
+ "Concordância nominal": [
+  "conc_nominal"
+ ],
+ "Regência": [
+  "regencia"
+ ],
+ "Crase": [
+  "crase",
+  "crase_casos"
+ ],
+ "Sentido das palavras": [
+  "homonimos"
+ ],
+ "Semântica": [
+  "homonimos"
+ ],
+ "Figuras de linguagem": [
+  "figuras"
+ ],
+ "Tipos de argumento": [
+  "argumentacao"
+ ],
+ "Pronomes oblíquos": [
+  "obliquos"
+ ],
+ "Colocação pronominal": [
+  "colocacao"
+ ],
+ "Negação": [
+  "rl_negacao"
+ ],
+ "Equivalência": [
+  "rl_equiv"
+ ],
+ "Tabela-verdade": [
+  "rl_tabela"
+ ],
+ "Argumentação": [
+  "rl_argumentos"
+ ],
+ "Argumentos": [
+  "rl_argumentos"
+ ],
+ "Diagramas": [
+  "rl_diagramas"
+ ],
+ "Verdade e mentira": [
+  "rl_verdade"
+ ],
+ "Progressão aritmética": [
+  "rl_pa"
+ ],
+ "Sequências": [
+  "rl_seq"
+ ],
+ "Regra de três": [
+  "rl_regra3"
+ ],
+ "Regra de três composta": [
+  "rl_regra3c"
+ ],
+ "Porcentagem": [
+  "rl_porcent"
+ ],
+ "Juros simples": [
+  "rl_juros"
+ ],
+ "Divisão proporcional": [
+  "rl_divisao"
+ ],
+ "Médias": [
+  "rl_media"
+ ],
+ "Média": [
+  "rl_media"
+ ],
+ "Razão e proporção": [
+  "rl_escala"
+ ],
+ "Contagem": [
+  "rl_contagem"
+ ],
+ "Conjuntos": [
+  "rl_conjuntos"
+ ],
+ "Proposições": [
+  "rl_proposicoes"
+ ],
+ "Gráficos e tabelas": [
+  "rl_media"
+ ],
+ "Atalhos": [
+  "in_atalhos"
+ ],
+ "Arquivos": [
+  "in_explorador"
+ ],
+ "Excel": [
+  "in_excel"
+ ],
+ "Word": [
+  "in_word"
+ ],
+ "PowerPoint": [
+  "in_ppt"
+ ],
+ "Navegadores": [
+  "in_navegador"
+ ],
+ "Busca na web": [
+  "in_busca"
+ ],
+ "Busca na internet": [
+  "in_busca"
+ ],
+ "Segurança": [
+  "in_seguranca"
+ ],
+ "E-mail": [
+  "in_email"
+ ],
+ "Nuvem": [
+  "in_nuvem"
+ ],
+ "Redes": [
+  "in_redes"
+ ],
+ "Windows": [
+  "in_atalhos",
+  "in_explorador"
+ ],
+ "Backup": [
+  "in_backup"
+ ]
+}

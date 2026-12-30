@@ -1,0 +1,174 @@
+s0 ironia interpretacao
+s1 interpretacao
+s2 tipologia
+s3 coesao obj
+s4 argumentacao interpretacao
+s5 conj_coord
+s6 pressupostos
+s7 dois_pontos
+s8 acentuacao
+s9 porques
+s10 derivacao
+s11 subst
+s12 coord conj_coord
+s13 virgula
+s14 variacao
+s15 ambiguidade
+s346 impessoais
+s347 conc_verbal conc_nominal
+s348 conc_nominal conc_verbal
+s349 regencia
+s350 crase
+s351 crase_casos
+s352 virgula
+s353 restritiva
+s354 ortografia
+s355 ha_a
+s356 porques
+s357 hiato
+s358 acordo
+s359 coesao
+s360 conj_sub
+s361 conj_sub
+s362 homonimos
+s363 figuras
+s364 composicao
+s365 derivacao
+s366 argumentacao
+s367 tipologia
+s368 sujeito
+s369 sujeito se
+s434 regencia
+t0 obliquos obj
+t1 obliquos obj
+t2 lo_no
+t3 lo_no
+t4 obliquos obj
+t5 obliquos obj
+t6 lhe_posse
+t7 eu_mim
+t8 eu_mim
+t9 obliquos
+t10 consigo
+t11 lo_no obj
+t12 obliquos
+t13 eu_mim obliquos
+t14 proclise colocacao
+t15 proclise colocacao
+t16 mesoclise colocacao
+t17 mesoclise colocacao
+t18 proclise colocacao
+t19 enclise colocacao
+t20 proclise colocacao
+t21 mesoclise enclise
+t22 enclise participio locucao
+t23 proclise participio
+t24 proclise colocacao
+t25 proclise colocacao
+t26 proclise enclise
+t27 colocacao enclise
+t28 crase
+t29 crase crase_casos
+t30 crase_casos
+t31 crase_casos
+t32 impessoais
+t33 se conc_verbal
+t34 conc_nominal
+t35 conc_nominal
+t36 regencia
+t37 regencia relativo_prep
+t38 regencia
+t39 regencia
+s16 rl_negacao
+s17 rl_negacao
+s18 rl_negacao
+s19 rl_equiv
+s20 rl_equiv
+s21 rl_tabela
+s22 rl_tabela
+s23 rl_tautologia rl_tabela
+s24 rl_argumentos
+s25 rl_diagramas
+s26 rl_verdade
+s27 rl_pa
+s28 rl_pa
+s29 rl_seq
+s30 rl_regra3
+s31 rl_regra3c
+s32 rl_porcent
+s33 rl_aumentos rl_porcent
+s34 rl_porcent
+s35 rl_juros
+s36 rl_juros
+s37 rl_divisao
+s38 rl_divisao
+s39 rl_media
+s370 rl_proposicoes
+s371 rl_negacao
+s372 rl_negacao
+s373 rl_tabela
+s374 rl_tabela
+s375 rl_argumentos
+s376 rl_argumentos
+s377 rl_conjuntos
+s378 rl_pg
+s379 rl_seq
+s380 rl_seq
+s381 rl_regra3
+s382 rl_torneira
+s383 rl_porcent
+s384 rl_porcent
+s385 rl_aumentos
+s386 rl_porcent
+s387 rl_juros
+s388 rl_juros
+s389 rl_media
+s390 rl_moda
+s391 rl_escala
+s392 rl_contagem
+s393 rl_media
+s61 in_atalhos
+s62 in_atalhos
+s63 in_explorador
+s64 in_explorador
+s65 in_zip
+s66 in_excel
+s67 in_excel_ref
+s68 in_excel_se
+s69 in_excel
+s70 in_excel_erros
+s71 in_word
+s72 in_word
+s73 in_ppt
+s74 in_navegador
+s75 in_busca
+s76 in_seguranca
+s77 in_seguranca
+s78 in_backup in_seguranca
+s79 in_2fa
+s80 in_email
+s81 in_email
+s82 in_nuvem
+s83 in_redes
+s84 in_protocolos
+s394 in_excel
+s395 in_procv
+s396 in_procv
+s397 in_procv
+s398 in_procv in_excel_erros
+s399 in_excel_erros
+s400 in_excel
+s401 in_word
+s402 in_word_rev
+s403 in_word_rev
+s404 in_ppt
+s405 in_atalhos
+s406 in_atalhos
+s407 in_explorador
+s408 in_backup
+s409 in_redes
+s410 in_protocolos
+s411 in_email
+s412 in_seguranca
+s413 in_firewall
+s414 in_busca
