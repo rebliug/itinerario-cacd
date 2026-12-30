@@ -721,3 +721,12 @@ body.simples details.mais[open] .card{box-shadow:none;background:var(--bg)}
 @media(min-width:761px) and (max-width:1000px){.tr-2{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
 .tr-vai{position:sticky;bottom:12px;z-index:4;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 6px 22px rgba(10,40,50,.14)}
 @media(max-width:760px){.tr-vai{bottom:calc(92px + env(safe-area-inset-bottom))}}
+/* Meu HD: entrada com ícone e nome do que se abre, rótulo em cada campo e sem o espaço vazio embaixo */
+.hd-f{padding:22px 24px;gap:12px}
+.hd-fh{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-size:18px}
+.hd-fi{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--acc2);color:var(--acc)}
+.hd-fi .ico,.hd-fi svg{width:24px;height:24px}
+.hd-fr{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:650;color:var(--mut)}
+.hd-fr input{font-weight:400;font-size:15.5px;color:var(--ink)}
+.hd-f #hdO{min-height:46px;margin-top:4px}
+.hd-f #hdM:empty{display:none}
