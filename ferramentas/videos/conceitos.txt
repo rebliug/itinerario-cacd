@@ -166,3 +166,13 @@ tr_receita | Receita pública: estágios e classificação |
 tr_crimes | Crimes contra a Administração: concussão, excesso de exação, corrupção, prevaricação |
 tr_processo | Processo administrativo tributário: impugnação e recursos |
 tr_etica | Ética no serviço público e conflito de interesses |
+hifen | Uso do hífen com prefixos no novo acordo ortográfico (etno-histórico, semi-inteiro, contrassenso) |
+funcoes_ling | Funções da linguagem: referencial, emotiva, conativa, fática, poética e metalinguística |
+denotacao | Denotação e conotação: sentido literal e sentido figurado |
+tempos | Tempos e modos verbais: pretérito perfeito, imperfeito, mais-que-perfeito e subjuntivo |
+sinonimia | Sinônimos e antônimos: trocar uma palavra sem mudar o sentido |
+predicativo | Predicativo do sujeito e predicativo do objeto (verbo de ligação) |
+adjunto | Adjunto adnominal e complemento nominal: como diferenciar |
+demonstrativos | Pronomes demonstrativos: este, esse e aquele no texto |
+pontuacao | Sinais de pontuação: reticências, travessão, parênteses e ponto e vírgula |
+escolas | Escolas literárias: Romantismo, Realismo, Naturalismo e Modernismo |

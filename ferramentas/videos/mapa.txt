@@ -538,3 +538,286 @@ s474 lg_infracoes
 s475 lg_infracoes tr_processo
 s476 tr_processo
 s477 lg_infracoes
+# CACD · Língua Portuguesa
+2026-1 interpretacao
+2026-2 interpretacao
+2026-3 impessoais
+2026-4 hifen
+2026-5 interpretacao
+2026-6 homonimos
+2026-7 sinonimia
+2026-8 conc_verbal
+2026-9 interpretacao
+2026-10 conc_verbal sujeito
+2026-11 predicativo
+2026-12 figuras
+2026-13 tipologia funcoes_ling
+2026-14 interpretacao
+2026-15 conj_sub relativo_prep
+2026-16 interpretacao
+2026-17 funcoes_ling
+2026-18 coesao
+2026-19 pontuacao
+2026-20 adjunto
+2026-21 figuras ironia
+2026-22 pontuacao
+2026-23 denotacao
+2026-24 ironia
+2026-25 conj_sub tempos
+2026-26 interpretacao
+2026-27 ironia
+2026-28 interpretacao
+2026-29 interpretacao
+2026-30 interpretacao
+2026-31 figuras
+2026-32 virgula
+2026-33 conc_verbal adjunto
+2026-34 interpretacao
+2026-35 interpretacao
+2026-36 figuras tipologia
+2026-37 interpretacao
+2026-38 coesao
+2026-39 coesao
+2026-40 figuras
+2025-1 interpretacao
+2025-2 interpretacao
+2025-3 subst
+2025-4 interpretacao
+2025-5 interpretacao
+2025-6 interpretacao
+2025-7 interpretacao
+2025-8 predicativo
+2025-9 sujeito se
+2025-10 interpretacao
+2025-11 relativo_prep
+2025-12 interpretacao
+2025-13 interpretacao
+2025-14 figuras
+2025-15 coesao ambiguidade
+2025-16 tipologia
+2025-17 interpretacao
+2025-18 interpretacao
+2025-19 interpretacao
+2025-20 interpretacao
+2025-21 tipologia
+2025-22 interpretacao
+2025-23 ironia
+2025-24 crase_casos
+2025-25 denotacao
+2025-26 interpretacao
+2025-27 figuras
+2025-28 figuras funcoes_ling
+2025-29 interpretacao
+2025-30 figuras
+2025-31 interpretacao
+2025-32 pontuacao
+2025-33 interpretacao
+2025-34 figuras
+2025-35 coesao
+2025-36 figuras tipologia
+2025-37 interpretacao
+2025-38 denotacao
+2025-39 interpretacao
+2025-40 figuras coesao
+2024-Q1.1 sinonimia
+2024-Q1.2 interpretacao
+2024-Q1.3 interpretacao
+2024-Q1.4 interpretacao
+2024-Q2.1 sinonimia
+2024-Q2.2 figuras
+2024-Q2.3 ironia
+2024-Q2.4 sinonimia
+2024-Q3.1 figuras
+2024-Q3.2 interpretacao
+2024-Q3.3 interpretacao
+2024-Q3.4 interpretacao
+2024-Q4.1 interpretacao
+2024-Q4.2 derivacao
+2024-Q4.3 conj_sub
+2024-Q4.4 sinonimia
+2024-Q5.1 derivacao
+2024-Q5.2 figuras
+2024-Q5.3 figuras
+2024-Q5.4 figuras
+2024-Q6.1 interpretacao
+2024-Q6.2 interpretacao
+2024-Q6.3 tempos
+2024-Q6.4 interpretacao
+2024-Q7.1 sujeito obliquos
+2024-Q7.2 coord
+2024-Q7.3 interpretacao
+2024-Q7.4 participio
+2024-Q8.1 se
+2024-Q8.2 predicativo
+2024-Q8.3 regencia
+2024-Q8.4 derivacao
+2024-Q9.1 conj_sub
+2024-Q9.2 crase_casos
+2024-Q9.3 coesao
+2024-Q9.4 hifen
+2024-Q10.1 interpretacao
+2024-Q10.2 interpretacao
+2024-Q10.3 interpretacao
+2024-Q10.4 interpretacao
+2018-Q1.1 interpretacao
+2018-Q1.2 interpretacao
+2018-Q1.3 interpretacao
+2018-Q1.4 interpretacao
+2018-Q2.1 interpretacao
+2018-Q2.2 interpretacao
+2018-Q2.3 interpretacao
+2018-Q2.4 interpretacao
+2018-Q3.1 interpretacao
+2018-Q3.2 interpretacao
+2018-Q3.3 interpretacao
+2018-Q3.4 interpretacao
+2018-Q4.1 interpretacao
+2018-Q4.2 interpretacao
+2018-Q4.3 interpretacao
+2018-Q4.4 interpretacao
+2018-Q5.1 interpretacao
+2018-Q5.2 locucao colocacao
+2018-Q5.3 crase
+2018-Q5.4 conj_sub
+2018-Q6.1 tempos
+2018-Q6.2 sinonimia
+2018-Q6.3 subst
+2018-Q6.4 interpretacao
+2018-Q7.1 demonstrativos
+2018-Q7.2 denotacao
+2018-Q7.3 conc_nominal
+2018-Q7.4 interpretacao
+2018-Q8.1 interpretacao
+2018-Q8.2 interpretacao
+2018-Q8.3 lhe_posse
+2018-Q8.4 coesao
+2018-Q9.1 sujeito conc_verbal
+2018-Q9.2 crase
+2018-Q9.3 interpretacao
+2018-Q9.4 coesao
+2018-Q10.1 interpretacao
+2018-Q10.2 interpretacao
+2018-Q10.3 hifen
+2018-Q10.4 coesao
+2017-Q1.1 figuras
+2017-Q1.2 interpretacao
+2017-Q1.3 escolas interpretacao
+2017-Q1.4 escolas interpretacao
+2017-Q2.1 tempos virgula
+2017-Q2.2 denotacao
+2017-Q2.3 obj coesao
+2017-Q2.4 se
+2017-Q3.1 interpretacao
+2017-Q3.2 interpretacao
+2017-Q3.3 interpretacao
+2017-Q3.4 interpretacao
+2017-Q4.1 interpretacao
+2017-Q4.2 conj_sub
+2017-Q4.3 tempos
+2017-Q4.4 interpretacao
+2017-Q5.1 interpretacao
+2017-Q5.2 interpretacao
+2017-Q5.3 interpretacao
+2017-Q5.4 interpretacao
+2017-Q6.1 sinonimia
+2017-Q6.2 conj_sub
+2017-Q6.3 restritiva conj_sub
+2017-Q6.4 sujeito coesao
+2017-Q7.1 sujeito
+2017-Q7.2 denotacao
+2017-Q7.3 interpretacao
+2017-Q7.4 coesao
+2017-Q8.1 interpretacao
+2017-Q8.2 interpretacao
+2017-Q8.3 interpretacao
+2017-Q8.4 interpretacao
+2017-Q9.1 lhe_posse
+2017-Q9.2 colocacao proclise
+2017-Q9.3 restritiva
+2017-Q9.4 interpretacao
+2017-Q10.1 virgula
+2017-Q10.2 sinonimia
+2017-Q10.3 conj_sub conj_coord
+2017-Q10.4 obliquos obj
+2013-Q1 interpretacao
+2013-Q2 interpretacao
+2013-Q3 interpretacao
+2013-Q4.1 interpretacao
+2013-Q4.2 interpretacao
+2013-Q4.3 interpretacao
+2013-Q4.4 interpretacao
+2013-Q5.1 interpretacao
+2013-Q5.2 interpretacao
+2013-Q5.3 interpretacao
+2013-Q5.4 ironia
+2013-Q6 se
+2013-Q7.1 sinonimia
+2013-Q7.2 homonimos
+2013-Q7.3 sinonimia
+2013-Q7.4 sinonimia
+2013-Q8.1 interpretacao
+2013-Q8.2 interpretacao
+2013-Q8.3 interpretacao
+2013-Q8.4 interpretacao
+2013-Q9 sujeito ambiguidade
+2013-Q10 relativo_prep
+2013-Q11.1 interpretacao
+2013-Q11.2 restritiva
+2013-Q11.3 regencia variacao
+2013-Q11.4 pontuacao
+2013-Q12.1 interpretacao
+2013-Q12.2 sujeito
+2013-Q12.3 interpretacao
+2013-Q12.4 figuras
+2013-Q13.1 escolas interpretacao
+2013-Q13.2 virgula restritiva
+2013-Q13.3 tempos
+2013-Q13.4 escolas interpretacao
+2010-Q1 adjunto
+2010-Q2.1 interpretacao
+2010-Q2.2 interpretacao
+2010-Q2.3 funcoes_ling
+2010-Q2.4 interpretacao
+2010-Q3.1 conj_sub
+2010-Q3.2 regencia
+2010-Q3.3 conc_verbal
+2010-Q3.4 obj
+2010-Q4.1 interpretacao
+2010-Q4.2 interpretacao
+2010-Q4.3 interpretacao
+2010-Q4.4 interpretacao
+2010-Q5 denotacao
+2010-Q6.1 interpretacao
+2010-Q6.2 homonimos
+2010-Q6.3 escolas
+2010-Q6.4 figuras
+2010-Q7.1 figuras
+2010-Q7.2 regencia
+2010-Q7.3 adjunto
+2010-Q7.4 interpretacao
+2010-Q8.1 crase_casos
+2010-Q8.2 interpretacao
+2010-Q8.3 sujeito
+2010-Q8.4 lo_no
+2010-Q9.1 sinonimia
+2010-Q9.2 interpretacao
+2010-Q9.3 interpretacao
+2010-Q9.4 interpretacao
+2010-Q10 figuras
+2010-Q11.1 derivacao
+2010-Q11.2 derivacao
+2010-Q11.3 derivacao
+2010-Q11.4 derivacao
+2010-Q12.1 interpretacao
+2010-Q12.2 sinonimia
+2010-Q12.3 escolas interpretacao
+2010-Q12.4 coesao
+2010-Q13 relativo_prep
+2010-Q14.1 dois_pontos
+2010-Q14.2 homonimos
+2010-Q14.3 interpretacao
+2010-Q14.4 sinonimia
+2010-Q15.1 mesoclise
+2010-Q15.2 figuras
+2010-Q15.3 funcoes_ling
+2010-Q15.4 interpretacao

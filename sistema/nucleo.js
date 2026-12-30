@@ -81,8 +81,8 @@ function qCard(q,modo){const r=S.resp[q.id];
  ${modo==='sim'||!r?`<label class="chute"><input type="checkbox" id="ch${q.id}" ${modo==='sim'&&SIM.ch[q.id]?'checked':''}> <span>chutei</span></label>`:''}</div>
  ${modo!=='sim'&&r?fb(q,r):''}</div>`}
 function fb(q,r){const note=`<textarea class="note" placeholder="Sua anotação sobre este item" onchange="S.nota['${q.id}']=this.value;if(!this.value)delete S.nota['${q.id}'];save()">${esc(S.nota[q.id]||'')}</textarea>`;
- if(q.g==='X')return`<div class="fb nul"><b>Item anulado pela banca (não conta ponto).</b>${esc(q.c)}${note}</div>`;
- return `<div class="fb ${r.ok?'ok':'bad'}"><b>${r.ok?'✔ Você acertou.':'✘ Você errou.'} Gabarito oficial: ${q.alt?'LETRA '+q.g:q.g==='C'?'CERTO':'ERRADO'}</b>${q.c?esc(q.c):'<span style="color:var(--mut)">Comentário ainda não escrito para este item.</span>'}${note}</div>`}
+ if(q.g==='X')return`<div class="fb nul"><b>Item anulado pela banca (não conta ponto).</b>${esc(q.c)}${window.vidQ?vidQ(q.id,''):''}${note}</div>`;
+ return `<div class="fb ${r.ok?'ok':'bad'}"><b>${r.ok?'✔ Você acertou.':'✘ Você errou.'} Gabarito oficial: ${q.alt?'LETRA '+q.g:q.g==='C'?'CERTO':'ERRADO'}</b>${q.c?esc(q.c):'<span style="color:var(--mut)">Comentário ainda não escrito para este item.</span>'}${window.vidQ?vidQ(q.id,''):''}${note}</div>`}
 function desmarca(id){const a=S.resp[id];if(!a)return;const i=S.hist.findIndex(h=>h[0]===a.t);if(i>=0)S.hist.splice(i,1);delete S.resp[id];save()}
 function resp(id,r,modo){const ch=document.getElementById('ch'+id);if(modo==='sim'){if(SIM.r[id]===r){delete SIM.r[id];delete SIM.ch[id]}else{SIM.r[id]=r;SIM.ch[id]=ch&&ch.checked}saveSim()}else if(S.resp[id]&&S.resp[id].r===r)desmarca(id);else marca(id,r,ch&&ch.checked);
  document.getElementById('q'+id).outerHTML=qCard(byId[id],modo);side()}
@@ -170,7 +170,7 @@ function simEnd(){clearInterval(TICK);TICK=null;let c=0,e=0;for(const id of SIM.
  app.innerHTML=`<h1>Resultado do simulado</h1><div class="grid"><div class="card kpi"><small>Nota líquida (edital)</small><b>${fmt(nota)}</b><small>de ${ids.length} possíveis</small></div>
  <div class="card kpi"><small>Certos</small><b style="color:var(--ok)">${c}</b></div><div class="card kpi"><small>Errados</small><b style="color:var(--bad)">${e}</b></div><div class="card kpi"><small>Em branco</small><b>${b}</b></div></div>
  <h2>Por matéria</h2><table><tr><th>Matéria</th><th>Certos</th><th>Errados</th><th>Branco</th><th>Nota</th></tr>${Object.entries(pm).map(([m,v])=>`<tr><td>${m}</td><td>${v.c}</td><td>${v.e}</td><td>${v.b}</td><td><b>${fmt(v.c-.25*v.e)}</b></td></tr>`).join('')}</table>
- <h2>Correção</h2>${ids.map(id=>rr[id]?qCard(byId[id],'q'):qCard(byId[id],'q')+`<div class="fb nul" style="margin:-6px 0 14px"><b>Item ${byId[id].ref} ficou em branco. Gabarito: ${byId[id].g==='C'?'CERTO':byId[id].g==='E'?'ERRADO':'anulado'}</b>${esc(byId[id].c)}</div>`).join('')}
+ <h2>Correção</h2>${ids.map(id=>rr[id]?qCard(byId[id],'q'):qCard(byId[id],'q')+`<div class="fb nul" style="margin:-6px 0 14px"><b>Item ${byId[id].ref} ficou em branco. Gabarito: ${byId[id].g==='C'?'CERTO':byId[id].g==='E'?'ERRADO':'anulado'}</b>${esc(byId[id].c)}${window.vidQ?vidQ(id,''):''}</div>`).join('')}
  <button class="b p" onclick="render()">Novo simulado</button>`}
 
 /* a revisão dos erros fica em revisa.js */
