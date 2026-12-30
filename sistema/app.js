@@ -5317,7 +5317,7 @@ function pagina(){
  <section class="card hm-cacd"><div><h2>Treino do CACD: ${E(foco)}</h2><p class="sub">${E(porq)}</p></div>
   <div class="hm-bt"><button type="button" class="b p" onclick="go('simulado')">Fazer questões</button>${er?`<button type="button" class="b" onclick="go('erros')">Rever ${pl(er,'erro','erros')}</button>`:''}${fc?`<button type="button" class="b" onclick="go('flash')">Revisar ${pl(fc,'flashcard','flashcards')}</button>`:''}</div>
   ${D.outra?`<div class="hm-outra"><span>Aula parada: <b>${E(D.outra.a.t)}</b></span>${botao(D.outra,'')}</div>`:''}</section>
- <details class="mais" open><summary>${__ico('grafico')} Meus números e gráfico</summary><div class="grid">
+ <details class="mais hm-num" open><summary>${__ico('grafico')} Meus números e gráfico</summary><div class="grid">
   <div class="card kpi"><small>Itens respondidos</small><b>${resp}</b><small>de ${Q.length} · ${pct(resp/Q.length)} do acervo</small></div>
   <div class="card kpi"><small>Taxa de acerto</small><b>${st.tot?pct(st.taxa):'–'}</b><small>${st.c} certos · ${st.e} errados</small></div>
   <div class="card kpi"><small>Nota líquida (+1 / −0,25)</small><b>${fmt(st.nota)}</b><small>regra rigorosa (+1/−1): ${fmt(st.c-st.e)}</small></div>
@@ -7780,7 +7780,7 @@ const topo=()=>`<h1>Meu HD</h1>`;
 /* o menu do lado nunca pode ficar arrastado para o lado (cortava os nomes) */
 addEventListener('scroll',e=>{const a=e.target;if(a&&a.tagName==='ASIDE'&&a.scrollLeft)a.scrollLeft=0},true);
 function desenha(){const a=document.getElementById('app');
- if(!chave){a.innerHTML=`${topo()}<div class="card hd-f"><div class="hd-fh"><span class="hd-fi">${__ico('disco')}</span><b>HD do computador</b></div><label class="hd-fr"><span>Endereço</span><input id="hdE" placeholder="computador.rede.ts.net" autocapitalize="off" value="${es(ende())}"></label><label class="hd-fr"><span>Senha</span><input id="hdS" type="password" placeholder="Senha do HD" autocomplete="off"></label><button class="b p" id="hdO">Entrar</button><div id="hdM">${es(aviso)}</div></div>`;
+ if(!chave){a.innerHTML=`${topo()}<div class="card hd-f"><div class="hd-fh"><span class="hd-fi">${ic('disco')}</span><b>HD do computador</b></div><label class="hd-fr"><span>Endereço</span><input id="hdE" placeholder="computador.rede.ts.net" autocapitalize="off" value="${es(ende())}"></label><label class="hd-fr"><span>Senha</span><input id="hdS" type="password" placeholder="Senha do HD" autocomplete="off"></label><button class="b p" id="hdO">Entrar</button><div id="hdM">${es(aviso)}</div></div>`;
   const vai=()=>{const b=a.querySelector('#hdO');b.disabled=true;const end=a.querySelector('#hdE').value,s=a.querySelector('#hdS').value;faz(async()=>{await entra(end,s);pasta='';aba='arq';await lista()}).then(()=>{b.disabled=false})};
   a.querySelector('#hdO').onclick=vai;a.querySelector('#hdS').onkeydown=e=>{if(e.key==='Enter')vai()};return}
  a.innerHTML=`${topo()}<div class="hd-b">${aba==='arq'?bt('enviar','Enviar','data-a="env"')+bt('novapasta','Nova pasta','data-a="nova"'):bt('voltar','Voltar','data-a="arq"')}</div><div id="hdM">${es(aviso)}</div><div id="hdC"></div><input type="file" id="hdF" multiple hidden><div class="hd-fl">${aba==='arq'?`<button data-a="his" aria-label="Histórico" title="Histórico">${ic('historico')}</button>`:''}<button data-a="sair" aria-label="Sair" title="Sair">${ic('sair')}</button></div>`;

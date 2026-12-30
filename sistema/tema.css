@@ -696,9 +696,9 @@ button.lin:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 /* segundo monitor e telas grandes: o conteúdo usa mais da tela (antes sobrava uma faixa vazia de cada lado) */
 @media (min-width:1600px){main{max-width:1380px}}
 /* "Meus números e gráfico" aberto vira um bloco só, com os números dentro */
-body.simples details.mais[open]{background:var(--card);border:1px solid var(--line);border-radius:var(--r,14px);padding:0 16px 16px;box-shadow:var(--sh)}
-body.simples details.mais[open]>summary{border:0;background:none;margin:0 -16px 4px}
-body.simples details.mais[open] .card{box-shadow:none;background:var(--bg)}
+body.simples details.hm-num[open]{background:var(--card);border:1px solid var(--line);border-radius:var(--r,14px);padding:0 16px 16px;box-shadow:var(--sh)}
+body.simples details.hm-num[open]>summary{border:0;background:none;margin:0 -16px 4px}
+body.simples details.hm-num[open] .card{box-shadow:none;background:var(--bg)}
 /* "Vídeos que explicam": bloco com faixa vermelha e cada vídeo como um botão com o play redondo (antes era um link solto no meio do texto) */
 .vq{background:var(--card);border:1px solid var(--line);border-left:4px solid #d1443a;padding:14px 16px}
 .vq-h{font-size:15px}
@@ -717,10 +717,10 @@ body.simples details.mais[open] .card{box-shadow:none;background:var(--bg)}
 :root .nt-nv button:hover span,:root .nt-nv button:focus-visible span{border-color:var(--acc);box-shadow:0 4px 14px rgba(10,40,50,.12)}
 /* Treino: o corpo não estica até o fim da lista (sobrava meio cartão branco) e fica parado na tela enquanto a lista rola; "Montar treino" fica sempre à mão, preso embaixo */
 .tr-2{align-items:start}
-@media(min-width:761px){.tr-2>.card:first-child{position:sticky;top:12px}}
+@media(min-width:761px) and (min-height:700px){.tr-2>.card:first-child{position:sticky;top:12px}}
 @media(min-width:761px) and (max-width:1000px){.tr-2{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
 .tr-vai{position:sticky;bottom:12px;z-index:4;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 6px 22px rgba(10,40,50,.14)}
-@media(max-width:760px){.tr-vai{bottom:calc(92px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){.tr-vai{bottom:calc(92px + env(safe-area-inset-bottom))}body.abas-off .tr-vai,body.digitando .tr-vai{bottom:calc(12px + env(safe-area-inset-bottom))}}
 /* Meu HD: entrada com ícone e nome do que se abre, rótulo em cada campo e sem o espaço vazio embaixo */
 .hd-f{padding:22px 24px;gap:12px}
 .hd-fh{display:flex;align-items:center;gap:12px;margin:0 0 4px;font-size:18px}

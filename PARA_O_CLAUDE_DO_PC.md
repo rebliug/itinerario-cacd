@@ -15,6 +15,8 @@ O Guilber está quase sem limite no Claude Code do PC e pediu que a nuvem fizess
 
 - Regra do Guilber (30/12), para passar ao Palácio Mental: em toda mudança visual ou de funcionamento, mostrar o antes e o depois, com foto quando der.
 
+- 30/12 (Duet, nuvem), layout do site, tela por tela, com antes e depois mandado ao Guilber: Painel, simulado (vídeos que explicam), Notas (letra do atalho nos botões), Treino, entrada do Meu HD e menu. Estilos novos no fim de `sistema/tema.css` (seção "layout, 30/12"). Programa do Windows sem mudança visual, a pedido dele.
+
 ## Falta (só o PC faz) — UM comando
 Quando o limite voltar (sexta 01/01), rode só isto e mande o RESUMO ao Guilber:
 
