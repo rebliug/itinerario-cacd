@@ -715,3 +715,9 @@ body.simples details.mais[open] .card{box-shadow:none;background:var(--bg)}
 @media(max-width:900px){.nt-fl #ntQ{flex:1 1 200px;max-width:none}.nt-fl .nt-lx2{margin-left:0!important;flex-basis:100%;flex-wrap:wrap}}
 /* modelos de folha: realça o que o dedo ou o mouse vai abrir */
 :root .nt-nv button:hover span,:root .nt-nv button:focus-visible span{border-color:var(--acc);box-shadow:0 4px 14px rgba(10,40,50,.12)}
+/* Treino: o corpo não estica até o fim da lista (sobrava meio cartão branco) e fica parado na tela enquanto a lista rola; "Montar treino" fica sempre à mão, preso embaixo */
+.tr-2{align-items:start}
+@media(min-width:761px){.tr-2>.card:first-child{position:sticky;top:12px}}
+@media(min-width:761px) and (max-width:1000px){.tr-2{grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)}}
+.tr-vai{position:sticky;bottom:12px;z-index:4;padding:10px 14px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:0 6px 22px rgba(10,40,50,.14)}
+@media(max-width:760px){.tr-vai{bottom:calc(92px + env(safe-area-inset-bottom))}}
