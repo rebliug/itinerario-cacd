@@ -328,9 +328,12 @@ const SAI=90,compr=g=>{const p=g.s.p;let t=0;for(let i=3;i<p.length;i+=3)t+=Math
 const DED=new Map();let IN=0;
 /* caneta por perto (encostada ou com a bolinha no ar): dedo e mão não mexem na folha. Sair do alcance libera na hora; se o aviso não vier, libera sozinho em 3 s sem sinal dela */
 let pPerto=0;const canetaPerto=()=>!!pPerto&&agora()-pPerto<3000,PALMA=70,palma=e=>Math.max(e.width||0,e.height||0)>PALMA;
+/* a tela diz o tamanho do toque (dedo pequeno, palma grande)? Então caneta e dedo se separam na hora: com a caneta por perto, um dedo sozinho rola a folha já;
+   só a palma (toque grande) e a caneta encostada é que param o dedo. Aparelho que não diz o tamanho fica como antes (espera a caneta sumir) */
+let TAM=ls.get('itinerario_rsc_tam')==='1',uToca=0;/* última vez que a ponta da caneta encostou (no ar não conta) */const veTam=e=>{if(!TAM&&e.pointerType==='touch'&&Math.max(e.width||0,e.height||0)>1.5){TAM=true;ls.set('itinerario_rsc_tam','1')}};
 /* desfaz o gesto de dedo que já tinha começado (a mão chegou antes da caneta, ou encostou a palma) */
-function largaDedo(){DED.clear();if(!G||G.tp!=='touch')return;if(G.t==='pan')G=null;else if(G.t==='pin'){const g=G;G=null;cancelAnimationFrame(g.rq);vx=g.vx0;vy=g.vy0;VK=1;uDois=agora();vista(true)}}
-function sentiCaneta(e){if(e.pointerType!=='pen')return;pPerto=agora();if(G&&G.tp==='touch'&&(G.t==='pan'||G.t==='pin'))largaDedo()}
+function largaDedo(){DED.clear();if(!G||G.tp!=='touch')return;if(G.t==='pan'){/* começou com a caneta por perto e virou palma: a folha volta para onde estava */if(G.cp){vx=G.vx0;vy=G.vy0;vista(true)}G=null}else if(G.t==='pin'){const g=G;G=null;cancelAnimationFrame(g.rq);vx=g.vx0;vy=g.vy0;VK=1;uDois=agora();vista(true)}}
+function sentiCaneta(e){if(e.pointerType!=='pen')return;pPerto=agora();if(e.pressure>0||e.type==='pointerdown'||e.type==='pointerup')uToca=pPerto;if(G&&G.tp==='touch'&&(G.t==='pan'||G.t==='pin')&&(!TAM||e.pressure>0||e.type==='pointerdown'))largaDedo()}
 const paraIn=()=>{cancelAnimationFrame(IN);IN=0;if(AS)vista(true)};
 function comeca(e,fer){const x=e.clientX-R0.left,y=e.clientY-R0.top,[i,ux,uy]=onde(x,y),q=P[i];if(!q)return;try{area.setPointerCapture(e.pointerId)}catch(z){}
  const b={id:e.pointerId,tp:e.pointerType,pg:i,q,x0:x,y0:y,t0:agora()};toque();if(RD&&(!RD.dk||RD.ab)){if(RD.dk){RD.ab='';pintaRd()}else fechaRd();b.sai=b.mudo=1}
@@ -413,12 +416,12 @@ function baixo(e){if(e.target.closest('.nt-tx,.nt-mais,.nt-zo,.nc-pl'))return;if
   /* botão da caneta: o padrão é 2 ou 32; no Chrome do Android ele só aparece antes de encostar */
   if(e.button>0||e.buttons>1)sinal(e);if(e.button>0&&!(e.pressure>0)){BT=BT||{t:agora(),x,y};BT.dn=1;return}
   const bt=e.button===5||e.button===2||(e.buttons&34)||botaoP()||!!(window.ItinApp&&ItinApp.botao())/* no app do tablet o botão vem direto do Android */;if(BT){BT.us=1;BT=null}comeca(e,bt?'bor':C.f);if(bt&&C.f!=='bor'&&G)LB=1;return}
- if(tp==='touch'){if((G&&G.tp==='pen')||agora()-uPen<450)return;if(temPen&&canetaPerto()){lg('dedo-com-caneta');return}if(temPen&&(palma(e)||DED.size>=2)){lg('palma'+Math.round(Math.max(e.width,e.height)));largaDedo();return}DED.set(e.pointerId,{x,y,x0:x,y0:y,t:agora()});
+ if(tp==='touch'){veTam(e);if((G&&G.tp==='pen')||(TAM?agora()-uToca<200:agora()-uPen<450))return;const perto=temPen&&canetaPerto();if(perto&&!(TAM&&!palma(e)&&!DED.size)){lg('dedo-com-caneta');return}if(temPen&&(palma(e)||DED.size>=2)){lg('palma'+Math.round(Math.max(e.width,e.height)));largaDedo();return}DED.set(e.pointerId,{x,y,x0:x,y0:y,t:agora()});
   if(DED.size===2){if(G&&G.tp==='touch')termina(e,true);const[a,b]=[...DED.values()];a.y0=a.y;b.y0=b.y;fechaPop();G={t:'pin',tp,z0:Z,vx:0,vy:0,tt:agora(),d0:Math.hypot(a.x-b.x,a.y-b.y)||1,cx:(a.x+b.x)/2,cy:(a.y+b.y)/2,ux:(a.x+b.x)/2,uy:(a.y+b.y)/2,k:1,vx0:vx,vy0:vy,t0:agora(),mex:0};return}
-  if(DED.size>2||G)return;if(dedoRisca())comeca(e,C.f);else{try{area.setPointerCapture(e.pointerId)}catch(z){}G={t:'pan',tp,id:e.pointerId,x,y,x0:x,y0:y,vx:0,vy:0,tt:agora(),t0:agora(),par:C.trava,mex:eraIn?1:0/* esse toque era só para parar a rolagem */}}return}
+  if(DED.size>2||G)return;if(dedoRisca())comeca(e,C.f);else{try{area.setPointerCapture(e.pointerId)}catch(z){}G={t:'pan',tp,id:e.pointerId,x,y,x0:x,y0:y,vx:0,vy:0,tt:agora(),t0:agora(),par:C.trava,mex:eraIn?1:0/* esse toque era só para parar a rolagem */,...(perto?{cp:1,vx0:vx,vy0:vy}:{})}}return}
  if(G)return;if(e.button===1||e.button===2||espaco||tp==='mouse'&&C.f==='mao'){try{area.setPointerCapture(e.pointerId)}catch(z){}G={t:'pan',tp,id:e.pointerId,x,y,x0:x,y0:y,vx:0,vy:0,tt:agora(),t0:agora(),dir:e.button===2};return}
  if(e.button===0)comeca(e,C.f)}
-function move(e){if(e.pointerType==='touch'&&temPen&&palma(e)&&DED.has(e.pointerId)){lg('palma'+Math.round(Math.max(e.width,e.height)));largaDedo();return}
+function move(e){if(e.pointerType==='touch')veTam(e);if(e.pointerType==='touch'&&temPen&&palma(e)&&DED.has(e.pointerId)){lg('palma'+Math.round(Math.max(e.width,e.height)));largaDedo();return}
  if(e.pointerType==='touch'&&DED.has(e.pointerId)){const d=DED.get(e.pointerId);d.x=e.clientX-R0.left;d.y=e.clientY-R0.top;if(G&&G.t==='pin'){pinca();return}}
  if(G){if(e.pointerId===G.id)anda(e);return}
  if(e.pointerType==='pen'){uPen=agora();if(e.pressure>0&&gS){/* a caneta voltou a falar encostada: quem diz se ainda é borracha é o botão */fimS();lg('toca'+e.buttons);tBot=sabeB()?-1e9:tBot;comeca(e,'bor');return}/* começou apagando: soltar o botão com a ponta na folha continua sendo borracha até levantar */}
