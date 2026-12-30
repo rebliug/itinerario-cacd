@@ -699,3 +699,11 @@ button.lin:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 body.simples details.mais[open]{background:var(--card);border:1px solid var(--line);border-radius:var(--r,14px);padding:0 16px 16px;box-shadow:var(--sh)}
 body.simples details.mais[open]>summary{border:0;background:none;margin:0 -16px 4px}
 body.simples details.mais[open] .card{box-shadow:none;background:var(--bg)}
+/* "Vídeos que explicam": bloco com faixa vermelha e cada vídeo como um botão com o play redondo (antes era um link solto no meio do texto) */
+.vq{background:var(--card);border:1px solid var(--line);border-left:4px solid #d1443a;padding:14px 16px}
+.vq-h{font-size:15px}
+.vq-c>span{font-size:13.5px;color:var(--mut);margin-bottom:6px}
+.vq-v{align-items:center;gap:12px;padding:9px 12px;margin-top:6px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.vq-v:hover{border-color:#d1443a;background:var(--bg)}
+.vq-v i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d1443a;color:#fff;font-size:13px;padding-left:2px}
+.vq-v b{font-size:15.5px}
