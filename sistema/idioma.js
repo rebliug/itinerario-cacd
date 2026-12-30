@@ -7,7 +7,7 @@ const nav=[...(navigator.languages||[navigator.language||'pt'])].map(l=>String(l
 const extra=[...new Set(nav.map(l=>l.split('-')[0]))].filter(c=>!BS.includes(c)).map(c=>[c,nome(c)]);
 const cod=(()=>{const g=ler('itin_lang');if(g)return g;return(nav[0]||'pt').split('-')[0]})(),lista=[...B,...extra];if(!lista.some(x=>x[0]===cod))lista.push([cod,nome(cod)]);
 H.lang=cod==='pt'?'pt-BR':cod;H.dir=/^(ar|he|fa|ur)$/.test(cod)?'rtl':'ltr';
-window.__idioma={cod,nome:nome(cod),lista,escolhe:c=>{poe('itin_lang',c);location.reload()}};
+window.__idioma={cod,nome:nome(cod),lista,escolhe:c=>{poe('itin_lang',c);(window.__recarrega?__recarrega(true):location.reload())}};
 /* ---------- tradução do que está na tela ---------- */
 let D=null,RX=[],col=-1,maq=null;const VI=new WeakMap(),CA=new Map(),FORA='[translate=no],textarea,script,style,.nt-ge,.nt-cu,.nt-tt,.nt-tx',AT=['aria-label','title','placeholder'];
 const tr=t=>{const k=t.trim();if(!k||!D||!/[A-Za-zÀ-ú]{2}/.test(k))return t;let v=D[k]&&D[k][col];if(v==null)for(const[re,L]of RX){const m=re.exec(k);if(m){v=L[col].replace(/\$(\d)/g,(_,i)=>{const p=m[i]||'';return D[p]?D[p][col]:p});break}}

@@ -77,14 +77,31 @@ static class Regras
     }
 }
 
+class Estrela : Control
+{
+    readonly System.Windows.Forms.Timer t = new System.Windows.Forms.Timer { Interval = 33 };
+    float ang;
+    public Estrela() { DoubleBuffered = true; SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.UserPaint | ControlStyles.OptimizedDoubleBuffer, true); t.Tick += (s, e) => { ang = (ang + 10) % 360; Invalidate(new Rectangle(0, Height - Tema.P(60), Tema.P(60), Tema.P(60))); }; VisibleChanged += (s, e) => t.Enabled = Visible; }
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics; g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.TranslateTransform(Tema.P(31), Height - Tema.P(31)); g.RotateTransform(ang); float u = Tema.P(30) / 24f; g.ScaleTransform(u, u);
+        using (var b = new SolidBrush(Color.FromArgb(0xD9, 0x7A, 0x2B)))
+            g.FillPolygon(b, new[] { new PointF(0, -11), new PointF(2.4f, -2.4f), new PointF(11, 0), new PointF(2.4f, 2.4f), new PointF(0, 11), new PointF(-2.4f, 2.4f), new PointF(-11, 0), new PointF(-2.4f, -2.4f) });
+    }
+    protected override void Dispose(bool d) { if (d) t.Dispose(); base.Dispose(d); }
+}
+
 class Aba
 { public bool Digitando; 
     public Janela Dono;   // em que janela a aba está agora
     public DateTime Escondida = DateTime.MaxValue;   // desde quando está fora da tela
     public Dictionary<string, object> Guardado;   // o que vai para a próxima sessão
     public string Espera;   // aba reaberta que ainda não carregou: carrega quando for mostrada
-    public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
+    public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false, DefaultBackgroundColor = Tema.Fundo };   // antes de carregar fica a cor do site, nunca branco
     public string Nome = "Nova aba";
+    public bool Girando;
+    public readonly List<DateTime> Quedas = new List<DateTime>();   // a página caiu e está voltando: a estrela fica por cima
     public Image Icone;
 }
 
@@ -104,6 +121,7 @@ static class Tema
         catch { return false; }
     }
     static Color C(int claro, int escuro) { return Color.FromArgb(unchecked((int)0xFF000000) | (Escuro ? escuro : claro)); }
+    public static Color Fundo { get { return C(0xECEEED, 0x0A161A); } }   // o --bg do site
     public static Color Tira { get { return C(0xDEE1E6, 0x1F2020); } }
     public static Color Barra { get { return C(0xF7F8FA, 0x35363A); } }
     public static Color Campo { get { return C(0xFFFFFF, 0x202124); } }
@@ -360,7 +378,7 @@ class Janela : Form
         var botoes = new[] {
             new Redondo("volta", "Voltar", () => { if (Atual != null && Atual.Web.CanGoBack) Atual.Web.GoBack(); }),
             new Redondo("avanca", "Avançar", () => { if (Atual != null && Atual.Web.CanGoForward) Atual.Web.GoForward(); }),
-            new Redondo("recarrega", "Recarregar", () => { if (Atual != null && Atual.Web.CoreWebView2 != null) Atual.Web.Reload(); }),
+            new Redondo("recarrega", "Recarregar", () => { if (Atual != null && Atual.Web.CoreWebView2 != null) { var w = Atual.Web; if (w.CoreWebView2.Source.StartsWith(Regras.Site)) { var t = w.CoreWebView2.ExecuteScriptAsync("window.__recarrega?__recarrega():location.reload()"); Task.WhenAny(t, Task.Delay(1500)).ContinueWith(x => { if (x.Result != t) try { BeginInvoke((Action)(() => { try { if (!w.IsDisposed) w.Reload(); } catch { } })); } catch { } }); } else w.Reload(); } }),
             new Redondo("casa", "Itinerário", () => Vai(Regras.Site)) };
         for (int i = 0; i < botoes.Length; i++) { botoes[i].Location = new Point(Tema.P(8 + i * 38), Tema.P(5)); topo.Controls.Add(botoes[i]); }
         topo.Controls.Add(campo);
@@ -569,6 +587,8 @@ class Janela : Form
         }
         keybd_event(0xB3, 0, 0, UIntPtr.Zero); keybd_event(0xB3, 0, 2, UIntPtr.Zero);   // VK_MEDIA_PLAY_PAUSE
     }
+    [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(int pid);
+    const string JS_GIRA = "(function(){try{if(document.getElementById('pvEst'))return;var d=document.createElement('div');d.innerHTML='<svg id=\\'pvEst\\' viewBox=\\'-12 -12 24 24\\' width=\\'30\\' height=\\'30\\' style=\\'position:fixed;left:16px;bottom:16px;z-index:2147483000;color:#d97a2b;animation:itinGira 1.1s linear infinite;pointer-events:none\\' aria-hidden=\\'true\\'><path fill=\\'currentColor\\' d=\\'M0-11 2.4-2.4 11 0 2.4 2.4 0 11-2.4 2.4-11 0-2.4-2.4Z\\'/></svg><style>@keyframes itinGira{to{transform:rotate(360deg)}}</style>';(document.fullscreenElement||document.body||document.documentElement).appendChild(d)}catch(e){}})()";
     bool Livre()
     {
         if (!(aberto.ElapsedMilliseconds < 20000 || WindowState == FormWindowState.Minimized || Parado() >= 60)) return false;
@@ -592,12 +612,32 @@ class Janela : Form
             }
             await Salva();
             if (!Livre()) return;
-            Process.Start(Path.Combine(pasta, "Itinerario.exe"), "--volta " + Process.GetCurrentProcess().Id);
+            var eu = Process.GetCurrentProcess().Id;
+            var j0 = Todas[0];
+            string troca = "";
+            if (j0.WindowState != FormWindowState.Minimized)
+            {
+                var b = j0.WindowState == FormWindowState.Normal ? j0.Bounds : j0.RestoreBounds;
+                troca = " --troca " + b.X + "," + b.Y + "," + b.Width + "," + b.Height + "," + (j0.WindowState == FormWindowState.Maximized ? 1 : 0);
+            }
+            System.Threading.EventWaitHandle pronta = null;
+            if (troca != "") try { pronta = new System.Threading.EventWaitHandle(false, System.Threading.EventResetMode.ManualReset, "Itinerario.CACD.pronta." + eu); } catch { pronta = null; troca = ""; }
+            // a tela de agora fica parada na frente, com a estrela girando no canto, enquanto a nova carrega por trás
+            if (troca != "") foreach (var x in Todas.ToArray()) try { x.pausa.Stop(); x.Enabled = false; x.TopMost = true; if (x.Atual != null && x.Atual.Web.CoreWebView2 != null) await Task.WhenAny(x.Atual.Web.CoreWebView2.ExecuteScriptAsync(JS_GIRA), Task.Delay(800)); } catch { }
+            var nova = Process.Start(Path.Combine(pasta, "Itinerario.exe"), "--volta " + eu + troca);
             Pendente = false;
+            if (pronta != null)
+            {
+                try { AllowSetForegroundWindow(nova.Id); } catch { }
+                // espera a nova avisar que já desenhou (até 25 s); se ela fechar antes, segue como era
+                await Task.Run(() => { var t = Stopwatch.StartNew(); while (t.ElapsedMilliseconds < 25000) { if (pronta.WaitOne(200)) return; try { if (nova.HasExited) return; } catch { return; } } });
+                try { pronta.Dispose(); } catch { }
+                foreach (var x in Todas.ToArray()) try { x.TopMost = false; } catch { }
+            }
             foreach (var x in Todas) x.salvo = true;
             foreach (var x in Todas.ToArray()) x.Close();
         }
-        catch { }
+        catch { foreach (var x in Todas.ToArray()) try { x.Enabled = true; x.TopMost = false; x.pausa.Start(); } catch { } }
         finally { reabrindo = false; }
     }
     bool salvando, salvo;
@@ -695,6 +735,7 @@ class Janela : Form
         if (Atual != null && Atual != a) Atual.Digitando = false;
         Atual = a; campo.Visible = false;
         foreach (var x in Abas) x.Web.Visible = x == a;
+        if (estrela != null) Gira(a, a.Girando);
         // aba reaberta que ainda não tinha carregado: carrega agora (acorda antes, se tiver dormido)
         if (a.Espera != null && a.Web.CoreWebView2 != null) { var u = a.Espera; a.Espera = null; try { if (a.Web.CoreWebView2.IsSuspended) a.Web.CoreWebView2.Resume(); } catch { } a.Web.CoreWebView2.Navigate(u); }
         foreach (var x in Abas) Peso(x, x == a);
@@ -813,6 +854,14 @@ class Janela : Form
             catch { a.Icone = null; }
             a.Dono.tira.Invalidate();
         };
+        c.ProcessFailed += (s, e) =>
+        {
+            if (e.ProcessFailedKind != CoreWebView2ProcessFailedKind.RenderProcessExited) return;
+            var agora = DateTime.Now; a.Quedas.RemoveAll(q => (agora - q).TotalSeconds > 60); a.Quedas.Add(agora);
+            if (a.Quedas.Count > 3) return;   // caiu de novo e de novo: fica a página de erro, sem recarregar em círculo
+            try { a.Dono.BeginInvoke((Action)(() => { try { if (!a.Web.IsDisposed) { a.Dono.Gira(a, true); c.Reload(); } } catch { } })); } catch { }
+        };
+        c.NavigationCompleted += (s, e) => { if (a.Girando) { a.Girando = false; var t = new System.Windows.Forms.Timer { Interval = 400 }; t.Tick += (x, y) => { t.Dispose(); try { if (!a.Dono.IsDisposed) a.Dono.Gira(a, false); } catch { } }; t.Start(); } };
         c.ContainsFullScreenElementChanged += (s, e) => { if (a == a.Dono.Atual) a.Dono.TelaCheia(c.ContainsFullScreenElement); };
         if (guardar) c.NavigationCompleted += (s, e) => { if (reserva == a) pronto = true; };
         if (url != null) c.Navigate(url);
@@ -825,6 +874,15 @@ class Janela : Form
             a.Web.GotFocus += (s, e) => { if (pronta && a == a.Dono.Atual) { a.Digitando = false; a.Dono.campo.Visible = false; } };
         }
         return a;
+    }
+    // estrela girando no canto de baixo, sobre a cor do site, enquanto a página que caiu volta
+    Estrela estrela;
+    public void Gira(Aba a, bool sim)
+    {
+        a.Girando = sim;
+        if (estrela == null) { estrela = new Estrela { Dock = DockStyle.Fill, Visible = false }; palco.Controls.Add(estrela); }
+        bool ver = Atual != null && Atual.Girando;
+        estrela.BackColor = Tema.Fundo; estrela.Visible = ver; if (ver) estrela.BringToFront();
     }
     Aba reserva; bool pronto, preparando;
     async void Prepara()
@@ -958,12 +1016,46 @@ class Janela : Form
             MessageBox.Show("Não consegui instalar: " + erro.Message, "Itinerário");
         }
     }
+    public static int TrocaDe;   // processo da versão anterior, que espera esta ficar pronta para sair da frente
+    // a aba da frente já mostrou o site (ou outra página terminou de abrir): avisa a janela anterior e vem para a frente
+    async Task Desenhou()
+    {
+        var t = Stopwatch.StartNew();
+        try
+        {
+            while (t.ElapsedMilliseconds < 15000)
+            {
+                await Task.Delay(150);
+                if (WindowState == FormWindowState.Minimized) break;
+                var a = Atual; if (a == null || a.Web.CoreWebView2 == null) continue;
+                var r = await a.Web.CoreWebView2.ExecuteScriptAsync("(function(){try{return location.href.indexOf(" + new JavaScriptSerializer().Serialize(Regras.Site) + ")===0?window.__arranque===false&&!document.getElementById('esq'):document.readyState==='complete'}catch(e){return false}})()");
+                if (r == "true") { await Task.Delay(250); break; }
+            }
+        }
+        catch { }
+        try { using (var e = System.Threading.EventWaitHandle.OpenExisting("Itinerario.CACD.pronta." + TrocaDe)) e.Set(); } catch { }
+        TrocaDe = 0;
+        // a anterior sai da frente; esta pega o foco
+        await Task.Delay(120);
+        try { if (!IsDisposed && WindowState != FormWindowState.Minimized) Activate(); } catch { }
+    }
     async Task Liga()
     {
         try
         {
-            amb = await CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true, AdditionalBrowserArguments = "--process-per-site" });
+            Func<Task<CoreWebView2Environment>> cria = () => CoreWebView2Environment.CreateAsync(null, Path.Combine(pasta, "perfil"), new CoreWebView2EnvironmentOptions { AreBrowserExtensionsEnabled = true, AdditionalBrowserArguments = "--process-per-site" });
+            try { amb = await cria(); }
+            catch
+            {
+                if (TrocaDe == 0) throw;
+                // a versão anterior ainda está aberta e não deixa dividir o perfil: ela sai e esta tenta de novo
+                var de = TrocaDe; TrocaDe = 0;
+                try { using (var e = System.Threading.EventWaitHandle.OpenExisting("Itinerario.CACD.pronta." + de)) e.Set(); } catch { }
+                await Task.Run(() => { try { Process.GetProcessById(de).WaitForExit(30000); } catch { } });
+                amb = await cria();
+            }
             if (Volta == null) await Abrir(inicio, true); else await Restaura();
+            if (TrocaDe != 0 && Todas[0] == this) await Desenhou();
             Ligado();
             Prepara();
         }
@@ -1233,7 +1325,11 @@ static class Programa
         var inicio = Regras.Site;
         Dictionary<string, object> volta = null;
         bool atualizado = args.Length > 1 && args[0] == "--volta";
-        if (atualizado) try { Process.GetProcessById(int.Parse(args[1])).WaitForExit(20000); } catch { }
+        // troca de versão sem piscar: a janela anterior continua na tela até esta desenhar por trás dela
+        Rectangle onde = Rectangle.Empty; bool max = false;
+        if (atualizado && args.Length > 3 && args[2] == "--troca")
+            try { var n = args[3].Split(','); onde = new Rectangle(int.Parse(n[0]), int.Parse(n[1]), int.Parse(n[2]), int.Parse(n[3])); max = n[4] == "1"; Janela.TrocaDe = int.Parse(args[1]); } catch { Janela.TrocaDe = 0; }
+        if (atualizado && Janela.TrocaDe == 0) try { Process.GetProcessById(int.Parse(args[1])).WaitForExit(20000); } catch { }
         // a janela anterior some na hora ao fechar, mas ainda guarda as abas por até 1,5 s: espera ela terminar antes de ler a sessão
         try
         {
@@ -1245,7 +1341,8 @@ static class Programa
         // abre onde parou da última vez (menos quando veio de um link de entrada)
         if (args.Length == 0 || atualizado)
         {
-            try { volta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(pasta, "sessao.json"))); } catch { }
+            for (int k = 0; k < 4 && volta == null; k++)
+                try { volta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(pasta, "sessao.json"))); } catch { if (k < 3) System.Threading.Thread.Sleep(150); }
             if (volta != null && !atualizado) volta["min"] = false;
         }
         Instala();
@@ -1266,6 +1363,8 @@ static class Programa
         }
         var janela = new Janela(pasta, inicio);
         janela.Volta = volta;
+        if (Janela.TrocaDe != 0 && onde.Width > 100 && onde.Height > 100 && SystemInformation.VirtualScreen.IntersectsWith(onde))
+        { janela.StartPosition = FormStartPosition.Manual; janela.WindowState = FormWindowState.Normal; janela.Bounds = onde; if (max) janela.WindowState = FormWindowState.Maximized; }
         var t = new System.Threading.Thread(() =>
         {
             var instalado = Path.Combine(pasta, "Itinerario.exe");

@@ -43,7 +43,7 @@ async function quemE(k){try{const r=await fetch(API+'/user',{headers:{'Accept':'
  const sc=r.headers.get('x-oauth-scopes');if(sc!=null&&/^gh[po]_/.test(k)&&!/(^|[\s,])gist([\s,]|$)/.test(sc))return{erro:'Essa chave não pode guardar o progresso. Crie outra pelo botão.'};
  const u=await r.json();return{id:u.id,login:u.login,n:u.login==='rebliug'?'Guilber':curto(u.name)||u.login}}catch(e){return{erro:'Sem internet agora. Tente de novo.'}}}
 /* troca de conta: recarrega o site já na outra */
-function vai(id){C.poe('itin_conta',id||null);try{sessionStorage.setItem('itin_conta',id);sessionStorage.setItem('itin_troca_conta','1')}catch(e){}location.reload()}
+function vai(id){C.poe('itin_conta',id||null);try{sessionStorage.setItem('itin_conta',id);sessionStorage.setItem('itin_troca_conta','1')}catch(e){}(window.__recarrega?__recarrega(true):location.reload())}
 const corLivre=L=>CORES.find(c=>!Object.values(L).some(a=>a.c===c))||CORES[Object.keys(L).length%CORES.length];
 /* conta nova da mesma pessoa: leva a letra, as canetas, as chaves de IA e as aulas */
 const LEVA=['itin_nt','itin_nt_letra','itin_nt_fita','itin_nt_cab','itin_nt_pa','itinerario_cacd_cofre','itinerario_priv'];

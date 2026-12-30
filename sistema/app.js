@@ -2749,7 +2749,7 @@ async function quemE(k){try{const r=await fetch(API+'/user',{headers:{'Accept':'
  const sc=r.headers.get('x-oauth-scopes');if(sc!=null&&/^gh[po]_/.test(k)&&!/(^|[\s,])gist([\s,]|$)/.test(sc))return{erro:'Essa chave não pode guardar o progresso. Crie outra pelo botão.'};
  const u=await r.json();return{id:u.id,login:u.login,n:u.login==='rebliug'?'Guilber':curto(u.name)||u.login}}catch(e){return{erro:'Sem internet agora. Tente de novo.'}}}
 /* troca de conta: recarrega o site já na outra */
-function vai(id){C.poe('itin_conta',id||null);try{sessionStorage.setItem('itin_conta',id);sessionStorage.setItem('itin_troca_conta','1')}catch(e){}location.reload()}
+function vai(id){C.poe('itin_conta',id||null);try{sessionStorage.setItem('itin_conta',id);sessionStorage.setItem('itin_troca_conta','1')}catch(e){}(window.__recarrega?__recarrega(true):location.reload())}
 const corLivre=L=>CORES.find(c=>!Object.values(L).some(a=>a.c===c))||CORES[Object.keys(L).length%CORES.length];
 /* conta nova da mesma pessoa: leva a letra, as canetas, as chaves de IA e as aulas */
 const LEVA=['itin_nt','itin_nt_letra','itin_nt_fita','itin_nt_cab','itin_nt_pa','itinerario_cacd_cofre','itinerario_priv'];
@@ -8943,7 +8943,7 @@ const OND=window.__onde||{};
 /* atalhos: #nota=ultima, #nota=nova, #nota=<código> e #ir=<página>. O endereço volta ao normal, para o F5 não repetir */
 const PGS=new Set((typeof MENU!=='undefined'?MENU:[]).flatMap(([,it])=>it.map(x=>x[0])));
 const HA=/^#(nota|ir)=([\w-]{1,40})$/.exec(location.hash);if(HA&&(HA[1]==='nota'||['aulas','horas','analise','revisar','livros'].includes(HA[2])||PGS.has(HA[2]))){history.replaceState(null,'',location.pathname+location.search);volta=HA[1]==='nota'?{p:'rascunho',o:HA[2]}:{p:HA[2]}}
-addEventListener('hashchange',()=>{if(/^#(nota|ir)=/.test(location.hash))location.reload()});
+addEventListener('hashchange',()=>{if(/^#(nota|ir)=/.test(location.hash))(window.__recarrega?__recarrega(true):location.reload())});
 /* botão do meio do mouse num item do menu ou num atalho: abre a página numa aba nova (no programa do Windows também) */
 const pgDe=e=>{const b=e.target.closest&&e.target.closest('button[onclick]');const m=b&&/^go\('([\w-]+)'\)$/.exec(b.getAttribute('onclick').trim());return m&&PGS.has(m[1])?m[1]:''};
 addEventListener('mousedown',e=>{if(e.button===1&&pgDe(e))e.preventDefault()},true);
@@ -8991,6 +8991,9 @@ function troca(){if(!nova||!livre()||ss.get(TK)===alvo)return false;ss.set(TK,al
  ss.set(VK,JSON.stringify(mostrou?aqui():Object.assign(volta||{p:page,F,y:0},{t:Date.now()})));retrato();location.reload();return true}
 /* sem botão e sem aviso: a versão nova entra sozinha, nunca com vídeo aberto nem em tela cheia */
 window.__atuBt=()=>{};
+/* qualquer recarga da tela (F5, botão Recarregar, troca de conta ou de idioma, erro): congela o que está na tela com a estrela girando, em vez de piscar */
+window.__recarrega=semVolta=>{try{if(!semVolta&&mostrou)ss.set(VK,JSON.stringify(aqui()));retrato()}catch(e){}location.reload()};
+addEventListener('keydown',e=>{if(!mostrou||e.defaultPrevented)return;const f5=e.key==='F5'&&!e.ctrlKey&&!e.shiftKey&&!e.altKey||(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&/^r$/i.test(e.key);if(f5&&e.repeat){e.preventDefault();return}if(e.key==='F5'&&!e.ctrlKey&&!e.shiftKey&&!e.altKey||(e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&/^r$/i.test(e.key)){e.preventDefault();__recarrega()}},true);
 if(!TEM){mostra();return}
 const ate=ms=>{clearTimeout(segue);segue=setTimeout(mostra,Math.max(0,ms-performance.now()))};
 SW.addEventListener('message',e=>{const d=e.data||{};

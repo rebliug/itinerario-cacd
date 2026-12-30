@@ -57,7 +57,7 @@ window.__conv={ed:/^#e\./.test(location.hash)};window.__contaSuf='_conv';window.
 window.__arq=function(n){var l=document.querySelector('link[data-arq="'+n+'"]');return l?l.getAttribute('href'):'sistema/'+n};
 window.__qr=function(t,n){return new Promise(function(ok,no){var f=function(){var q=qrcode(0,'M');q.addData(t);q.make();ok(q.createSvgTag({cellSize:5,margin:n==null?2:n,scalable:true}))};if(window.qrcode)return f();var s=document.createElement('script');s.src=__arq('qr.js');s.onload=f;s.onerror=no;document.head.appendChild(s)})};
 </script>
-<script src="sistema/idioma.js?h=8a2b776ad4d5"></script>
+<script src="sistema/idioma.js?h=c23da703ed18"></script>
 <script src="sistema/arrasta.js?h=0b88010ab9ff"></script>
 <script src="sistema/nota_folhas.js?h=e96a01fd54ae"></script>
 <script src="sistema/nota_tinta.js?h=d7c5682f0633"></script>

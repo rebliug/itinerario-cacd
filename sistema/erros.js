@@ -48,7 +48,7 @@ window.__telaErro=function(e,pg){const r=guarda('tela '+pg,e),app=document.getEl
  app.innerHTML=`<div class="card erro-tela" role="alert"><h2>⚠️ Esta tela deu um erro</h2>
  <p>Algo no site falhou ao abrir esta parte. Seu progresso continua salvo.</p>
  <div class="bar" style="margin:0">${pg!=='inicio'?`<button type="button" class="b p" onclick="go('inicio')">Voltar ao Painel</button>`:''}
- <button type="button" class="b${pg==='inicio'?' p':''}" onclick="location.reload()">Recarregar o site</button>
+ <button type="button" class="b${pg==='inicio'?' p':''}" onclick="window.__recarrega?__recarrega():location.reload()">Recarregar o site</button>
  <button type="button" class="b" onclick="__errosCopia(this)">Copiar detalhes para o Claude</button></div>
  <details><summary>Detalhe técnico</summary><pre>${esc(r?r.msg:texto(e))}</pre></details></div>`};
 
@@ -56,7 +56,7 @@ window.__telaErro=function(e,pg){const r=guarda('tela '+pg,e),app=document.getEl
 const benigno=m=>/ResizeObserver loop|^Script error\.?$|AbortError|The operation was aborted|Failed to fetch|Load failed|NetworkError|cancelled|cancelado/i.test(m);
 window.addEventListener('error',ev=>{const f=ev.filename||'';if(f&&!f.startsWith(location.origin))return;
  const m=texto(ev.error||ev.message);if(benigno(m))return;guarda('erro solto',ev.error||m);
- aviso('⚠️ Algo deu errado agora. Se a tela não responder, recarregue o site.',['Recarregar',()=>location.reload()])});
+ aviso('⚠️ Algo deu errado agora. Se a tela não responder, recarregue o site.',['Recarregar',()=>window.__recarrega?__recarrega():location.reload()])});
 window.addEventListener('unhandledrejection',ev=>{const m=texto(ev.reason);if(benigno(m)){guarda('rede',ev.reason);return}
- guarda('erro solto (assíncrono)',ev.reason);aviso('⚠️ Algo deu errado agora. Se a tela não responder, recarregue o site.',['Recarregar',()=>location.reload()])});
+ guarda('erro solto (assíncrono)',ev.reason);aviso('⚠️ Algo deu errado agora. Se a tela não responder, recarregue o site.',['Recarregar',()=>window.__recarrega?__recarrega():location.reload()])});
 })();
