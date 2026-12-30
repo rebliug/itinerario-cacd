@@ -320,5 +320,5 @@ addEventListener('storage',e=>{if(e.key===(window.__conta?__conta.nome(K):K)){P=
 /* voltou para o site (celular desbloqueado, outra aba): confere se a etapa acabou enquanto isso */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;puxa();if(P.run&&resta()<=0)termina();else{atualiza();if(P.run)acende()}});
 /* a bolha só se posiciona depois que a tela é desenhada: medir antes atrasava a abertura */
-requestAnimationFrame(()=>{mostra();if(P.run&&resta()<=0)termina();else{muda();if(P.run)acende()}});
+{const f=()=>{mostra();if(P.run&&resta()<=0)termina();else{muda();if(P.run)acende()}};/* aba aberta escondida não desenha quadros: aí vai direto */document.hidden?setTimeout(f,0):requestAnimationFrame(f)}
 })();

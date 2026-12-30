@@ -76,8 +76,11 @@ new MutationObserver(()=>{try{abas()}catch(e){}}).observe(document.getElementByI
  {const k0=MEM[innerWidth+'x'+innerHeight+'|*'];if(k0)sd.style.setProperty('--sk',k0)}
  const ajusta=()=>{fila=0;if(ob)ob.disconnect();
   try{/* mesma janela e mesmo menu da última vez: usa o tamanho que já tinha dado certo e só confere uma vez (abrir ficava esperando 2 a 4 medidas) */
-   const ch=innerWidth+'x'+innerHeight+'|'+sd.querySelectorAll('button:not([hidden])').length+'|'+document.body.className,gk=MEM[ch];
-   if(gk){sd.style.setProperty('--sk',gk);MEM[innerWidth+'x'+innerHeight+'|*']=gk;const c=sd.scrollHeight<=sd.clientHeight+1;if(c||+gk<=.7){sd.classList.toggle('cabe',c);if(ob)ob.observe(sd,{childList:true,subtree:true});return}}
+   const ch=innerWidth+'x'+innerHeight+'|'+sd.querySelectorAll('button:not([hidden])').length+'|'+document.body.className,gk0=MEM[ch];let gk=gk0;
+   if(gk){sd.style.setProperty('--sk',gk);MEM[innerWidth+'x'+innerHeight+'|*']=gk;let c=sd.scrollHeight<=sd.clientHeight+1;
+   /* cabe com o valor guardado, mas talvez coubesse maior (as letras chegaram, sumiu um número): testa um pouco maior e, se couber, mede de novo */
+   if(c&&+gk<1){sd.style.setProperty('--sk',Math.min(1,+gk+.03).toFixed(3));if(sd.scrollHeight<=sd.clientHeight+1)c=false,gk=0;else sd.style.setProperty('--sk',gk)}
+   if(gk&&(c||+gk<=.7)){sd.classList.toggle('cabe',c);if(ob)ob.observe(sd,{childList:true,subtree:true});return}}
    sd.style.setProperty('--sk','1');sd.classList.remove('cabe');let k=1;
    for(let i=0;i<3&&sd.scrollHeight>sd.clientHeight+1;i++){k=Math.max(.7,k*(sd.clientHeight/sd.scrollHeight)-.005);sd.style.setProperty('--sk',k.toFixed(3));if(k<=.7)break}
    if(sd.scrollHeight<=sd.clientHeight+1)sd.classList.add('cabe');

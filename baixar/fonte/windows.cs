@@ -82,6 +82,7 @@ class Aba
     public Janela Dono;   // em que janela a aba está agora
     public DateTime Escondida = DateTime.MaxValue;   // desde quando está fora da tela
     public Dictionary<string, object> Guardado;   // o que vai para a próxima sessão
+    public string Espera;   // aba reaberta que ainda não carregou: carrega quando for mostrada
     public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false };
     public string Nome = "Nova aba";
     public Image Icone;
@@ -580,7 +581,7 @@ class Janela : Form
                             if (estado == null && a.Guardado != null && (string)a.Guardado["u"] == u) estado = a.Guardado["e"] as string;
                         }
                         else y = json.DeserializeObject(await c.ExecuteScriptAsync("Math.round(scrollY)"));
-                        a.Guardado = new Dictionary<string, object> { { "u", u }, { "e", estado }, { "y", y } };
+                        a.Guardado = new Dictionary<string, object> { { "u", u }, { "e", estado }, { "y", y }, { "n", a.Nome } };
                     }
                 }
                 catch { }
@@ -604,6 +605,8 @@ class Janela : Form
         if (Abas.Count == 0) { try { File.Delete(Path.Combine(pasta, "sessao.json")); } catch { } return; }
         if (salvo || amb == null || e.CloseReason == CloseReason.WindowsShutDown) return;
         e.Cancel = true; salvo = true;
+        // a janela some na hora; as abas são guardadas por trás (antes a pessoa via a janela parada até 1,5 s)
+        try { Hide(); } catch { }
         await Task.WhenAny(Salva(), Task.Delay(1500));
         if (!IsDisposed) BeginInvoke((Action)Close);
     }
@@ -619,7 +622,9 @@ class Janela : Form
             var y = x.ContainsKey("y") ? Convert.ToInt32(x["y"]) : 0;
             if (y > 0) await a.Web.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("(function(){try{if(window!==top||sessionStorage.getItem('itin_alt'))return;sessionStorage.setItem('itin_alt','1');addEventListener('load',function(){setTimeout(function(){scrollTo(0," + y + ")},300)})}catch(e){}})()");
             a.Guardado = x;
-            a.Web.CoreWebView2.Navigate((string)x["u"]);
+            if (x.ContainsKey("n") && x["n"] is string) a.Nome = (string)x["n"];
+            a.Espera = (string)x["u"];   // só carrega quando aparecer na tela
+            if (a.Espera.StartsWith(Regras.Site)) try { a.Icone = Icon.ToBitmap(); } catch { }
         }
         if (Abas.Count == 0) { await Abrir(inicio, true); return; }
         Mostra(Abas[Math.Max(0, Math.Min((int)Volta["atual"], Abas.Count - 1))]);
@@ -643,6 +648,8 @@ class Janela : Form
         if (Atual != null && Atual != a) Atual.Digitando = false;
         Atual = a; campo.Visible = false;
         foreach (var x in Abas) x.Web.Visible = x == a;
+        // aba reaberta que ainda não tinha carregado: carrega agora (acorda antes, se tiver dormido)
+        if (a.Espera != null && a.Web.CoreWebView2 != null) { var u = a.Espera; a.Espera = null; try { if (a.Web.CoreWebView2.IsSuspended) a.Web.CoreWebView2.Resume(); } catch { } a.Web.CoreWebView2.Navigate(u); }
         foreach (var x in Abas) Peso(x, x == a);
         Titulo(a); tira.Invalidate(); Zoom(false);
         if (a.Web.CoreWebView2 != null) { Endereco(a); a.Web.Focus(); }
@@ -775,7 +782,7 @@ class Janela : Form
     {
         if (preparando) return;
         preparando = true;
-        await Task.Delay(700);   // primeiro a aba que a pessoa pediu
+        await Task.Delay(3000);   // primeiro a aba que a pessoa pediu, sem dividir o computador com ela
         try { if (reserva == null && !IsDisposed) await Abrir(Regras.Site, false, true); } catch { reserva = null; }
         preparando = false;
     }
@@ -1092,6 +1099,14 @@ static class Programa
         Dictionary<string, object> volta = null;
         bool atualizado = args.Length > 1 && args[0] == "--volta";
         if (atualizado) try { Process.GetProcessById(int.Parse(args[1])).WaitForExit(20000); } catch { }
+        // a janela anterior some na hora ao fechar, mas ainda guarda as abas por até 1,5 s: espera ela terminar antes de ler a sessão
+        try
+        {
+            var eu = Process.GetCurrentProcess();
+            foreach (var p in Process.GetProcessesByName(eu.ProcessName))
+                if (p.Id != eu.Id && p.MainWindowHandle == IntPtr.Zero) p.WaitForExit(2500);
+        }
+        catch { }
         // abre onde parou da última vez (menos quando veio de um link de entrada)
         if (args.Length == 0 || atualizado)
         {
