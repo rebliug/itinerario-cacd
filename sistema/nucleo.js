@@ -16,7 +16,7 @@ const MENU=[['Estudo',[['inicio',__ico('casa'),'Painel'],['questoes',__ico('ques
  ['Planejamento',[['horas',__ico('horas'),'Horas de estudo'],['analise',__ico('ideia'),'Análise'],['agenda',__ico('agenda'),'Agenda'],['lista',__ico('lista'),'Lista de estudos'],['trilha',__ico('bussola'),'Trilha'],['desempenho',__ico('grafico'),'Desempenho'],['mapa',__ico('fogo'),'Mapa de calor']]],
  ['Descanso',[['treino',__ico('halter'),'Treino'],['videos',__ico('tv'),'Vídeos'],['podcasts',__ico('fone'),'Podcasts']]],
  ['Provas do Inep',[['enem',__ico('enem'),'Enem e Encceja'],['teste',__ico('alvo'),'Teste de nota']]],
- ['Ajustes',[['meuhd',__ico('disco'),'Meu HD'],['backup',__ico('disco'),'Backup do progresso']]]];
+ ['Ajustes',[['meuhd',__ico('disco'),'Meu HD'],['backup',__ico('arquivo'),'Backup do progresso']]]];
 /* robô do WhatsApp e Claude Code (robo.js): só no programa do Windows, na conta do dono */
 try{if(/ItinApp/.test(navigator.userAgent)&&/Windows/.test(navigator.userAgent)&&localStorage.getItem('itinerario_gh_chave'))MENU[MENU.length-1][1].unshift(['robo',__ico('conversa'),'Robô e Claude'])}catch(e){}
 let page='inicio',F={ano:'',mat:'',turno:'',st:'',busca:'',pg:0};

@@ -26,7 +26,7 @@ aside button.on-grupo{background:rgba(255,255,255,.1);color:#fff;font-weight:650
 const dono=p=>{for(const g of GR)if(g.x&&g.x[p])return g.x[p];return p};
 window.__grupoDe=p=>{p=dono(p);const g=GR.find(g=>g.p.some(([k])=>k===p));return g?g.p[0][0]:''};
 const idDe=b=>((b.getAttribute('onclick')||'').match(/go\('(\w+)'/)||[])[1];
-const NC={simsl:'Questões',simulado:'Questões',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',analise:'Análise',desempenho:'Números',teste:'Nota',cpa:'CPA',hub:'CPA',ssol:'Solidário',wiki:'Wiki'};
+const NC={simsl:'Questões',simulado:'Questões',agenda:'Agenda',materiais:'PDFs',documentos:'PDFs',provas:'Provas',horas:'Horas',analise:'Análise',desempenho:'Números',teste:'Nota',cpa:'CPA',hub:'CPA',ssol:'Solidário',wiki:'Wiki',meuhd:'Meu HD'};
 let TEM={},NUM={};
 function agrupa(){const sd=document.getElementById('side');if(!sd)return;TEM={};NUM={};
  sd.querySelectorAll('button').forEach(b=>{const k=idDe(b);if(!k||b.closest('.logo'))return;TEM[k]=b;const n=b.querySelector('.badge');if(n)NUM[k]=n.textContent});
@@ -68,23 +68,23 @@ window.side=function(){if(window.__arranque)return;const sg=assina(),sd=document
 new MutationObserver(()=>{try{abas()}catch(e){}}).observe(document.getElementById('app'),{childList:true});
 })();
 
-/* menu lateral cabe inteiro na tela, sem rolar: diminui tudo por igual (até 70%) só quando não cabe */
+/* menu lateral cabe inteiro na tela, sem rolar: primeiro aperta os espaços entre os itens e só depois diminui tudo por igual (até 82%, para a letra não ficar miúda);
+   se nem assim couber, rola. O resultado fica guardado por tamanho de janela, para a próxima abertura já começar certa sem medir de novo */
 (function(){const sd=document.getElementById('side');if(!sd||window.__soLe)return;
- const st=document.createElement('style');st.textContent='aside#side>*{zoom:var(--sk,1)}aside#side.cabe{overflow:hidden;scrollbar-width:none}aside#side.cabe::-webkit-scrollbar{display:none}';document.head.appendChild(st);
- let fila=0,ob=null,MEM={};try{MEM=JSON.parse(localStorage.getItem('itin_menu_sk')||'{}')||{}}catch(e){}
+ const st=document.createElement('style');st.textContent='aside#side>*{zoom:var(--sk,1)}aside#side.cabe{overflow:hidden;scrollbar-width:none}aside#side.cabe::-webkit-scrollbar{display:none}aside#side.aperta button{padding-top:5px;padding-bottom:5px;margin-top:0;margin-bottom:0}aside#side.aperta .grp{margin-top:9px;margin-bottom:2px}';document.head.appendChild(st);
+ const MIN=.82;let fila=0,ob=null,MEM={};try{MEM=JSON.parse(localStorage.getItem('itin_menu_sk2')||'{}')||{}}catch(e){}
+ const poe=v=>{const[k,a]=String(v).split('|');sd.style.setProperty('--sk',k);sd.classList.toggle('aperta',a==='a')},cabe=()=>sd.scrollHeight<=sd.clientHeight+1,jan=()=>innerWidth+'x'+innerHeight+'|*';
  /* já começa no tamanho da última vez, antes de a tela ser desenhada */
- {const k0=MEM[innerWidth+'x'+innerHeight+'|*'];if(k0)sd.style.setProperty('--sk',k0)}
+ if(MEM[jan()])poe(MEM[jan()]);
  const ajusta=()=>{fila=0;if(ob)ob.disconnect();
-  try{/* mesma janela e mesmo menu da última vez: usa o tamanho que já tinha dado certo e só confere uma vez (abrir ficava esperando 2 a 4 medidas) */
-   const ch=innerWidth+'x'+innerHeight+'|'+sd.querySelectorAll('button:not([hidden])').length+'|'+document.body.className,gk0=MEM[ch];let gk=gk0;
-   if(gk){sd.style.setProperty('--sk',gk);MEM[innerWidth+'x'+innerHeight+'|*']=gk;let c=sd.scrollHeight<=sd.clientHeight+1;
-   /* cabe com o valor guardado, mas talvez coubesse maior (as letras chegaram, sumiu um número): testa um pouco maior e, se couber, mede de novo */
-   if(c&&+gk<1){sd.style.setProperty('--sk',Math.min(1,+gk+.03).toFixed(3));if(sd.scrollHeight<=sd.clientHeight+1)c=false,gk=0;else sd.style.setProperty('--sk',gk)}
-   if(gk&&(c||+gk<=.7)){sd.classList.toggle('cabe',c);if(ob)ob.observe(sd,{childList:true,subtree:true});return}}
-   sd.style.setProperty('--sk','1');sd.classList.remove('cabe');let k=1;
-   for(let i=0;i<3&&sd.scrollHeight>sd.clientHeight+1;i++){k=Math.max(.7,k*(sd.clientHeight/sd.scrollHeight)-.005);sd.style.setProperty('--sk',k.toFixed(3));if(k<=.7)break}
-   if(sd.scrollHeight<=sd.clientHeight+1)sd.classList.add('cabe');
-   MEM[ch]=MEM[innerWidth+'x'+innerHeight+'|*']=k.toFixed(3);const ks=Object.keys(MEM);if(ks.length>12)delete MEM[ks[0]];try{localStorage.setItem('itin_menu_sk',JSON.stringify(MEM))}catch(e){}}catch(e){}
+  try{const ch=innerWidth+'x'+innerHeight+'|'+sd.querySelectorAll('button:not([hidden])').length+'|'+document.body.className.replace(/\baperta\b/,'');let gk=MEM[ch],c;
+   /* mesma janela e mesmo menu: usa o que já tinha dado certo e só confere (e testa um pouco maior, caso agora caiba) */
+   if(gk){poe(gk);c=cabe();const[k,a]=gk.split('|');if(c&&(+k<1||a)){poe(+k<1?Math.min(1,+k+.03).toFixed(3)+(a?'|a':''):'1');if(cabe())gk='';else poe(gk)}}
+   if(gk&&(c||+gk.split('|')[0]<=MIN)){sd.classList.toggle('cabe',c)}
+   else{poe('1');sd.classList.remove('cabe');let k=1,a='';
+    if(!cabe()){a='a';poe('1|a');for(let i=0;i<3&&!cabe();i++){k=Math.max(MIN,k*(sd.clientHeight/sd.scrollHeight)-.005);poe(k.toFixed(3)+'|a');if(k<=MIN)break}}
+    sd.classList.toggle('cabe',cabe());gk=k.toFixed(3)+(a?'|a':'');MEM[ch]=gk;const ks=Object.keys(MEM);if(ks.length>12)delete MEM[ks[0]]}
+   MEM[jan()]=gk;try{localStorage.setItem('itin_menu_sk2',JSON.stringify(MEM))}catch(e){}}catch(e){}
   if(ob)ob.observe(sd,{childList:true,subtree:true})};
  const pede=()=>{if(!fila)fila=requestAnimationFrame(ajusta)};
  ob=new MutationObserver(pede);ob.observe(sd,{childList:true,subtree:true});new MutationObserver(pede).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',pede);document.fonts&&document.fonts.ready.then(pede);pede()})();
