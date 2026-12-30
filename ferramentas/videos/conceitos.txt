@@ -229,3 +229,20 @@ hm_fim_urss | Fim da União Soviética: perestroika e glasnost |
 hm_america_latina | Revolução Mexicana e América Latina no século XX |
 hm_integracao_europeia | Integração europeia: CECA, CEE e União Europeia |
 hm_arte | Arte e cultura: Romantismo e vanguardas europeias |
+geo_classica | Geografia clássica: Humboldt, Ritter, determinismo (Ratzel) e possibilismo (La Blache) |
+geo_correntes | Correntes do pensamento geográfico: tradicional, quantitativa, crítica e Milton Santos |
+geo_geopolitica | Teorias geopolíticas: Heartland (Mackinder) e Rimland (Spykman) |
+geo_idh | IDH: o índice de desenvolvimento humano |
+geo_migracoes | Migrações internas e internacionais e refugiados |
+geo_demografia | Transição demográfica e envelhecimento da população |
+geo_blocos | Blocos econômicos: tipos, União Europeia, Mercosul e BRICS |
+geo_globalizacao | Globalização e meio técnico-científico-informacional (Milton Santos) |
+geo_agro | Agronegócio e expansão da fronteira agrícola |
+geo_agraria | Questão agrária: estrutura fundiária e luta pela terra |
+geo_ambiental | Política e gestão ambiental no Brasil (SISNAMA) |
+geo_clima | Mudança do clima: Protocolo de Kyoto e Acordo de Paris |
+geo_territorio | Território, limites e fronteiras |
+geo_urbana | Urbanização: metrópole, região metropolitana, conurbação e hierarquia urbana |
+geo_biomas | Biomas brasileiros |
+geo_energia | Energia e geopolítica: matriz energética e o gás da Rússia |
+geo_marinha | Terrenos de marinha: uso e ocupação |

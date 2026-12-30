@@ -1275,3 +1275,134 @@ s477 lg_infracoes
 2010-Q72.4 hm_guerra_fria
 2010-Q73 hm_iberia
 2025-83 hb_independencia
+# CACD · Geografia
+2026-96 geo_classica geo_correntes
+2026-97 geo_correntes
+2026-98 geo_classica geo_geopolitica
+2026-99 geo_idh
+2026-100 geo_migracoes
+2026-101 geo_migracoes
+2026-102 geo_blocos
+2026-103 geo_globalizacao geo_correntes
+2026-104 geo_agro
+2026-105 geo_agro
+2026-106 geo_agraria
+2026-107 geo_agraria
+2026-108 geo_agraria
+2026-109 geo_ambiental
+2026-110 geo_ambiental
+2026-111 geo_ambiental
+2026-112 geo_ambiental
+2026-113 geo_clima geo_ambiental
+2026-114 geo_ambiental
+2026-115 geo_ambiental
+2026-116 geo_territorio
+2026-117 geo_territorio
+2026-118 geo_urbana
+2026-119 geo_urbana
+2026-120 geo_urbana
+2025-97 geo_classica geo_geopolitica
+2025-98 geo_classica
+2025-99 geo_classica
+2025-100 geo_correntes
+2025-101 geo_urbana
+2025-102 geo_blocos
+2025-103 geo_blocos
+2025-104 geo_migracoes
+2025-105 geo_agro
+2025-106 geo_agro
+2025-107 geo_agraria
+2025-108 geo_agraria geo_agro
+2025-109 geo_urbana
+2025-110 geo_urbana
+2025-111 geo_urbana
+2025-112 geo_biomas
+2025-113 geo_biomas
+2025-114 geo_biomas geo_agro
+2025-115 geo_urbana
+2025-116 geo_urbana
+2025-117 geo_urbana
+2025-118 geo_geopolitica
+2025-119 geo_geopolitica
+2025-120 geo_geopolitica
+2024-Q21.1 geo_migracoes
+2024-Q21.2 geo_migracoes geo_blocos
+2024-Q21.3 geo_demografia
+2024-Q21.4 geo_demografia
+2024-Q22.1 geo_agro
+2024-Q22.2 geo_agro
+2024-Q22.3 geo_agro
+2024-Q22.4 geo_agro
+2024-Q23.1 geo_classica
+2024-Q23.2 geo_classica
+2024-Q23.3 geo_classica
+2024-Q23.4 geo_correntes
+2024-Q24.1 geo_geopolitica
+2024-Q24.2 geo_geopolitica
+2024-Q24.3 geo_geopolitica
+2024-Q24.4 geo_geopolitica
+2024-Q25.1 geo_marinha
+2024-Q25.2 geo_marinha
+2024-Q25.3 geo_marinha
+2024-Q25.4 geo_marinha
+2024-Q26.1 geo_globalizacao
+2024-Q26.2 geo_globalizacao geo_migracoes
+2024-Q26.3 geo_blocos
+2024-Q26.4 geo_migracoes
+2018-Q24.1 hm_neoliberal
+2018-Q25.1 geo_territorio
+2018-Q25.2 geo_globalizacao
+2018-Q25.3 geo_territorio
+2018-Q25.4 geo_territorio
+2018-Q26.1 geo_energia
+2018-Q26.2 geo_energia
+2018-Q26.3 geo_energia
+2018-Q26.4 geo_energia geo_geopolitica
+2018-Q27.1 geo_agro geo_globalizacao
+2018-Q27.2 geo_urbana
+2018-Q27.3 geo_globalizacao
+2018-Q27.4 geo_globalizacao
+2018-Q28.1 geo_territorio
+2018-Q28.2 hm_descolonizacao
+2018-Q28.3 geo_classica
+2018-Q28.4 geo_classica
+2017-Q23.1 geo_correntes
+2017-Q23.2 geo_correntes
+2017-Q23.3 geo_classica
+2017-Q23.4 geo_classica
+2017-Q24.1 geo_urbana
+2017-Q24.2 geo_energia
+2017-Q24.3 geo_urbana
+2017-Q24.4 geo_urbana
+2017-Q25.1 geo_urbana
+2017-Q25.2 geo_urbana
+2017-Q25.3 geo_agro
+2017-Q25.4 geo_urbana
+2017-Q26.1 geo_migracoes geo_blocos
+2017-Q26.2 geo_demografia
+2017-Q26.3 geo_demografia
+2017-Q26.4 geo_migracoes
+2017-Q27.1 geo_clima
+2017-Q27.2 geo_clima geo_energia
+2017-Q27.3 geo_energia
+2017-Q27.4 geo_blocos
+2017-Q28.1 geo_agro geo_biomas
+2017-Q28.2 geo_agro
+2017-Q28.3 geo_agro geo_biomas
+2017-Q28.4 geo_agro
+2013-Q25 geo_biomas
+2013-Q26 geo_demografia
+2013-Q27 geo_geopolitica
+2013-Q28.1 geo_demografia
+2013-Q28.2 geo_demografia
+2013-Q28.3 geo_demografia
+2013-Q28.4 geo_demografia
+2010-Q34 geo_biomas
+2010-Q35 geo_biomas
+2010-Q36 geo_biomas
+2010-Q37 geo_classica
+2010-Q38 geo_clima geo_ambiental
+2010-Q39.1 geo_urbana geo_migracoes
+2010-Q39.2 geo_urbana
+2010-Q39.3 geo_urbana geo_migracoes
+2010-Q39.4 geo_urbana
