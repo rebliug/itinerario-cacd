@@ -109,3 +109,60 @@ go_slmb | São Luís de Montes Belos |
 go_veadeiros | Chapada dos Veadeiros |
 go_aedes | Dengue, zika e chikungunya (Aedes aegypti) |
 go_chagas | Doença de Chagas e o barbeiro |
+lg_principios | Princípios da Administração: legalidade, impessoalidade, moralidade, publicidade e eficiência (LIMPE) |
+lg_servidores | Servidores na Constituição: concurso, estabilidade, acumulação e cargos em comissão |
+lg_remedios | Remédios constitucionais: habeas corpus, habeas data, mandado de segurança e ação popular |
+lg_municipios | Município: competências e lei orgânica (arts. 29 e 30 da Constituição) |
+lg_improbidade | Improbidade administrativa depois da Lei 14.230/2021 |
+lg_lai | Lei de Acesso à Informação (Lei 12.527/2011) |
+lg_atos | Atos administrativos: requisitos, atributos, anulação, revogação e cassação |
+lg_poderes | Poderes administrativos: hierárquico, disciplinar e regulamentar |
+lg_policia | Poder de polícia |
+lg_abuso | Abuso de poder: excesso de poder e desvio de finalidade |
+lg_organizacao | Administração direta e indireta; descentralização e desconcentração |
+lg_provimento | Formas de provimento do servidor: nomeação, reintegração, reversão, aproveitamento |
+lg_pad | Regime disciplinar do servidor: penalidades e processo administrativo disciplinar |
+lg_lindb | LINDB: vigência da lei, vacatio legis, revogação e repristinação |
+lg_fundamentos | Fundamentos da República (art. 1º da Constituição) |
+lg_resp_civil | Responsabilidade civil do Estado (art. 37, §6º) |
+lg_licenciamento | Licenciamento ambiental: licença prévia, de instalação e de operação |
+lg_eia | Estudo de impacto ambiental (EIA/RIMA) e licenciamento |
+lg_app | Áreas de preservação permanente (APP) |
+lg_snuc | Unidades de conservação: proteção integral e uso sustentável (SNUC) |
+lg_pnma | Política Nacional do Meio Ambiente: princípios e instrumentos |
+lg_infracoes | Crimes e infrações administrativas ambientais (Lei 9.605/1998) |
+tr_conceito | Conceito de tributo (art. 3º do CTN) |
+tr_especies | Espécies de tributos: imposto, taxa, contribuição de melhoria e outras |
+tr_melhoria | Contribuição de melhoria |
+tr_taxas | Taxas: de polícia e de serviço |
+tr_competencia | Impostos municipais e competência tributária |
+tr_principios | Princípios tributários: legalidade, anterioridade e noventena |
+tr_imunidades | Imunidades tributárias (recíproca, templos e outras) |
+tr_iptu | IPTU |
+tr_itbi | ITBI |
+tr_iss | ISS (Lei Complementar 116/2003) |
+tr_reforma | Reforma tributária: IBS e CBS |
+tr_obrigacao | Obrigação tributária principal e acessória |
+tr_sujeito | Sujeito passivo: contribuinte, responsável e solidariedade |
+tr_denuncia | Denúncia espontânea (art. 138 do CTN) |
+tr_lancamento | Lançamento tributário: de ofício, por declaração e por homologação |
+tr_suspensao | Suspensão da exigibilidade do crédito tributário |
+tr_extincao | Extinção e exclusão do crédito tributário |
+tr_exclusao | Exclusão do crédito tributário: isenção e anistia |
+tr_prazos | Decadência e prescrição tributária |
+tr_adm_trib | Administração tributária: fiscalização, dívida ativa e certidões |
+tr_reparticao | Repartição das receitas tributárias |
+tr_simples | Simples Nacional |
+tr_lrf | Lei de Responsabilidade Fiscal: despesa com pessoal e renúncia de receita |
+tr_patrimonio | Patrimônio: ativo, passivo e patrimônio líquido |
+tr_regimes | Regime de competência e regime de caixa |
+tr_partidas | Partidas dobradas: débito e crédito |
+tr_demonstracoes | Balanço patrimonial e DRE |
+tr_ppa | PPA, LDO e LOA |
+tr_princ_orc | Princípios orçamentários |
+tr_creditos | Créditos adicionais: suplementar, especial e extraordinário |
+tr_despesa | Estágios da despesa: empenho, liquidação e pagamento |
+tr_receita | Receita pública: estágios e classificação |
+tr_crimes | Crimes contra a Administração: concussão, excesso de exação, corrupção, prevaricação |
+tr_processo | Processo administrativo tributário: impugnação e recursos |
+tr_etica | Ética no serviço público e conflito de interesses |

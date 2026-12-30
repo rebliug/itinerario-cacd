@@ -269,5 +269,260 @@
  ],
  "História": [
   "go_geografia"
+ ],
+ "Servidores": [
+  "lg_servidores"
+ ],
+ "Direitos fundamentais": [
+  "lg_remedios"
+ ],
+ "Municípios": [
+  "lg_municipios"
+ ],
+ "Improbidade": [
+  "lg_improbidade"
+ ],
+ "Acesso à informação": [
+  "lg_lai"
+ ],
+ "Administração": [
+  "lg_atos"
+ ],
+ "Lei Orgânica": [
+  "lg_municipios"
+ ],
+ "Estatuto dos Servidores": [
+  "lg_provimento"
+ ],
+ "Lei Orgânica: meio ambiente": [
+  "lg_pnma"
+ ],
+ "LINDB": [
+  "lg_lindb"
+ ],
+ "Constituição": [
+  "lg_fundamentos"
+ ],
+ "Agentes públicos": [
+  "lg_resp_civil"
+ ],
+ "Código do Meio Ambiente": [
+  "lg_pnma"
+ ],
+ "Código do Meio Ambiente: áreas": [
+  "lg_app"
+ ],
+ "Código do Meio Ambiente: licenças": [
+  "lg_licenciamento"
+ ],
+ "Código do Meio Ambiente: estudos": [
+  "lg_eia"
+ ],
+ "Código do Meio Ambiente: auditoria": [
+  "lg_pnma"
+ ],
+ "Código do Meio Ambiente: fundo": [
+  "lg_infracoes"
+ ],
+ "Código do Meio Ambiente: proibições": [
+  "lg_infracoes"
+ ],
+ "Código do Meio Ambiente: fiscalização": [
+  "lg_infracoes"
+ ],
+ "Conceito de tributo": [
+  "tr_conceito"
+ ],
+ "Espécies": [
+  "tr_especies"
+ ],
+ "Taxas": [
+  "tr_taxas"
+ ],
+ "Contribuição de melhoria": [
+  "tr_melhoria"
+ ],
+ "Competência": [
+  "tr_competencia"
+ ],
+ "Limitações": [
+  "tr_principios"
+ ],
+ "Imunidade": [
+  "tr_imunidades"
+ ],
+ "Imunidades": [
+  "tr_imunidades"
+ ],
+ "IPTU": [
+  "tr_iptu"
+ ],
+ "ITBI": [
+  "tr_itbi"
+ ],
+ "ISS": [
+  "tr_iss"
+ ],
+ "Reforma tributária": [
+  "tr_reforma"
+ ],
+ "Obrigação": [
+  "tr_obrigacao"
+ ],
+ "Sujeitos": [
+  "tr_sujeito"
+ ],
+ "Sujeito passivo": [
+  "tr_sujeito"
+ ],
+ "Responsabilidade": [
+  "tr_denuncia"
+ ],
+ "Denúncia espontânea": [
+  "tr_denuncia"
+ ],
+ "Lançamento": [
+  "tr_lancamento"
+ ],
+ "Suspensão": [
+  "tr_suspensao"
+ ],
+ "Extinção": [
+  "tr_extincao"
+ ],
+ "Exclusão": [
+  "tr_exclusao"
+ ],
+ "Prazos": [
+  "tr_prazos"
+ ],
+ "Sigilo fiscal": [
+  "tr_adm_trib"
+ ],
+ "Fiscalização": [
+  "tr_adm_trib"
+ ],
+ "Dívida ativa": [
+  "tr_adm_trib"
+ ],
+ "Certidões": [
+  "tr_adm_trib"
+ ],
+ "Administração tributária": [
+  "tr_adm_trib"
+ ],
+ "Poder de polícia": [
+  "lg_policia"
+ ],
+ "Responsabilidade fiscal": [
+  "tr_lrf"
+ ],
+ "Ética": [
+  "tr_etica"
+ ],
+ "Código Tributário Municipal": [
+  "tr_iptu"
+ ],
+ "Processo fiscal municipal": [
+  "tr_processo"
+ ],
+ "Repartição de receitas": [
+  "tr_reparticao"
+ ],
+ "Simples Nacional": [
+  "tr_simples"
+ ],
+ "Contabilidade: patrimônio": [
+  "tr_patrimonio"
+ ],
+ "Contabilidade: ativo e passivo": [
+  "tr_patrimonio"
+ ],
+ "Contabilidade: resultado": [
+  "tr_regimes"
+ ],
+ "Contabilidade: lançamentos": [
+  "tr_partidas"
+ ],
+ "Contabilidade: demonstrações": [
+  "tr_demonstracoes"
+ ],
+ "Contabilidade: fiscalização": [
+  "tr_demonstracoes"
+ ],
+ "Orçamento: PPA": [
+  "tr_ppa"
+ ],
+ "Orçamento: LDO": [
+  "tr_ppa"
+ ],
+ "Orçamento: LOA": [
+  "tr_ppa"
+ ],
+ "Orçamento: princípios": [
+  "tr_princ_orc"
+ ],
+ "Orçamento: créditos adicionais": [
+  "tr_creditos"
+ ],
+ "Orçamento: despesa": [
+  "tr_despesa"
+ ],
+ "Orçamento: receita": [
+  "tr_receita"
+ ],
+ "Orçamento: LRF": [
+  "tr_lrf"
+ ],
+ "Administração: poderes": [
+  "lg_poderes"
+ ],
+ "Administração: poder de polícia": [
+  "lg_policia"
+ ],
+ "Administração: abuso de poder": [
+  "lg_abuso"
+ ],
+ "Administração: atos": [
+  "lg_atos"
+ ],
+ "Administração: organização": [
+  "lg_organizacao"
+ ],
+ "Administração: princípios": [
+  "lg_principios"
+ ],
+ "Ética do fiscal": [
+  "tr_crimes"
+ ],
+ "Lei Orgânica: tributos": [
+  "tr_especies"
+ ],
+ "Lei Orgânica: finanças": [
+  "tr_ppa"
+ ],
+ "Lei Orgânica: limitações": [
+  "tr_principios"
+ ],
+ "Lei Orgânica: orçamento": [
+  "tr_ppa"
+ ],
+ "Legislação": [
+  "lg_principios"
+ ],
+ "Fiscal de Tributos": [
+  "tr_especies"
+ ],
+ "Direito Tributário": [
+  "tr_especies"
+ ],
+ "Direito Administrativo": [
+  "lg_atos"
+ ],
+ "Direito Constitucional": [
+  "lg_fundamentos"
+ ],
+ "Contabilidade Pública": [
+  "tr_ppa"
  ]
 }
