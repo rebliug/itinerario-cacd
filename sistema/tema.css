@@ -689,3 +689,13 @@ button.lin:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 
 /* itens de múltipla escolha do CACD (2010 e 2013, e as versões deles): uma alternativa por linha */
 .ans.ans-alt{display:flex;flex-direction:column;align-items:stretch;gap:8px}.ans.ans-alt button.b{min-width:0;width:100%;min-height:48px;height:auto;text-align:left;white-space:normal;line-height:1.4;padding:10px 14px}
+
+/* ---------- layout, 30/12 ---------- */
+/* Painel: sem o bilhete de contagem para a prova, a lista do "O que fazer agora" usa a largura toda (sobrava um vão à direita) */
+.hm-topo:not(:has(.hm-conta)){grid-template-columns:minmax(0,1fr)}.hm-topo .px{max-width:1080px}
+/* segundo monitor e telas grandes: o conteúdo usa mais da tela (antes sobrava uma faixa vazia de cada lado) */
+@media (min-width:1600px){main{max-width:1380px}}
+/* "Meus números e gráfico" aberto vira um bloco só, com os números dentro */
+body.simples details.mais[open]{background:var(--card);border:1px solid var(--line);border-radius:var(--r,14px);padding:0 16px 16px;box-shadow:var(--sh)}
+body.simples details.mais[open]>summary{border:0;background:none;margin:0 -16px 4px}
+body.simples details.mais[open] .card{box-shadow:none;background:var(--bg)}
