@@ -398,6 +398,7 @@ class Janela : Form
     {
         pausa.Tick += async (s, e) => { if (Todas[0] == this) await Salva(); await Economiza(); if (Todas.Count > 0 && Todas[0] == this) await Reabre(); };
         pausa.Start();
+        if (!contando) { contando = true; conta.Tick += (s, e) => Conta(); conta.Start(); }
     }
     public void Ordena(Aba a, int i)
     {
@@ -523,6 +524,48 @@ class Janela : Form
     {
         var t = new Toque { Tam = 8 };
         return GetLastInputInfo(ref t) ? (int)(unchecked((uint)Environment.TickCount - t.Quando) / 1000) : 0;
+    }
+    // ---------- tecla de pausa vinda do tablet (controle.js do site) ----------
+    // o site pede "midia" quando não tem vídeo dele tocando: pausa a aba do programa que toca som; se nenhuma, volta a tocar a que pausou; senão manda a tecla de mídia ao Windows
+    [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte scan, uint flags, UIntPtr extra);
+    static readonly List<Aba> pausadas = new List<Aba>();
+    static readonly System.Windows.Forms.Timer conta = new System.Windows.Forms.Timer { Interval = 3000 };
+    static bool contando; static DateTime pausouEm;
+    const string JS_PAUSA = "(function(){try{if(window.__ctlAqui){var r=__ctlAqui(true);if(r)return r}}catch(e){}document.querySelectorAll('video,audio').forEach(function(v){if(!v.paused)v.pause()});return 'v'})()";
+    const string JS_TOCA = "(function(){try{if(window.__ctlAqui&&__ctlAqui(true))return}catch(e){}document.querySelectorAll('video,audio').forEach(function(v){if(v.paused&&v.currentTime>0)v.play()})})()";
+    static Aba[] TodasAbas() { return Todas.SelectMany(j => j.reserva == null ? j.Abas : j.Abas.Concat(new[] { j.reserva })).ToArray(); }
+    static bool DoSite(Aba a) { try { return !a.Web.IsDisposed && a.Web.CoreWebView2 != null && a.Web.CoreWebView2.Source.StartsWith(Regras.Site); } catch { return false; } }
+    static bool Toca(Aba a) { try { return !a.Web.IsDisposed && a.Web.CoreWebView2 != null && a.Web.CoreWebView2.IsDocumentPlayingAudio; } catch { return false; } }
+    // a cada 3 s diz às abas do site quanto o computador está parado e se algo toca som (é assim que o tablet sabe para onde mandar a pausa)
+    static void Conta()
+    {
+        var t = new Toque { Tam = 8 };
+        long ms = GetLastInputInfo(ref t) ? unchecked((uint)Environment.TickCount - t.Quando) : 0;
+        var L = TodasAbas();
+        var j = "{\"itin\":\"pc\",\"o\":" + ms + ",\"v\":" + (L.Any(Toca) ? "true" : "false") + ",\"eu\":1}";
+        if (pausadas.Count > 0 && (DateTime.Now - pausouEm).TotalMinutes > 10) pausadas.Clear();
+        // só a primeira aba do site da primeira janela fica acordada e recebe a pausa do tablet
+        var p = Todas.Count > 0 ? Todas[0].Abas.FirstOrDefault(DoSite) : null;
+        if (p == null) return;
+        try { if (p.Web.CoreWebView2.IsSuspended) p.Web.CoreWebView2.Resume(); p.Web.CoreWebView2.PostWebMessageAsJson(j); } catch { }
+    }
+    static async void Midia()
+    {
+        var tocando = TodasAbas().Where(Toca).ToList();
+        if (tocando.Count > 0)
+        {
+            pausadas.Clear();
+            pausouEm = DateTime.Now;
+            foreach (var a in tocando) try { await a.Web.CoreWebView2.ExecuteScriptAsync(JS_PAUSA); pausadas.Add(a); } catch { }
+            return;
+        }
+        if (pausadas.Count > 0)
+        {
+            var L = pausadas.ToList(); pausadas.Clear();
+            foreach (var a in L) try { if (!a.Web.IsDisposed && a.Web.CoreWebView2 != null) await a.Web.CoreWebView2.ExecuteScriptAsync(JS_TOCA); } catch { }
+            return;
+        }
+        keybd_event(0xB3, 0, 0, UIntPtr.Zero); keybd_event(0xB3, 0, 2, UIntPtr.Zero);   // VK_MEDIA_PLAY_PAUSE
     }
     bool Livre()
     {
@@ -677,6 +720,7 @@ class Janela : Form
                 if (a == Atual) { Peso(a, true); if (baixinho) try { c.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low; } catch { } continue; }
                 Peso(a, false);
                 if (c.IsSuspended || c.IsDocumentPlayingAudio || (DateTime.Now - a.Escondida).TotalMinutes < 3) continue;
+                if (a == Abas.FirstOrDefault(DoSite) && this == Todas[0]) continue;   // fica acordada para receber a pausa do tablet
                 // enviando arquivo, fazendo simulado ou com o pomodoro correndo: não dorme
                 var ocupado = await c.ExecuteScriptAsync("(function(){try{if(typeof page!=='undefined'&&(page==='meuhd'||page==='simulado'))return true;return !!(typeof S==='object'&&S&&S.pomo&&S.pomo.st&&S.pomo.st.run)}catch(e){return false}})()");
                 if (ocupado != "true" && a != Atual && !a.Web.IsDisposed) try { await c.TrySuspendAsync(); } catch { }
@@ -752,6 +796,7 @@ class Janela : Form
             e.NewWindow = n.Web.CoreWebView2; e.Handled = true; espera.Complete();
         };
         c.WindowCloseRequested += (s, e) => a.Dono.BeginInvoke((Action)(() => a.Dono.Fecha(a)));
+        c.WebMessageReceived += (s, e) => { try { if (e.Source.StartsWith(Regras.Site) && Regex.IsMatch(e.WebMessageAsJson, "\"itin\"\\s*:\\s*\"midia\"")) Midia(); } catch { } };
         c.DocumentTitleChanged += (s, e) => { a.Nome = c.DocumentTitle == "" ? "Nova aba" : c.DocumentTitle; a.Dono.Titulo(a); };
         c.FaviconChanged += async (s, e) =>
         {
