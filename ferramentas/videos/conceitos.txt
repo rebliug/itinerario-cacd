@@ -88,3 +88,24 @@ in_email | E-mail: Para, Cc, Cco e os protocolos SMTP, POP e IMAP |
 in_nuvem | Computação e armazenamento em nuvem |
 in_redes | Redes: LAN, MAN, WAN e roteador |
 in_protocolos | HTTP, HTTPS e DNS |
+go_mineracao | Goiás colonial: bandeiras, Anhanguera, ouro e sociedade mineradora |
+go_goiania | Mudança da capital e construção de Goiânia (Pedro Ludovico) |
+go_marcha | Marcha para o Oeste e ocupação de Goiás na Era Vargas |
+go_1930 | Primeira República em Goiás, Coluna Prestes e Revolução de 1930 |
+go_coronelismo | Coronelismo e voto de cabresto |
+go_cerrado | Cerrado: vegetação, clima, águas e ameaças |
+go_geografia | História e geografia de Goiás: resumo para concursos |
+go_economia | Economia goiana: modernização agrícola e indústria |
+go_cesio | Acidente com o césio-137 em Goiânia (1987) |
+go_kalunga | Kalunga e as comunidades quilombolas de Goiás |
+go_cavalhadas | Cavalhadas e Festa do Divino em Pirenópolis |
+go_cidade_goias | Cidade de Goiás: patrimônio mundial e Procissão do Fogaréu |
+go_cora | Cora Coralina |
+go_literatura | Literatura goiana: Bernardo Élis e Hugo de Carvalho Ramos |
+go_trombas | Revolta de Trombas e Formoso |
+go_tocantins | Criação do Tocantins |
+go_brasilia | Construção de Brasília |
+go_slmb | São Luís de Montes Belos |
+go_veadeiros | Chapada dos Veadeiros |
+go_aedes | Dengue, zika e chikungunya (Aedes aegypti) |
+go_chagas | Doença de Chagas e o barbeiro |

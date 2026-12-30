@@ -197,5 +197,77 @@
  ],
  "Backup": [
   "in_backup"
+ ],
+ "Formação de Goiás": [
+  "go_mineracao"
+ ],
+ "Formação histórica": [
+  "go_mineracao",
+  "go_goiania"
+ ],
+ "Goiânia": [
+  "go_goiania"
+ ],
+ "Política goiana": [
+  "go_1930"
+ ],
+ "Marcha para o Oeste": [
+  "go_marcha"
+ ],
+ "Conflitos sociais": [
+  "go_trombas"
+ ],
+ "Saúde e meio ambiente": [
+  "go_cesio"
+ ],
+ "Cultura": [
+  "go_cidade_goias",
+  "go_cavalhadas"
+ ],
+ "Patrimônio": [
+  "go_cidade_goias"
+ ],
+ "Diversidade": [
+  "go_kalunga"
+ ],
+ "Direitos humanos": [
+  "go_kalunga"
+ ],
+ "Aspectos físicos": [
+  "go_geografia",
+  "go_cerrado"
+ ],
+ "Meio ambiente": [
+  "go_cerrado"
+ ],
+ "Território": [
+  "go_geografia"
+ ],
+ "São Luís de Montes Belos": [
+  "go_slmb"
+ ],
+ "Goiás e São Luís": [
+  "go_geografia"
+ ],
+ "Turismo": [
+  "go_geografia"
+ ],
+ "Transportes": [
+  "go_economia"
+ ],
+ "Povos indígenas": [
+  "go_geografia"
+ ],
+ "Distrito Federal": [
+  "go_brasilia"
+ ],
+ "Urbanização": [
+  "go_brasilia"
+ ],
+ "Geografia": [
+  "go_geografia"
+ ],
+ "História": [
+  "go_geografia"
  ]
 }
