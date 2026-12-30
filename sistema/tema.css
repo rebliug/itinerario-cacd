@@ -707,3 +707,11 @@ body.simples details.mais[open] .card{box-shadow:none;background:var(--bg)}
 .vq-v:hover{border-color:#d1443a;background:var(--bg)}
 .vq-v i{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#d1443a;color:#fff;font-size:13px;padding-left:2px}
 .vq-v b{font-size:15.5px}
+/* Notas: quem usa teclado vê a letra do atalho no canto de cada ferramenta (Q caneta, W marca-texto, E borracha, R selecionar, A texto) */
+#rsc.tec .nt-bar .nt-b[data-f]{position:relative}
+#rsc.tec .nt-bar .nt-b[data-f]::before{position:absolute;top:3px;right:4px;font:750 10px/1 var(--ui,system-ui);color:var(--mut,#6b7a80);pointer-events:none}
+#rsc.tec .nt-b[data-f=can]::before{content:'Q'}#rsc.tec .nt-b[data-f=mar]::before{content:'W'}#rsc.tec .nt-b[data-f=bor]::before{content:'E'}#rsc.tec .nt-b[data-f=laco]::before{content:'R'}#rsc.tec .nt-b[data-f=txt]::before{content:'A'}
+/* lista de notas no tablet em pé: busca e ordem numa linha, os botões na de baixo começando da esquerda */
+@media(max-width:900px){.nt-fl #ntQ{flex:1 1 200px;max-width:none}.nt-fl .nt-lx2{margin-left:0!important;flex-basis:100%;flex-wrap:wrap}}
+/* modelos de folha: realça o que o dedo ou o mouse vai abrir */
+:root .nt-nv button:hover span,:root .nt-nv button:focus-visible span{border-color:var(--acc);box-shadow:0 4px 14px rgba(10,40,50,.12)}

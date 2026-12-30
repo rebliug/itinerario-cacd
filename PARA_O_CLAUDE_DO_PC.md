@@ -13,6 +13,8 @@ O Guilber está quase sem limite no Claude Code do PC e pediu que a nuvem fizess
 
 - 30/12 (Duet, nuvem): site abre na hora (sem esperar 1 s pela internet), menu e pomodoro sem medidas extras; Notas: dedo rola na hora com a caneta por perto (palma barrada pelo tamanho do toque) e atalhos Q W E R / A S D F G (cores 1 a 5); tecla Pause do tablet pausa o vídeo do PC (`sistema/controle.js`, sala '-ctl': WebRTC, MQTT, Nostr); programa (`windows.cs`, exe e versao.txt publicados): fecha na hora, reabre só a aba da frente, recebe a pausa (pausa a aba que toca ou manda VK_MEDIA_PLAY_PAUSE). No PC, além do teste do exe do SEXTA.bat: com o programa novo aberto, apertar Pause no teclado do tablet e ver se o vídeo do PC pausa e volta. Se o exe falhar, voltar `baixar/Itinerario.exe` e `baixar/versao.txt` ao commit e0c7173.
 
+- Regra do Guilber (30/12), para passar ao Palácio Mental: em toda mudança visual ou de funcionamento, mostrar o antes e o depois, com foto quando der.
+
 ## Falta (só o PC faz) — UM comando
 Quando o limite voltar (sexta 01/01), rode só isto e mande o RESUMO ao Guilber:
 
