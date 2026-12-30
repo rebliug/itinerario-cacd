@@ -32,7 +32,8 @@ const desenho=(L,c,w,o)=>`<g fill="none" stroke="${c}" stroke-width="${w}" strok
 function carimba(q,x,y){const L=CAR[I.C.ca]||CAR.ok,k=1.35,n=L.map(l=>I.fecho({k:'c',c:'#e01b1b',w:3.6,r:1,p:I.polil(l.map(([a,b])=>[x+(a-20)*k,y+(b-20)*k]),.5)}));I.muda(q,[...q.s,...n]);I.pinta(q,I.soma(n.map(s=>s.b)));I.botoes()}
 function opCar(b){I.pop(b,`<div class="no-ca" role="group" aria-label="Correção">${Object.keys(CAR).map(k=>`<button type="button" data-k="${k}" aria-pressed="${(I.C.ca||'ok')===k}"><svg viewBox="0 0 40 40" width="34" height="34" aria-hidden="true">${desenho(CAR[k],'#e01b1b',2.8)}</svg><small>${NC[k]}</small></button>`).join('')}<button type="button" data-k="*"><span class="no-cm">${I.ic('ade')}</span><small>Comentário</small></button></div>`,k=>{I.fechaPop();if(k==='*'){window.__nm&&__nm.adesiva();return}I.C.ca=k;I.cfg();ponteiro()})}
 /* ---------- teclado ---------- */
-const TEC={can:'P',mar:'M',bor:'E',laco:'L',txt:'T',for:'F',las:'K',car:'V'};
+/* ferramentas num grupo só, à esquerda do teclado, para achar sem olhar: Q W E R em cima, A S D F G embaixo; cores no 1 a 5. As letras antigas (P M L T K V) continuam valendo */
+const TEC={can:'Q',mar:'W',bor:'E',laco:'R',txt:'A',las:'S',car:'D',for:'F'};
 function tecla(e,k){const C=I.C,sel=I.sel,q=I.P[I.N.pg],ver=I.N.ver||I.LER,ct=e.ctrlKey||e.metaKey;
  if(ct){if(k==='a'&&!ver&&q&&q.s.length){I.ferr('laco');I.escolhe(q,q.s.slice());return 1}if(k==='x'&&sel){I.acaoSel('rec');return 1}if(k==='d'&&sel){I.acaoSel('dup');return 1}if(k==='f'&&window.__nm){__nm.busca();return 1}if(k==='p'&&window.__nm){__nm.imprime();return 1}if(k==='='||k==='+'){I.zoom(I.Z*1.15,I.AW/2,I.AH/2);return 1}if(k==='-'){I.zoom(I.Z/1.15,I.AW/2,I.AH/2);return 1}return 0}
  if(e.altKey)return 0;const st=e.shiftKey?10:1;
@@ -40,7 +41,7 @@ function tecla(e,k){const C=I.C,sel=I.sel,q=I.P[I.N.pg],ver=I.N.ver||I.LER,ct=e.
  if(k==='pagedown'||k===' '&&ver){I.rolaPara(I.vy-I.AH*.88);return 1}if(k==='pageup'){I.rolaPara(I.vy+I.AH*.88);return 1}if(k==='home'){I.irPg(0);return 1}if(k==='end'){I.irPg(I.P.length-1);return 1}if(k==='arrowdown'){I.rolaPara(I.vy-90);return 1}if(k==='arrowup'){I.rolaPara(I.vy+90);return 1}
  if(ver)return 0;if(/^[1-5]$/.test(k)&&C.cores[+k-1]){C.cx=null;C.ci=+k-1;if(C.f!=='can'&&C.f!=='for'&&C.f!=='txt')C.f='can';I.cfg();I.barra();I.ferr(C.f);return 1}
  if(k==='['||k===']'){C.wx=null;C.li=lim(C.li+(k===']'?1:-1),0,C.largs.length-1);I.cfg();I.barra();ponteiro();return 1}
- if(k==='f'||k==='k'||k==='v'){I.ferr({f:'for',k:'las',v:'car'}[k]);return 1}if(k==='r'){I.roda();return 1}return 0}
+ {const f={f:'for',s:'las',k:'las',d:'car',v:'car'}[k];if(f){I.ferr(f);return 1}}if(k==='g'){I.roda();return 1}return 0}
 /* ---------- colar e arrastar ---------- */
 async function recebe(L,x,y){for(const f of L){if(/^image\//.test(f.type)){try{const b=await createImageBitmap(f);await I.imagemDe(f,b)}catch(e){I.aviso('Não consegui abrir essa imagem.')}}else if(/pdf$/i.test(f.type)||/\.pdf$/i.test(f.name)){if(window.__nm)await __nm.poePDF(f)}else I.aviso('Este tipo de arquivo não abre aqui.')}}
 function escreve(t){const C=I.C,q=I.P[I.N.pg],w=Math.min(W-160,760),y=lim((I.AH*.3-I.vy-I.topoPg(I.N.pg))/I.Z,30,H-120),s=I.fecho({k:'x',id:I.nid(),x:(W-w)/2,y,w,z:C.tz,c:I.corA(),t:t.replace(/\r/g,'').slice(0,6000)});I.muda(q,[...q.s,s]);I.pinta(q,s.b);I.ferr('laco');I.escolhe(q,[s]);I.botoes()}
