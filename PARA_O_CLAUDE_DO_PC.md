@@ -41,3 +41,4 @@ Depois: marque aqui o que deu OK, commit e push. Teste de senha do Meu HD por ou
 
 ## Para montar o exe sem o PC (a nuvem já faz)
 Linux: `apt-get install mono-mcs mono-devel`, baixar o NuGet `microsoft.web.webview2` **1.0.2792.45** para `nuget/` e rodar `baixar/fonte/windows/faz.sh`.
+- 30/12 (nuvem): programa atualiza sozinho com 5 min parado mesmo com campo de texto/nota aberto (simulado rodando e áudio tocando ainda seguram). Barra de espaço no tablet pausa/dá play no vídeo do aparelho ativo, só fora de campo de texto e fora do modo de escrita das Notas. Testado na nuvem; falta testar no PC e no tablet.

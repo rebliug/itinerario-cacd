@@ -8911,7 +8911,10 @@ async function pausa(){const s=await entra();const p=s&&alvo();if(!p){const r=al
  s.vivo({a:'pp',para:p.id,t:Date.now()})}
 window.__ctlPausa=pausa;window.__ctl={entra,alvo,pausa,get sala(){return SL},estado};
 /* ---------- tecla ---------- */
-addEventListener('keydown',e=>{if(!MANDA||e.repeat)return;if(e.key==='MediaPlayPause'||e.key==='Pause'||e.code==='Pause'){e.preventDefault();e.stopPropagation();pausa()}},true);
+/* barra de espaço também, mas só quando não está digitando: fora de campo de texto e fora das Notas (lá o espaço segura para arrastar a folha) */
+const digitando=()=>{const f=document.activeElement;return !!(f&&(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.isContentEditable))||!!document.getElementById('rsc')||e2()};
+const e2=()=>!!document.querySelector('#lt.on,.nt-jan,dialog[open]');
+addEventListener('keydown',e=>{if(!MANDA||e.repeat)return;const esp=e.key===' '&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey;if(e.key==='MediaPlayPause'||e.key==='Pause'||e.code==='Pause'||esp&&!digitando()){e.preventDefault();e.stopPropagation();pausa()}},true);
 /* aviso curto no canto */
 let tA=0;function aviso(t){let d=document.getElementById('ctlAv');if(!d){d=document.createElement('div');d.id='ctlAv';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:#13261f;color:#fff;padding:8px 14px;border-radius:20px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px #0005;pointer-events:none;transition:opacity .25s';document.body.appendChild(d)}
  d.textContent=t;d.style.opacity='1';clearTimeout(tA);tA=setTimeout(()=>{d.style.opacity='0'},1600)}

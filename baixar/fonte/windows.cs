@@ -582,10 +582,12 @@ class Janela : Form
         reabrindo = true;
         try
         {
+            // parado há 5 min ou mais (sem mouse nem teclado no Windows): cursor num campo ou nota aberta não seguram mais a atualização; simulado correndo segura sempre
+            bool longe = Parado() >= 300;
             foreach (var a in Todas.SelectMany(x => x.Abas).ToArray())
             {
                 // escrevendo, fazendo simulado ou com nota aberta: fica para depois
-                var ocupado = await a.Web.CoreWebView2.ExecuteScriptAsync("(function(){try{var f=document.activeElement;if(f&&(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.isContentEditable))return true;if(document.querySelector('#rsc'))return true;return typeof page!=='undefined'&&page==='simulado'&&!!SIM&&!SIM.fim}catch(e){return false}})()");
+                var ocupado = await a.Web.CoreWebView2.ExecuteScriptAsync("(function(){try{if(typeof page!=='undefined'&&page==='simulado'&&!!SIM&&!SIM.fim)return true;" + (longe ? "" : "var f=document.activeElement;if(f&&(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.isContentEditable))return true;if(document.querySelector('#rsc'))return true;") + "return false}catch(e){return false}})()");
                 if (ocupado == "true") return;
             }
             await Salva();
