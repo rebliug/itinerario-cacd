@@ -353,7 +353,7 @@ class Janela : Form
     {
         this.pasta = pasta; this.inicio = inicio; this.origem = origem; this.trazida = trazida;
         Todas.Add(this);
-        FormClosed += (s, e) => { Todas.Remove(this); pausa.Stop(); if (Todas.Count == 0) Application.ExitThread(); };
+        FormClosed += (s, e) => { Todas.Remove(this); pausa.Stop(); if (Todas.Count == 0) { try { if (bandeja != null) bandeja.Dispose(); } catch { } Application.ExitThread(); } };
         using (var g = CreateGraphics()) Tema.E = g.DpiX / 96f;
         Tema.Escuro = Tema.LeEscuro();
         if (!seguindoTema)
@@ -418,7 +418,7 @@ class Janela : Form
         if (Todas.Count > 0 && Todas[0] == this && !DeTeste) { var t = new System.Threading.Thread(() => { System.Threading.Thread.Sleep(15000); AtualizaHD(); }) { IsBackground = true }; t.Start(); }
         pausa.Tick += async (s, e) => { if (Todas[0] == this) await Salva(); await Economiza(); if (Todas.Count > 0 && Todas[0] == this) await Reabre(); };
         pausa.Start();
-        if (!contando) { contando = true; conta.Tick += (s, e) => Conta(); conta.Start(); }
+        if (!contando) { contando = true; conta.Tick += (s, e) => Conta(); conta.Start(); if (!DeTeste) { vigia.Tick += (s, e) => Vigia(); vigia.Start(); } }
     }
     public void Ordena(Aba a, int i)
     {
@@ -557,6 +557,67 @@ class Janela : Form
     static bool DoSite(Aba a) { try { return !a.Web.IsDisposed && a.Web.CoreWebView2 != null && a.Web.CoreWebView2.Source.StartsWith(Regras.Site); } catch { return false; } }
     static bool Toca(Aba a) { try { return !a.Web.IsDisposed && a.Web.CoreWebView2 != null && a.Web.CoreWebView2.IsDocumentPlayingAudio; } catch { return false; } }
     // a cada 3 s diz às abas do site quanto o computador está parado e se algo toca som (é assim que o tablet sabe para onde mandar a pausa)
+    // ---------- alarme de foco: vê a janela ativa e o tempo parado, tudo aqui no computador (nada vai para a internet) ----------
+    [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+    static readonly System.Windows.Forms.Timer vigia = new System.Windows.Forms.Timer { Interval = 15000 };
+    static int foraSeg; static bool avisouLonge; static string foraDe = "";
+    static NotifyIcon bandeja;
+    // estudo, distração ou nada (janela que não diz nada, como a pasta de arquivos)
+    public static int Classe(string texto, IEnumerable<string> estudo, IEnumerable<string> dist, out string qual)
+    {
+        qual = ""; var t = (texto ?? "").ToLowerInvariant();
+        foreach (var w in estudo) if (w.Length > 1 && t.Contains(w)) return 1;
+        foreach (var w in dist) if (w.Length > 1 && t.Contains(w)) { qual = w; return -1; }
+        return 0;
+    }
+    static async void Vigia()
+    {
+        try
+        {
+            var p = Todas.Count > 0 ? Todas[0].Abas.FirstOrDefault(DoSite) : null;
+            if (p == null) return;
+            var r = await p.Web.CoreWebView2.ExecuteScriptAsync("window.__alarme?JSON.stringify(__alarme.cfg()):null");
+            var js = new JavaScriptSerializer();
+            var txt = js.Deserialize<string>(r); if (txt == null) return;
+            var c = js.Deserialize<Dictionary<string, object>>(txt);
+            Func<string, double> n = k => c.ContainsKey(k) && c[k] != null ? Convert.ToDouble(c[k]) : 0;
+            Func<string, string[]> l = k => c.ContainsKey(k) && c[k] is System.Collections.ArrayList ? ((System.Collections.ArrayList)c[k]).Cast<object>().Select(x => Convert.ToString(x)).ToArray() : new string[0];
+            int h = DateTime.Now.Hour; double ini = n("ini"), fim = n("fim");
+            bool horario = ini <= fim ? h >= ini && h < fim : h >= ini || h < fim;
+            bool papel = n("papel") > (DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalMilliseconds;
+            if (!Equals(c["on"], true) || !horario || papel) { foraSeg = 0; return; }
+            // o que está na frente agora
+            var fg = GetForegroundWindow(); var sb = new StringBuilder(512); GetWindowText(fg, sb, 512);
+            uint pid; GetWindowThreadProcessId(fg, out pid); string proc = "";
+            try { proc = Process.GetProcessById((int)pid).ProcessName; } catch { }
+            bool meu = pid == (uint)Process.GetCurrentProcess().Id;   // o próprio Itinerário só abre estudo
+            string qual = ""; int cl = meu ? 1 : Classe(sb + " " + proc, l("estudo"), l("dist"), out qual);
+            if (cl < 0) { foraSeg += 15; foraDe = qual; } else if (cl > 0) foraSeg = Math.Max(0, foraSeg - 30);
+            if (foraSeg >= n("fora") * 60) { foraSeg = 0; Avisa("Faz " + n("fora") + " min que você está fora do estudo" + (foraDe != "" ? " (" + foraDe + ")" : "") + ". Bora voltar?", p); }
+            // longe do computador: ninguém mexendo aqui, nada de estudo tocando e nenhum outro aparelho em uso
+            int parado = Parado();
+            bool vendo = meu ? TodasAbas().Any(Toca) : cl > 0;
+            if (parado < 60) avisouLonge = false;
+            else if (!avisouLonge && parado >= n("longe") * 60 && !vendo && !Equals(c["outro"], true))
+            { avisouLonge = true; Avisa("Faz " + n("longe") + " min que você saiu do computador no horário de estudo.", p); }
+        }
+        catch { }
+    }
+    static void Avisa(string texto, Aba p)
+    {
+        try
+        {
+            if (bandeja == null) { bandeja = new NotifyIcon { Icon = Todas[0].Icon, Text = "Itinerário" }; bandeja.BalloonTipClicked += (s, e) => { try { var j = Todas[0]; if (j.WindowState == FormWindowState.Minimized) j.WindowState = FormWindowState.Maximized; j.Activate(); } catch { } }; }
+            bandeja.Visible = true; bandeja.ShowBalloonTip(15000, "Alarme de foco", texto, ToolTipIcon.Warning);
+            System.Media.SystemSounds.Exclamation.Play();
+            var t = new System.Windows.Forms.Timer { Interval = 20000 }; t.Tick += (s, e) => { t.Dispose(); try { bandeja.Visible = false; } catch { } }; t.Start();
+            // o tablet e o celular também avisam
+            p.Web.CoreWebView2.ExecuteScriptAsync("window.__alarme&&__alarme.avisa(" + new JavaScriptSerializer().Serialize(texto) + ")");
+        }
+        catch { }
+    }
     static void Conta()
     {
         var t = new Toque { Tam = 8 };

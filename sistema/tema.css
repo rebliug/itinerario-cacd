@@ -730,3 +730,12 @@ body.simples details.hm-num[open] .card{box-shadow:none;background:var(--bg)}
 .hd-fr input{font-weight:400;font-size:15.5px;color:var(--ink)}
 .hd-f #hdO{min-height:46px;margin-top:4px}
 .hd-f #hdM:empty{display:none}
+
+/* alarme de foco, 30/12 */
+#alJ{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:2147483001;width:min(560px,calc(100vw - 24px));background:var(--card,#fff);color:var(--ink);border:2px solid #d97a2b;border-radius:16px;box-shadow:0 12px 40px #0006;padding:14px 16px;animation:alEntra .25s ease-out}
+#alJ .al-t{font-weight:700;font-size:16.5px;line-height:1.35;margin-bottom:10px}
+#alJ .al-b{display:flex;gap:8px;flex-wrap:wrap}
+@keyframes alEntra{from{opacity:0;transform:translate(-50%,-12px)}}
+.al-c .al-l{display:flex;gap:8px;align-items:center;font-weight:700;font-size:16px;margin-bottom:10px}
+.al-c .al-g{display:grid;gap:10px;margin-bottom:12px}
+.al-c .al-g input{margin:0 4px}
