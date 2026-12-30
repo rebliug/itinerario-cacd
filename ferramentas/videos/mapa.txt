@@ -1035,3 +1035,243 @@ s477 lg_infracoes
 2010-Q79.3 hb_ditadura
 2010-Q79.4 hb_ditadura
 2010-Q80 hb_ditadura
+# CACD · História Mundial
+2026-71 hm_guerra_fria
+2026-72 hm_primeira_guerra
+2026-73 hm_entreguerras
+2026-74 hm_segunda_guerra hm_guerra_fria
+2026-75 hm_segunda_guerra
+2026-76 hm_guerra_fria
+2026-77 hm_rev_americana hm_rev_francesa
+2026-78 hm_independencias
+2026-79 hm_rev_industrial
+2026-80 hm_rev_industrial
+2026-81 hm_america_latina
+2026-82 hm_rev_francesa hm_rev_industrial
+2026-83 hm_socialismo
+2026-84 hm_unificacoes hm_imperialismo
+2026-85 hm_imperialismo
+2026-86 hm_imperialismo
+2026-87 hm_eua
+2026-88 hm_eua
+2026-89 hm_eua
+2026-90 hm_unificacoes
+2026-91 hm_unificacoes
+2026-92 hm_unificacoes hm_socialismo
+2026-93 hm_fascismo
+2026-94 hm_fascismo hm_segunda_guerra
+2026-95 hm_fascismo
+2025-71 hm_rev_russa
+2025-72 hm_rev_industrial
+2025-73 hm_rev_francesa
+2025-74 hm_primeira_guerra hm_entreguerras
+2025-75 hm_bretton
+2025-76 hm_primeira_guerra
+2025-77 hm_primeira_guerra
+2025-78 hm_entreguerras
+2025-79 hm_fim_urss
+2025-80 hm_bretton
+2025-81 hm_guerra_fria
+2025-82 hm_neoliberal
+2025-84 hm_fascismo
+2025-85 hm_unificacoes
+2025-86 hm_seculo19
+2025-87 hm_seculo19
+2025-88 hm_seculo19
+2025-89 hm_unificacoes
+2025-90 hm_independencias
+2025-91 hm_fascismo hm_entreguerras
+2025-92 hm_fascismo
+2025-93 hm_segunda_guerra
+2025-94 hm_fascismo
+2025-95 hm_fascismo
+2025-96 hm_descolonizacao
+2024-Q50.1 hm_imperialismo
+2024-Q50.2 hm_seculo19
+2024-Q50.3 hm_rev_industrial
+2024-Q50.4 hm_rev_industrial
+2024-Q51.1 hm_rev_russa hm_rev_francesa
+2024-Q51.2 hm_rev_francesa hm_iluminismo
+2024-Q51.3 hm_independencias
+2024-Q51.4 hm_rev_francesa
+2024-Q52.1 hm_primeira_guerra
+2024-Q52.2 hm_imperialismo
+2024-Q52.3 hm_rev_industrial
+2024-Q52.4 hm_neoliberal
+2024-Q53.1 hm_descolonizacao
+2024-Q53.2 hm_fascismo
+2024-Q53.3 hm_primeira_guerra hm_entreguerras
+2024-Q53.4 hm_segunda_guerra
+2024-Q54.1 hm_bretton
+2024-Q54.2 hm_descolonizacao
+2024-Q54.3 hm_neoliberal
+2024-Q54.4 hm_fim_urss
+2024-Q55.1 hm_unificacoes
+2024-Q55.2 hm_unificacoes
+2024-Q55.3 hm_unificacoes
+2024-Q55.4 hm_unificacoes
+2024-Q56.1 hm_arte
+2024-Q56.2 hm_arte
+2024-Q56.3 hm_arte
+2024-Q56.4 hm_arte
+2024-Q57.1 hm_imperialismo
+2024-Q57.2 hm_descolonizacao
+2024-Q57.3 hm_imperialismo
+2024-Q57.4 hm_imperialismo
+2024-Q58.1 hm_entreguerras
+2024-Q58.2 hm_unificacoes
+2024-Q58.3 hm_segunda_guerra hm_fascismo
+2024-Q58.4 hm_fascismo
+2018-Q55.1 hm_entreguerras
+2018-Q55.2 hm_bretton
+2018-Q55.3 hm_bretton
+2018-Q55.4 hm_neoliberal
+2018-Q56.1 hm_iberia hm_independencias
+2018-Q56.2 hm_iberia
+2018-Q56.3 hm_iberia
+2018-Q56.4 hm_iberia
+2018-Q57.1 hm_imperialismo
+2018-Q57.2 hm_descolonizacao
+2018-Q57.3 hm_descolonizacao
+2018-Q57.4 hm_descolonizacao
+2018-Q58.1 hm_primeira_guerra
+2018-Q58.2 hm_primeira_guerra
+2018-Q58.3 hm_segunda_guerra
+2018-Q58.4 hm_segunda_guerra
+2018-Q59.1 hm_arte hm_america_latina
+2018-Q59.2 hm_arte
+2018-Q59.3 hm_arte
+2018-Q59.4 hm_arte
+2018-Q60.1 hm_rev_industrial
+2018-Q60.2 hm_rev_industrial
+2018-Q60.3 hm_rev_industrial
+2018-Q60.4 hm_rev_industrial
+2018-Q61.1 hm_rev_francesa
+2018-Q61.2 hm_rev_francesa
+2018-Q61.3 hm_iluminismo
+2018-Q61.4 hm_iluminismo
+2018-Q62.1 hm_imperialismo
+2018-Q62.2 hm_rev_industrial hm_socialismo
+2018-Q62.3 hm_imperialismo
+2018-Q62.4 hm_socialismo
+2018-Q63.1 hm_independencias
+2018-Q63.2 hm_unificacoes hm_primeira_guerra
+2018-Q63.3 hm_seculo19
+2018-Q63.4 hm_seculo19
+2018-Q64.1 hm_segunda_guerra
+2018-Q64.2 hm_fascismo
+2018-Q64.3 hm_bretton
+2018-Q64.4 hm_descolonizacao
+2018-Q65.1 hm_guerra_fria
+2018-Q65.2 hm_bretton
+2018-Q65.3 hm_bretton
+2018-Q65.4 hm_fim_urss
+2017-Q55.1 hm_seculo19
+2017-Q55.2 hm_seculo19
+2017-Q55.3 hm_seculo19
+2017-Q55.4 hm_seculo19 hm_napoleao
+2017-Q56.1 hm_rev_russa
+2017-Q56.2 hm_rev_russa hm_china
+2017-Q56.3 hm_china
+2017-Q56.4 hm_rev_russa
+2017-Q57.1 hm_eua
+2017-Q57.2 hm_eua
+2017-Q57.3 hm_eua
+2017-Q57.4 hm_eua
+2017-Q58.1 hm_segunda_guerra hm_eua
+2017-Q58.2 hm_eua
+2017-Q58.3 hm_america_latina hm_eua
+2017-Q58.4 hm_eua
+2017-Q59.1 hm_independencias
+2017-Q59.2 hm_independencias
+2017-Q59.3 hm_independencias
+2017-Q59.4 hm_independencias
+2017-Q60.1 hm_imperialismo
+2017-Q60.2 hm_descolonizacao
+2017-Q60.3 hm_imperialismo
+2017-Q60.4 hm_imperialismo
+2017-Q61.1 hm_iberia
+2017-Q61.2 hm_imperialismo
+2017-Q61.3 hm_imperialismo
+2017-Q61.4 hm_rev_industrial
+2017-Q62.1 hm_napoleao
+2017-Q62.2 hm_napoleao
+2017-Q62.3 hm_napoleao
+2017-Q62.4 hm_napoleao
+2017-Q63.1 hm_primeira_guerra
+2017-Q63.2 hm_primeira_guerra
+2017-Q63.3 hm_primeira_guerra
+2017-Q63.4 hm_primeira_guerra hm_arte
+2017-Q64.1 hm_fascismo hm_segunda_guerra
+2017-Q64.2 hm_segunda_guerra
+2017-Q64.3 hm_oriente_medio hm_primeira_guerra
+2017-Q64.4 hm_segunda_guerra
+2017-Q65.1 hm_arte
+2017-Q65.2 hm_arte
+2017-Q65.3 hm_arte
+2017-Q65.4 hm_arte
+2013-Q46 hm_rev_inglesa
+2013-Q47 hm_socialismo
+2013-Q48 hm_segunda_guerra
+2013-Q49 hm_rev_russa hm_china
+2013-Q50.1 hm_imperialismo
+2013-Q50.2 hm_rev_industrial
+2013-Q50.3 hm_rev_industrial
+2013-Q50.4 hm_rev_industrial
+2013-Q51.1 hm_entreguerras
+2013-Q51.2 hm_entreguerras
+2013-Q51.3 hm_entreguerras hm_fascismo
+2013-Q51.4 hm_entreguerras
+2013-Q52 hm_unificacoes
+2013-Q53 hm_eua hm_america_latina
+2013-Q54 hm_guerra_fria
+2013-Q55.1 hm_guerra_fria
+2013-Q55.2 hm_guerra_fria
+2013-Q55.3 hm_guerra_fria
+2013-Q55.4 hm_guerra_fria
+2010-Q59 hm_rev_industrial
+2010-Q60 hm_rev_francesa
+2010-Q61.1 hm_napoleao
+2010-Q61.2 hm_napoleao
+2010-Q61.3 hm_napoleao
+2010-Q61.4 hm_napoleao
+2010-Q62.1 hm_seculo19 hm_socialismo
+2010-Q62.2 hm_seculo19
+2010-Q62.3 hm_seculo19
+2010-Q62.4 hm_seculo19
+2010-Q63 hm_seculo19
+2010-Q64.1 hm_imperialismo
+2010-Q64.2 hm_imperialismo hm_eua
+2010-Q64.3 hm_imperialismo
+2010-Q64.4 hm_imperialismo hm_china
+2010-Q65.1 hm_socialismo
+2010-Q65.2 hm_socialismo
+2010-Q65.3 hm_socialismo
+2010-Q65.4 hm_socialismo
+2010-Q66.1 hm_america_latina
+2010-Q66.2 hm_america_latina
+2010-Q66.3 hm_america_latina
+2010-Q66.4 hm_america_latina
+2010-Q67.1 hm_primeira_guerra
+2010-Q67.2 hm_primeira_guerra
+2010-Q67.3 hm_primeira_guerra
+2010-Q67.4 hm_primeira_guerra
+2010-Q68 hm_descolonizacao
+2010-Q69.1 hm_bretton
+2010-Q69.2 hm_guerra_fria
+2010-Q69.3 hm_entreguerras
+2010-Q69.4 hm_guerra_fria
+2010-Q70.1 hm_bretton
+2010-Q70.2 hm_bretton
+2010-Q70.3 hm_integracao_europeia
+2010-Q70.4 hm_america_latina
+2010-Q71.1 hm_guerra_fria
+2010-Q71.2 hm_guerra_fria
+2010-Q71.3 hm_guerra_fria
+2010-Q71.4 hm_guerra_fria
+2010-Q72.1 hm_guerra_fria
+2010-Q72.2 hm_guerra_fria hm_oriente_medio
+2010-Q72.3 hm_descolonizacao
+2010-Q72.4 hm_guerra_fria
+2010-Q73 hm_iberia
+2025-83 hb_independencia

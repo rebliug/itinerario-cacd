@@ -201,3 +201,31 @@ hb_ditadura | Ditadura militar: golpe de 1964, atos institucionais, milagre e ab
 hb_redemocratizacao | Redemocratização: Sarney, Constituição de 1988, Collor e Itamar |
 hb_voto | Voto feminino no Brasil (1932) |
 hb_cultura | Cultura e política: Tropicalismo, MPB e censura |
+hm_rev_inglesa | Revoluções Inglesas: Puritana e Gloriosa (fim do absolutismo na Inglaterra) |
+hm_iluminismo | Iluminismo e a crítica ao Antigo Regime |
+hm_rev_americana | Independência dos Estados Unidos (Revolução Americana) |
+hm_rev_francesa | Revolução Francesa: fases, girondinos e jacobinos |
+hm_napoleao | Era Napoleônica, Congresso de Viena e Concerto Europeu |
+hm_iberia | Liberalismo em Portugal e Espanha: Revolução do Porto (Vintismo) e Constituição de Cádiz |
+hm_rev_industrial | Revolução Industrial |
+hm_independencias | Independências da América espanhola e caudilhismo |
+hm_seculo19 | Liberalismo, nacionalismo e as revoluções de 1830 e 1848 (Primavera dos Povos) |
+hm_unificacoes | Unificações da Itália e da Alemanha (Bismarck) |
+hm_socialismo | Socialismo, marxismo e movimento operário no século XIX |
+hm_imperialismo | Imperialismo e neocolonialismo: partilha da África e da Ásia |
+hm_eua | Estados Unidos no século XIX: expansão, Guerra de Secessão e Doutrina Monroe |
+hm_primeira_guerra | Primeira Guerra Mundial, Tratado de Versalhes e Liga das Nações |
+hm_rev_russa | Revolução Russa de 1917 |
+hm_entreguerras | Crise de 1929 e New Deal |
+hm_fascismo | Fascismo, nazismo e totalitarismo |
+hm_segunda_guerra | Segunda Guerra Mundial |
+hm_bretton | Bretton Woods e a ordem econômica do pós-guerra (FMI, Banco Mundial, anos dourados) |
+hm_guerra_fria | Guerra Fria: Doutrina Truman, Plano Marshall e blocos |
+hm_descolonizacao | Descolonização da Ásia e da África, Bandung e Não Alinhados |
+hm_china | Revolução Chinesa de 1949 e Mao Tsé-tung |
+hm_oriente_medio | Império Otomano e Oriente Médio |
+hm_neoliberal | Neoliberalismo e Consenso de Washington |
+hm_fim_urss | Fim da União Soviética: perestroika e glasnost |
+hm_america_latina | Revolução Mexicana e América Latina no século XX |
+hm_integracao_europeia | Integração europeia: CECA, CEE e União Europeia |
+hm_arte | Arte e cultura: Romantismo e vanguardas europeias |
