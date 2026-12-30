@@ -113,8 +113,9 @@ function desenhaAbas(){if(window.__arranque)return;const nomes={},fora=window.__
   +`<button type="button" data-menu="1" class="${L.includes(pg)?'':'on'}" aria-label="Abrir o menu completo"><svg viewBox="0 0 24 24" aria-hidden="true">${SVG.menu}</svg><span class="rot">Menu</span></button>`}
 abas.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.menu){abreGaveta();return}fechaGaveta();go(b.dataset.p)};
 /* rolando para baixo, as abas descem e saem da frente do texto; rolando para cima, no começo ou no fim da página, voltam */
-let yAnt=Math.max(0,window.scrollY||0),acum=0;const mostraAbas=()=>{acum=0;document.body.classList.remove('abas-off')};window.__mostraAbas=mostraAbas;
-addEventListener('scroll',()=>{if(!MQ.matches)return;const y=Math.max(0,window.scrollY||0),d=y-yAnt;yAnt=y;
+/* a altura é lida só na primeira rolagem: ler ao abrir obrigava o navegador a montar a página uma vez a mais */
+let yAnt=null,acum=0;const mostraAbas=()=>{acum=0;document.body.classList.remove('abas-off')};window.__mostraAbas=mostraAbas;
+addEventListener('scroll',()=>{if(!MQ.matches)return;const y=Math.max(0,window.scrollY||0),d=yAnt===null?0:y-yAnt;yAnt=y;
  const fim=y+innerHeight>=document.documentElement.scrollHeight-48;
  if(y<80||fim||document.body.classList.contains('menu-on')){mostraAbas();return}
  if(d===0)return;if((d>0)!==(acum>0))acum=0;acum+=d;

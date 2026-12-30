@@ -1,6 +1,6 @@
 /* Partida: todos os módulos já carregaram, então menu e tela são montados uma vez só.
-   Antes de mostrar, espera o sw.js dizer se saiu versão nova (ele confere na internet enquanto o site carrega):
-   se saiu, recarrega já na nova, sem mostrar a antiga. Com internet ruim não espera: abre com o que está guardado. */
+   A tela sai na hora com o que está guardado; o sw.js confere por trás se saiu versão nova
+   e, se saiu, ela entra logo depois com a tela congelada (sem piscar). */
 (function(){
 const VK='itin_volta',TK='itin_troca',ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}}};
 const SW=navigator.serviceWorker,TEM=!!SW&&(location.protocol==='https:'||/^(localhost|127\.)/.test(location.hostname));
@@ -73,11 +73,10 @@ SW.addEventListener('message',e=>{const d=e.data||{};
 if(SW.startMessages)SW.startMessages();
 const pede=x=>{pediu=Date.now();const m={itin:'confere',extras:!!x};if(SW.controller)SW.controller.postMessage(m);else SW.ready.then(r=>r.active&&r.active.postMessage(m)).catch(()=>{})};
 for(const n of['pointerdown','keydown','wheel','touchmove'])addEventListener(n,()=>{mexeu=true},{capture:true,passive:true,once:true});
-/* primeira visita (ainda sem cópia) ou sem internet: mostra direto; senão espera a resposta por até 1 segundo desde o começo */
-/* quem conferiu há pouco (outra aba, por exemplo) não espera de novo: a tela sai na hora e a conferida segue por trás */
-let ha=0;try{ha=+localStorage.getItem('itin_conferido')||0}catch(e){}
+/* a conferida de versão nova segue por trás; a tela não espera por ela */
 if(SW.controller&&navigator.onLine!==false){pede(false);/* dentro do programa do Itinerário a tela sai na hora, sempre; versão nova troca depois, sem piscar */
- if(/ItinApp/.test(navigator.userAgent)||Date.now()-ha<600000)mostra();else ate(1000)}else{mostra();if(navigator.onLine!==false)pede(false)}
+ /* a tela sai na hora em todo aparelho (antes, no navegador, esperava até 1 segundo pela internet); versão nova troca depois, com a tela congelada, sem piscar */
+ mostra()}else{mostra();if(navigator.onLine!==false)pede(false)}
 SW.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
 /* daqui a pouco adianta o que ainda não foi baixado (vídeos, imagem em imagem) */
 setTimeout(()=>pede(true),6000);

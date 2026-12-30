@@ -71,11 +71,17 @@ new MutationObserver(()=>{try{abas()}catch(e){}}).observe(document.getElementByI
 /* menu lateral cabe inteiro na tela, sem rolar: diminui tudo por igual (até 70%) só quando não cabe */
 (function(){const sd=document.getElementById('side');if(!sd||window.__soLe)return;
  const st=document.createElement('style');st.textContent='aside#side>*{zoom:var(--sk,1)}aside#side.cabe{overflow:hidden;scrollbar-width:none}aside#side.cabe::-webkit-scrollbar{display:none}';document.head.appendChild(st);
- let fila=0,ob=null;
+ let fila=0,ob=null,MEM={};try{MEM=JSON.parse(localStorage.getItem('itin_menu_sk')||'{}')||{}}catch(e){}
+ /* já começa no tamanho da última vez, antes de a tela ser desenhada */
+ {const k0=MEM[innerWidth+'x'+innerHeight+'|*'];if(k0)sd.style.setProperty('--sk',k0)}
  const ajusta=()=>{fila=0;if(ob)ob.disconnect();
-  try{sd.style.setProperty('--sk','1');sd.classList.remove('cabe');let k=1;
+  try{/* mesma janela e mesmo menu da última vez: usa o tamanho que já tinha dado certo e só confere uma vez (abrir ficava esperando 2 a 4 medidas) */
+   const ch=innerWidth+'x'+innerHeight+'|'+sd.querySelectorAll('button:not([hidden])').length+'|'+document.body.className,gk=MEM[ch];
+   if(gk){sd.style.setProperty('--sk',gk);MEM[innerWidth+'x'+innerHeight+'|*']=gk;const c=sd.scrollHeight<=sd.clientHeight+1;if(c||+gk<=.7){sd.classList.toggle('cabe',c);if(ob)ob.observe(sd,{childList:true,subtree:true});return}}
+   sd.style.setProperty('--sk','1');sd.classList.remove('cabe');let k=1;
    for(let i=0;i<3&&sd.scrollHeight>sd.clientHeight+1;i++){k=Math.max(.7,k*(sd.clientHeight/sd.scrollHeight)-.005);sd.style.setProperty('--sk',k.toFixed(3));if(k<=.7)break}
-   if(sd.scrollHeight<=sd.clientHeight+1)sd.classList.add('cabe')}catch(e){}
+   if(sd.scrollHeight<=sd.clientHeight+1)sd.classList.add('cabe');
+   MEM[ch]=MEM[innerWidth+'x'+innerHeight+'|*']=k.toFixed(3);const ks=Object.keys(MEM);if(ks.length>12)delete MEM[ks[0]];try{localStorage.setItem('itin_menu_sk',JSON.stringify(MEM))}catch(e){}}catch(e){}
   if(ob)ob.observe(sd,{childList:true,subtree:true})};
  const pede=()=>{if(!fila)fila=requestAnimationFrame(ajusta)};
  ob=new MutationObserver(pede);ob.observe(sd,{childList:true,subtree:true});new MutationObserver(pede).observe(document.body,{attributes:true,attributeFilter:['class']});addEventListener('resize',pede);document.fonts&&document.fonts.ready.then(pede);pede()})();

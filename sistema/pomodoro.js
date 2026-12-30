@@ -319,6 +319,6 @@ addEventListener('storage',e=>{if(e.key===(window.__conta?__conta.nome(K):K)){P=
  else if(e.key===KU){try{U=JSON.parse(e.newValue||'{}')||{}}catch(x){U={}}mostra()}});
 /* voltou para o site (celular desbloqueado, outra aba): confere se a etapa acabou enquanto isso */
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;puxa();if(P.run&&resta()<=0)termina();else{atualiza();if(P.run)acende()}});
-mostra();
-if(P.run&&resta()<=0)termina();else{muda();if(P.run)acende()}
+/* a bolha só se posiciona depois que a tela é desenhada: medir antes atrasava a abertura */
+requestAnimationFrame(()=>{mostra();if(P.run&&resta()<=0)termina();else{muda();if(P.run)acende()}});
 })();
