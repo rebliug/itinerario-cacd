@@ -821,3 +821,217 @@ s477 lg_infracoes
 2010-Q15.2 figuras
 2010-Q15.3 funcoes_ling
 2010-Q15.4 interpretacao
+# CACD · História do Brasil
+2026-41 hb_abolicao hb_escravidao
+2026-42 hb_regencias
+2026-43 hb_inconfidencia
+2026-44 hb_primeiro
+2026-45 hb_platina hb_escravidao
+2026-46 hb_rio_branco
+2026-47 hb_rep_velha
+2026-48 hb_republica
+2026-49 hb_vargas
+2026-50 hb_republica hb_rep_velha
+2026-51 hb_rep_velha
+2026-52 hb_primeiro
+2026-53 hb_republica
+2026-54 hb_primeiro
+2026-55 hb_redemocratizacao
+2026-56 hb_populismo hb_pei
+2026-57 hb_populismo
+2026-58 hb_ditadura
+2026-59 hb_vargas
+2026-60 hb_guerras hb_vargas
+2026-61 hb_ditadura hb_cultura
+2026-62 hb_cultura
+2026-63 hb_cultura
+2026-64 hb_vargas
+2026-65 hb_cultura hb_ditadura
+2026-66 hb_ditadura
+2026-67 hb_populismo
+2026-68 hb_ditadura
+2026-69 hb_voto
+2026-70 hb_populismo
+2025-41 hb_inconfidencia
+2025-42 hb_corte
+2025-43 hb_corte
+2025-44 hb_corte
+2025-45 hb_primeiro
+2025-46 hb_independencia hb_escravidao
+2025-47 hb_republica
+2025-48 hb_republica
+2025-49 hb_abolicao
+2025-50 hb_rio_branco
+2025-51 hb_rio_branco
+2025-52 hb_rep_velha
+2025-53 hb_rep_velha
+2025-54 hb_rep_velha hb_cultura
+2025-55 hb_guerras
+2025-56 hb_vargas
+2025-57 hb_vargas
+2025-58 hb_voto
+2025-59 hb_vargas
+2025-60 hb_vargas
+2025-61 hb_redemocratizacao
+2025-62 hb_vargas hb_voto
+2025-63 hb_vargas
+2025-64 hb_populismo
+2025-65 hb_ditadura
+2025-66 hb_cultura
+2025-68 hb_cultura
+2025-69 hb_vargas
+2025-70 hb_cultura
+2024-Q41.1 hb_tordesilhas
+2024-Q41.2 hb_escravidao
+2024-Q41.3 hb_holandeses hb_acucar
+2024-Q41.4 hb_tordesilhas
+2024-Q42.1 hb_cultura
+2024-Q42.2 hb_rep_velha
+2024-Q42.3 hb_rep_velha
+2024-Q42.4 hb_rep_velha
+2024-Q43.1 hb_segundo
+2024-Q43.2 hb_regencias
+2024-Q43.3 hb_primeiro
+2024-Q43.4 hb_independencia
+2024-Q44.1 hb_regencias
+2024-Q44.2 hb_regencias
+2024-Q44.3 hb_regencias
+2024-Q44.4 hb_regencias
+2024-Q45.1 hb_rep_velha
+2024-Q45.2 hb_rep_velha
+2024-Q45.3 hb_rep_velha
+2024-Q45.4 hb_guerras
+2024-Q46.1 hb_vargas hb_cultura
+2024-Q46.2 hb_vargas
+2024-Q46.3 hb_vargas
+2024-Q46.4 hb_vargas
+2024-Q47.1 hb_populismo
+2024-Q47.2 hb_populismo
+2024-Q47.3 hb_populismo
+2024-Q47.4 hb_populismo
+2024-Q48.1 hb_ditadura
+2024-Q48.2 hb_ditadura
+2024-Q48.3 hb_ditadura
+2024-Q48.4 hb_ditadura
+2024-Q49.1 hb_redemocratizacao
+2024-Q49.2 hb_redemocratizacao
+2024-Q49.3 hb_redemocratizacao
+2024-Q49.4 hb_pei hb_redemocratizacao
+2018-Q44.1 hb_acucar
+2018-Q44.2 hb_acucar hb_escravidao
+2018-Q44.3 hb_acucar
+2018-Q44.4 hb_acucar
+2018-Q45.1 hb_acucar
+2018-Q45.2 hb_acucar
+2018-Q45.3 hb_acucar
+2018-Q45.4 hb_acucar
+2018-Q46.1 hb_corte
+2018-Q46.2 hb_inconfidencia hb_independencia
+2018-Q46.3 hb_corte
+2018-Q46.4 hb_corte
+2018-Q47.1 hb_vargas
+2018-Q47.2 hb_vargas
+2018-Q47.3 hb_vargas
+2018-Q47.4 hb_vargas
+2018-Q48.1 hb_vargas
+2018-Q48.2 hb_populismo
+2018-Q48.3 hb_ditadura
+2018-Q48.4 hb_populismo
+2018-Q49.1 hb_acucar
+2018-Q49.2 hb_tordesilhas
+2018-Q49.3 hb_acucar
+2018-Q49.4 hb_rio_branco
+2018-Q50.1 hb_corte
+2018-Q50.2 hb_escravidao
+2018-Q50.3 hb_independencia
+2018-Q50.4 hb_independencia hb_regencias
+2018-Q51.1 hb_primeiro
+2018-Q51.2 hb_primeiro hb_platina
+2018-Q51.3 hb_regencias
+2018-Q51.4 hb_regencias
+2018-Q52.1 hb_escravidao
+2018-Q52.2 hb_abolicao
+2018-Q52.3 hb_abolicao
+2018-Q52.4 hb_escravidao
+2018-Q53.1 hb_rep_velha
+2018-Q53.2 hb_vargas
+2018-Q53.3 hb_populismo
+2018-Q53.4 hb_populismo
+2018-Q54.1 hb_platina hb_primeiro
+2018-Q54.2 hb_platina
+2018-Q54.3 hb_guerras
+2018-Q54.4 hb_guerras
+2017-Q44.1 hb_platina
+2017-Q44.2 hb_acucar
+2017-Q44.3 hb_acucar
+2017-Q44.4 hb_acucar
+2017-Q45.1 hb_tordesilhas
+2017-Q45.2 hb_tordesilhas hb_platina
+2017-Q45.3 hb_tordesilhas
+2017-Q45.4 hb_tordesilhas
+2017-Q46.1 hb_independencia
+2017-Q46.2 hb_pombal
+2017-Q46.3 hb_inconfidencia
+2017-Q46.4 hb_corte
+2017-Q47.1 hb_primeiro
+2017-Q47.2 hb_independencia hb_primeiro
+2017-Q47.3 hb_platina
+2017-Q47.4 hb_independencia
+2017-Q48.1 hb_segundo
+2017-Q48.2 hb_segundo
+2017-Q48.3 hb_segundo
+2017-Q48.4 hb_acucar
+2017-Q49.1 hb_platina
+2017-Q49.2 hb_platina
+2017-Q49.3 hb_segundo
+2017-Q49.4 hb_tordesilhas
+2017-Q50.1 hb_republica
+2017-Q50.2 hb_republica hb_rep_velha
+2017-Q50.3 hb_republica
+2017-Q50.4 hb_republica
+2017-Q51.1 hb_rep_velha
+2017-Q51.2 hb_rep_velha
+2017-Q51.3 hb_rep_velha
+2017-Q51.4 hb_rep_velha
+2017-Q52.1 hb_vargas
+2017-Q52.2 hb_vargas
+2017-Q52.3 hb_vargas
+2017-Q52.4 hb_vargas
+2017-Q53.1 hb_populismo
+2017-Q53.2 hb_populismo
+2017-Q53.3 hb_vargas
+2017-Q53.4 hb_populismo
+2017-Q54.1 hb_redemocratizacao
+2017-Q54.2 hb_ditadura
+2017-Q54.3 hb_ditadura
+2017-Q54.4 hb_redemocratizacao
+2013-Q41 hb_independencia hb_corte
+2013-Q42 hb_regencias
+2013-Q43.1 hb_tordesilhas
+2013-Q43.2 hb_platina
+2013-Q43.3 hb_tordesilhas
+2013-Q43.4 hb_acucar
+2013-Q44 hb_vargas hb_guerras
+2013-Q45.1 hb_vargas
+2013-Q45.2 hb_vargas
+2013-Q45.3 hb_vargas
+2013-Q45.4 hb_vargas
+2010-Q74.1 hb_redemocratizacao
+2010-Q74.2 hb_redemocratizacao
+2010-Q74.3 hb_redemocratizacao
+2010-Q74.4 hb_redemocratizacao
+2010-Q75 hb_corte
+2010-Q76.1 hb_regencias
+2010-Q76.2 hb_regencias
+2010-Q76.3 hb_regencias
+2010-Q76.4 hb_regencias
+2010-Q77.1 hb_republica
+2010-Q77.2 hb_republica
+2010-Q77.3 hb_rep_velha
+2010-Q77.4 hb_rio_branco
+2010-Q78 hb_vargas hb_guerras
+2010-Q79.1 hb_ditadura
+2010-Q79.2 hb_ditadura
+2010-Q79.3 hb_ditadura
+2010-Q79.4 hb_ditadura
+2010-Q80 hb_ditadura

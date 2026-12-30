@@ -176,3 +176,28 @@ adjunto | Adjunto adnominal e complemento nominal: como diferenciar |
 demonstrativos | Pronomes demonstrativos: este, esse e aquele no texto |
 pontuacao | Sinais de pontuação: reticências, travessão, parênteses e ponto e vírgula |
 escolas | Escolas literárias: Romantismo, Realismo, Naturalismo e Modernismo |
+hb_tordesilhas | Tratados de limites: Tordesilhas, Madri (uti possidetis) e a formação do território |
+hb_acucar | Brasil Colônia: capitanias, governo-geral e economia do açúcar |
+hb_escravidao | Tráfico negreiro e escravidão (pressão inglesa, Bill Aberdeen, Lei Eusébio de Queirós) |
+hb_holandeses | Invasões holandesas e o Brasil de Nassau |
+hb_mineracao | Mineração do ouro e bandeirantes |
+hb_pombal | Marquês de Pombal e as reformas pombalinas |
+hb_inconfidencia | Inconfidência Mineira, Conjuração Baiana e Revolução Pernambucana |
+hb_corte | Vinda da Corte em 1808 e período joanino (abertura dos portos, Reino Unido) |
+hb_independencia | Independência do Brasil e seu reconhecimento |
+hb_primeiro | Primeiro Reinado: Constituição de 1824, Poder Moderador e abdicação |
+hb_regencias | Período Regencial e revoltas (Cabanagem, Sabinada, Balaiada, Farroupilha) |
+hb_segundo | Segundo Reinado: política, café e Lei de Terras de 1850 |
+hb_platina | Questões platinas e Guerra do Paraguai |
+hb_abolicao | Abolição: Ventre Livre, Sexagenários e Lei Áurea |
+hb_republica | Proclamação da República e República da Espada (Deodoro e Floriano) |
+hb_rep_velha | República Oligárquica: política dos governadores, café com leite, coronelismo e tenentismo |
+hb_rio_branco | Barão do Rio Branco e a política externa da Primeira República |
+hb_vargas | Era Vargas: Revolução de 1930, Governo Constitucional e Estado Novo |
+hb_guerras | O Brasil na Primeira e na Segunda Guerra Mundial |
+hb_populismo | República de 1946 a 1964: Dutra, Vargas, JK, Jânio e Jango |
+hb_pei | Política Externa Independente (Jânio e Jango) |
+hb_ditadura | Ditadura militar: golpe de 1964, atos institucionais, milagre e abertura |
+hb_redemocratizacao | Redemocratização: Sarney, Constituição de 1988, Collor e Itamar |
+hb_voto | Voto feminino no Brasil (1932) |
+hb_cultura | Cultura e política: Tropicalismo, MPB e censura |
