@@ -3,6 +3,7 @@
 # Tres travas juntas: senha do HD + prova do GitHub (rebliug) + senha dos videos.
 # Apagar pelo site so manda para a lixeira. Esvaziar so neste computador (servidor_hd.py --esvaziar).
 # Com o HD cheio, nao envia, nao edita e nao apaga.
+# VERSAO_SERVIDOR = 2026123001 (o programa do Windows so troca este arquivo por um de numero maior)
 import os, sys, subprocess
 def _garante():
     try:

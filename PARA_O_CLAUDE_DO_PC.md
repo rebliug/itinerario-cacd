@@ -17,6 +17,8 @@ O Guilber está quase sem limite no Claude Code do PC e pediu que a nuvem fizess
 
 - 30/12 (Duet, nuvem), layout do site, tela por tela, com antes e depois mandado ao Guilber: Painel, simulado (vídeos que explicam), Notas (letra do atalho nos botões), Treino, entrada do Meu HD e menu. Estilos novos no fim de `sistema/tema.css` (seção "layout, 30/12"). Programa do Windows sem mudança visual, a pedido dele.
 
+- 30/12 (Duet): o programa já se atualizava sozinho (versao.txt + sha a cada 30 s); agora guarda a versão anterior (`%LOCALAPPDATA%\Itinerario\Itinerario.anterior.exe`) e volta sozinho para ela se a nova não abrir duas vezes seguidas ou der erro ao abrir (log em `atualizacao.log`, versão barrada em `versao_ruim.txt`). Também atualiza o `servidor_hd.py` da pasta "Servidor HD" quando o de dentro do programa tem `VERSAO_SERVIDOR` maior. A primeira vez com esse atualizador entra sozinha se o programa antigo estiver aberto no PC; senão, no SEXTA.bat.
+
 ## Falta (só o PC faz) — UM comando
 Quando o limite voltar (sexta 01/01), rode só isto e mande o RESUMO ao Guilber:
 

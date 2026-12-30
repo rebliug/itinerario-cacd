@@ -396,6 +396,8 @@ class Janela : Form
     public Rectangle FaixaNaTela() { return tira.NaTela(); }
     void Ligado()
     {
+        Programa.Abriu();
+        if (Todas.Count > 0 && Todas[0] == this && !DeTeste) { var t = new System.Threading.Thread(() => { System.Threading.Thread.Sleep(15000); AtualizaHD(); }) { IsBackground = true }; t.Start(); }
         pausa.Tick += async (s, e) => { if (Todas[0] == this) await Salva(); await Economiza(); if (Todas.Count > 0 && Todas[0] == this) await Reabre(); };
         pausa.Start();
         if (!contando) { contando = true; conta.Tick += (s, e) => Conta(); conta.Start(); }
@@ -869,6 +871,31 @@ class Janela : Form
         catch (Exception ex) { MessageBox.Show("Não consegui ligar o HD: " + ex.Message, "Meu HD"); }
     }
     static bool Ja(System.IO.DriveInfo d) { return System.IO.File.Exists(System.IO.Path.Combine(d.Name, "Servidor HD", "servidor_hd.py")); }
+    // o servidor do HD também se atualiza: onde a pasta "Servidor HD" já existe, os arquivos dela ficam iguais aos deste programa (valem quando o servidor ligar de novo)
+    static long VersaoHD(string t) { var m = System.Text.RegularExpressions.Regex.Match(t ?? "", "VERSAO_SERVIDOR = (\\d+)"); return m.Success ? long.Parse(m.Groups[1].Value) : 0; }
+    public static void AtualizaHD()
+    {
+        try
+        {
+            foreach (var d in System.IO.DriveInfo.GetDrives())
+            {
+                if (!d.IsReady || !Ja(d)) continue;
+                var pasta = System.IO.Path.Combine(d.Name, "Servidor HD");
+                // só o servidor_hd.py (o .cmd pode estar rodando, e o Windows lê o .cmd aos pedaços); só por um de número maior; troca de uma vez
+                var alvo = System.IO.Path.Combine(pasta, "servidor_hd.py");
+                try
+                {
+                    byte[] novo;
+                    using (var de = System.Reflection.Assembly.GetExecutingAssembly().GetManifestResourceStream("servidor_hd.py")) { if (de == null) continue; var m = new System.IO.MemoryStream(); de.CopyTo(m); novo = m.ToArray(); }
+                    if (VersaoHD(System.Text.Encoding.UTF8.GetString(novo)) <= VersaoHD(System.IO.File.ReadAllText(alvo))) continue;
+                    System.IO.File.WriteAllBytes(alvo + ".novo", novo);
+                    System.IO.File.Replace(alvo + ".novo", alvo, alvo + ".anterior");
+                }
+                catch { try { System.IO.File.Delete(alvo + ".novo"); } catch { } }
+            }
+        }
+        catch { }
+    }
 
     async Task MenuExtensoes(Control onde)
     {
@@ -1047,6 +1074,39 @@ static class Programa
     {
         using (var h = System.Security.Cryptography.SHA256.Create()) return BitConverter.ToString(h.ComputeHash(b)).Replace("-", "").ToLowerInvariant();
     }
+    // versão nova recém-instalada: só fica se abrir de verdade; senão volta para a anterior e não instala essa de novo
+    static bool VoltaAnterior(string motivo)
+    {
+        try
+        {
+            var marca = Path.Combine(pasta, "a_provar.txt"); var ant = Path.Combine(pasta, "Itinerario.anterior.exe"); var instalado = Path.Combine(pasta, "Itinerario.exe");
+            if (!provando || !File.Exists(marca) || !File.Exists(ant)) return false;
+            var quero = File.ReadAllText(marca).Split('\n')[0].Trim();
+            if (!string.Equals(Application.ExecutablePath, instalado, StringComparison.OrdinalIgnoreCase) || Sha(File.ReadAllBytes(instalado)) != quero) return false;
+            File.WriteAllText(Path.Combine(pasta, "versao_ruim.txt"), quero);
+            File.AppendAllText(Path.Combine(pasta, "atualizacao.log"), DateTime.Now.ToString("s") + " voltou para a anterior: " + motivo + "\r\n");
+            try { File.Delete(instalado + ".ruim"); } catch { }
+            File.Move(instalado, instalado + ".ruim");   // o Windows deixa renomear o programa aberto
+            File.Copy(ant, instalado, true);
+            File.Delete(marca);
+            Process.Start(instalado, "--volta " + Process.GetCurrentProcess().Id);   // a anterior espera esta sair e reabre as abas
+            return true;
+        }
+        catch { return false; }
+    }
+    static bool provando;   // esta abertura é a do programa de verdade com uma versão nova a provar
+    public static void Abriu()
+    {
+        if (!provando) return;
+        try
+        {
+            var marca = Path.Combine(pasta, "a_provar.txt");
+            if (File.Exists(marca) && File.ReadAllText(marca).Split('\n')[0].Trim() == Sha(File.ReadAllBytes(Application.ExecutablePath))) File.Delete(marca);
+            provando = false;
+            File.Delete(Path.Combine(pasta, "Itinerario.exe.ruim"));
+        }
+        catch { }
+    }
     static bool Atualiza(string instalado)
     {
         bool trocou = false;
@@ -1059,6 +1119,10 @@ static class Programa
                 var agora = "?t=" + DateTime.UtcNow.Ticks;
                 var quero = w.DownloadString(Publicado + "versao.txt" + agora).Trim().ToLowerInvariant();
                 if (quero.Length != 64) return false;
+                // a versão atual ainda não provou que abre: não troca de novo antes disso
+                if (File.Exists(Path.Combine(pasta, "a_provar.txt"))) return false;
+                // esta versão já falhou ao abrir aqui e o programa voltou para a anterior: espera sair outra
+                try { if (File.ReadAllText(Path.Combine(pasta, "versao_ruim.txt")).Trim() == quero) return false; } catch { }
                 byte[] novo = null;
                 foreach (var p in new[] { instalado, eu })
                 {
@@ -1069,9 +1133,11 @@ static class Programa
                         if (Sha(novo) != quero) return false;
                     }
                     File.WriteAllBytes(p + ".novo", novo);
+                    // a versão que está funcionando fica guardada, para voltar se a nova não abrir
+                    if (p == instalado) try { File.Copy(p, Path.Combine(pasta, "Itinerario.anterior.exe"), true); } catch { }
                     File.Delete(p + ".antigo");
                     File.Move(p, p + ".antigo");   // o Windows deixa renomear um programa aberto
-                    try { File.Move(p + ".novo", p); if (p == instalado) trocou = true; } catch { File.Move(p + ".antigo", p); }
+                    try { File.Move(p + ".novo", p); if (p == instalado) { trocou = true; File.WriteAllText(Path.Combine(pasta, "a_provar.txt"), quero + "\n0"); } } catch { File.Move(p + ".antigo", p); }
                 }
             }
         }
@@ -1093,7 +1159,29 @@ static class Programa
             var p = Path.Combine(lib, new AssemblyName(e.Name).Name + ".dll");
             return File.Exists(p) ? Assembly.LoadFrom(p) : null;
         };
-        Abre(args, lib);
+        // versão nova: se duas aberturas seguidas dela não chegaram ao fim (e nenhuma está aberta agora), volta para a anterior
+        try
+        {
+            var marca = Path.Combine(pasta, "a_provar.txt");
+            var normal = args.Length == 0 || args[0] == "--volta" || args[0].StartsWith("itinerario:");
+            if (File.Exists(marca) && normal && !Janela.DeTeste && string.Equals(Application.ExecutablePath, Path.Combine(pasta, "Itinerario.exe"), StringComparison.OrdinalIgnoreCase))
+            {
+                var L = File.ReadAllText(marca).Split('\n'); int n, pid; int.TryParse(L.Length > 1 ? L[1].Trim() : "0", out n); int.TryParse(L.Length > 2 ? L[2].Trim() : "0", out pid);
+                bool viva = false;
+                try { var eu = Process.GetCurrentProcess(); if (pid > 0 && pid != eu.Id) { var o = Process.GetProcessById(pid); viva = !o.HasExited && o.ProcessName == eu.ProcessName; } } catch { }
+                provando = true;
+                if (!viva)
+                {
+                    if (n >= 2 && VoltaAnterior("duas aberturas seguidas não chegaram ao fim")) return;
+                    File.WriteAllText(marca, L[0].Trim() + "\n" + (n + 1) + "\n" + Process.GetCurrentProcess().Id);
+                }
+            }
+        }
+        catch { }
+        AppDomain.CurrentDomain.UnhandledException += (s, e) => VoltaAnterior("erro: " + e.ExceptionObject);
+        Application.ThreadException += (s, e) => { if (!VoltaAnterior("erro: " + e.Exception.Message)) MessageBox.Show("Erro: " + e.Exception.Message, "Itinerário"); else Application.Exit(); };
+        try { Abre(args, lib); }
+        catch (Exception x) { if (!VoltaAnterior("erro ao abrir: " + x.Message)) throw; }
     }
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
     static void Solta(string lib, string nome, string recurso)
