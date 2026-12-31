@@ -8042,6 +8042,16 @@ function mostraDesc(){let D;try{D=JSON.parse(sessionStorage.getItem('tr_desc')||
   if(r<=0&&!b.classList.contains('fim')){b.classList.add('fim');b.querySelector('.ds-n').textContent='hora da próxima série';apito();setTimeout(()=>{if(b.classList.contains('fim'))paraDesc()},6000)}};
  clearInterval(dsT);dsT=setInterval(tic,250);tic()}
 setTimeout(mostraDesc,0);
+/* resumo ao terminar o treino */
+function resumoFim(){const L=series(),u=sessoes(L).find(z=>z.d===dia(Date.now()));if(!u)return;const rec=recordes(u,L);
+ const melhor=id=>{const A=u.a.filter(s=>s.e===id);return A.reduce((m,s)=>rm1(s.kg,reps(s.r))>rm1(m.kg,reps(m.r))?s:m,A[0])};
+ const j=document.createElement('div');j.className='tr-dj';j.setAttribute('role','dialog');j.setAttribute('aria-label','Resumo do treino');
+ j.innerHTML=`<div class="tr-dc card tr-fimc"><button class="b tr-x" data-x="1" aria-label="Fechar">✕</button><p class="tr-fimi">${rec?'🏆':'💪'}</p><h2>Treino concluído!</h2><p class="sub">${nomeDia(u.d)} · ${br(u.d)}</p>
+ <div class="tr-rec"><div><small>Duração</small><b>${hm2(u.dur)}</b></div><div><small>Volume</small><b>${kgT(u.vol)}</b></div><div><small>Séries</small><b>${u.n}</b></div><div><small>Recordes</small><b>${rec}</b></div></div>
+ <h3>Exercícios</h3><ul class="tr-hi">${u.ex.map(id=>{const A=u.a.filter(s=>s.e===id),m=melhor(id);return `<li><b>${es(PE[id].pt)}</b> ${pl(A.length,'série','séries')} · melhor ${txtS(m)}</li>`}).join('')}</ul>
+ <p class="sub">Semana: ${pl(fatia(sessoes(L),domingo(Date.now()),domingo(Date.now())+SEM).n,'treino','treinos')} · sequência de ${pl(sequencia(sessoes(L)),'semana','semanas')}</p><p><button class="b p" data-x="1">Fechar</button></p></div>`;
+ const fecha=()=>{j.remove();removeEventListener('keydown',esc,true)},esc=ev=>{if(ev.key==='Escape'){ev.preventDefault();fecha()}};
+ j.onclick=ev=>{if(ev.target===j||ev.target.closest('[data-x]'))fecha()};addEventListener('keydown',esc,true);document.body.appendChild(j)}
 /* vídeo do YouTube: só carrega o player quando toca na capa (mais leve) */
 const ytBox=(id,e)=>{const v=(window.__trYt||{})[id],q='https://www.youtube.com/results?search_query='+encodeURIComponent(e.en+' form');if(!v)return `<p class="sub"><a href="${q}" target="_blank" rel="noopener">🎥 Ver vídeos deste exercício no YouTube</a></p>`;
  return `<h3>Vídeo do movimento</h3><button type="button" class="tr-ytc" data-yt="${v[0]}" aria-label="Tocar o vídeo"><img src="https://i.ytimg.com/vi/${v[0]}/hqdefault.jpg" alt="" loading="lazy"><span>▶</span></button><p class="sub">${es(v[1])} · sem som, repetindo · <a href="${q}" target="_blank" rel="noopener">outros vídeos</a></p>`};
@@ -8159,7 +8169,7 @@ function desenha(){if(page!=='treino')return;const f=document.activeElement;if(f
   else if(d.col){sel=[...cols()[d.col]];de()}
   else if(d.a==='gera'){if(sel.length)monta(false)}else if(d.a==='forca')monta(true);
   else if(d.a==='guarda'){const n=sel.length&&prompt('Nome da coleção');if(n&&n.trim()){poe('c:'+Date.now().toString(36),{n:n.trim().slice(0,30),m:sel});de()}}
-  else if(d.a==='fim'){poe('hoje',null);aviso='';aba=series().length?'inicio':'treinar';de();scrollTo(0,0)}
+  else if(d.a==='fim'){paraDesc();poe('hoje',null);aviso='';aba=series().length?'inicio':'treinar';de();scrollTo(0,0);resumoFim()}
   else if(d.a==='outro'){poe('hoje',null);aviso='';de()}
   else if(d.a==='fotos')fotos(true);
   else if(d.del){if(confirm('Apagar esta série?')){S.trs[d.del]={x:1,t:Date.now()};save();de()}}
@@ -8194,7 +8204,7 @@ const st=document.createElement('style');st.textContent=`.tr-pg{padding-bottom:9
 .tr-nav button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:72px;padding:6px 10px;border:0;border-radius:999px;background:none;color:var(--ink);font:inherit;font-size:12px;font-weight:600;cursor:pointer}.tr-nav button .ico{width:22px;height:22px}.tr-nav button.on{background:var(--hov);color:var(--acc)}
 .tr-dia{margin:0 0 12px;font-size:24px}.tr-vh{display:flex;justify-content:space-between;align-items:center;gap:10px}.tr-vt{display:flex;gap:18px;border-bottom:1px solid var(--line);margin:0 0 14px}.tr-vt button{border:0;background:none;font:inherit;font-weight:600;color:var(--mut);padding:8px 0;border-bottom:3px solid transparent;cursor:pointer}.tr-vt button.on{color:var(--ink);border-color:var(--ink)}
 .tr-op{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;margin:0 0 10px!important}.tr-op i{font-style:normal;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--acc2);color:var(--acc)}.tr-op i .ico{width:20px;height:20px}.tr-op span{flex:1}.tr-op b{display:block;font-size:16px}.tr-op small{color:var(--mut)}.tr-op em{font-style:normal;font-size:24px;color:var(--mut)}
-.tr-nav{z-index:81}#trDesc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:85;display:flex;align-items:center;gap:8px;width:min(520px,calc(100vw - 24px));padding:8px 8px 8px 16px;border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px #0004}
+.tr-nav{z-index:81}.tr-fimc{text-align:left}.tr-fimi{font-size:48px;margin:0}#trDesc{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 96px);z-index:85;display:flex;align-items:center;gap:8px;width:min(520px,calc(100vw - 24px));padding:8px 8px 8px 16px;border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:0 8px 28px #0004}
 #trDesc i{position:absolute;left:0;bottom:0;height:4px;width:calc(var(--p,0)*100%);background:var(--acc);transition:width .25s linear}#trDesc .ds-t{font:700 24px/1 var(--ui);font-variant-numeric:tabular-nums}#trDesc .ds-n{flex:1;color:var(--mut);font-size:14px}
 #trDesc button{min-width:48px;min-height:40px;border:1px solid var(--line);border-radius:12px;background:none;color:inherit;font:600 14px var(--ui);cursor:pointer}#trDesc button.p{background:var(--acc);color:#fff;border-color:transparent}#trDesc.fim{border-color:var(--ok);box-shadow:0 0 0 3px color-mix(in srgb,var(--ok) 40%,transparent),0 8px 28px #0004}#trDesc.fim .ds-n{color:var(--ok);font-weight:700}
 #trBrinde{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 70px);transform:translate(-50%,-20px);z-index:130;max-width:calc(100vw - 24px);padding:12px 18px;border-radius:14px;background:#1f2a1f;color:#fff;font-weight:650;box-shadow:0 10px 30px #0005;opacity:0;pointer-events:none;transition:.25s}#trBrinde.on{opacity:1;transform:translate(-50%,0)}
