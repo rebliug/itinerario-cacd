@@ -6,7 +6,8 @@
    Não lança horas: as Horas de estudo já contam sozinhas o que você faz no site. */
 (function(){
 const K='itinerario_pomo',KU='itinerario_pomo_ui',MQ=matchMedia('(max-width:760px)');
-const FASE={foco:{n:'Foco',ic:'🍅'},curta:{n:'Pausa curta',ic:'☕'},longa:{n:'Pausa longa',ic:'☕'}};
+/* um descanso só (pedido de 30/12): o antigo "longa" vira descanso quando aparece num estado guardado */
+const FASE={foco:{n:'Foco',ic:'🍅'},curta:{n:'Descanso',ic:'☕'}};
 const PAD={foco:25,curta:5,longa:15,cada:4,auto:false,som:true,acesa:false,aviso:false};
 const LIM={foco:[1,120],curta:[1,60],longa:[1,90],cada:[2,8]};
 const dia=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -29,7 +30,8 @@ const CAMPOS=['f','run','fim','resta','tot','n','dia','hn','hs'];
 function doS(){try{const p=typeof S==='object'&&S&&S.pomo;if(!p||typeof p!=='object')return null;
  const c=p.cfg&&typeof p.cfg==='object'?p.cfg:null,st=p.st&&typeof p.st==='object'?p.st:null;
  return{c,ct:c?(+c.t||+p.t||0):0,st,stt:st?(+st.t||0):0}}catch(e){return null}}
-function arruma(p){p.cfg=limpa(p.cfg);if(!FASE[p.f])p.f='foco';
+window.__pomoDescanso=()=>{try{return P&&P.f!=='foco'&&P.run&&+P.fim>Date.now()}catch(e){return false}};
+function arruma(p){p.cfg=limpa(p.cfg);if(p.f==='longa'){p.f='curta';if(+p.tot>p.cfg.curta*60){p.tot=p.cfg.curta*60;p.resta=Math.min(+p.resta||0,p.tot)}}if(!FASE[p.f])p.f='foco';
  p.run=!!p.run&&+p.fim>0;if(p.run)p.fim=+p.fim;else delete p.fim;
  if(!(+p.tot>0))p.tot=p.cfg[p.f]*60;p.tot=+p.tot;
  if(!(+p.resta>=0)||+p.resta>p.tot)p.resta=p.tot;p.resta=+p.resta;
@@ -66,11 +68,10 @@ const dur=f=>P.cfg[f]*60;
 /* o tempo de foco de verdade fica anotado no dia */
 function soma(seg){const hj=dia(Date.now());if(P.dia!==hj){P.dia=hj;P.hn=0;P.hs=0}if(seg>=1)P.hs+=Math.round(seg)}
 function etapa(f,liga){P.f=f;P.tot=P.resta=dur(f);P.run=!!liga;if(liga)P.fim=Date.now()+P.tot*1000;else delete P.fim}
-/* fecha a etapa atual e prepara a próxima: depois do foco vem a pausa (a longa a cada N focos); depois de qualquer pausa, foco */
+/* fecha a etapa atual e prepara a próxima: depois do foco vem o descanso; depois do descanso, foco */
 function avanca(completa,quieto){const f=P.f,fim=P.fim||Date.now();
  if(f==='foco'){if(completa){if(dia(fim)===dia(Date.now())){soma(P.tot);P.hn++}}else soma(P.tot-resta());P.n++}
- else if(f==='longa')P.n=0;
- const nx=f==='foco'?(P.n%P.cfg.cada===0?'longa':'curta'):'foco';
+ const nx=f==='foco'?'curta':'foco';
  etapa(nx,P.cfg.auto&&!quieto);return[f,nx]}
 
 /* ---------- ações ---------- */
@@ -177,9 +178,7 @@ function monta(){box=document.createElement('div');box.id='pomoBox';box.setAttri
  <details class="pm-cfg"><summary>Ajustar tempos</summary>
   <div class="pm-grade">
    <label>Foco<span><input type="number" inputmode="numeric" min="1" max="120" data-c="foco"> min</span></label>
-   <label>Pausa curta<span><input type="number" inputmode="numeric" min="1" max="60" data-c="curta"> min</span></label>
-   <label>Pausa longa<span><input type="number" inputmode="numeric" min="1" max="90" data-c="longa"> min</span></label>
-   <label>Pausa longa a cada<span><input type="number" inputmode="numeric" min="2" max="8" data-c="cada"> focos</span></label>
+   <label>Descanso<span><input type="number" inputmode="numeric" min="1" max="60" data-c="curta"> min</span></label>
   </div>
   <label class="pm-ck"><input type="checkbox" data-k="auto"> Começar a próxima etapa sozinho</label>
   <label class="pm-ck"><input type="checkbox" data-k="som"> Tocar um som quando acabar</label>
@@ -209,8 +208,8 @@ function atualizaBox(r,pr){const $=id=>box.querySelector('#'+id),cada=P.cfg.cada
  $('pmT').textContent=t;$('pmM').style.width=(pr*100).toFixed(2)+'%';
  box.querySelectorAll('.pm-fases .chip').forEach(c=>{const on=c.dataset.f===P.f;c.classList.toggle('on',on);c.setAttribute('aria-pressed',on?'true':'false')});
  $('pmGo').innerHTML=P.run?`${SV.pausa}<span>Pausar</span>`:`${SV.play}<span>${P.resta<P.tot?'Continuar':'Começar'}</span>`;
- const feitos=P.f==='longa'?cada:P.n%cada,rot=P.f==='foco'?`Foco ${feitos+1} de ${cada}`:f.n;
- $('pmC').innerHTML=`<span>${rot}${!P.run&&P.resta<P.tot?' · parado':''}</span><span class="pm-dots" role="img" aria-label="${feitos} de ${cada} focos até a pausa longa">${Array.from({length:cada},(_,i)=>`<i class="${i<feitos?'on':''}"></i>`).join('')}</span>`;
+ const rot=f.n;
+ $('pmC').innerHTML=`<span>${rot}${!P.run&&P.resta<P.tot?' · parado':''}</span>`;
  $('pmH').textContent=P.hn||P.hs>=60?`Hoje: ${P.hn} ${P.hn===1?'foco completo':'focos completos'} · ${hm(P.hs)} de foco`:'Nenhum foco hoje ainda.';
  $('pmMI').textContent=f.ic;$('pmMT').textContent=t;$('pmMB').style.width=(pr*100).toFixed(2)+'%';
  const mg=$('pmMG'),ml=P.run?'Pausar':(P.resta<P.tot?'Continuar':'Começar');mg.innerHTML=P.run?SV.pausa:SV.play;mg.setAttribute('aria-label',ml);mg.title=ml}

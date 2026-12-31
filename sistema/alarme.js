@@ -16,7 +16,7 @@ const manda=m=>{const c=window.__ctl;if(!c)return;c.entra().then(s=>{if(s)try{s.
 function papel(min){const ate=min?Date.now()+min*60e3:0;try{localStorage.setItem(KP,String(ate))}catch(e){}manda({a:'papel',ate});fecha();if(page==='alarme')E.alarme();toast(min?`📝 Alarme pausado até ${hora(ate)}`:'Alarme ligado de novo')}
 const hora=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 /* o programa pergunta isto a cada 15 s */
-window.__alarme={cfg:()=>{const o=le();return{on:!!o.on,fora:+o.fora||10,longe:+o.longe||20,ini:+o.ini,fim:+o.fim,estudo:lista(o.estudo),dist:lista(o.dist),papel:papelAte(),outro:outro()}},
+window.__alarme={cfg:()=>{const o=le();return{on:!!o.on,fora:+o.fora||10,longe:+o.longe||20,ini:+o.ini,fim:+o.fim,estudo:lista(o.estudo),dist:lista(o.dist),papel:papelAte()||(window.__pomoDescanso&&__pomoDescanso()?Date.now()+60e3:0),outro:outro()}},
  avisa:t=>{t=String(t).slice(0,200);manda({a:'al',t,em:Date.now()});mostra(t,false)},papel};
 /* ---------- o aviso na tela ---------- */
 let tT=0;function toast(t){let d=document.getElementById('alT');if(!d){d=document.createElement('div');d.id='alT';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:#13261f;color:#fff;padding:8px 14px;border-radius:20px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px #0005;transition:opacity .3s';document.body.appendChild(d)}d.textContent=t;d.style.opacity='1';clearTimeout(tT);tT=setTimeout(()=>{d.style.opacity='0'},2200)}
@@ -29,7 +29,7 @@ function mostra(t,notifica){fecha();const d=document.createElement('div');d.id='
 /* chegou de outro aparelho pela sala */
 (window.__ctlOuve=window.__ctlOuve||[]).push(m=>{
  if(m.a==='papel'){const v=+m.ate||0;try{localStorage.setItem(KP,String(v>Date.now()&&v<Date.now()+864e5?v:0))}catch(e){}if(v<=Date.now())fecha();return}
- if(m.a==='al'&&typeof m.t==='string'&&Date.now()-(+m.em||0)<120000&&!papelAte()&&le().on){if(window.chrome&&chrome.webview)return;/* o próprio computador já avisa com a notificação do Windows */mostra(m.t.slice(0,200),true)}});
+ if(m.a==='al'&&typeof m.t==='string'&&Date.now()-(+m.em||0)<120000&&!papelAte()&&!(window.__pomoDescanso&&__pomoDescanso())&&le().on){if(window.chrome&&chrome.webview)return;/* o próprio computador já avisa com a notificação do Windows */mostra(m.t.slice(0,200),true)}});
 /* ---------- a página de ajustes ---------- */
 E.alarme=function(){const o=le(),p=papelAte(),num=(k,min,max)=>`<input type="number" inputmode="numeric" min="${min}" max="${max}" data-k="${k}" value="${o[k]}" style="width:70px">`;
  app.innerHTML=`<div id="alP"><h1>Alarme de foco</h1>
