@@ -33,6 +33,7 @@ function espera(p,falta){app.innerHTML='<div class="espera" role="status"><i></i
 function render(){if(window.__arranque)return;const falta=(window.__PRECISA[page]||[]).filter(k=>!__tem(k));if(falta.length)return espera(page,falta);const X=window.EXTRA||{},P={inicio,questoes,salvas,flash,discursivas,simulado,agenda,trilha,desempenho,mapa,provas,backup,ia,aulas};let f=X[page]||P[page];
  /* página que não existe mais (link antigo, versão antiga salva): volta ao Painel em vez de quebrar */
  if(typeof f!=='function'){window.__erroGuarda&&__erroGuarda('página desconhecida','página "'+page+'"');page='inicio';f=X.inicio||P.inicio}
+ document.body.classList.toggle('pg-treino',page==='treino');
  try{f()}catch(e){console.error(e);if(window.__telaErro)__telaErro(e,page);else throw e}}
 
 /* ---------- respostas e estatística ---------- */
