@@ -63,14 +63,18 @@ const EX=[
 ['devhal','Desenvolvimento com halteres','Dumbbell Shoulder Press','h','','ombant','omblat triceps','dev',1],
 ['latmaq','Elevação lateral na máquina','Machine Lateral Raise','m','lateral','omblat','','lat',1],
 ['lathal','Elevação lateral com halteres','Dumbbell Lateral Raise','h','','omblat','trapezio','lat',1],
+['latcabo','Elevação lateral unilateral na polia','Cable One-Arm Lateral Raise','c','polia','omblat','','lat',1],
 ['voadinv','Voador invertido','Reverse Pec Deck','m','voadinv','ombpos','trapezio','inv',1],
+['invcabo','Crucifixo invertido na polia','Cable Rear Delt Fly','c','polia','ombpos','trapezio','inv',1],
 ['facepull','Puxada para o rosto','Face Pull','c','polia','ombpos','trapezio','inv',1],
 ['invhal','Crucifixo invertido com halteres','Rear Delt Fly','h','','ombpos','trapezio','inv',1],
 ['roscamaq','Rosca na máquina','Machine Biceps Curl','m','rosca','biceps','antebraco','ros',1],
 ['roscacabo','Rosca direta na polia','Cable Curl','c','polia','biceps','antebraco','ros',1],
 ['roscahal','Rosca com halteres','Dumbbell Curl','h','','biceps','antebraco','ros',1],
 ['roscainc','Rosca inclinada com halteres','Incline Dumbbell Curl','h','','biceps','antebraco','rosi',1],
+['scott','Rosca Scott com barra W','EZ-Bar Preacher Curl','h','','biceps','antebraco','ros',1],
 ['martelo','Rosca martelo','Hammer Curl','h','','biceps antebraco','','rosm',1],
+['dedos','Rosca de dedos com halteres','Dumbbell Finger Curl','h','','antebraco','','pun',2],
 ['punho','Rosca de punho com halteres','Dumbbell Wrist Curl','h','','antebraco','','pun',1],
 ['trimaq','Extensão de tríceps na máquina','Machine Triceps Extension','m','tricext','triceps','','tri',1],
 ['mergmaq','Mergulho sentado na máquina','Seated Triceps Press','m','tricpre','triceps','peito','merg',1],
@@ -85,11 +89,13 @@ const EX=[
 ['lombmaq','Extensão lombar na máquina','Machine Back Extension','m','lombar','lombar','gluteos','lom',1],
 ['leg','Leg press','Leg Press','m','leg','quadriceps gluteos','posterior adutores','agac',1],
 ['leg45','Leg press 45°','45-Degree Leg Press','m','leg45','quadriceps gluteos','posterior adutores','agac',1],
+['legun','Leg press unilateral','Single-Leg Press','m','leg','quadriceps gluteos','posterior','agac',1],
 ['hack','Hack na máquina','Hack Squat Machine','m','hack','quadriceps','gluteos adutores','agac',1],
 ['pendulo','Agachamento no pêndulo','Pendulum Squat','m','pendulo','quadriceps','gluteos adutores','agac',2],
 ['extens','Cadeira extensora','Leg Extension','m','extensora','quadriceps','','ext',1],
 ['flexs','Cadeira flexora','Seated Leg Curl','m','flexsent','posterior','panturrilha','fle',1],
 ['flexd','Mesa flexora','Lying Leg Curl','m','flexdeit','posterior','panturrilha','fle',1],
+['terramaq','Levantamento terra na máquina','Lever Deadlift','m','','posterior gluteos','lombar quadriceps','ter',2],
 ['stiff','Levantamento romeno com halteres','Dumbbell Romanian Deadlift','h','','posterior gluteos','lombar antebraco','qua',2],
 ['quadril','Elevação de quadril na máquina','Machine Hip Thrust','m','quadril','gluteos','posterior','qua',1],
 ['adut','Cadeira adutora','Hip Adduction','m','adutora','adutores','','adu',1],
@@ -334,7 +340,12 @@ function ajustes(){const q=ajBusca.toLowerCase(),est={'-9':'Excluído','-1':'Men
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0&&x<1000?x:null};
 /* animações, passo a passo e vídeos dos exercícios: arquivo à parte, baixado na primeira vez que o Treino abre (o resto do site não espera por ele) */
 let infV=null;const traInfo=()=>window.__trInfo?Promise.resolve():infV||(infV=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=window.__arq?__arq('treino_info.js'):'sistema/treino_info.js';sc.onload=ok;sc.onerror=()=>{sc.remove();infV=null;no()};document.head.appendChild(sc)}));
-function desenha(){if(page!=='treino')return;if(!window.__trInfo)traInfo().then(()=>{if(page==='treino')desenha()},()=>{});const f=document.activeElement;if(f&&f.closest&&f.closest('.tr-r')&&f.value&&f.name==='r')return;
+/* treinos antigos do Lyfta (treino_hist.js): entram uma vez, cada série com a sua chave; se já há o mesmo exercício no mesmo dia, aquele bloco não entra (não duplica o que foi anotado aqui) */
+let hisV=null;const traHist=()=>window.__trLyfta?Promise.resolve():hisV||(hisV=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=window.__arq?__arq('treino_hist.js'):'sistema/treino_hist.js';sc.onload=ok;sc.onerror=()=>{sc.remove();hisV=null;no()};document.head.appendChild(sc)}));
+function juntaLy(){const L=window.__trLyfta;if(!L)return 0;const T=S.trs=S.trs||{},ja=new Set();for(const k in T){const s=T[k];if(s&&!s.x&&s.e&&!/^ly/.test(k))ja.add(s.e+'|'+dia(s.d))}
+ let n=0;for(const k in L){if(T[k])continue;const[e,kg,r,d]=L[k];if(!PE[e]||ja.has(e+'|'+dia(d)))continue;T[k]={e,kg,r:String(r),d,t:d};n++}
+ if(n)save();return n}
+function desenha(){if(page!=='treino')return;if(!window.__trInfo)traInfo().then(()=>{if(page==='treino')desenha()},()=>{});if(!window.__trLyfta)traHist().then(()=>{if(juntaLy()&&page==='treino')desenha()},()=>{});const f=document.activeElement;if(f&&f.closest&&f.closest('.tr-r')&&f.value&&f.name==='r')return;
  if(aba==='historico')aba='voce';
  app.innerHTML=`<div id="trC" class="tr-pg">${aba==='inicio'?inicio():aba==='explorar'?explorar():aba==='treinar'?treinoAba():aba==='biblioteca'?biblioteca():aba==='voce'?voce():`<div class="tr-vh"><h2 class="tr-dia">Ajustes</h2><button class="b" data-ir="voce">← Você</button></div>`+ajustes()}</div>
  <nav class="tr-ab tr-nav" aria-label="Treino">${[['inicio','Início','casa'],['explorar','Explorar','bussola'],['treinar','Treino','halter'],['biblioteca','Biblioteca','livros'],['voce','Você','grafico']].map(([k,t,i])=>`<button class="${aba===k||(k==='voce'&&aba==='ajustes')?'on':''}" data-aba="${k}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>`;
