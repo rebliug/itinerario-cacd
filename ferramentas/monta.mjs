@@ -37,11 +37,11 @@ window.DADOS={sig:I.sq,q:abre(I.q),blocos:{},dq:abre(I.dq),provas:I.provas,disc:
 {const j=f=>JSON.parse(le('sistema/'+f)).q,cpa=j('cpa.json'),figs=new Set();
  for(const L of cpa.fig)for(const f of L||[])if(f)figs.add(f);
  for(const a of cpa.alt)for(const x of Object.values(a||{}))if(x&&x.i)figs.add(x.i);
- grava('sistema/offline.json',JSON.stringify({arquivos:['sistema/just.dat','sistema/links.dat'],fotos:fs.readdirSync(R+'fotos',{recursive:true}).map(f=>String(f).replace(/\\/g,'/')).filter(f=>/\.\w+$/.test(f)).sort().map(f=>'fotos/'+f),
+ grava('sistema/offline.json',JSON.stringify({arquivos:['sistema/just.dat','sistema/links.dat'],fotos:fs.readdirSync(R+'fotos',{recursive:true}).map(f=>String(f).replace(/\\/g,'/')).filter(f=>/\.(jpe?g|png|webp|gif|svg)$/i.test(f)&&!/^modelo\//.test(f)).sort().map(f=>'fotos/'+f),
   figuras:{'enem/img/':[...new Set(j('enem.json').img.filter(Boolean))],'cpa/img/':[...figs]}}))}
 
 /* ---------- 2. código ---------- */
-const ORDEM='conta_ini textos icones nucleo peso aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao hd aulas_pg inst_app slmb_q gran_pdf resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync conta simples fontes_of documentos livros redacoes horas analise agora sair tela_fundo rascunho visual pomodoro festas proximo home relax atualiza treino_pt sl_banco sl_just videos_q simulado_sl glossario_wiki glossario wiki_art wiki_foto wiki offline programa tesoura meu_hd treino_info treino robo menu_grupos busca boletim arrasta arte vivo porta controle alarme partida'.split(' ');
+const ORDEM='conta_ini textos icones nucleo peso aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao hd aulas_pg inst_app slmb_q gran_pdf resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync conta simples fontes_of documentos livros redacoes horas analise agora sair tela_fundo rascunho visual pomodoro festas proximo home relax atualiza treino_pt sl_banco sl_just videos_q simulado_sl glossario_wiki glossario wiki_art wiki_foto wiki offline programa tesoura meu_hd treino robo menu_grupos busca boletim arrasta arte vivo porta controle alarme partida'.split(' ');
 /* o que a tela do outro monitor não precisa */
 const PULA=new Set(['treino_info','porta','controle','alarme','sair','pomodoro','hd','rascunho','boletim','atualiza','relax','arrasta','baixar','partida','arte','vivo','festas','busca','offline']);
 let app=`/* gerado por ferramentas/monta.mjs: não editar aqui, editar os módulos em sistema/ */
@@ -51,7 +51,12 @@ function __falha(m,e){console.error(m,e);window.__erroGuarda&&__erroGuarda('mód
 `;
 for(const m of ORDEM){const c=le(`sistema/${m}.js`).trim();new vm.Script(c,{filename:m+'.js'});
  app+=m==='nucleo'?`\n${c}\n`:`\n${PULA.has(m)?'if(!window.__soLe)':''}try{\n${c}\n}catch(e){__falha('${m}',e)}\n`}
-new vm.Script(app,{filename:'app.js'});grava('sistema/app.js',app);
+new vm.Script(app,{filename:'app.js'});
+/* encolhe o app.js (tira espaços e comentários, sem trocar nomes) com o esbuild; se o esbuild não estiver à mão, grava como está */
+{const cru=app;try{const{execFileSync}=await import('node:child_process');const npx=process.platform==='win32'?'npx.cmd':'npx';
+ const min=execFileSync(npx,['--yes','esbuild@0.24.2','--minify-whitespace','--minify-syntax','--loader=js','--charset=utf8','--legal-comments=none'],{input:app,maxBuffer:64<<20,stdio:['pipe','pipe','ignore'],shell:process.platform==='win32'}).toString();
+ new vm.Script(min,{filename:'app.js'});if(min.length>1000)app=min;console.log('app.js encolhido de',kb(cru),'para',kb(app))}catch(e){console.log('esbuild não disponível: app.js sem encolher')}}
+grava('sistema/app.js',app);
 
 /* ---------- idiomas da página do convidado ---------- */
 {const d={},r=[];for(const l of le('ferramentas/idiomas.txt').split('\n')){if(!l.trim()||l[0]==='#')continue;const c=l.split('|');if(c.length!==6){console.error('idiomas.txt, linha com',c.length,'colunas:',l);process.exit(1)}if(l[0]==='^')r.push(`[/${c[0]}/,${JSON.stringify(c.slice(1))}]`);else d[c[0]]=c.slice(1)}

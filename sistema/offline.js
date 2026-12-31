@@ -15,7 +15,7 @@ async function baixa(){if(indo||navigator.onLine===false||!navigator.serviceWork
   try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
   let i=0,ok=0,ruim=0;
   const um=async()=>{while(i<falta.length&&ruim<25){const u=falta[i++];
-    try{const r=await fetch(u);if(!r.ok)throw 0;await r.arrayBuffer();if(!await c.match(u,{ignoreSearch:true}))await c.put(u,await fetch(u));ok++;ruim=0}catch(e){ruim++}
+    try{const r=await fetch(u);if(!r.ok)throw 0;/* um download só: guarda a mesma resposta (antes baixava duas vezes) */if(!await c.match(u,{ignoreSearch:true}))await c.put(u,r.clone());await r.arrayBuffer();ok++;ruim=0}catch(e){ruim++}
     window.__offline={falta:falta.length-ok,total:todos.length};
     diz('Baixando para usar sem internet: '+Math.floor((todos.length-falta.length+ok)/todos.length*100)+'%')}};
   await Promise.all([um(),um(),um(),um(),um(),um()]);
