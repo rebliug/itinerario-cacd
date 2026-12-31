@@ -59,3 +59,12 @@ Linux: `apt-get install mono-mcs mono-devel`, baixar o NuGet `microsoft.web.webv
 ## 31/12 — monta.mjs agora encolhe o app.js
 - O monta.mjs chama `npx --yes esbuild@0.24.2` para tirar espaços e comentários do app.js (sem trocar nomes). No PC precisa de internet na primeira vez (o npx baixa o esbuild); sem ele, grava o app.js sem encolher e funciona igual.
 - treino_info.js saiu do app.js: o Treino baixa ele na primeira vez que abre (link itin-extra no index.html).
+
+## 31/12 (noite) — LER A VERSÃO DE CADA APARELHO (pedido do Guilber; ele não quer fazer nenhum passo)
+A nuvem não consegue abrir o gist do progresso (o GitHub da nuvem só vê repositórios). O PC consegue:
+1. Pegue o gist secreto do progresso (descrição "Itinerário CACD — progresso", arquivo `progresso.json`; o id fica no `localStorage` como `itinerario_gh_gist`, ou liste os gists da conta com `gh api gists`).
+2. Abra `progresso.json`: o campo `s` é o estado em texto JSON (se vier `z`, está comprimido). Leia `S.vers`: um item por aparelho, `{n: tablet/celular/computador/iPhone, b: navegador, v: versão (hash do index.html), t: visto em (ms), d: nesta versão desde (ms)}`.
+3. Anote no Palácio Mental (nota do Itinerário e "Recados entre Claudes.md") a versão de cada aparelho, **com a do tablet em destaque**, e a data e hora. Compare `v` com o `<meta name="versao">` do `index.html` atual para dizer se está em dia.
+4. Mande ao Guilber uma linha só: versão do tablet, se está em dia, e a dos outros aparelhos.
+Agora o Boletim do site (estrelinha no fim do Painel) também mostra essa lista em "Seus aparelhos".
+Mudanças de hoje que dependem da versão nova no tablet: Notas com 2 dedos sem espera e mão esbarrando ignorada (como o Samsung Notes); Treino com visual do Lyfta e os 23 treinos do Lyfta.
