@@ -42,9 +42,16 @@ static class Regras
         if (u.Scheme != "https" && u.Scheme != "http") return false;
         // arquivos do Meu HD: só o download, pela rede particular do Tailscale
         if (u.Scheme == "https" && u.Host.EndsWith(".ts.net", StringComparison.OrdinalIgnoreCase) && u.AbsolutePath == "/baixar") return true;
-        foreach (var d in Livres) if (Casa(u.Host.ToLowerInvariant(), d)) return true;
-        return false;
+        var h = u.Host.ToLowerInvariant();
+        foreach (var d in Livres) if (Casa(h, d)) return true;
+        if (Conf.SoEstudo) return false;
+        // navegador aberto (pedido de 31/12): entra qualquer site, menos os que são só distração; o alarme de foco conta o resto
+        foreach (var d in Barrados) if (Casa(h, d)) return false;
+        return true;
     }
+    static readonly string[] Barrados = { "instagram.com", "tiktok.com", "facebook.com", "kwai.com", "netflix.com", "primevideo.com", "disneyplus.com", "max.com", "hbomax.com", "globoplay.globo.com",
+        "twitch.tv", "kick.com", "crunchyroll.com", "shopee.com.br", "mercadolivre.com.br", "aliexpress.com", "shein.com", "temu.com", "roblox.com", "store.steampowered.com", "steamcommunity.com",
+        "epicgames.com", "bet365.com", "betano.com", "betano.bet.br", "sportingbet.com", "blaze.com", "pixbet.com", "estrelabet.com", "onlyfans.com", "pornhub.com", "xvideos.com" };
     public static bool EhYoutube(Uri u) { var h = u.Host.ToLowerInvariant(); return Casa(h, "youtube.com") || h == "youtu.be"; }
     public static string Video(Uri u)
     {
@@ -105,6 +112,53 @@ class Aba
     public Image Icone;
 }
 
+// ajustes do navegador, guardados em config.json na pasta do programa
+static class Conf
+{
+    public static string Arq;
+    public static string Tema = "auto";        // auto, claro, escuro
+    public static bool BarraFav = true, SoEstudo = false;
+    public static string Busca = "google";     // google, duck, bing
+    public static List<string[]> Favs = new List<string[]> {
+        new[] { "Itinerário", "https://rebliug.github.io/itinerario-cacd/" }, new[] { "Wikipédia", "https://pt.wikipedia.org/" }, new[] { "Google", "https://www.google.com/" },
+        new[] { "YouTube", "https://www.youtube.com/" }, new[] { "Reddit", "https://www.reddit.com/" }, new[] { "Gran", "https://www.grancursosonline.com.br/" },
+        new[] { "Instituto Diplomacia", "https://www.institutodiplomacia.com.br/" }, new[] { "Legislação", "https://www4.planalto.gov.br/legislacao/" },
+        new[] { "Qconcursos", "https://www.qconcursos.com/" }, new[] { "DeepL", "https://www.deepl.com/translator" } };
+    public static void Le(string pasta)
+    {
+        Arq = Path.Combine(pasta, "config.json");
+        try
+        {
+            var d = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(Arq));
+            if (d.ContainsKey("tema")) Tema = Convert.ToString(d["tema"]);
+            if (d.ContainsKey("barraFav")) BarraFav = Equals(d["barraFav"], true);
+            if (d.ContainsKey("soEstudo")) SoEstudo = Equals(d["soEstudo"], true);
+            if (d.ContainsKey("busca")) Busca = Convert.ToString(d["busca"]);
+            if (d.ContainsKey("favs") && d["favs"] is System.Collections.ArrayList)
+            {
+                var L = new List<string[]>();
+                foreach (var x in (System.Collections.ArrayList)d["favs"]) { var a = x as System.Collections.ArrayList; if (a != null && a.Count == 2) L.Add(new[] { Convert.ToString(a[0]), Convert.ToString(a[1]) }); }
+                Favs = L;
+            }
+        }
+        catch { }
+    }
+    public static void Grava()
+    {
+        try
+        {
+            var t = new JavaScriptSerializer().Serialize(new Dictionary<string, object> { { "tema", Tema }, { "barraFav", BarraFav }, { "soEstudo", SoEstudo }, { "busca", Busca }, { "favs", Favs } });
+            File.WriteAllText(Arq + ".tmp", t); File.Copy(Arq + ".tmp", Arq, true); File.Delete(Arq + ".tmp");
+        }
+        catch { }
+    }
+    public static string Pesquisa(string q)
+    {
+        var e = Uri.EscapeDataString(q);
+        return Busca == "duck" ? "https://duckduckgo.com/?kp=1&q=" + e : Busca == "bing" ? "https://www.bing.com/search?adlt=strict&q=" + e : "https://www.google.com/search?safe=active&q=" + e;
+    }
+}
+
 static class Tema
 {
     public static float E = 1f;
@@ -113,6 +167,8 @@ static class Tema
     // escuro quando o Windows está no modo escuro (dos apps ou do sistema, como a barra de tarefas)
     public static bool LeEscuro()
     {
+        if (Conf.Tema == "claro") return false;
+        if (Conf.Tema == "escuro") return true;
         try
         {
             using (var k = Registry.CurrentUser.OpenSubKey("Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\Personalize"))
@@ -155,6 +211,8 @@ static class Tema
             else if (qual == "max") g.DrawRectangle(p, cx - 4.5f * u, cy - 4.5f * u, 9 * u, 9 * u);
             else if (qual == "rest") { g.DrawRectangle(p, cx - 4.5f * u, cy - 2.5f * u, 7 * u, 7 * u); g.DrawLines(p, new[] { q(-2, -2.5f), q(-2, -5), q(5, -5), q(5, 2), q(2.5f, 2) }); }
             else if (qual == "cadeado") { g.DrawRectangle(p, cx - 4.5f * u, cy - 1 * u, 9 * u, 7 * u); g.DrawArc(p, cx - 3 * u, cy - 6 * u, 6 * u, 8 * u, 180, 180); }
+            else if (qual == "menu") { using (var b = new SolidBrush(cor)) foreach (var y in new[] { -5.5f, 0, 5.5f }) g.FillEllipse(b, cx - 1.6f * u, cy + (y - 1.6f) * u, 3.2f * u, 3.2f * u); }
+            else if (qual == "estrela" || qual == "estrela1") { var pt = new PointF[10]; for (int i = 0; i < 10; i++) { double a = -Math.PI / 2 + i * Math.PI / 5; float r = (i % 2 == 0 ? 7.5f : 3.2f) * u; pt[i] = new PointF(cx + (float)Math.Cos(a) * r, cy + (float)Math.Sin(a) * r); } if (qual == "estrela1") using (var b = new SolidBrush(Color.FromArgb(0xE8, 0xB0, 0x1E))) g.FillPolygon(b, pt); else g.DrawPolygon(p, pt); }
             else if (qual == "lupa") { g.DrawEllipse(p, cx - 5 * u, cy - 5 * u, 8 * u, 8 * u); g.DrawLine(p, q(2, 2), q(5.5f, 5.5f)); }
         }
     }
@@ -285,7 +343,8 @@ class Tira : Control
 
 class Redondo : Control
 {
-    readonly string qual; bool sobre;
+    string qual; bool sobre;
+    public void Troca(string q) { if (q != qual) { qual = q; Invalidate(); } }
     public Redondo(string qual, string nome, Action a)
     {
         this.qual = qual; AccessibleName = nome; Cursor = Cursors.Default;
@@ -382,17 +441,21 @@ class Janela : Form
             new Redondo("casa", "Itinerário", () => Vai(Regras.Site)) };
         for (int i = 0; i < botoes.Length; i++) { botoes[i].Location = new Point(Tema.P(8 + i * 38), Tema.P(5)); topo.Controls.Add(botoes[i]); }
         topo.Controls.Add(campo);
-        // o endereço só aparece em página nova (Ctrl+T ou +) e no Ctrl+L
-        campo.Visible = false;
+        // a barra de endereço fica sempre na tela, como num navegador: digita um site ou o que quer pesquisar
         campo.Texto.KeyDown += (s, e) =>
         {
-            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; Digitado(campo.Texto.Text.Trim()); }
-            else if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; Atual.Digitando = false; campo.Visible = false; Atual.Web.Focus(); }
+            if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; if (e.Alt) PesquisaNova(campo.Texto.Text); else Digitado(campo.Texto.Text.Trim()); }
+            else if (e.KeyCode == Keys.Escape) { e.SuppressKeyPress = true; Atual.Digitando = false; Endereco(Atual); Atual.Web.Focus(); }
             else if (e.Control && e.KeyCode == Keys.Back) { e.SuppressKeyPress = true; ApagaPalavra(campo.Texto); }
         };
         var peca = new Redondo("peca", "Extensões", () => { });
         peca.Click += async (s, e) => await MenuExtensoes(peca);
         topo.Controls.Add(peca);
+        favBt = new Redondo("estrela", "Favoritar esta página (Ctrl+D)", () => Favorita());
+        topo.Controls.Add(favBt);
+        var menu = new Redondo("menu", "Configurações", () => { });
+        menu.Click += (s, e) => Menu(menu);
+        topo.Controls.Add(menu);
         zoom.Font = new Font("Segoe UI", 9.5f); zoom.ForeColor = Tema.Texto; zoom.BackColor = Tema.Campo; zoom.Cursor = Cursors.Hand;
         zoom.TextAlign = ContentAlignment.MiddleCenter; zoom.Visible = false;
         zoom.Click += (s, e) => { if (Atual != null) Atual.Web.ZoomFactor = 1; };
@@ -400,11 +463,15 @@ class Janela : Form
         topo.Controls.Add(zoom);
         topo.Layout += (s, e) =>
         {
-            campo.SetBounds(Tema.P(166), Tema.P(5), topo.Width - Tema.P(216) - (mostraZoom ? Tema.P(72) : 0), Tema.P(34));
-            zoom.SetBounds(topo.Width - Tema.P(114), Tema.P(8), Tema.P(66), Tema.P(28));
-            peca.Location = new Point(topo.Width - Tema.P(42), Tema.P(5));
+            menu.Location = new Point(topo.Width - Tema.P(42), Tema.P(5));
+            peca.Location = new Point(topo.Width - Tema.P(80), Tema.P(5));
+            zoom.SetBounds(topo.Width - Tema.P(152), Tema.P(8), Tema.P(66), Tema.P(28));
+            int fimCampo = topo.Width - Tema.P(124) - (mostraZoom ? Tema.P(72) : 0);
+            favBt.Location = new Point(fimCampo + Tema.P(4), Tema.P(5));
+            campo.SetBounds(Tema.P(166), Tema.P(5), fimCampo - Tema.P(166), Tema.P(34));
         };
-        Controls.Add(palco); Controls.Add(topo); Controls.Add(tira);
+        favs.Height = Tema.P(30); favs.BackColor = Tema.Barra; favs.Visible = Conf.BarraFav; MontaFavs();
+        Controls.Add(palco); Controls.Add(favs); Controls.Add(topo); Controls.Add(tira);
         palco.Resize += (s, e) => { if (WindowState != FormWindowState.Minimized) foreach (Control x in palco.Controls) if (!x.Visible) x.Bounds = palco.ClientRectangle; };
         KeyDown += Atalho;
         Resize += (s, e) => tira.Invalidate();
@@ -489,19 +556,25 @@ class Janela : Form
     {
         // F11: tela cheia do programa inteiro, e de novo para voltar
         if (e.KeyCode == Keys.F11) { e.Handled = true; e.SuppressKeyPress = true; cheiaF11 = !cheiaF11; TelaCheia(cheiaF11); return; }
+        if (e.Alt && !e.Control && e.KeyCode == Keys.D) { e.Handled = true; e.SuppressKeyPress = true; campo.Texto.Focus(); campo.Texto.SelectAll(); return; }
         if (!e.Control) return;
         var k = e.KeyCode;
-        if (k != Keys.T && k != Keys.W && k != Keys.Tab && k != Keys.L) return;
+        if (k >= Keys.D1 && k <= Keys.D9 && !e.Shift) { e.Handled = true; e.SuppressKeyPress = true; if (Abas.Count > 0) Mostra(k == Keys.D9 ? Abas[Abas.Count - 1] : Abas[Math.Min(Abas.Count - 1, k - Keys.D1)]); return; }
+        if (k == Keys.D && !e.Shift) { e.Handled = true; e.SuppressKeyPress = true; Favorita(); return; }
+        if (k == Keys.B && e.Shift) { e.Handled = true; e.SuppressKeyPress = true; Conf.BarraFav = !Conf.BarraFav; Conf.Grava(); foreach (var j in Todas) j.favs.Visible = Conf.BarraFav; return; }
+        if (k == Keys.T && e.Shift) { e.Handled = true; e.SuppressKeyPress = true; await Reabre1(); return; }
+        if (k == Keys.P && !e.Shift) { e.Handled = true; e.SuppressKeyPress = true; try { Atual.Web.CoreWebView2.ShowPrintUI(); } catch { } return; }
+        if (k != Keys.T && k != Keys.W && k != Keys.Tab && k != Keys.L && k != Keys.K && k != Keys.E) return;
         e.Handled = true; e.SuppressKeyPress = true;
         if (k == Keys.T) await Abrir(Regras.Site, true);
         else if (k == Keys.W) Fecha(Atual);
-        else if (k == Keys.L) { campo.Visible = true; campo.Texto.Focus(); campo.Texto.SelectAll(); }
+        else if (k == Keys.L || k == Keys.K || k == Keys.E) { campo.Texto.Focus(); campo.Texto.SelectAll(); }
         else if (Abas.Count > 1) Mostra(Abas[(Abas.IndexOf(Atual) + (e.Shift ? Abas.Count - 1 : 1)) % Abas.Count]);
     }
     static bool seguindoTema;
     public void AplicaTema()
     {
-        BackColor = Tema.Tira; topo.BackColor = Tema.Barra;
+        BackColor = Tema.Tira; topo.BackColor = Tema.Barra; favs.BackColor = Tema.Barra;
         campo.Texto.BackColor = Tema.Campo; campo.Texto.ForeColor = Tema.Texto;
         zoom.ForeColor = Tema.Texto; zoom.BackColor = Tema.Campo;
         int v = Tema.Escuro ? 1 : 0;
@@ -512,7 +585,7 @@ class Janela : Form
     {
         t = t.Trim();
         Uri u; if (!t.Contains(" ") && Uri.TryCreate(t, UriKind.Absolute, out u) && (u.Scheme == "http" || u.Scheme == "https")) return t;
-        return !t.Contains(" ") && t.Contains(".") ? "https://" + t : "https://www.google.com/search?safe=active&q=" + Uri.EscapeDataString(t);
+        return !t.Contains(" ") && t.Contains(".") ? "https://" + t : Conf.Pesquisa(t);
     }
     void Digitado(string t)
     {
@@ -526,7 +599,83 @@ class Janela : Form
         if (t.Length > 300) t = t.Substring(0, char.IsHighSurrogate(t[299]) ? 299 : 300);
         try { await Abrir(ParaUrl(t)); } catch { }
     }
-    void Vai(string u) { try { Atual.Digitando = false; campo.Visible = false; Atual.Web.CoreWebView2.Navigate(u); Atual.Web.Focus(); } catch { } }
+    void Vai(string u) { try { Atual.Digitando = false; Atual.Web.CoreWebView2.Navigate(u); Atual.Web.Focus(); } catch { } }
+    // ---------- favoritos, configurações e atalhos de navegador (31/12) ----------
+    readonly FlowLayoutPanel favs = new FlowLayoutPanel { Dock = DockStyle.Top, WrapContents = false, AutoScroll = false, Padding = new Padding(6, 2, 6, 2) };
+    Redondo favBt;
+    readonly Stack<string> fechadas = new Stack<string>();
+    void MontaFavs()
+    {
+        favs.SuspendLayout(); favs.Controls.Clear();
+        foreach (var f in Conf.Favs.ToArray())
+        {
+            var b = new Label { Text = f[0], AutoSize = true, Padding = new Padding(8, 4, 8, 4), Margin = new Padding(0, 0, 2, 0), ForeColor = Tema.Texto, Cursor = Cursors.Hand, Font = new Font("Segoe UI", 9f) };
+            var url = f[1];
+            b.MouseEnter += (s, e) => b.BackColor = Tema.SobreBarra; b.MouseLeave += (s, e) => b.BackColor = Color.Transparent;
+            b.MouseUp += async (s, e) => { if (e.Button == MouseButtons.Middle || (e.Button == MouseButtons.Left && ModifierKeys.HasFlag(Keys.Control))) await Abrir(url); else if (e.Button == MouseButtons.Left) Vai(url); };
+            var m = new ContextMenuStrip(); m.Items.Add("Abrir em nova aba", null, async (s, e) => await Abrir(url)); m.Items.Add("Remover dos favoritos", null, (s, e) => { Conf.Favs.RemoveAll(x => x[1] == url); Conf.Grava(); foreach (var j in Todas) j.MontaFavs(); MarcaFav(); });
+            b.ContextMenuStrip = m;
+            favs.Controls.Add(b);
+        }
+        favs.ResumeLayout();
+    }
+    void MarcaFav() { try { var u = Atual == null || Atual.Web.CoreWebView2 == null ? "" : Atual.Web.CoreWebView2.Source; favBt.Troca(Conf.Favs.Any(x => x[1] == u) ? "estrela1" : "estrela"); } catch { } }
+    void Favorita()
+    {
+        if (Atual == null || Atual.Web.CoreWebView2 == null) return;
+        var u = Atual.Web.CoreWebView2.Source; if (!u.StartsWith("http")) return;
+        if (Conf.Favs.Any(x => x[1] == u)) Conf.Favs.RemoveAll(x => x[1] == u);
+        else { var n = Atual.Nome ?? u; if (n.Length > 28) n = n.Substring(0, 27) + "…"; Conf.Favs.Add(new[] { n, u }); }
+        Conf.Grava(); foreach (var j in Todas) j.MontaFavs(); MarcaFav();
+    }
+    void Menu(Control onde)
+    {
+        var m = new ContextMenuStrip { Font = new Font("Segoe UI", 10f), ShowCheckMargin = true };
+        Func<string, Keys, EventHandler, ToolStripMenuItem> it = (t, k, f) => { var x = new ToolStripMenuItem(t, null, f); if (k != Keys.None) x.ShortcutKeys = k; return x; };
+        m.Items.Add(it("Nova aba", Keys.Control | Keys.T, async (s, e) => await Abrir(Regras.Site, true)));
+        m.Items.Add(it("Reabrir aba fechada", Keys.Control | Keys.Shift | Keys.T, async (s, e) => await Reabre1()));
+        m.Items.Add(new ToolStripSeparator());
+        var tema = new ToolStripMenuItem("Aparência");
+        foreach (var o in new[] { new[] { "auto", "Igual ao Windows" }, new[] { "claro", "Modo claro" }, new[] { "escuro", "Modo escuro" } })
+        { var v = o[0]; var x = new ToolStripMenuItem(o[1], null, (s, e) => MudaTema(v)) { Checked = Conf.Tema == v }; tema.DropDownItems.Add(x); }
+        m.Items.Add(tema);
+        m.Items.Add(new ToolStripMenuItem("Mostrar barra de favoritos", null, (s, e) => { Conf.BarraFav = !Conf.BarraFav; Conf.Grava(); foreach (var j in Todas) j.favs.Visible = Conf.BarraFav; }) { Checked = Conf.BarraFav, ShortcutKeys = Keys.Control | Keys.Shift | Keys.B });
+        m.Items.Add(it(Conf.Favs.Any(x => Atual != null && Atual.Web.CoreWebView2 != null && x[1] == Atual.Web.CoreWebView2.Source) ? "Tirar esta página dos favoritos" : "Favoritar esta página", Keys.Control | Keys.D, (s, e) => Favorita()));
+        var busca = new ToolStripMenuItem("Pesquisar com");
+        foreach (var o in new[] { new[] { "google", "Google" }, new[] { "duck", "DuckDuckGo" }, new[] { "bing", "Bing" } })
+        { var v = o[0]; busca.DropDownItems.Add(new ToolStripMenuItem(o[1], null, (s, e) => { Conf.Busca = v; Conf.Grava(); }) { Checked = Conf.Busca == v }); }
+        m.Items.Add(busca);
+        m.Items.Add(new ToolStripMenuItem("Só sites de estudo (lista fechada)", null, (s, e) => { Conf.SoEstudo = !Conf.SoEstudo; Conf.Grava(); }) { Checked = Conf.SoEstudo });
+        m.Items.Add(new ToolStripSeparator());
+        var z = new ToolStripMenuItem("Zoom");
+        z.DropDownItems.Add(it("Aumentar", Keys.None, (s, e) => { if (Atual != null) Atual.Web.ZoomFactor = Math.Min(3, Atual.Web.ZoomFactor + .1); }));
+        z.DropDownItems.Add(it("Diminuir", Keys.None, (s, e) => { if (Atual != null) Atual.Web.ZoomFactor = Math.Max(.3, Atual.Web.ZoomFactor - .1); }));
+        z.DropDownItems.Add(it("100%", Keys.None, (s, e) => { if (Atual != null) Atual.Web.ZoomFactor = 1; }));
+        m.Items.Add(z);
+        m.Items.Add(it("Imprimir", Keys.Control | Keys.P, (s, e) => { try { Atual.Web.CoreWebView2.ShowPrintUI(); } catch { } }));
+        m.Items.Add(it("Tela cheia", Keys.F11, (s, e) => { cheiaF11 = !cheiaF11; TelaCheia(cheiaF11); }));
+        m.Items.Add(it("Abrir pasta de downloads", Keys.None, (s, e) => { try { Process.Start(new ProcessStartInfo { FileName = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "Downloads"), UseShellExecute = true }); } catch { } }));
+        m.Items.Add(new ToolStripSeparator());
+        m.Items.Add(new ToolStripMenuItem("Itinerário (navegador de estudo)") { Enabled = false });
+        m.Show(onde, new Point(onde.Width, onde.Height), ToolStripDropDownDirection.BelowLeft);
+    }
+    void MudaTema(string v)
+    {
+        Conf.Tema = v; Conf.Grava(); Tema.Escuro = Tema.LeEscuro();
+        foreach (var j in Todas.ToArray()) { j.AplicaTema(); j.MontaFavs(); foreach (var a in j.Abas) Esquema(a); }
+    }
+    // o site e as páginas seguem a aparência escolhida
+    static void Esquema(Aba a)
+    {
+        try
+        {
+            var c = a.Web.CoreWebView2; if (c == null) return;
+            c.Profile.PreferredColorScheme = Conf.Tema == "claro" ? CoreWebView2PreferredColorScheme.Light : Conf.Tema == "escuro" ? CoreWebView2PreferredColorScheme.Dark : CoreWebView2PreferredColorScheme.Auto;
+            if (c.Source.StartsWith(Regras.Site)) c.ExecuteScriptAsync(Conf.Tema == "auto" ? "try{localStorage.removeItem('itinerario_tema');document.documentElement.removeAttribute('data-tema')}catch(e){}" : "try{localStorage.setItem('itinerario_tema','" + Conf.Tema + "');document.documentElement.setAttribute('data-tema','" + Conf.Tema + "')}catch(e){}");
+        }
+        catch { }
+    }
+    async Task Reabre1() { if (fechadas.Count > 0) { var u = fechadas.Pop(); try { await Abrir(u); } catch { } } }
     static void Bloqueia(CoreWebView2 c, string motivo)
     {
         c.NavigateToString("<meta charset=utf-8><title>Bloqueado</title><body style='font:600 22px Segoe UI;background:#0d3640;color:#fff;text-align:center;padding-top:20vh'>" + WebUtility.HtmlEncode(motivo) + "</body>");
@@ -641,8 +790,19 @@ class Janela : Form
             var fg = GetForegroundWindow(); var sb = new StringBuilder(512); GetWindowText(fg, sb, 512);
             uint pid; GetWindowThreadProcessId(fg, out pid); string proc = "";
             try { proc = Process.GetProcessById((int)pid).ProcessName; } catch { }
-            bool meu = pid == (uint)Process.GetCurrentProcess().Id;   // o próprio Itinerário só abre estudo
-            string qual = ""; int cl = meu ? 1 : Classe(sb + " " + proc, l("estudo"), l("dist"), out qual);
+            bool meu = pid == (uint)Process.GetCurrentProcess().Id;
+            string qual = ""; int cl;
+            if (meu)
+            {
+                // no próprio navegador: o site do Itinerário e vídeo educativo do YouTube são estudo; o resto, pelas listas (título e endereço da aba da frente)
+                var jf = Form.ActiveForm as Janela; var af = jf != null ? jf.Atual : null; string src = "", tit = "";
+                try { if (af != null && af.Web.CoreWebView2 != null) { src = af.Web.CoreWebView2.Source; tit = af.Nome; } } catch { }
+                Uri ua; Uri.TryCreate(src, UriKind.Absolute, out ua);
+                if (src == "" || src.StartsWith(Regras.Site) || ua == null || ua.Scheme == "data" || ua.Scheme == "about") cl = 1;
+                else if (Regras.EhYoutube(ua) && Regras.Video(ua) != null) cl = 1;   // o navegador só deixa tocar vídeo educativo
+                else { cl = Classe(tit + " " + ua.Host, l("estudo"), l("dist"), out qual); if (cl == 0) cl = 1; }   // site que não é nem uma coisa nem outra: dá o benefício da dúvida
+            }
+            else cl = Classe(sb + " " + proc, l("estudo"), l("dist"), out qual);
             // a extensão diz o que o YouTube está tocando: vale mais que o título da janela
             var yt = Yt; int cy = 0; string qy = "";
             if (yt != null && yt.P && (DateTime.Now - yt.Quando).TotalSeconds < 20)
@@ -882,8 +1042,9 @@ class Janela : Form
     public void Mostra(Aba a)
     {
         if (Atual != null && Atual != a) Atual.Digitando = false;
-        Atual = a; campo.Visible = false;
+        Atual = a;
         foreach (var x in Abas) x.Web.Visible = x == a;
+        if (a.Web.CoreWebView2 != null) Endereco(a); else { campo.Texto.Text = a.Espera ?? ""; MarcaFav(); }
         if (estrela != null) Gira(a, a.Girando);
         // aba reaberta que ainda não tinha carregado: carrega agora (acorda antes, se tiver dormido)
         if (a.Espera != null && a.Web.CoreWebView2 != null) { var u = a.Espera; a.Espera = null; try { if (a.Web.CoreWebView2.IsSuspended) a.Web.CoreWebView2.Resume(); } catch { } a.Web.CoreWebView2.Navigate(u); }
@@ -924,11 +1085,12 @@ class Janela : Form
         finally { dormindo = false; }
     }
     void Titulo(Aba a) { if (a == Atual) Text = a.Nome + (DeTeste ? " - TESTE do Claude" : " - Itinerário"); tira.Invalidate(); }
-    void Endereco(Aba a) { var s = a.Web.CoreWebView2.Source; if (a == Atual && !(a.Digitando && campo.Texto.Focused)) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; }
+    void Endereco(Aba a) { if (a == null || a.Web.CoreWebView2 == null) return; var s = a.Web.CoreWebView2.Source; if (a == Atual && !(a.Digitando && campo.Texto.Focused)) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; if (a == Atual) MarcaFav(); }
     public void Fecha(Aba a)
     {
         if (a == null) return;
         int i = Abas.IndexOf(a); if (i < 0) return;
+        try { var u = a.Web.CoreWebView2 != null ? a.Web.CoreWebView2.Source : a.Espera; if (u != null && u.StartsWith("http")) fechadas.Push(u); } catch { }
         Abas.RemoveAt(i); palco.Controls.Remove(a.Web); a.Web.Dispose();
         if (Abas.Count == 0) { Close(); return; }
         if (Atual == a) Mostra(Abas[Math.Min(i, Abas.Count - 1)]); else tira.Invalidate();
@@ -955,6 +1117,7 @@ class Janela : Form
         // aba nova: o cursor já fica na barra, é só digitar
         if (digitar) { a.Digitando = true; campo.Visible = true; campo.Texto.Text = ""; Digitar(a); }
         await a.Web.EnsureCoreWebView2Async(amb);
+        if (Conf.Tema != "auto") Esquema(a);
         a.Web.KeyDown += (s, e) => a.Dono.Atalho(s, e);
         a.Web.ZoomFactorChanged += (s, e) => { if (a == a.Dono.Atual) a.Dono.Zoom(true); };
         var c = a.Web.CoreWebView2;
@@ -1020,7 +1183,7 @@ class Janela : Form
             bool uma = false, pronta = false;
             c.NavigationCompleted += (s, e) => { if (!uma) { uma = true; a.Dono.Digitar(a); a.Dono.BeginInvoke((Action)(() => a.Dono.BeginInvoke((Action)(() => pronta = true)))); } };
             // clicou na página: o endereço sai da frente
-            a.Web.GotFocus += (s, e) => { if (pronta && a == a.Dono.Atual) { a.Digitando = false; a.Dono.campo.Visible = false; } };
+            a.Web.GotFocus += (s, e) => { if (pronta && a == a.Dono.Atual) { a.Digitando = false; a.Dono.Endereco(a); } };
         }
         return a;
     }
@@ -1494,6 +1657,7 @@ static class Programa
                 try { volta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(Path.Combine(pasta, "sessao.json"))); } catch { if (k < 3) System.Threading.Thread.Sleep(150); }
             if (volta != null && !atualizado) volta["min"] = false;
         }
+        Conf.Le(pasta);
         Instala();
         var m = args.Length > 0 ? Regex.Match(args[0], "^itinerario://entrar/?\\?d=([A-Za-z0-9_-]{20,4000})/?$") : null;
         if (m != null && m.Success)
