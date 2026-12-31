@@ -55,3 +55,7 @@ Linux: `apt-get install mono-mcs mono-devel`, baixar o NuGet `microsoft.web.webv
 - Treino com abas embaixo (Início, Explorar, Treino, Biblioteca, Você); no celular a barra do site some dentro do Treino e o ☰ do topo abre o menu.
 - Cada exercício tem vídeo do YouTube (player oficial, sem som, repetindo). Os 58 vídeos foram escolhidos só pelo título (a nuvem não abre o YouTube): se der, abrir alguns e ver se estão no ar e mostram o exercício certo; a lista fica em sistema/treino_info.js (window.__trYt).
 - Botão "Ver os músculos em 3D" (exercício) e "Girar em 3D" (Você > Esta semana): modelo de 6 MB em fotos/modelo/, código em sistema/corpo3d.js. Conferir se abre no navegador (WebView2) e no iPad.
+
+## 31/12 — monta.mjs agora encolhe o app.js
+- O monta.mjs chama `npx --yes esbuild@0.24.2` para tirar espaços e comentários do app.js (sem trocar nomes). No PC precisa de internet na primeira vez (o npx baixa o esbuild); sem ele, grava o app.js sem encolher e funciona igual.
+- treino_info.js saiu do app.js: o Treino baixa ele na primeira vez que abre (link itin-extra no index.html).
