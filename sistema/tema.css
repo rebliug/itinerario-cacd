@@ -739,3 +739,11 @@ body.simples details.hm-num[open] .card{box-shadow:none;background:var(--bg)}
 .al-c .al-l{display:flex;gap:8px;align-items:center;font-weight:700;font-size:16px;margin-bottom:10px}
 .al-c .al-g{display:grid;gap:10px;margin-bottom:12px}
 .al-c .al-g input{margin:0 4px}
+
+/* vídeos que explicam: escondidos quando acertou (31/12) */
+.vq-mais{margin:2px 0 10px;text-align:right}
+.vq-mais>summary{display:inline-block;cursor:pointer;list-style:none;font-size:13px;color:var(--mut);padding:3px 8px;border-radius:8px;opacity:.8}
+.vq-mais>summary::-webkit-details-marker{display:none}
+.vq-mais>summary:hover{opacity:1;background:var(--hov)}
+.vq-mais[open]>summary{margin-bottom:6px}
+.vq-mais>.vq{text-align:left}

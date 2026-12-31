@@ -82,7 +82,10 @@ function qCard(q,modo){const r=S.resp[q.id];
  ${modo!=='sim'&&r?fb(q,r):''}</div>`}
 function fb(q,r){const note=`<textarea class="note" placeholder="Sua anotação sobre este item" onchange="S.nota['${q.id}']=this.value;if(!this.value)delete S.nota['${q.id}'];save()">${esc(S.nota[q.id]||'')}</textarea>`;
  if(q.g==='X')return`<div class="fb nul"><b>Item anulado pela banca (não conta ponto).</b>${esc(q.c)}${window.vidQ?vidQ(q.id,''):''}${note}</div>`;
- return `<div class="fb ${r.ok?'ok':'bad'}"><b>${r.ok?'✔ Você acertou.':'✘ Você errou.'} Gabarito oficial: ${q.alt?'LETRA '+q.g:q.g==='C'?'CERTO':'ERRADO'}</b>${q.c?esc(q.c):'<span style="color:var(--mut)">Comentário ainda não escrito para este item.</span>'}${window.vidQ?vidQ(q.id,''):''}${note}</div>`}
+ return `<div class="fb ${r.ok?'ok':'bad'}"><b>${r.ok?'✔ Você acertou.':'✘ Você errou.'} Gabarito oficial: ${q.alt?'LETRA '+q.g:q.g==='C'?'CERTO':'ERRADO'}</b>${q.c?esc(q.c):'<span style="color:var(--mut)">Comentário ainda não escrito para este item.</span>'}${vidQok(q.id,'',r.ok)}${note}</div>`}
+/* acertou: os vídeos ficam guardados num link pequeno no canto, só para aprofundar; errou: aparecem abertos */
+function vidQok(id,as,ok){const h=window.vidQ?vidQ(id,as):'';return h&&ok?`<details class="vq-mais"><summary>🎥 Ver vídeos explicativos</summary>${h}</details>`:h}
+window.vidQok=vidQok;
 function desmarca(id){const a=S.resp[id];if(!a)return;const i=S.hist.findIndex(h=>h[0]===a.t);if(i>=0)S.hist.splice(i,1);delete S.resp[id];save()}
 function resp(id,r,modo){const ch=document.getElementById('ch'+id);if(modo==='sim'){if(SIM.r[id]===r){delete SIM.r[id];delete SIM.ch[id]}else{SIM.r[id]=r;SIM.ch[id]=ch&&ch.checked}saveSim()}else if(S.resp[id]&&S.resp[id].r===r)desmarca(id);else marca(id,r,ch&&ch.checked);
  document.getElementById('q'+id).outerHTML=qCard(byId[id],modo);side()}
