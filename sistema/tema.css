@@ -161,8 +161,8 @@ tr:hover>td{background:var(--hov)}
  #menuBtn{display:none}
  #topoT{flex:1;min-width:0;font-family:var(--ui);font-stretch:118%;font-size:19px;font-weight:720;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
  /* menu completo: gaveta */
- aside{position:fixed;top:0;left:0;bottom:0;width:min(86vw,330px);height:100%;padding:env(safe-area-inset-top) 12px calc(28px + env(safe-area-inset-bottom));z-index:90;overscroll-behavior:contain}
- aside button{min-height:46px;font-size:15.5px}
+ aside{position:fixed;top:0;left:0;bottom:0;width:min(92vw,460px);height:100%;padding:env(safe-area-inset-top) 12px calc(28px + env(safe-area-inset-bottom));z-index:90;overscroll-behavior:contain}
+ aside button{min-height:56px;font-size:18px}aside button .ico,aside button svg{width:24px;height:24px}
  /* abas de baixo: cápsula flutuante, solta das bordas (como as barras do iOS 26); rolando para baixo ela desce e sai da frente */
  #abas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2px;position:fixed;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));bottom:max(10px,calc(env(safe-area-inset-bottom) - 10px));z-index:80;height:62px;padding:5px;border-radius:24px;
   background:var(--card);background:color-mix(in srgb,var(--card) 96%,transparent);
