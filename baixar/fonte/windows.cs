@@ -652,13 +652,16 @@ class Janela : Form
                 if (frente || cl <= 0) { cl = cy; qual = cy < 0 ? qy : ""; }
             }
             if (cl < 0) { foraSeg += 15; foraDe = qual; } else if (cl > 0) foraSeg = Math.Max(0, foraSeg - 30);
-            if (foraSeg >= n("fora") * 60) { foraSeg = 0; Avisa("Faz " + n("fora") + " min que você está fora do estudo" + (foraDe != "" ? " (" + foraDe + ")" : "") + ". Bora voltar?", p); }
+            // perto de uma refeição (janelas largas, contadas da hora em que acordou): mais folga antes de apitar
+            bool come = c.ContainsKey("refeicao") && Convert.ToString(c["refeicao"]) != "";
+            double limFora = come ? Math.Max(n("fora"), 30) : n("fora"), limLonge = come ? Math.Max(n("longe"), 60) : n("longe");
+            if (foraSeg >= limFora * 60) { foraSeg = 0; Avisa("Faz " + limFora + " min que você está fora do estudo" + (foraDe != "" ? " (" + foraDe + ")" : "") + ". Bora voltar?", p); }
             // longe do computador: ninguém mexendo aqui, nada de estudo tocando e nenhum outro aparelho em uso
             int parado = Parado();
             bool vendo = (meu ? TodasAbas().Any(Toca) : cl > 0) || cy > 0;
             if (parado < 60) avisouLonge = false;
-            else if (!avisouLonge && parado >= n("longe") * 60 && !vendo && !Equals(c["outro"], true))
-            { avisouLonge = true; Avisa("Faz " + n("longe") + " min que você saiu do computador no horário de estudo.", p); }
+            else if (!avisouLonge && parado >= limLonge * 60 && !vendo && !Equals(c["outro"], true))
+            { avisouLonge = true; Avisa("Faz " + limLonge + " min que você saiu do computador no horário de estudo.", p); }
         }
         catch { }
     }
@@ -688,9 +691,10 @@ class Janela : Form
         Action<string> js = x => { try { p.Web.CoreWebView2.ExecuteScriptAsync(x); } catch { } };
         Action<string, Action> bt = (t, a) => { var b = new Button { Text = t, AutoSize = true, MinimumSize = new Size(Tema.P(420), Tema.P(38)), FlatStyle = FlatStyle.System, Margin = new Padding(0, 0, 0, Tema.P(6)) }; b.Click += (s, e) => { a(); foraSeg = 0; FechaAlarme(); }; lay.Controls.Add(b); };
         bt("Estava procrastinando, vou voltar a estudar", () => js("window.__alarme&&__alarme.fecha()"));
-        bt("☕ Café da manhã: espera 30 min", () => js("window.__alarme&&__alarme.papel(30)"));
+        bt("☕ Café da manhã: espera 30 min", () => js("window.__alarme&&__alarme.papel(30,'cafe')"));
+        bt("🍽 Almoço: espera 1 h", () => js("window.__alarme&&__alarme.papel(60,'almoco')"));
+        bt("🍲 Jantar: espera 45 min", () => js("window.__alarme&&__alarme.papel(45,'jantar')"));
         bt("🚿 Tomando banho: espera 20 min", () => js("window.__alarme&&__alarme.papel(20)"));
-        bt("🍽 Almoço: espera 1 h", () => js("window.__alarme&&__alarme.papel(60)"));
         bt("📝 Estudando no papel: 1 h", () => js("window.__alarme&&__alarme.papel(60)"));
         if (canal != "") bt("📚 Era estudo: " + canal + " passa a contar como estudo", () => js("window.__alarme&&(__alarme.estudo(" + new JavaScriptSerializer().Serialize(canal) + "),__alarme.papel(0))"));
         lay.Padding = new Padding(0, 0, 0, Tema.P(10)); f.Controls.Add(lay);

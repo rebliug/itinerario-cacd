@@ -40,7 +40,7 @@ function entra(){if(SL)return Promise.resolve(SL);if(entrando)return entrando;co
 const eu=()=>window.__rede&&__rede.eu;
 function recebe(m,p){if(!m||typeof m!=='object')return;
  if(m.a==='st'){p.cx={t:String(m.t||''),o:+m.o||0,v:m.v?1:0,ap:String(m.ap||''),em:Date.now()};return}
- if(m.a==='al'||m.a==='papel'){for(const f of window.__ctlOuve||[])try{f(m,p)}catch(e){}return}
+ if(m.a==='al'||m.a==='papel'||m.a==='acordou'){for(const f of window.__ctlOuve||[])try{f(m,p)}catch(e){}return}
  if(m.para!==eu())return;
  if(m.a==='pp'){const r=alternaAqui();try{SL.vivo({a:'ok',para:p.id,t:m.t,r,dc:!!(p.dc&&p.dc.readyState==='open')})}catch(e){}return}
  if(m.a==='ok'&&m.t){const ms=Date.now()-m.t;window.__ctlUlt={ms,r:m.r,dc:m.dc,para:p.cx&&p.cx.t};aviso(m.r?`${m.r==='tocou'?'▶':m.r==='pausou'?'⏸':'⏯'} ${p.cx&&p.cx.t||'outro aparelho'} · ${ms} ms`:'Nada tocando lá')}}

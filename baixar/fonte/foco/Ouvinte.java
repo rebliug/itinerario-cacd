@@ -18,6 +18,10 @@ import android.os.VibrationEffect;
 import android.os.Vibrator;
 import android.service.notification.NotificationListenerService;
 import java.util.List;
+import java.io.*;
+import java.net.*;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /* Fica de olho no que está tocando no tablet (YouTube, Netflix, Instagram…), pelo controle de mídia do Android.
    Só lê o título, o canal e o app; nada sai do tablet. Distração tocando há X minutos: apita até a pessoa responder. */
@@ -42,12 +46,60 @@ public class Ouvinte extends NotificationListenerService {
         msm = (MediaSessionManager) getSystemService(MEDIA_SESSION_SERVICE);
         eu = new ComponentName(this, Ouvinte.class);
         h.removeCallbacks(olha); h.postDelayed(olha, 2000);
+        ouve();
+    }
+    /* o site aberto no tablet manda para cá (só dentro do próprio tablet, 127.0.0.1) as listas, o Descanso do Pomodoro, as pausas e as janelas das refeições */
+    static boolean ouvindo;
+    void ouve() {
+        if (ouvindo) return; ouvindo = true;
+        new Thread(new Runnable() { public void run() {
+            ServerSocket ss;
+            try { ss = new ServerSocket(47322, 8, InetAddress.getByName("127.0.0.1")); } catch (Exception e) { ouvindo = false; return; }
+            while (true) {
+                Socket k = null;
+                try {
+                    k = ss.accept(); k.setSoTimeout(3000);
+                    InputStream in = k.getInputStream(); byte[] b = new byte[65536]; int n = 0, r;
+                    while (n < b.length && (r = in.read(b, n, b.length - n)) > 0) {
+                        n += r; String t = new String(b, 0, n, "UTF-8"); int i = t.indexOf("\r\n\r\n"); if (i < 0) continue;
+                        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(?i)content-length:\\s*(\\d+)").matcher(t);
+                        int len = m.find() ? Integer.parseInt(m.group(1)) : 0; if (t.substring(0, i + 4).getBytes("UTF-8").length + len <= n) break;
+                    }
+                    String t = new String(b, 0, n, "UTF-8"); int i = t.indexOf("\r\n\r\n");
+                    if (t.startsWith("POST /cfg ") && i > 0) recebe(new JSONObject(t.substring(i + 4)));
+                    String corpo = "{\"pausa\":" + Regra.p(Ouvinte.this).getLong("pausa", 0) + ",\"v\":1}";
+                    String resp = (t.startsWith("OPTIONS") ? "HTTP/1.1 204 No Content\r\n" : "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: " + corpo.length() + "\r\n")
+                        + "Access-Control-Allow-Origin: *\r\nAccess-Control-Allow-Methods: POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nAccess-Control-Allow-Private-Network: true\r\nConnection: close\r\n\r\n" + (t.startsWith("OPTIONS") ? "" : corpo);
+                    OutputStream o = k.getOutputStream(); o.write(resp.getBytes("UTF-8")); o.flush();
+                } catch (Throwable e) { }
+                try { if (k != null) k.close(); } catch (Exception e) { }
+            }
+        } }).start();
+    }
+    void recebe(JSONObject j) {
+        android.content.SharedPreferences.Editor e = Regra.p(this).edit();
+        if (j.has("estudo")) e.putString("estudo", j.optString("estudo"));
+        if (j.has("dist")) e.putString("dist", j.optString("dist"));
+        if (j.has("on")) e.putBoolean("on", j.optBoolean("on", true));
+        if (j.has("fds")) e.putBoolean("fds", j.optBoolean("fds", true));
+        if (j.has("fora")) e.putInt("min", Math.max(1, Math.min(120, j.optInt("fora", 10))));
+        e.putLong("descanso", j.optLong("descanso", 0));
+        long papel = j.optLong("papel", 0); if (papel > Regra.p(this).getLong("pausa", 0)) e.putLong("pausa", papel);
+        JSONArray r = j.optJSONArray("ref");
+        if (r != null) {
+            StringBuilder sb = new StringBuilder();
+            for (int i = 0; i < r.length(); i++) { JSONArray a = r.optJSONArray(i); if (a == null) continue; if (sb.length() > 0) sb.append(','); sb.append(a.optInt(0)).append('-').append(a.optInt(1)); }
+            java.util.Calendar k = java.util.Calendar.getInstance();
+            e.putString("ref", sb.toString()).putString("refDia", k.get(java.util.Calendar.YEAR) + "-" + k.get(java.util.Calendar.DAY_OF_YEAR));
+        }
+        e.apply();
+        if (papel > System.currentTimeMillis() || j.optLong("descanso", 0) > System.currentTimeMillis()) h.post(new Runnable() { public void run() { if (apitando) para(); } });
     }
     @Override public void onListenerDisconnected() { h.removeCallbacks(olha); para(); if (vivo == this) vivo = null; }
 
     void confere() {
         if (msm == null) return;
-        if (System.currentTimeMillis() < Regra.pausaAte(this) || !Regra.p(this).getBoolean("on", true)) { fora = 0; agora = "(alarme pausado)"; if (apitando) para(); return; }
+        if (System.currentTimeMillis() < Regra.pausaAte(this) || !Regra.p(this).getBoolean("on", true) || Regra.fimDeSemana(this)) { fora = 0; agora = "(alarme pausado)"; if (apitando) para(); return; }
         List<MediaController> L = msm.getActiveSessions(eu);
         int pior = 0; String qual = "";
         agora = "";
@@ -63,7 +115,8 @@ public class Ouvinte extends NotificationListenerService {
             if (k < 0) { pior = -1; qual = t; }
         }
         if (pior < 0) fora += PASSO; else { fora = 0; if (apitando && pior > 0) para(); }
-        if (pior < 0 && !apitando && fora >= Regra.minutos(this) * 60000L) avisa(qual);
+        int lim = Regra.refeicao(this) ? Math.max(Regra.minutos(this), 30) : Regra.minutos(this);   // perto de refeição: mais folga
+        if (pior < 0 && !apitando && fora >= lim * 60000L) avisa(qual);
     }
 
     PendingIntent acao(String a, int min, int req) {
