@@ -143,14 +143,14 @@ function arrastavel(el,alca,solta){
 const BL=document.createElement('button');BL.type='button';BL.id='pomoBolha';BL.title='Pomodoro (arraste para mudar de lugar)';BL.setAttribute('aria-haspopup','dialog');
 /* preso na barra de cima (celular, enquanto não for arrastado) ou flutuando */
 let presa=false;
-function lugarBL(){const t=document.getElementById('topo'),q=!!(MQ.matches&&t&&!U.b);if(q!==presa||!BL.isConnected){presa=q;BL.classList.toggle('presa',q);BL.style.left=BL.style.top='';
+function lugarBL(){const t=document.getElementById('topo');if(MQ.matches&&t&&U.b&&U.b.y<t.getBoundingClientRect().bottom+4){delete U.b;guardaU()}const q=!!(MQ.matches&&t&&!U.b);if(q!==presa||!BL.isConnected){presa=q;BL.classList.toggle('presa',q);BL.style.left=BL.style.top='';
   if(q)t.insertBefore(BL,t.querySelector('#ghSelo'));else document.body.appendChild(BL)}else if(q&&BL.nextElementSibling===null&&t.querySelector('#ghSelo')&&t.lastElementChild===BL)t.insertBefore(BL,t.querySelector('#ghSelo'));
  if(!presa)poe(BL,U.b,padraoBolha)}
 function solta0(){const r=BL.getBoundingClientRect();presa=false;BL.classList.remove('presa');document.body.appendChild(BL);BL.style.left=r.left+'px';BL.style.top=r.top+'px'}
 /* lugar padrão: no celular, no canto de baixo à esquerda, acima das abas; no computador, à direita */
 const padraoBolha=(w,h)=>MQ.matches?{x:14,y:innerHeight-h-100}:{x:innerWidth-w-24,y:innerHeight-h-84};
 BL.addEventListener('click',()=>U.aberto?fecha():abre('cheio'));
-arrastavel(BL,BL,p=>{const t=document.getElementById('topo');if(MQ.matches&&t&&p.y<t.getBoundingClientRect().bottom-20)delete U.b;else U.b=p;guardaU();lugarBL()});
+arrastavel(BL,BL,p=>{const t=document.getElementById('topo');if(MQ.matches&&t&&p.y<t.getBoundingClientRect().bottom+4)delete U.b;else U.b=p;guardaU();lugarBL()});
 let ultH='';
 const base=()=>document.title.replace(/^(🍅|☕) \d+:\d\d · /,'');
 function atualiza(){const r=resta(),f=FASE[P.f],oc=ocioso(),t=mmss(r),pr=P.tot?Math.min(1,Math.max(0,1-r/P.tot)):0;
