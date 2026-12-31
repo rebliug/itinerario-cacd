@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Itinerário: vídeo do YouTube",
+  "version": "1.0",
+  "description": "Conta ao programa do Itinerário, no seu computador, qual vídeo do YouTube está tocando (título, canal e categoria), para o alarme de foco saber se é estudo. Nada sai do computador.",
+  "permissions": [],
+  "host_permissions": ["http://127.0.0.1:47321/*"],
+  "background": { "service_worker": "fundo.js" },
+  "content_scripts": [
+    { "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"], "js": ["pagina.js"], "world": "MAIN", "run_at": "document_idle" },
+    { "matches": ["https://www.youtube.com/*", "https://m.youtube.com/*"], "js": ["ponte.js"], "run_at": "document_idle" }
+  ]
+}

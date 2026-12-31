@@ -418,7 +418,7 @@ class Janela : Form
         if (Todas.Count > 0 && Todas[0] == this && !DeTeste) { var t = new System.Threading.Thread(() => { System.Threading.Thread.Sleep(15000); AtualizaHD(); }) { IsBackground = true }; t.Start(); }
         pausa.Tick += async (s, e) => { if (Todas[0] == this) await Salva(); await Economiza(); if (Todas.Count > 0 && Todas[0] == this) await Reabre(); };
         pausa.Start();
-        if (!contando) { contando = true; conta.Tick += (s, e) => Conta(); conta.Start(); if (!DeTeste) { vigia.Tick += (s, e) => Vigia(); vigia.Start(); } }
+        if (!contando) { contando = true; conta.Tick += (s, e) => Conta(); conta.Start(); if (!DeTeste) { vigia.Tick += (s, e) => Vigia(); vigia.Start(); OuveExtensao(); } }
     }
     public void Ordena(Aba a, int i)
     {
@@ -572,6 +572,55 @@ class Janela : Form
         foreach (var w in dist) if (w.Length > 1 && t.Contains(w)) { qual = w; return -1; }
         return 0;
     }
+    // o que a extensão do Chrome diz do YouTube (título, canal, categoria, se está tocando)
+    class VideoYt { public string Id = "", T = "", C = "", G = ""; public bool S, P; public DateTime Quando; }
+    static volatile VideoYt Yt;
+    static bool ouvindo;
+    static void OuveExtensao()
+    {
+        if (ouvindo) return; ouvindo = true;
+        var t = new System.Threading.Thread(() =>
+        {
+            System.Net.Sockets.TcpListener l;
+            try { l = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 47321); l.Start(); } catch { return; }   // outra cópia do programa já ouve: tudo bem
+            var js = new JavaScriptSerializer();
+            while (true)
+            {
+                try
+                {
+                    using (var c = l.AcceptTcpClient())
+                    {
+                        c.ReceiveTimeout = 2000; c.SendTimeout = 2000;
+                        var s = c.GetStream(); var buf = new byte[8192]; int n = 0, k;
+                        while (n < buf.Length && (k = s.Read(buf, n, buf.Length - n)) > 0) { n += k; var tx = Encoding.UTF8.GetString(buf, 0, n); int i = tx.IndexOf("\r\n\r\n"); if (i < 0) continue; var m = Regex.Match(tx, "Content-Length:\\s*(\\d+)", RegexOptions.IgnoreCase); int len = m.Success ? int.Parse(m.Groups[1].Value) : 0; if (Encoding.UTF8.GetByteCount(tx.Substring(0, i + 4)) + len <= n) break; }
+                        var txt = Encoding.UTF8.GetString(buf, 0, n); int j = txt.IndexOf("\r\n\r\n");
+                        if (txt.StartsWith("POST /yt ") && j > 0)
+                            try
+                            {
+                                var d = js.Deserialize<Dictionary<string, object>>(txt.Substring(j + 4));
+                                Func<string, string> g = x => d.ContainsKey(x) && d[x] != null ? Convert.ToString(d[x]) : "";
+                                Yt = new VideoYt { Id = g("id"), T = g("t"), C = g("c"), G = g("g"), S = g("s") == "1", P = g("p") == "1", Quando = DateTime.Now };
+                            }
+                            catch { }
+                        var r = Encoding.ASCII.GetBytes("HTTP/1.1 204 No Content\r\nAccess-Control-Allow-Origin: *\r\nConnection: close\r\n\r\n");
+                        s.Write(r, 0, r.Length);
+                    }
+                }
+                catch { }
+            }
+        }) { IsBackground = true };
+        t.Start();
+    }
+    // vídeo do YouTube: Shorts é distração; categoria de educação, ou palavra de estudo no título ou no canal, é estudo
+    static int ClasseYt(VideoYt y, IEnumerable<string> estudo, out string qual)
+    {
+        qual = "YouTube";
+        if (y.S) { qual = "YouTube Shorts"; return -1; }
+        if (y.G == "Education" || y.G == "Science & Technology") return 1;
+        string q; if (Classe(y.T + " " + y.C, estudo, new string[0], out q) > 0) return 1;
+        qual = "YouTube: " + (y.T.Length > 60 ? y.T.Substring(0, 60) + "…" : y.T);
+        return -1;
+    }
     static async void Vigia()
     {
         try
@@ -587,18 +636,26 @@ class Janela : Form
             int h = DateTime.Now.Hour; double ini = n("ini"), fim = n("fim");
             bool horario = ini <= fim ? h >= ini && h < fim : h >= ini || h < fim;
             bool papel = n("papel") > (DateTime.UtcNow - new DateTime(1970, 1, 1)).TotalMilliseconds;
-            if (!Equals(c["on"], true) || !horario || papel) { foraSeg = 0; return; }
+            if (!Equals(c["on"], true) || !horario || papel) { foraSeg = 0; FechaAlarme(); return; }
             // o que está na frente agora
             var fg = GetForegroundWindow(); var sb = new StringBuilder(512); GetWindowText(fg, sb, 512);
             uint pid; GetWindowThreadProcessId(fg, out pid); string proc = "";
             try { proc = Process.GetProcessById((int)pid).ProcessName; } catch { }
             bool meu = pid == (uint)Process.GetCurrentProcess().Id;   // o próprio Itinerário só abre estudo
             string qual = ""; int cl = meu ? 1 : Classe(sb + " " + proc, l("estudo"), l("dist"), out qual);
+            // a extensão diz o que o YouTube está tocando: vale mais que o título da janela
+            var yt = Yt; int cy = 0; string qy = "";
+            if (yt != null && yt.P && (DateTime.Now - yt.Quando).TotalSeconds < 20)
+            {
+                cy = ClasseYt(yt, l("estudo"), out qy);
+                bool frente = sb.ToString().IndexOf("youtube", StringComparison.OrdinalIgnoreCase) >= 0;
+                if (frente || cl <= 0) { cl = cy; qual = cy < 0 ? qy : ""; }
+            }
             if (cl < 0) { foraSeg += 15; foraDe = qual; } else if (cl > 0) foraSeg = Math.Max(0, foraSeg - 30);
             if (foraSeg >= n("fora") * 60) { foraSeg = 0; Avisa("Faz " + n("fora") + " min que você está fora do estudo" + (foraDe != "" ? " (" + foraDe + ")" : "") + ". Bora voltar?", p); }
             // longe do computador: ninguém mexendo aqui, nada de estudo tocando e nenhum outro aparelho em uso
             int parado = Parado();
-            bool vendo = meu ? TodasAbas().Any(Toca) : cl > 0;
+            bool vendo = (meu ? TodasAbas().Any(Toca) : cl > 0) || cy > 0;
             if (parado < 60) avisouLonge = false;
             else if (!avisouLonge && parado >= n("longe") * 60 && !vendo && !Equals(c["outro"], true))
             { avisouLonge = true; Avisa("Faz " + n("longe") + " min que você saiu do computador no horário de estudo.", p); }
@@ -611,12 +668,39 @@ class Janela : Form
         {
             if (bandeja == null) { bandeja = new NotifyIcon { Icon = Todas[0].Icon, Text = "Itinerário" }; bandeja.BalloonTipClicked += (s, e) => { try { var j = Todas[0]; if (j.WindowState == FormWindowState.Minimized) j.WindowState = FormWindowState.Maximized; j.Activate(); } catch { } }; }
             bandeja.Visible = true; bandeja.ShowBalloonTip(15000, "Alarme de foco", texto, ToolTipIcon.Warning);
-            System.Media.SystemSounds.Exclamation.Play();
+            var y = Yt; AbreAlarme(texto, p, y != null && (DateTime.Now - y.Quando).TotalSeconds < 30 ? y.C : "");
             var t = new System.Windows.Forms.Timer { Interval = 20000 }; t.Tick += (s, e) => { t.Dispose(); try { bandeja.Visible = false; } catch { } }; t.Start();
             // o tablet e o celular também avisam
             p.Web.CoreWebView2.ExecuteScriptAsync("window.__alarme&&__alarme.avisa(" + new JavaScriptSerializer().Serialize(texto) + ")");
         }
         catch { }
+    }
+    // a janelinha do alarme: apita até a pessoa responder, e cada resposta pausa pelo tempo certo (em todos os aparelhos)
+    static Form alarme;
+    static void FechaAlarme() { try { if (alarme != null && !alarme.IsDisposed) alarme.Close(); } catch { } alarme = null; }
+    static void AbreAlarme(string texto, Aba p, string canal)
+    {
+        FechaAlarme();
+        var f = new Form { Text = "Alarme de foco", TopMost = true, FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, BackColor = Tema.Barra, ForeColor = Tema.Texto, Font = new Font("Segoe UI", 11f), AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Padding = new Padding(Tema.P(16)) };
+        try { f.Icon = Todas[0].Icon; } catch { }
+        var lay = new FlowLayoutPanel { FlowDirection = FlowDirection.TopDown, AutoSize = true, WrapContents = false };
+        lay.Controls.Add(new Label { Text = "⏰ " + texto, AutoSize = true, MaximumSize = new Size(Tema.P(420), 0), Font = new Font("Segoe UI", 12f, FontStyle.Bold), Margin = new Padding(0, 0, 0, Tema.P(10)) });
+        Action<string> js = x => { try { p.Web.CoreWebView2.ExecuteScriptAsync(x); } catch { } };
+        Action<string, Action> bt = (t, a) => { var b = new Button { Text = t, AutoSize = true, MinimumSize = new Size(Tema.P(420), Tema.P(38)), FlatStyle = FlatStyle.System, Margin = new Padding(0, 0, 0, Tema.P(6)) }; b.Click += (s, e) => { a(); foraSeg = 0; FechaAlarme(); }; lay.Controls.Add(b); };
+        bt("Estava procrastinando, vou voltar a estudar", () => js("window.__alarme&&__alarme.fecha()"));
+        bt("☕ Café da manhã: espera 30 min", () => js("window.__alarme&&__alarme.papel(30)"));
+        bt("🚿 Tomando banho: espera 20 min", () => js("window.__alarme&&__alarme.papel(20)"));
+        bt("🍽 Almoço: espera 1 h", () => js("window.__alarme&&__alarme.papel(60)"));
+        bt("📝 Estudando no papel: 1 h", () => js("window.__alarme&&__alarme.papel(60)"));
+        if (canal != "") bt("📚 Era estudo: " + canal + " passa a contar como estudo", () => js("window.__alarme&&(__alarme.estudo(" + new JavaScriptSerializer().Serialize(canal) + "),__alarme.papel(0))"));
+        lay.Padding = new Padding(0, 0, 0, Tema.P(10)); f.Controls.Add(lay);
+        f.Load += (s0, e0) => { var ps = lay.GetPreferredSize(Size.Empty); f.AutoSize = false; f.ClientSize = new Size(ps.Width + f.Padding.Horizontal, ps.Height + f.Padding.Vertical); };
+        // apito a cada 3 s até responder (no máximo 15 min)
+        var t0 = DateTime.Now; var tm = new System.Windows.Forms.Timer { Interval = 3000 };
+        Action apita = () => Task.Run(() => { try { Console.Beep(880, 300); System.Threading.Thread.Sleep(120); Console.Beep(880, 300); } catch { try { System.Media.SystemSounds.Exclamation.Play(); } catch { } } });
+        tm.Tick += (s, e) => { if ((DateTime.Now - t0).TotalMinutes > 15) { FechaAlarme(); return; } apita(); };
+        f.FormClosed += (s, e) => { tm.Stop(); tm.Dispose(); if (alarme == f) alarme = null; };
+        alarme = f; f.Show(); try { f.Activate(); } catch { } apita(); tm.Start();
     }
     static void Conta()
     {
