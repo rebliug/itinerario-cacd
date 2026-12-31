@@ -41,9 +41,9 @@ window.DADOS={sig:I.sq,q:abre(I.q),blocos:{},dq:abre(I.dq),provas:I.provas,disc:
   figuras:{'enem/img/':[...new Set(j('enem.json').img.filter(Boolean))],'cpa/img/':[...figs]}}))}
 
 /* ---------- 2. código ---------- */
-const ORDEM='conta_ini textos icones nucleo peso aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao hd aulas_pg inst_app slmb_q gran_pdf resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync conta simples fontes_of documentos livros redacoes horas analise agora sair tela_fundo rascunho visual pomodoro festas proximo home relax atualiza treino_pt sl_banco sl_just videos_q simulado_sl glossario_wiki glossario wiki_art wiki_foto wiki offline programa tesoura meu_hd treino robo menu_grupos busca boletim arrasta arte vivo porta controle alarme partida'.split(' ');
+const ORDEM='conta_ini textos icones nucleo peso aprox enem_app hub cpa_app videos_cpa ssol_app ld_aulas duracao hd aulas_pg inst_app slmb_q gran_pdf resumos revisa foco deslizar aovivo lista_estudos materiais acesso privado web video_tempo local baixar linha_aula sync conta simples fontes_of documentos livros redacoes horas analise agora sair tela_fundo rascunho visual pomodoro festas proximo home relax atualiza treino_pt sl_banco sl_just videos_q simulado_sl glossario_wiki glossario wiki_art wiki_foto wiki offline programa tesoura meu_hd treino_info treino robo menu_grupos busca boletim arrasta arte vivo porta controle alarme partida'.split(' ');
 /* o que a tela do outro monitor não precisa */
-const PULA=new Set(['porta','controle','alarme','sair','pomodoro','hd','rascunho','boletim','atualiza','relax','arrasta','baixar','partida','arte','vivo','festas','busca','offline']);
+const PULA=new Set(['treino_info','porta','controle','alarme','sair','pomodoro','hd','rascunho','boletim','atualiza','relax','arrasta','baixar','partida','arte','vivo','festas','busca','offline']);
 let app=`/* gerado por ferramentas/monta.mjs: não editar aqui, editar os módulos em sistema/ */
 /* os estilos de cada módulo entram antes do tema, que sempre dá a palavra final */
 {const H=document.head,T=H.querySelector('link[href*="tema.css"]'),a=H.appendChild;if(T)H.appendChild=function(n){return n&&n.tagName==='STYLE'&&T.parentNode===H?H.insertBefore(n,T):a.call(H,n)}}

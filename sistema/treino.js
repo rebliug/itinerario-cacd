@@ -171,6 +171,20 @@ const cols=()=>({...PRONTAS,...Object.fromEntries(Object.entries(S.trp||{}).filt
 const hoje=()=>{const h=P('hoje',null);return h&&h.ex&&Date.now()-h.d<18*H36?h:null};
 const sHoje=(id,L)=>L.filter(s=>s.e===id&&s.d>=(hoje()||{d:0}).d);
 const txtS=s=>`${+s.kg?n1(s.kg)+' kg × ':''}${es(s.r)}${s.e==='prancha'?' s':''}`;
+/* animação do movimento: duas imagens do banco livre alternando (início e fim) */
+const INF=()=>window.__trInfo||{},anim=(id,g)=>{const f=INF()[id];if(!f||f.i.length<2)return '';return `<span class="tr-an${g?' g':''}" role="img" aria-label="Animação do movimento"><img src="fotos/exercicios/${f.i[0]}" alt="" loading="lazy" decoding="async"><img src="fotos/exercicios/${f.i[1]}" alt="" loading="lazy" decoding="async"></span>`};
+const NS={};/* séries a mais pedidas hoje, por exercício (o padrão é 3) */
+const alvoS=id=>3+(NS[id]||0);
+function detalhe(id){const e=PE[id];if(!e)return;const L=series(),M=L.filter(s=>s.e===id),f=INF()[id]||{},D={};for(const s of M){(D[dia(s.d)]=D[dia(s.d)]||[]).push(s)}
+ const dias=Object.entries(D).sort((a,b)=>a[0]<b[0]?1:-1),kmax=M.length?Math.max(...M.map(s=>+s.kg||0)):0,rmax=M.length?Math.max(...M.map(s=>reps(s.r).reduce((a,b)=>a+b,0))):0,vol=M.reduce((a,s)=>a+(+s.kg||0)*reps(s.r).reduce((x,y)=>x+y,0),0);
+ const j=document.createElement('div');j.className='tr-dj';j.setAttribute('role','dialog');j.setAttribute('aria-label',e.pt);
+ j.innerHTML=`<div class="tr-dc card"><button class="b tr-x" data-x="1" aria-label="Fechar">✕</button><div class="tr-dt"><div>${anim(id,1)||foto(e)}${anim(id)&&FT?'<p class="sub" style="margin:8px 0 4px">Aparelho na sua academia</p>'+foto(e):''}</div><div><h2>${nomeEx(e)}</h2><p><b>Principal:</b> ${e.p.map(m=>MU[m][0]).join(', ')}${e.s.length?`<br><b>Ajuda:</b> ${e.s.map(m=>MU[m][0]).join(', ')}`:''}</p>
+ <div class="tr-rec"><div><small>Maior carga</small><b>${kmax?n1(kmax)+' kg':'—'}</b></div><div><small>Mais repetições</small><b>${rmax||'—'}</b></div><div><small>Séries feitas</small><b>${M.length}</b></div><div><small>Volume total</small><b>${vol?Math.round(vol).toLocaleString('pt-BR')+' kg':'—'}</b></div></div></div></div>
+ ${linha(id,L)?`<h3>Evolução da carga</h3>${linha(id,L)}`:''}
+ <h3>Histórico</h3>${dias.length?`<ul class="tr-hi">${dias.slice(0,12).map(([d,a])=>`<li><b>${br(d)}</b> ${a.sort((x,y)=>x.d-y.d).map(txtS).join(' · ')}</li>`).join('')}</ul>`:'<p class="sub">Você ainda não fez este exercício.</p>'}
+ ${f.c&&f.c.length?`<h3>Como fazer</h3><ol class="tr-cf">${f.c.map(x=>`<li>${es(x)}</li>`).join('')}</ol><p class="sub">Passo a passo em inglês, do banco livre free-exercise-db.</p>`:''}</div>`;
+ const fecha=()=>{j.remove();removeEventListener('keydown',esc,true)},esc=ev=>{if(ev.key==='Escape'){ev.preventDefault();fecha()}};
+ j.onclick=ev=>{if(ev.target===j||ev.target.closest('[data-x]'))fecha()};addEventListener('keydown',esc,true);document.body.appendChild(j);j.querySelector('.tr-x').focus()}
 function treinar(){const L=series(),h=hoje();return h?emTreino(h,L):escolher(L)}
 function escolher(L){const R=recupera(L);if(!sel)sel=[...PRONTAS.Peito];const igual=m=>m.length===sel.length&&m.every(x=>sel.includes(x));
  return `<div class="chips tr-col">${Object.entries(cols()).map(([n,m])=>`<button class="chip${igual(m)?' on':''}" data-col="${es(n)}">${es(n)}</button>`).join('')}<button class="chip" data-a="guarda" title="Guardar esta escolha">＋ Coleção</button></div>
@@ -178,9 +192,10 @@ function escolher(L){const R=recupera(L);if(!sel)sel=[...PRONTAS.Peito];const ig
  <div class="tr-vai"><button class="b p" data-a="gera">${ic('halter')} Montar treino</button><label>Tempo <select data-t="tempo">${[40,50,60,75,90].map(t=>`<option${t===tempo()?' selected':''} value="${t}">${t} min</option>`).join('')}</select></label></div>${aviso}`}
 function emTreino(h,L){return `<div class="tr-topo"><b>${pl(h.ex.length,'exercício','exercícios')}, cerca de ${h.ex.length*8} min</b><button class="b" data-a="outro">Outro treino</button><button class="b p" data-a="fim">Terminar</button></div>${aviso}
  <div class="tr-l">${h.ex.map((id,i)=>{const e=PE[id];if(!e)return '';const u=ultima(id,L),t=meta(e,u),F=sHoje(id,L),g=gosto(id),ult=F[F.length-1],kg=ult?ult.kg:t.kg;
- return `<section class="card tr-e${F.length>2?' ok':''}" data-e="${id}">${foto(e)}<div class="tr-d"><h3>${i+1}. ${nomeEx(e)}</h3><p>${e.p.map(m=>MU[m][0]).join(', ')}${e.s.length?` <span>+ ${e.s.map(m=>MU[m][0].toLowerCase()).join(', ')}</span>`:''}</p>
- <p class="tr-u"><span>Última vez</span> ${u?`${br(u.d)}: ${u.s.map(txtS).join(' · ')}`:'primeira vez'}</p><p class="tr-u"><span>Hoje</span> <b>${t.kg===null?'3 séries de 8 a 12':`${t.kg?n1(t.kg)+' kg × ':''}${t.r}${id==='prancha'?' s':''}`}</b>${t.sobe?' <em>subiu a carga</em>':''}</p>
- <div class="tr-s">${F.map((s,j)=>`<button class="chip" data-del="${s.k}" title="Apagar esta série">${j+1}ª ${txtS(s)} ✕</button>`).join('')}</div>
+ const n=alvoS(id),fal=Math.max(0,n-F.length),pl0=t.kg===null?'8 a 12':`${t.kg?n1(t.kg)+' kg × ':''}${t.r}${id==='prancha'?' s':''}`;
+ return `<section class="card tr-e${F.length>=n?' ok':''}" data-e="${id}"><button type="button" class="tr-vis" data-ver="${id}" aria-label="Ver ${es(e.pt)}">${anim(id)||foto(e)}</button><div class="tr-d"><h3><button type="button" class="tr-nm" data-ver="${id}">${i+1}. ${nomeEx(e)}</button></h3><p>${e.p.map(m=>MU[m][0]).join(', ')}${e.s.length?` <span>+ ${e.s.map(m=>MU[m][0].toLowerCase()).join(', ')}</span>`:''}</p>
+ <p class="tr-u"><span>Última vez</span> ${u?`${br(u.d)}: ${u.s.map(txtS).join(' · ')}`:'primeira vez'}</p><p class="tr-u"><span>Hoje</span> <b>${n} séries de ${pl0}</b>${t.sobe?' <em>subiu a carga</em>':''}</p>
+ <div class="tr-s">${F.map((s,j)=>`<button class="chip" data-del="${s.k}" title="Apagar esta série">✓ ${j+1}ª ${txtS(s)} ✕</button>`).join('')}${Array.from({length:fal},(_,k)=>`<span class="chip tr-pl">${F.length+k+1}ª ${pl0}</span>`).join('')}<button class="chip tr-mais" data-mais="${id}" title="Acrescentar uma série">+ série</button>${NS[id]?`<button class="chip tr-mais" data-menos="${id}" title="Tirar uma série">− série</button>`:''}</div>
  <form class="tr-r">${e.tp==='p'?'':`<label>kg<input name="kg" inputmode="decimal" autocomplete="off" value="${kg===null||kg===undefined?'':n1(kg)}"></label>`}<label>${id==='prancha'?'segundos':'reps'}<input name="r" inputmode="tel" autocomplete="off" placeholder="${id==='prancha'?'30':'8+4'}"></label><button class="b p">${F.length+1}ª série</button></form>
  <div class="tr-g"><button data-g="1" aria-pressed="${g>0}">Mais</button><button data-g="-1" aria-pressed="${g===-1}">Menos</button><button data-g="-9">Excluir</button><button data-troca="1">Trocar</button></div></div></section>`}).join('')}</div>`}
 /* ---------- histórico ---------- */
@@ -221,7 +236,10 @@ function desenha(){if(page!=='treino')return;const f=document.activeElement;if(f
   else if(d.del){if(confirm('Apagar esta série?')){S.trs[d.del]={x:1,t:Date.now()};save();de()}}
   else if(d.dc){if(confirm('Apagar esta coleção?')){poe(d.dc,null);de()}}
   else if(d.g){const v=+d.g,h=hoje();if(v===-9&&!confirm('Tirar este exercício dos próximos treinos?'))return;poe('g:'+id,gosto(id)===v?0:v);if(v===-9)muda(h,id);de()}
-  else if(d.troca){muda(hoje(),id);de()}};
+  else if(d.troca){muda(hoje(),id);de()}
+  else if(d.ver)detalhe(d.ver);
+  else if(d.mais){NS[d.mais]=(NS[d.mais]||0)+1;const y=scrollY;de();scrollTo(0,y)}
+  else if(d.menos){NS[d.menos]=Math.max(0,(NS[d.menos]||0)-1);const y=scrollY;de();scrollTo(0,y)}};
  /* troca pelo melhor parecido que ainda não está na lista; trocando de novo, passa ao seguinte */
  const muda=(h,id)=>{const e=PE[id],V=EX.filter(x=>x.id!==id&&!h.ex.includes(x.id)&&tem(x)&&gosto(x.id)>-9&&x.p[0]===e.p[0]).sort((a,b)=>(b.mov===e.mov)-(a.mov===e.mov)||gosto(b.id)-gosto(a.id)),j=(h.tr||{})[e.p[0]]||[],n=V.find(x=>!j.includes(x.id))||V[0];
   const ex=n?h.ex.map(x=>x===id?n.id:x):h.ex.filter(x=>x!==id);poe('hoje',{...h,ex,tr:{...(h.tr||{}),[e.p[0]]:n&&V.length>j.length?[...j,id]:[id]}})};
@@ -231,7 +249,13 @@ function desenha(){if(page!=='treino')return;const f=document.activeElement;if(f
  C.onchange=e=>{const x=e.target,d=x.dataset;if(d.t==='tempo')poe('tempo',+x.value);else if(d.t==='ex'){verEx=x.value;de()}else if(d.t==='linha'){poe('linha',x.value);de()}
   else if(d.maq){poe('m:'+d.maq,x.value);de()}else if(d.gx)poe('g:'+d.gx,+x.value);else if(d.inc){const v=num(x.value);if(v!==null)poe('i:'+d.inc,v)}else if(d.t==='busca'){ajBusca=x.value;de()}}}
 X.treino=()=>{desenha();fotos(false)};
-const st=document.createElement('style');st.textContent=`.tr-ab{margin:0 0 16px}.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.tr-ab .chip,.tr-col .chip{min-height:44px;font-weight:600;font-size:15px;padding:8px 16px;color:inherit}.tr-ab .chip.on,.tr-col .chip.on{color:var(--onacc)}.tr-col{margin:0 0 14px}
+const st=document.createElement('style');st.textContent=`.tr-an{position:relative;display:block;width:100%;aspect-ratio:1/1;background:#fff;border-radius:12px;overflow:hidden}.tr-an img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.tr-an img+img{animation:trAn 1.6s steps(1,end) infinite}@keyframes trAn{0%{opacity:0}50%{opacity:1}}
+.tr-vis{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;border-radius:12px}.tr-vis:focus-visible,.tr-nm:focus-visible{outline:2px solid var(--acc);outline-offset:2px}.tr-nm{all:unset;cursor:pointer}.tr-nm:hover{text-decoration:underline}
+.tr-pl{opacity:.6;border-style:dashed;cursor:default}.tr-mais{font-weight:700}
+.tr-dj{position:fixed;inset:0;z-index:2147482500;background:rgba(0,0,0,.55);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 12px}.tr-dc{position:relative;width:min(860px,100%);margin:0}.tr-x{position:absolute;right:12px;top:12px}.tr-dt{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start}.tr-dt h2{margin:0 0 6px;padding-right:44px}.tr-dt h2 i{font-weight:500;color:var(--mut);font-style:normal}
+.tr-rec{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 0}.tr-rec div{background:var(--hov);border-radius:10px;padding:8px 10px}.tr-rec small{display:block;color:var(--mut)}.tr-rec b{font-size:18px}.tr-hi{margin:0;padding-left:18px}.tr-hi li{margin:2px 0}.tr-cf li{margin:4px 0}
+@media(max-width:640px){.tr-dt{grid-template-columns:1fr}}
+.tr-ab{margin:0 0 16px}.chip.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}.tr-ab .chip,.tr-col .chip{min-height:44px;font-weight:600;font-size:15px;padding:8px 16px;color:inherit}.tr-ab .chip.on,.tr-col .chip.on{color:var(--onacc)}.tr-col{margin:0 0 14px}
 .tr-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}.tr-b{display:block;width:100%;max-height:480px}.tr-c{fill:var(--line)}.tr-m{fill:color-mix(in srgb,var(--acc) var(--r),var(--card));stroke:var(--card);stroke-width:1.2;cursor:pointer}.tr-m.on{stroke:var(--ipe);stroke-width:2.4}
 .tr-mus{display:flex;flex-direction:column;gap:2px}.tr-mus button{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 44px;gap:10px;align-items:center;min-height:36px;border:0;border-radius:8px;background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;padding:2px 8px;cursor:pointer}.tr-mus button[aria-pressed=true]{background:var(--hov);box-shadow:inset 3px 0 0 var(--ipe);font-weight:650}
 .tr-mus i,.tr-v i{position:relative;display:block;height:8px;border-radius:4px;background:var(--line)}.tr-mus b,.tr-v b{display:block;height:100%;border-radius:4px;background:var(--acc)}.tr-mus small,.tr-v small{text-align:right;color:var(--mut);white-space:nowrap;font-variant-numeric:tabular-nums}
