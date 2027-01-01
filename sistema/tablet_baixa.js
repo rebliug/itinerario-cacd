@@ -1,6 +1,6 @@
 /* Tablet: guarda sozinho até 20 GB das próximas aulas, tiradas do Meu HD, para ver sem internet.
    Ordem (pedido de 01/01): São Luís primeiro, repartido pelo peso de cada matéria na prova; o que sobrar vai para os outros cursos.
-   Aula vista sai do aparelho e dá lugar à próxima. A lista do que há no HD é Itinerario/tablet_videos.json. */
+   Depois de vista, a tela pergunta se apaga. A lista do que há no HD é Itinerario/tablet_videos.json. */
 (function(){
 const UA=navigator.userAgent,lado=Math.min(screen.width,screen.height);
 const tablet=/Android/.test(UA)&&lado>=600||/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1;
@@ -18,16 +18,16 @@ const diz=t=>{window.__tabStatus=t;dispatchEvent(new Event('tabstatus'));if(cala
 /* o que baixar, na ordem: {id,rel,tam,curso} */
 const K=u=>{const k=String(window.__aulaK(u)),p=k.split('\n')[0];
  return{id:p.replace(/^yt:/,''),visto:!!(window.__aulaVista&&__aulaVista(u))||!!(window.__aulaOculta&&__aulaOculta(k)),meio:!!(window.__vtRec&&(__vtRec(k)||{}).t>=5)}};
-function escolhe(cursos,arquivos,tenho){const hd=window.__hd;
+function escolhe(cursos,arquivos,tenho,lim=LIM){const hd=window.__hd;
  const nao=(()=>{try{return JSON.parse(localStorage.getItem('itin_tab_nao'))||{}}catch(e){return{}}})();   /* apagadas à mão */
  const filas=cursos.map((c,i)=>{const slm=/^SLMB\b/i.test(c.nome),q=[];
   for(const a of c.aulas||[]){if(!a.u)continue;const k=K(a.u);if(!k.id||k.id==='gran:'||k.visto||nao[k.id])continue;const f=hd.acha(arquivos,hd.infoDe(c,a));if(f)q.push({id:k.id,rel:f.rel,tam:f.tam,curso:c.nome,meio:k.meio})}
   return{i,slm,q,peso:slm?PESO.find(p=>p[0].test(c.nome))[1]:1,soma:0,n:0}});
  const L=[],ja=new Set();let total=0;
  /* primeiro as que a pessoa está no meio */
- for(const fi of filas)fi.q=fi.q.filter(x=>{if(!x.meio||ja.has(x.id)||total+x.tam>LIM)return true;ja.add(x.id);ja.add(x.rel);total+=x.tam;L.push(x);return false});
+ for(const fi of filas)fi.q=fi.q.filter(x=>{if(!x.meio||ja.has(x.id)||total+x.tam>lim)return true;ja.add(x.id);ja.add(x.rel);total+=x.tam;L.push(x);return false});
  const enche=(grupo,max)=>{for(;;){let m=null;for(const f of grupo)if(f.q.length&&f.n<max&&(!m||f.soma/f.peso<m.soma/m.peso))m=f;if(!m)return;
-   const x=m.q.shift();if(ja.has(x.id)||ja.has(x.rel))continue;const custa=tenho[x.id]===false?0:x.tam;if(total+custa>LIM){m.q.length=0;continue}
+   const x=m.q.shift();if(ja.has(x.id)||ja.has(x.rel))continue;const custa=tenho[x.id]===false?0:x.tam;if(total+custa>lim){m.q.length=0;continue}
    ja.add(x.id);ja.add(x.rel);total+=custa;m.soma+=x.tam;m.n++;L.push(x)}};
  enche(filas.filter(f=>f.slm),1e9);enche(filas.filter(f=>!f.slm),15);return L}
 window.__tabEscolhe=escolhe;
@@ -64,15 +64,15 @@ async function roda(ja){if(ja===true)calada=false;if(indo||pausado()||navigator.
   const man=await(await window.__hdArquivo(MAN)).json();
   const arquivos=window.__hd.lista(man.a.map(x=>x[0]));arquivos.forEach((f,i)=>f.tam=man.a[i][1]);
   const c=await caches.open(CX),meu=le();
-  /* vistas saem do aparelho (só as que este módulo guardou) */
+  /* a vista não é apagada sozinha: a tela pergunta (baixadas.js). Enquanto fica, ocupa lugar nos 20 GB */
   const vistas=new Set();for(const cu of AI)for(const a of cu.aulas||[]){if(!a.u)continue;const k=K(a.u);if(k.visto)vistas.add(k.id)}
-  for(const id in meu)if(vistas.has(id)){await c.delete(chave(id));delete meu[id]}
+  let guardado=0;for(const id in meu){if(!await c.match(chave(id)))delete meu[id];else if(vistas.has(id))guardado+=meu[id]}
   gr(meu);
   /* false = já está no aparelho por conta da pessoa: não conta nos 20 GB */
   const tenho={};for(const cu of AI)for(const a of cu.aulas||[]){if(!a.u)continue;const id=K(a.u).id;if(!meu[id]&&await c.match(chave(id)))tenho[id]=false}
-  const L=escolhe(AI,arquivos,tenho);
+  const L=escolhe(AI,arquivos,tenho,LIM-guardado);
   /* o que saiu da lista e era deste módulo vai embora, para os 20 GB valerem */
-  const quero=new Set(L.map(x=>x.id));for(const id in meu)if(!quero.has(id)){await c.delete(chave(id));delete meu[id]}
+  const quero=new Set(L.map(x=>x.id));for(const id in meu)if(!quero.has(id)&&!vistas.has(id)){await c.delete(chave(id));delete meu[id]}
   await apagaPartes(c,id=>!quero.has(id));
   gr(meu);
   try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}

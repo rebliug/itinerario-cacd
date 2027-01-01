@@ -10,13 +10,14 @@ const css=document.createElement('style');css.textContent=`.bxp-top{display:flex
 .bxp-i{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .bxp-i .bxp-n{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.bxp-i small{display:block;color:var(--mut)}
 .bxp-v{width:100%;max-height:70vh;background:#000;border-radius:10px;margin-bottom:10px}`;document.head.appendChild(css);
+const vk=id=>id.startsWith('gran:')?id:'yt:'+id,vistaId=id=>!!(typeof S!=='undefined'&&S.aulaOk&&S.aulaOk[vk(id)]);
 const info=id=>{try{return window.__aulaInfo&&window.__aulaInfo(id.startsWith('gran:')?id:'yt:'+id)}catch(e){return null}};
 async function junta(){const c=await caches.open(CX),L=[];
  for(const q of await c.keys()){const i=q.url.indexOf('__aula/');if(i<0)continue;let id=q.url.slice(i+7);try{id=decodeURIComponent(id)}catch(e){}
   const r=await c.match(q);let tam=+r.headers.get('Content-Length')||0;if(!tam)tam=(await r.blob()).size;
   let arq='';try{arq=decodeURIComponent(r.headers.get('X-Nome')||'')}catch(e){}
   const a=info(id);L.push({id,url:q.url,tam,curso:a&&a.curso||'Outras',n:a&&+a.n||0,nome:a&&a.t?(a.n?a.n+'. ':'')+a.t:(arq.replace(/\.(mp4|webm|mkv|m4v)$/i,'')||id),
-   vista:!!(window.__aulaVista&&a&&a.u&&window.__aulaVista(a.u))||!!(window.S&&S.aulaOk&&S.aulaOk[id.startsWith('gran:')?id:'yt:'+id])})}
+   vista:!!(window.__aulaVista&&a&&a.u&&window.__aulaVista(a.u))||vistaId(id)})}
  return L.sort((a,b)=>a.curso.localeCompare(b.curso,'pt')||a.n-b.n||a.nome.localeCompare(b.nome,'pt',{numeric:true}))}
 let vez=0;
 async function desenha(){const minha=++vez;
@@ -36,7 +37,7 @@ async function desenha(){const minha=++vez;
   else if(a==='pausa'){gr(PAUSA,parado?0:1);if(parado)window.__tabBaixa();desenha()}
   else if(a==='voltar'){gr(NAO,{});window.__tabBaixa();desenha()}
   else if(a==='ver'){const u=await window.__bxUrl(x.id).catch(()=>null),tv=d.querySelector('#bxpTv');if(!u)return;
-   const v=document.createElement('video');v.className='bxp-v';v.controls=true;v.autoplay=true;v.playsInline=true;v.dataset.vk=x.id;v.src=u;tv.replaceChildren(v);v.scrollIntoView({block:'center'})}
+   const v=document.createElement('video');v.className='bxp-v';v.controls=true;v.autoplay=true;v.playsInline=true;v.dataset.vk=vk(x.id);v.src=u;tv.replaceChildren(v);v.scrollIntoView({block:'center'})}
   else if(a==='apaga'){if(confirm('Apagar deste aparelho a aula "'+x.nome+'"?'))apaga([x])}
   else if(a==='vistas'){const V=L.filter(y=>y.vista);if(confirm('Apagar deste aparelho '+V.length+' aulas já vistas?'))apaga(V)}}}
 /* o que a pessoa apaga não volta sozinho no download automático */
@@ -44,5 +45,25 @@ async function apaga(itens){const c=await caches.open(CX),meu=le(MEU,{}),nao=le(
  for(const x of itens){await c.delete(x.url);delete meu[x.id];if(!x.vista)nao[x.id]=1}gr(MEU,meu);gr(NAO,nao);desenha()}
 addEventListener('tabstatus',()=>{if(typeof page==='undefined'||page!=='baixadas')return;const s=document.getElementById('bxpSt');if(s)s.textContent=window.__tabStatus||''});
 addEventListener('tabmudou',()=>{if(typeof page!=='undefined'&&page==='baixadas'&&!document.querySelector('.bxp-v'))desenha()});
+/* terminou de ver uma aula guardada: pergunta se apaga, como na Netflix */
+const MANTER='itin_tab_manter';let antes=null;const fila=[];
+const videoDe=id=>[...document.querySelectorAll('video[data-vk]')].find(v=>v.dataset.vk===vk(id));
+const tem=async id=>{const r=await(await caches.open(CX)).match(chave(id));return r?{tam:+r.headers.get('Content-Length')||0}:null};
+async function mostra(){if(document.getElementById('bxpFim'))return;
+ const i=fila.findIndex(id=>{const v=videoDe(id);return !v||v.paused||v.ended});if(i<0)return;const id=fila.splice(i,1)[0],r=await tem(id);if(!r||le(MANTER,{})[id])return mostra();
+ const a=info(id),b=document.createElement('div');b.id='bxpFim';b.setAttribute('role','dialog');
+ b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom));z-index:90;width:min(94vw,440px);background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:14px;box-shadow:0 6px 30px rgba(0,0,0,.4)';
+ b.innerHTML=`<div><b>Aula terminada.</b> Apagar o download${r.tam?' ('+mb(r.tam)+')':''}?</div><small style="display:block;color:var(--mut);overflow-wrap:anywhere">${es(a&&a.t||'')}</small><div class="bxp-top" style="margin-bottom:0"><button class="b" data-a="sim" style="min-height:44px">🗑️ Apagar</button><button class="b" data-a="nao" style="min-height:44px">Manter</button></div>`;
+ b.onclick=async e=>{const t=e.target.closest('button');if(!t)return;b.remove();
+  if(t.dataset.a==='sim'){const v=videoDe(id);if(v&&v.src.startsWith('blob:'))v.pause();await(await caches.open(CX)).delete(chave(id));const meu=le(MEU,{});delete meu[id];gr(MEU,meu);if(typeof page!=='undefined'&&page==='baixadas')desenha()}
+  else{const m=le(MANTER,{});m[id]=1;gr(MANTER,m)}mostra()};
+ document.body.appendChild(b)}
+const poeNaFila=id=>{if(!fila.includes(id))fila.push(id)};
+async function olha(){if(document.hidden||!window.caches)return;
+ const agora={};for(const q of await(await caches.open(CX)).keys()){const i=q.url.indexOf('__aula/');if(i<0)continue;let id=q.url.slice(i+7);try{id=decodeURIComponent(id)}catch(e){}agora[id]=vistaId(id)}
+ if(antes)for(const id in agora)if(agora[id]&&antes[id]===false)poeNaFila(id);
+ antes=agora;mostra()}
+setInterval(olha,4000);setTimeout(olha,1500);
+document.addEventListener('ended',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vk){const id=v.dataset.vk.replace(/^yt:/,'');poeNaFila(id);setTimeout(mostra,300)}},true);
 (window.EXTRA=window.EXTRA||{}).baixadas=()=>{app.innerHTML='<h2>Aulas baixadas</h2><p>Procurando…</p>';desenha()};
 })();
