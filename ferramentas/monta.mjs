@@ -50,7 +50,7 @@ let app=`/* gerado por ferramentas/monta.mjs: não editar aqui, editar os módul
 function __falha(m,e){console.error(m,e);window.__erroGuarda&&__erroGuarda('módulo '+m,e)}
 `;
 /* módulos de uma página só: saem do app.js e vêm quando a página abre (window.__PRECISA no textos.js, chave 'js:<módulo>'); ficam em sistema/p/ e também vão para o aparelho para funcionar sem internet */
-const PAGINA={treino:['treino'],simsl:['sl_banco','sl_just','simulado_sl']},NA_PAGINA=Object.values(PAGINA).flat();
+const PAGINA={treino:['treino'],simsl:['sl_banco','sl_just','simulado_sl'],videosq:['videos_q']},NA_PAGINA=Object.values(PAGINA).flat();
 const encolhe=async c=>{try{const{execFileSync}=await import('node:child_process');const npx=process.platform==='win32'?'npx.cmd':'npx';const m=execFileSync(npx,['--yes','esbuild@0.24.2','--minify-whitespace','--minify-syntax','--loader=js','--charset=utf8','--legal-comments=none'],{input:c,maxBuffer:64<<20,stdio:['pipe','pipe','ignore'],shell:process.platform==='win32'}).toString();new vm.Script(m);return m.length>100?m:c}catch(e){return c}};
 fs.mkdirSync(R+'sistema/p',{recursive:true});
 for(const[k,L]of Object.entries(PAGINA)){let o=`/* gerado por ferramentas/monta.mjs a partir de ${L.map(m=>'sistema/'+m+'.js').join(', ')}: não editar aqui */\n`;for(const m of L){const c=le(`sistema/${m}.js`).trim();new vm.Script(c,{filename:m+'.js'});o+=`try{\n${await encolhe(c)}\n}catch(e){__falha('${m}',e)}\n`}grava(`sistema/p/${k}.js`,o)}
