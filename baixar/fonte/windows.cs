@@ -103,6 +103,7 @@ class Aba
 { public bool Digitando; 
     public Janela Dono;   // em que janela a aba está agora
     public DateTime Escondida = DateTime.MaxValue;   // desde quando está fora da tela
+    public bool Descartada; public int Rolagem;   // parada há muito tempo: a página saiu da memória e volta quando for mostrada
     public Dictionary<string, object> Guardado;   // o que vai para a próxima sessão
     public string Espera;   // aba reaberta que ainda não carregou: carrega quando for mostrada
     public WebView2 Web = new WebView2 { Dock = DockStyle.Fill, Visible = false, DefaultBackgroundColor = Tema.Fundo };   // antes de carregar fica a cor do site, nunca branco
@@ -1064,7 +1065,7 @@ class Janela : Form
         if (a.Web.CoreWebView2 != null) Endereco(a); else { campo.Texto.Text = a.Espera ?? ""; MarcaFav(); }
         if (estrela != null) Gira(a, a.Girando);
         // aba reaberta que ainda não tinha carregado: carrega agora (acorda antes, se tiver dormido)
-        if (a.Espera != null && a.Web.CoreWebView2 != null) { var u = a.Espera; a.Espera = null; try { if (a.Web.CoreWebView2.IsSuspended) a.Web.CoreWebView2.Resume(); } catch { } a.Web.CoreWebView2.Navigate(u); }
+        if (a.Espera != null && a.Web.CoreWebView2 != null) { var u = a.Espera; a.Espera = null; try { if (a.Web.CoreWebView2.IsSuspended) a.Web.CoreWebView2.Resume(); } catch { } if (a.Descartada) Volta_(a, u); else a.Web.CoreWebView2.Navigate(u); }
         foreach (var x in Abas) Peso(x, x == a);
         Titulo(a); tira.Invalidate(); Zoom(false);
         if (a.Web.CoreWebView2 != null) { Endereco(a); a.Web.Focus(); }
@@ -1077,8 +1078,38 @@ class Janela : Form
         if (a.Web.CoreWebView2 == null) return;
         try { a.Web.CoreWebView2.MemoryUsageTargetLevel = naTela ? CoreWebView2MemoryUsageTargetLevel.Normal : CoreWebView2MemoryUsageTargetLevel.Low; } catch { }
     }
+    // ---------- aba de outro site parada há muito tempo: a página sai da memória ----------
+    public static double MinutosParaDescartar = 30;
+    // devolve a rolagem, ou -1 se a pessoa pode perder alguma coisa (algo digitado, editor, vídeo começado)
+    const string PodeDescartar = "(function(){try{if(window.onbeforeunload)return -1;for(const e of document.querySelectorAll('input,textarea,select')){if(e.type==='hidden'||e.type==='submit'||e.type==='button')continue;if(e.type==='checkbox'||e.type==='radio'){if(e.checked!==e.defaultChecked)return -1}else if(e.tagName==='SELECT'){if(e.selectedIndex>0&&!e.options[e.selectedIndex].defaultSelected)return -1}else if(e.value!==e.defaultValue)return -1}if(document.querySelector('[contenteditable=\"\"],[contenteditable=true],[contenteditable=plaintext-only]'))return -1;for(const m of document.querySelectorAll('video,audio'))if(!m.paused||m.currentTime>5)return -1;return Math.round(scrollY)}catch(e){return -1}})()";
+    async Task<bool> Descarta(Aba a, CoreWebView2 c)
+    {
+        var u = c.Source;
+        if (!u.StartsWith("http") || u.StartsWith(Regras.Site)) return false;
+        if (c.IsSuspended) c.Resume();
+        int y; if (!int.TryParse(await c.ExecuteScriptAsync(PodeDescartar), out y) || y < 0) return false;
+        if (a.Web.IsDisposed || a == a.Dono.Atual || a.Espera != null || c.Source != u) return false;
+        a.Guardado = new Dictionary<string, object> { { "u", u }, { "e", null }, { "y", y }, { "n", a.Nome } };
+        a.Espera = u; a.Descartada = true; a.Rolagem = y;
+        await c.ExecuteScriptAsync("location.replace('about:blank')");
+        return true;
+    }
+    // troca a página em branco pela de antes, sem mexer no histórico de voltar
+    async void Volta_(Aba a, string u)
+    {
+        a.Descartada = false;
+        try
+        {
+            var c = a.Web.CoreWebView2; var y = a.Rolagem;
+            EventHandler<CoreWebView2NavigationCompletedEventArgs> h = null;
+            h = async (s, e) => { if (c.Source.StartsWith("about:")) return; c.NavigationCompleted -= h; try { if (y > 0) await c.ExecuteScriptAsync("scrollTo(0," + y + ")"); } catch { } };
+            c.NavigationCompleted += h;
+            await c.ExecuteScriptAsync("location.replace(" + new JavaScriptSerializer().Serialize(u) + ")");
+        }
+        catch { }
+    }
     bool dormindo;
-    async Task Economiza()
+    public async Task Economiza()
     {
         if (dormindo) return;
         dormindo = true;
@@ -1091,6 +1122,7 @@ class Janela : Form
                 if (c == null) continue;
                 if (a == Atual) { Peso(a, true); if (baixinho) try { c.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low; } catch { } continue; }
                 Peso(a, false);
+                if (a.Espera == null && !c.IsDocumentPlayingAudio && (DateTime.Now - a.Escondida).TotalMinutes >= MinutosParaDescartar && await Descarta(a, c)) continue;
                 if (c.IsSuspended || c.IsDocumentPlayingAudio || (DateTime.Now - a.Escondida).TotalMinutes < 3) continue;
                 if (a == Abas.FirstOrDefault(DoSite) && this == Todas[0]) continue;   // fica acordada para receber a pausa do tablet
                 // enviando arquivo, fazendo simulado ou com o pomodoro correndo: não dorme
@@ -1102,12 +1134,12 @@ class Janela : Form
         finally { dormindo = false; }
     }
     void Titulo(Aba a) { if (a == Atual) Text = a.Nome + (DeTeste ? " - TESTE do Claude" : " - Itinerário"); tira.Invalidate(); }
-    void Endereco(Aba a) { if (a == null || a.Web.CoreWebView2 == null) return; var s = a.Web.CoreWebView2.Source; if (a == Atual && !(a.Digitando && campo.Texto.Focused)) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; if (a == Atual) MarcaFav(); }
+    void Endereco(Aba a) { if (a == null || a.Web.CoreWebView2 == null) return; var s = a.Espera ?? a.Web.CoreWebView2.Source; if (a == Atual && !(a.Digitando && campo.Texto.Focused)) campo.Texto.Text = s.StartsWith("data:") || s == Nova ? "" : s; if (a == Atual) MarcaFav(); }
     public void Fecha(Aba a)
     {
         if (a == null) return;
         int i = Abas.IndexOf(a); if (i < 0) return;
-        try { var u = a.Web.CoreWebView2 != null ? a.Web.CoreWebView2.Source : a.Espera; if (u != null && u.StartsWith("http")) fechadas.Push(u); } catch { }
+        try { var u = a.Espera ?? (a.Web.CoreWebView2 != null ? a.Web.CoreWebView2.Source : null); if (u != null && u.StartsWith("http")) fechadas.Push(u); } catch { }
         Abas.RemoveAt(i); palco.Controls.Remove(a.Web); a.Web.Dispose();
         if (Abas.Count == 0) { Close(); return; }
         if (Atual == a) Mostra(Abas[Math.Min(i, Abas.Count - 1)]); else tira.Invalidate();
@@ -1172,9 +1204,10 @@ class Janela : Form
         };
         c.WindowCloseRequested += (s, e) => a.Dono.BeginInvoke((Action)(() => a.Dono.Fecha(a)));
         c.WebMessageReceived += (s, e) => { try { if (e.Source.StartsWith(Regras.Site) && Regex.IsMatch(e.WebMessageAsJson, "\"itin\"\\s*:\\s*\"midia\"")) Midia(); } catch { } };
-        c.DocumentTitleChanged += (s, e) => { a.Nome = c.DocumentTitle == "" ? "Nova aba" : c.DocumentTitle; a.Dono.Titulo(a); };
+        c.DocumentTitleChanged += (s, e) => { if (a.Espera != null) return; a.Nome = c.DocumentTitle == "" ? "Nova aba" : c.DocumentTitle; a.Dono.Titulo(a); };
         c.FaviconChanged += async (s, e) =>
         {
+            if (a.Espera != null) return;
             try
             {
                 var f = await c.GetFaviconAsync(CoreWebView2FaviconImageFormat.Png);
@@ -1743,6 +1776,9 @@ static class Programa
                     else if (que == "js") diz(await c.ExecuteScriptAsync(v));
                     else if (que == "foto") using (var f = File.Create(Path.Combine(dir, Path.GetFileName(v)))) await c.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, f);
                     else if (que == "pesquisa") j.PesquisaNova(v);   // como arrastar o texto para a barra de abas
+                    else if (que == "nova") await j.Abrir(v);
+                    else if (que == "descarta") { Janela.MinutosParaDescartar = 0; await j.Economiza(); Janela.MinutosParaDescartar = 30; }
+                    else if (que == "mem") { long m = 0; foreach (var pi in j.Atual.Web.CoreWebView2.Environment.GetProcessInfos()) try { m += Process.GetProcessById(pi.ProcessId).PrivateMemorySize64; } catch { } diz("memoria=" + m / 1048576 + " MB"); }
                     else if (que == "abas") diz("abas=" + j.Abas.Count + " atual=" + (j.Atual.Web.CoreWebView2 == null ? "" : j.Atual.Web.CoreWebView2.Source));
                     else if (que == "escuro") { Tema.Escuro = v == "1"; j.AplicaTema(); diz("escuro=" + Tema.Escuro + " cor=" + j.BackColor.ToArgb().ToString("X")); }
                     else if (que == "aba") { int n; if (int.TryParse(v, out n) && n >= 0 && n < j.Abas.Count) j.Mostra(j.Abas[n]); }
