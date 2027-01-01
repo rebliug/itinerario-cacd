@@ -4,7 +4,6 @@
 (function(){
 const UA=navigator.userAgent,lado=Math.min(screen.width,screen.height);
 const tablet=/Android/.test(UA)&&lado>=600||/iPad/.test(UA)||/Macintosh/.test(UA)&&navigator.maxTouchPoints>1;
-if(!tablet||!window.caches)return;
 const MAN='Itinerario/tablet_videos.json',LIM=20e9,CX='itin-aulas',MEU='itin_tab_baixadas';
 const chave=id=>new URL('__aula/'+id,location.href).href;
 const le=()=>{try{return JSON.parse(localStorage.getItem(MEU))||{}}catch(e){return{}}},gr=o=>{try{localStorage.setItem(MEU,JSON.stringify(o))}catch(e){}};
@@ -31,6 +30,7 @@ function escolhe(cursos,arquivos,tenho){const hd=window.__hd;
    ja.add(x.id);ja.add(x.rel);total+=custa;m.soma+=x.tam;m.n++;L.push(x)}};
  enche(filas.filter(f=>f.slm),1e9);enche(filas.filter(f=>!f.slm),15);return L}
 window.__tabEscolhe=escolhe;
+if(!tablet||!window.caches)return;   /* só o tablet baixa */
 let indo=false,trava=null;
 const acorda=async()=>{try{trava=await navigator.wakeLock.request('screen')}catch(e){}};
 async function roda(){if(indo||navigator.onLine===false)return;const AI=window.AULAS_INST;if(!AI||!AI.length||!window.__aulaK||!window.__hd||!window.__hdArquivo)return;
