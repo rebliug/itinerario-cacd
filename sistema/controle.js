@@ -1,4 +1,4 @@
-/* controle.js: a tecla de pausa do teclado do tablet pausa ou continua o vídeo que está tocando em outro aparelho da mesma conta (o computador, por exemplo).
+/* controle.js: a barra de espaço (no tablet, no telefone e no computador) ou a tecla de pausa pausa ou continua o vídeo que está tocando em outro aparelho da mesma conta (o computador, por exemplo).
    Os aparelhos da pessoa ficam numa sala só deles (a mesma chave da conta, como no Meu HD), já ligados antes de a tecla ser apertada, para a ordem chegar na hora:
    1º ligação direta pela rede de casa (WebRTC; vale com um no Wi-Fi 5 GHz e outro no 2,4 GHz do mesmo roteador),
    2º ligação direta pela internet (WebRTC com STUN), 3º pelo servidor (MQTT) e, por último, pelos servidores Nostr. Um caminho caindo, entra o próximo sozinho.
@@ -56,7 +56,14 @@ window.__ctlPausa=pausa;window.__ctl={entra,alvo,pausa,get sala(){return SL},est
 /* barra de espaço também, mas só quando não está digitando: fora de campo de texto e fora das Notas (lá o espaço segura para arrastar a folha) */
 const digitando=()=>{const f=document.activeElement;return !!(f&&(/^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName)||f.isContentEditable))||!!document.getElementById('rsc')||e2()};
 const e2=()=>!!document.querySelector('#lt.on,.nt-jan,dialog[open]');
-addEventListener('keydown',e=>{if(!MANDA||e.repeat)return;const esp=e.key===' '&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey;if(e.key==='MediaPlayPause'||e.key==='Pause'||e.code==='Pause'||esp&&!digitando()){e.preventDefault();e.stopPropagation();pausa()}},true);
+/* no computador o espaço só é tomado quando há vídeo para pausar ou continuar (aqui ou em outro aparelho); sem vídeo, continua rolando a página */
+let uFora=0;/* última ordem mandada a outro aparelho: o mesmo espaço continua o que pausou */
+const foraToca=()=>{if(!SL)return false;const meu=ls('itin_ap'),ag=Date.now();return SL.pares().some(p=>p.nm!=null&&cx(p)&&p.cx.v&&ag-p.cx.em<45000&&(!meu||p.cx.ap!==meu))};
+addEventListener('keydown',e=>{if(e.repeat)return;const esp=e.key===' '&&!e.ctrlKey&&!e.altKey&&!e.metaKey&&!e.shiftKey;
+ const come=()=>{e.preventDefault();e.stopPropagation()};
+ if(!MANDA){if(!esp||digitando())return;
+  if(tocaAqui()||parei||pc&&pc.v){come();alternaAqui()}else if(foraToca()||Date.now()-uFora<30*60e3){come();uFora=Date.now();pausa()}return}
+ if(e.key==='MediaPlayPause'||e.key==='Pause'||e.code==='Pause'||esp&&!digitando()){come();pausa()}},true);
 /* aviso curto no canto */
 let tA=0;function aviso(t){let d=document.getElementById('ctlAv');if(!d){d=document.createElement('div');d.id='ctlAv';d.setAttribute('role','status');d.style.cssText='position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:2147483000;background:#13261f;color:#fff;padding:8px 14px;border-radius:20px;font:600 14px system-ui,sans-serif;box-shadow:0 4px 18px #0005;pointer-events:none;transition:opacity .25s';document.body.appendChild(d)}
  d.textContent=t;d.style.opacity='1';clearTimeout(tA);tA=setTimeout(()=>{d.style.opacity='0'},1600)}
