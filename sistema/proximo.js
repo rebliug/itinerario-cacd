@@ -57,7 +57,7 @@ window.__px={
  troca(i){const u=new Set(P.ps.map(chave)),v=P.ps[i].ja||[],L=opcoes(C),T=P.T-P.ps.reduce((a,p,j)=>a+(j===i?0:p.m),0)+5;let L2=L.filter(x=>!u.has(chave(x))&&!v.includes(chave(x))&&x.m<=Math.max(T,15));if(!L2.length)L2=L.filter(x=>!u.has(chave(x))&&x.m<=Math.max(T,15));if(!L2.length)return;P.ps[i]={...L2[0],ja:[...v,chave(P.ps[i])].slice(-8)};guarda();render()},
  vai(i){const p=P.ps[i];p.ini=Date.now();guarda();const k=p.k;
   if(p.ai!=null)return __salaIr(p.ci,p.ai);if(k==='anda')return go('simsl');
-  if(k==='prova'||k==='sserr'||k.startsWith('ssm:')){go('simsl');if(__ss.estado().anda)return;return k==='prova'?__ss.prova():k==='sserr'?__ss.erros():__ss.mat(k.slice(4))}
+  if(k==='prova'||k==='sserr'||k.startsWith('ssm:')){go('simsl');return __pgPronto('simsl').then(()=>{if(__ss.estado().anda)return;return k==='prova'?__ss.prova():k==='sserr'?__ss.erros():__ss.mat(k.slice(4))})}
   if(k==='erros')return go('erros');if(k==='flash')return go('flash');go('questoes',{mat:C.foco,st:'nao'})},
  get P(){return P}};
 let nasce=1;

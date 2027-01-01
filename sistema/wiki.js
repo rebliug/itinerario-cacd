@@ -42,7 +42,7 @@ function questao(id,q,n){const W=__ss.motivo(id,q),tx=q[5]&&__ss.textos[q[5]];
  ${q[3].map((o,i)=>`<div class="wi-al ${i?'no':'ok'}"><b>${i?'Errada':'Certa'}</b><div>${o}</div>${W&&W[i]?`<div class="wi-pq">${W[i]}</div>`:''}</div>`).join('')}
  ${q[4]&&!(W&&W[0]===q[4])?`<div class="wi-ex">${q[4]}</div>`:''}${chips(base(semTag(q[2]+' '+q[3][0]+' '+(q[4]||'')+' '+((W&&W[0])||''))))}</section>`}
 const artDe=a=>{const M=window.__waQ||{},t=M[a]||M[String(a).split(':')[0]];return t&&PT.get(nk(t))};
-function explicadas(){if(!window.__ss){app.innerHTML='<h1>Questões explicadas</h1>';return}
+function explicadas(){if(!window.__ss){app.innerHTML='<h1>Questões explicadas</h1><div class="empty">Abrindo as questões…</div>';__pgPronto('simsl').then(()=>{if(page==='wiki')explicadas()},()=>{});return}
  if(!qeOk){app.innerHTML='<h1>Questões explicadas</h1><div class="empty">Abrindo as questões…</div>';__ss.traz().finally(()=>{qeOk=true;if(page==='wiki'&&QE)render()});return}
  const G=new Map();__ss.Q.forEach((q,id)=>{if(!G.has(q[0]))G.set(q[0],new Map());const M=G.get(q[0]),k=String(q[1]);if(!M.has(k))M.set(k,[]);M.get(k).push([id,q])});
  const nome=k=>((__ss.mats.find(m=>m[0]===k)||[])[1])||k;
@@ -58,7 +58,7 @@ window.__wk={abre,A,folha,tem:t=>PT.has(nk(t))||NOME.has(nk(t)),
  ini(){AT=null;QE=null;CT='';BQ='';pilha.length=0;render();scrollTo(0,0)},qe(m,a){AT=null;pilha.length=0;QE={m,a};render();scrollTo(0,0)},cat(c){CT=c;QE=null;AT=null;BQ='';pilha.length=0;render();scrollTo(0,0)},
  busca(v){BQ=v;const e=document.getElementById('wiL');if(e)e.innerHTML=lista()},sorte(){const G=A.filter(a=>a.g);abre(G[Math.floor(Math.random()*G.length)].t)},
  ir(i){const e=document.getElementById('wi-'+i);if(!e)return;const tp=document.getElementById('topo'),h=tp&&getComputedStyle(tp).display!=='none'?tp.getBoundingClientRect().height:0;scrollTo({top:e.getBoundingClientRect().top+scrollY-h-12,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})},
- treina(c){go('simsl');try{if(!__ss.estado().anda)__ss.mat(c)}catch(e){}}};
+ treina(c){go('simsl');__pgPronto('simsl').then(()=>{if(!__ss.estado().anda)__ss.mat(c)}).catch(()=>{})}};
 const cart=a=>{const f=FT(a.t);return`<button type="button" class="wi-k" data-w="${es(a.t)}">${f?`<img src="fotos/${f[0]}" alt="" loading="lazy" decoding="async">`:`<i aria-hidden="true">${es(a.t[0])}</i>`}<span><b>${es(a.t)}</b><small>${es(a.l)}</small></span></button>`};
 const lin=L=>`<ul class="wi-az">${L.map(a=>`<li><a href="#" data-w="${es(a.t)}">${es(a.t)}</a></li>`).join('')}</ul>`;
 const pt=(a,b)=>a.t.localeCompare(b.t,'pt');

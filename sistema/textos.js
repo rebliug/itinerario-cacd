@@ -20,5 +20,7 @@ window.__tem=k=>!!tem[k];
 const trazJs=k=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=__arq('p/'+k.slice(3)+'.js');sc.onload=()=>{tem[k]=true;ok()};sc.onerror=()=>{sc.remove();no(new Error('parte '+k))};document.head.appendChild(sc)});
 window.__traz=k=>tem[k]?Promise.resolve():/^js:/.test(k)?vez[k]||(vez[k]=trazJs(k).catch(e=>{delete vez[k];throw e})):vez[k]||(vez[k]=fetch(__arq(k+'.json')).then(r=>{if(!r.ok)throw new Error('texto '+k+' '+r.status);return r.json()}).then(o=>{ENCHE[k](o);tem[k]=true}).catch(e=>{delete vez[k];throw e}));
 /* de quais textos cada tela precisa */
-window.__PRECISA={questoes:['cacd','cacdv'],salvas:['cacd','cacdv'],simulado:['cacd','cacdv'],flash:['cacd','cacdv'],mapa:['cacd'],discursivas:['cacd'],deslizar:['cacd','cacdv'],enem:['enem'],teste:['enem','cacd'],hub:['cpa'],documentos:['docs'],treino:['js:treino']};
+window.__PRECISA={questoes:['cacd','cacdv'],salvas:['cacd','cacdv'],simulado:['cacd','cacdv'],flash:['cacd','cacdv'],mapa:['cacd'],discursivas:['cacd'],deslizar:['cacd','cacdv'],enem:['enem'],teste:['enem','cacd'],hub:['cpa'],documentos:['docs'],treino:['js:treino'],simsl:['js:simsl'],slmb:['js:simsl']};
+/* a página p com tudo o que ela precisa já aqui (para quem chama funções dela logo depois de abrir) */
+window.__pgPronto=p=>Promise.all((window.__PRECISA[p]||[]).map(__traz));
 })();
