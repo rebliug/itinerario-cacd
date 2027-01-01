@@ -953,7 +953,7 @@ class Janela : Form
     // guarda as abas, a tela e a altura de cada uma, para a próxima abertura
     async Task Salva()
     {
-        if (salvando || Abas.Count == 0) return;
+        if (salvando || restaurando || Abas.Count == 0) return;
         salvando = true;
         try
         {
@@ -1006,12 +1006,23 @@ class Janela : Form
         await Task.WhenAny(Salva(), Task.Delay(1500));
         if (!IsDisposed) BeginInvoke((Action)Close);
     }
+    bool restaurando;   // com as abas voltando pela metade, não grava por cima da sessão
     async Task Restaura()
     {
         var json = new JavaScriptSerializer { MaxJsonLength = int.MaxValue };
-        foreach (Dictionary<string, object> x in (System.Collections.IEnumerable)Volta["abas"])
+        // a aba que a pessoa estava vendo vem primeiro e já carrega; as outras entram por trás, na ordem de antes
+        var lista = ((System.Collections.IEnumerable)Volta["abas"]).Cast<Dictionary<string, object>>().ToList();
+        int atual = lista.Count == 0 ? 0 : Math.Max(0, Math.Min((int)Volta["atual"], lista.Count - 1));
+        var postas = new Aba[lista.Count];
+        restaurando = true;
+        try
         {
-            var a = await Abrir(null);
+        foreach (var i in Enumerable.Range(0, lista.Count).OrderBy(k => k == atual ? 0 : 1))
+        {
+            var x = lista[i];
+            var a = await Abrir(null, false, false, i != atual);
+            if (a == null || IsDisposed) return;
+            postas[i] = a;
             var estado = x["e"] as string;
             if (estado != null)
                 await a.Web.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync("(function(){try{if(location.href.indexOf(" + json.Serialize(Regras.Site) + ")!==0||sessionStorage.getItem('itin_posto'))return;var v=JSON.parse(" + json.Serialize(estado) + ");v.t=Date.now();sessionStorage.setItem('itin_posto','1');sessionStorage.setItem('itin_volta',JSON.stringify(v))}catch(e){}})()");
@@ -1021,9 +1032,15 @@ class Janela : Form
             if (x.ContainsKey("n") && x["n"] is string) a.Nome = (string)x["n"];
             a.Espera = (string)x["u"];   // só carrega quando aparecer na tela
             if (a.Espera.StartsWith(Regras.Site)) try { a.Icone = Icon.ToBitmap(); } catch { }
+            if (i == atual || a == Atual) Mostra(a); else tira.Invalidate();
         }
+        // volta à ordem de antes (o que a pessoa abriu enquanto isso fica no fim)
+        int lugar = 0;
+        foreach (var a in postas) if (a != null && Abas.Contains(a)) Ordena(a, lugar++);
+        }
+        finally { restaurando = false; }
         if (Abas.Count == 0) { await Abrir(inicio, true); return; }
-        Mostra(Abas[Math.Max(0, Math.Min((int)Volta["atual"], Abas.Count - 1))]);
+        tira.Invalidate();
         if (Equals(Volta["min"], true)) WindowState = FormWindowState.Minimized;
     }
     readonly System.Windows.Forms.Timer some = new System.Windows.Forms.Timer { Interval = 2000 };
@@ -1096,7 +1113,7 @@ class Janela : Form
         if (Atual == a) Mostra(Abas[Math.Min(i, Abas.Count - 1)]); else tira.Invalidate();
     }
     // cria a aba; url nulo = a própria página que pediu a janela vai preencher
-    public async Task<Aba> Abrir(string url, bool digitar = false, bool guardar = false)
+    public async Task<Aba> Abrir(string url, bool digitar = false, bool guardar = false, bool atras = false)
     {
         if (amb == null) return null;
         // aba nova sai na hora: já tem um Itinerário carregado esperando
@@ -1113,6 +1130,7 @@ class Janela : Form
         palco.Controls.Add(a.Web);
         a.Web.Bounds = palco.ClientRectangle;
         if (guardar) { reserva = a; var h = a.Web.Handle; }
+        else if (atras) { Abas.Add(a); a.Web.Visible = false; var h = a.Web.Handle; tira.Invalidate(); }
         else { Abas.Add(a); Mostra(a); }
         // aba nova: o cursor já fica na barra, é só digitar
         if (digitar) { a.Digitando = true; campo.Visible = true; campo.Texto.Text = ""; Digitar(a); }
@@ -1701,11 +1719,20 @@ static class Programa
         var saida = Path.Combine(dir, "resultado.txt"); File.WriteAllText(saida, "");
         Action<string> diz = t => File.AppendAllText(saida, t + "\r\n");
         var j = new Janela(dir, "about:blank");
+        var sessao = Path.Combine(dir, "sessao.json");
+        if (File.Exists(sessao)) j.Volta = new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Deserialize<Dictionary<string, object>>(File.ReadAllText(sessao));
+        var relogio = Stopwatch.StartNew(); bool temVolta = j.Volta != null;
         j.Shown += async (s, e) =>
         {
             try
             {
+                if (temVolta)
+                {
+                    while (relogio.ElapsedMilliseconds < 30000 && (j.Atual == null || j.Atual.Web.CoreWebView2 == null || !j.Atual.Web.CoreWebView2.Source.StartsWith("http"))) await Task.Delay(20);
+                    diz("ativa comecou em " + relogio.ElapsedMilliseconds + " ms");
+                }
                 await Task.Delay(4000);
+                if (temVolta) diz("ordem=" + string.Join(" ", j.Abas.Select(x => x.Nome).ToArray()) + " atual=" + j.Abas.IndexOf(j.Atual));
                 foreach (var linha in File.ReadAllLines(Path.Combine(dir, "roteiro.txt"), Encoding.UTF8))
                 {
                     int i = linha.IndexOf(' '); if (i < 0) continue;
