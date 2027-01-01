@@ -347,12 +347,15 @@ function ajustes(){const q=ajBusca.toLowerCase(),est={'-9':'Excluído','-1':'Men
 const num=v=>{const x=parseFloat(String(v).replace(',','.'));return isFinite(x)&&x>=0&&x<1000?x:null};
 /* animações, passo a passo e vídeos dos exercícios: arquivo à parte, baixado na primeira vez que o Treino abre (o resto do site não espera por ele) */
 let infV=null;const traInfo=()=>window.__trInfo?Promise.resolve():infV||(infV=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=window.__arq?__arq('treino_info.js'):'sistema/treino_info.js';sc.onload=ok;sc.onerror=()=>{sc.remove();infV=null;no()};document.head.appendChild(sc)}));
-/* treinos antigos do Lyfta (treino_hist.js): entram uma vez, cada série com a sua chave; se já há o mesmo exercício no mesmo dia, aquele bloco não entra (não duplica o que foi anotado aqui) */
-let hisV=null;const traHist=()=>window.__trLyfta?Promise.resolve():hisV||(hisV=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=window.__arq?__arq('treino_hist.js'):'sistema/treino_hist.js';sc.onload=ok;sc.onerror=()=>{sc.remove();hisV=null;no()};document.head.appendChild(sc)}));
+/* treinos antigos do Lyfta: ficam no repositório privado (treino/hist.json), lidos com a chave do GitHub da conta, como as fotos. Entram uma vez, cada série com a sua chave;
+   se já há o mesmo exercício no mesmo dia, aquele bloco não entra (não duplica o que foi anotado aqui). Depois de entrar, seguem com o progresso para os outros aparelhos */
+let hisV=null;const PRIVH='https://api.github.com/repos/rebliug/itinerario-privado/contents/treino/hist.json';
+const traHist=()=>window.__trLyfta?Promise.resolve():hisV||(hisV=(async()=>{const k=(localStorage.getItem('itinerario_gh_chave')||'').trim();if(!k)throw 0;
+ const r=await fetch(PRIVH,{headers:{Accept:'application/vnd.github.raw+json',Authorization:'Bearer '+k},cache:'no-store'});if(!r.ok)throw 0;window.__trLyfta=await r.json();poe('ly',1)})().catch(e=>{hisV=null;throw e}));
 function juntaLy(){const L=window.__trLyfta;if(!L)return 0;const T=S.trs=S.trs||{},ja=new Set();for(const k in T){const s=T[k];if(s&&!s.x&&s.e&&!/^ly/.test(k))ja.add(s.e+'|'+dia(s.d))}
  let n=0;for(const k in L){if(T[k])continue;const[e,kg,r,d]=L[k];if(!PE[e]||ja.has(e+'|'+dia(d)))continue;T[k]={e,kg,r:String(r),d,t:d};n++}
  if(n)save();return n}
-function desenha(){if(page!=='treino')return;if(!window.__trInfo)traInfo().then(()=>{if(page==='treino')desenha()},()=>{});if(!window.__trLyfta)traHist().then(()=>{if(juntaLy()&&page==='treino')desenha()},()=>{});const f=document.activeElement;if(f&&f.closest&&f.closest('.tr-r')&&f.value&&f.name==='r')return;
+function desenha(){if(page!=='treino')return;if(!window.__trInfo)traInfo().then(()=>{if(page==='treino')desenha()},()=>{});if(!window.__trLyfta&&!P('ly',0)&&dono())traHist().then(()=>{if(juntaLy()&&page==='treino')desenha()},()=>{});const f=document.activeElement;if(f&&f.closest&&f.closest('.tr-r')&&f.value&&f.name==='r')return;
  if(aba==='historico')aba='voce';
  app.innerHTML=`<div id="trC" class="tr-pg">${aba==='inicio'?inicio():aba==='explorar'?explorar():aba==='treinar'?treinoAba():aba==='biblioteca'?biblioteca():aba==='voce'?voce():`<div class="tr-vh"><h2 class="tr-dia">Ajustes</h2><button class="b" data-ir="voce">← Você</button></div>`+ajustes()}</div>
  <nav class="tr-ab tr-nav" aria-label="Treino">${[['inicio','Início','casa'],['explorar','Explorar','bussola'],['treinar','Treino','halter'],['biblioteca','Biblioteca','livros'],['voce','Você','grafico']].map(([k,t,i])=>`<button class="${aba===k||(k==='voce'&&aba==='ajustes')?'on':''}" data-aba="${k}">${ic(i)}<span>${t}</span></button>`).join('')}</nav>`;
