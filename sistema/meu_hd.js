@@ -239,8 +239,9 @@ async function edita(nome){const cam=junta(nome);let r;try{r=await pede('texto?p
  aberto='';marca(true);C.querySelector('#hdV').onclick=()=>history.back()}
 function apaga(nome){if(confirm('Mandar "'+nome+'" para a lixeira do HD?'))faz(async()=>{await pede('apagar',{json:{p:junta(nome)}});await lista()})}
 /* um arquivo do HD para outro módulo (fotos do treino): entra sozinho se este aparelho já entrou com a senha */
-window.__hdArquivo=async cam=>{if(!chave){if(!g(DK)||!ende())throw new Error('Entre uma vez no Meu HD neste aparelho.');await entra(ende(),null)}
- const r=await fetch(g(EK)+'/baixar?b='+(await pede('bilhete',{json:{p:cam}})).b);if(!r.ok)throw new Error('O HD não entregou o arquivo.');return r};
+window.__hdLink=async cam=>{if(!chave){if(!g(DK)||!ende())throw new Error('Entre uma vez no Meu HD neste aparelho.');await entra(ende(),null)}
+ return g(EK)+'/baixar?b='+(await pede('bilhete',{json:{p:cam}})).b};
+window.__hdArquivo=async cam=>{const r=await fetch(await window.__hdLink(cam));if(!r.ok)throw new Error('O HD não entregou o arquivo.');return r};
 E.meuhd=()=>{aviso='';const h=history.state&&history.state.p==='meuhd'&&history.state.hd;
  if(h){pasta=h.pasta;aba=h.aba;aberto=h.aberto}else{aba='arq';aberto='';setTimeout(()=>{if(page==='meuhd')marca(false)},0)}
  desenha();if(chave)faz(async()=>{if(aba==='his')itens=(await pede('historico')).itens;else await lista()}).then(()=>{if(aberto&&page==='meuhd'){const n=aberto;ve(n).catch(e=>diz(e.message))}});
