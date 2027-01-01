@@ -1175,7 +1175,7 @@ class Janela : Form
         };
         c.NavigationCompleted += (s, e) => { if (a.Girando) { a.Girando = false; var t = new System.Windows.Forms.Timer { Interval = 400 }; t.Tick += (x, y) => { t.Dispose(); try { if (!a.Dono.IsDisposed) a.Dono.Gira(a, false); } catch { } }; t.Start(); } };
         c.ContainsFullScreenElementChanged += (s, e) => { if (a == a.Dono.Atual) a.Dono.TelaCheia(c.ContainsFullScreenElement); };
-        if (guardar) c.NavigationCompleted += (s, e) => { if (reserva == a) pronto = true; };
+        if (guardar) c.NavigationCompleted += (s, e) => { if (reserva != a) return; pronto = true; try { c.MemoryUsageTargetLevel = CoreWebView2MemoryUsageTargetLevel.Low; } catch { } };   // a aba reserva, escondida, ocupa o mínimo
         if (url != null) c.Navigate(url);
         if (digitar || guardar)
         {
