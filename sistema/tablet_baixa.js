@@ -32,7 +32,7 @@ function escolhe(cursos,arquivos,tenho,lim=LIM){const hd=window.__hd;
    ja.add(x.id);ja.add(x.rel);total+=custa;m.soma+=x.tam;m.n++;L.push(x)}};
  /* São Luís inteiro antes de qualquer outro curso, mesmo o que está pela metade */
  const slm=filas.filter(f=>f.slm).sort((a,b)=>b.peso-a.peso),prova=slm.filter(f=>f.peso>1),fora=slm.filter(f=>f.peso<=1),resto=filas.filter(f=>!f.slm);
- meio(slm);enche(prova,1e9);enche(fora,1e9);meio(resto);enche(resto,15);return L}
+ meio(prova);enche(prova,1e9);meio(fora);enche(fora,1e9);meio(resto);enche(resto,15);return L}
 window.__tabEscolhe=escolhe;
 if(!tablet||!window.caches)return;   /* só o tablet baixa */
 let indo=false,trava=null;
