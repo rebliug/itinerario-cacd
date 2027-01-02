@@ -35,6 +35,10 @@ function escolhe(cursos,arquivos,tenho,lim=LIM){const hd=window.__hd;
  meio(prova);enche(prova,1e9);meio(fora);enche(fora,1e9);meio(resto);enche(resto,15);return L}
 window.__tabEscolhe=escolhe;
 if(!tablet||!window.caches)return;   /* só o tablet baixa */
+const ULT='itin_tab_ultima';   /* terminar a aula em andamento e parar */
+const parando=()=>{try{return !!+localStorage.getItem(ULT)}catch(e){return false}};
+/* pedido de 02/01 (05:23): vale uma vez no tablet que já está baixando */
+try{if(!localStorage.getItem('itin_tab_ped0201')){localStorage.setItem('itin_tab_ped0201','1');if(Object.keys(le()).length)localStorage.setItem(ULT,'1')}}catch(e){}
 let indo=false,trava=null,falhas=0;
 /* a aula vem em pedaços, vários de uma vez; cada pedaço pronto fica guardado, então o que cair continua de onde parou */
 const PED=4*1024*1024,VIAS=8;
@@ -81,7 +85,13 @@ async function roda(ja){if(ja===true)calada=false;if(indo||pausado()||navigator.
   try{navigator.storage&&navigator.storage.persist&&await navigator.storage.persist()}catch(e){}
   const meta=L.reduce((s,x)=>s+(tenho[x.id]===false?0:x.tam),0);
   let feito=0,n=0;
-  for(const x of L){n++;if(pausado()){diz('⏸️ Pausado com '+gb(feito)+' GB');return}if(tenho[x.id]===false)continue;if(meu[x.id]&&await c.match(chave(x.id))){feito+=x.tam;continue}
+  /* aula com pedaços guardados = a que está em andamento */
+  const pela=new Set();for(const q of await c.keys()){const m=/__parte\/([^/]+)\/\d+$/.exec(q.url);if(m)pela.add(decodeURIComponent(m[1]))}
+  const fila=[...L].sort((a,b)=>pela.has(b.id)-pela.has(a.id));
+  const para=()=>{try{localStorage.setItem('itin_tab_pausa','1');localStorage.removeItem(ULT)}catch(e){}
+   const t=Object.values(meu).reduce((s,v)=>s+v,0);falhas=0;diz('⏸️ Parado depois da última aula · '+gb(t)+' GB no tablet');dispatchEvent(new Event('tabmudou'))};
+  for(const x of fila){n++;if(pausado()){diz('⏸️ Pausado com '+gb(feito)+' GB');return}if(tenho[x.id]===false)continue;if(meu[x.id]&&await c.match(chave(x.id))){feito+=x.tam;continue}
+   if(parando()&&!pela.has(x.id)){para();return}
    const est=async()=>navigator.storage&&navigator.storage.estimate?await navigator.storage.estimate():null;
    let e=await est();const cheio=()=>e&&e.quota&&e.quota-e.usage<x.tam+5e8;
    /* encheu: sai primeiro o que este módulo baixou e não está mais na lista */
@@ -90,7 +100,8 @@ async function roda(ja){if(ja===true)calada=false;if(indo||pausado()||navigator.
    const ja=feito,agora=n;
    await pedacos(c,x,man.base+'/'+x.rel,(tem,vel)=>diz('⬇️ Aula '+agora+' de '+L.length+' · '+gb(ja+tem)+' de '+gb(meta)+' GB'+(vel?' · '+vel.toFixed(1).replace('.',',')+' MB/s':'')));
    if(pausado()){diz('⏸️ Pausado com '+gb(feito)+' GB');return}
-   meu[x.id]=x.tam;gr(meu);feito+=x.tam;dispatchEvent(new Event('tabmudou'))}
+   meu[x.id]=x.tam;gr(meu);feito+=x.tam;if(parando()){para();return}dispatchEvent(new Event('tabmudou'))}
+  if(parando()){para();return}
   falhas=0;diz(feito?'✅ '+gb(feito)+' GB de aulas no tablet':'');setTimeout(()=>diz(''),15000)}
  catch(e){falhas++;diz('⚠️ Aulas: '+(e.message||e)+' · tentando de novo');setTimeout(roda,60e3)}
  finally{indo=false;if(!falhas||falhas>60)try{trava&&trava.release()}catch(e){}}}
