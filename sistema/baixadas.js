@@ -1,5 +1,5 @@
 /* Aulas baixadas: o que está guardado neste aparelho para ver sem internet; dá para assistir e apagar.
-   No tablet, também mostra o download automático (tablet_baixa.js) e deixa pausar ou puxar agora. */
+   No tablet, também mostra o download automático (tablet_baixa.js) e deixa pausar e continuar. */
 (function(){
 const CX='itin-aulas',MEU='itin_tab_baixadas',NAO='itin_tab_nao',PAUSA='itin_tab_pausa';
 const es=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -26,15 +26,14 @@ async function desenha(){const minha=++vez;
  if(minha!==vez||page!=='baixadas')return;
  const total=L.reduce((s,x)=>s+x.tam,0),auto=!!window.__tabBaixa,parado=!!le(PAUSA,0),nao=Object.keys(le(NAO,{})).length,vistas=L.filter(x=>x.vista).length;
  let h=`<h2>Aulas baixadas</h2><p><b>${L.length}</b> ${L.length===1?'aula':'aulas'} neste aparelho · <b>${mb(total)}</b>${livre}</p>`;
- if(auto)h+=`<div class="card"><b>Download automático: ${parado?'pausado':'ligado'}</b><div id="bxpSt">${es(window.__tabStatus||'')}</div><div class="bxp-top">${parado?'':'<button class="b" data-a="agora">⬇️ Baixar agora</button>'}<button class="b" data-a="pausa">${parado?'▶️ Continuar':'⏸️ Pausar'}</button></div></div>`;
+ if(auto)h+=`<div class="card"><b>Download automático: ${parado?'pausado':'ligado'}</b><div id="bxpSt">${es(window.__tabStatus||'')}</div><div class="bxp-top"><button class="b" data-a="pausa">${parado?'▶️ Continuar':'⏸️ Pausar'}</button></div></div>`;
  h+='<div class="bxp-top">'+(vistas?`<button class="b" data-a="vistas">🗑️ Apagar as ${vistas} já vistas</button>`:'')+(auto&&nao?`<button class="b" data-a="voltar">↩️ Deixar baixar de novo as ${nao} apagadas</button>`:'')+'</div><div id="bxpTv"></div>';
  if(!L.length)h+='<p>Nenhuma aula guardada neste aparelho.</p>';
  let cu=null;for(const x of L){if(x.curso!==cu){cu=x.curso;const g=L.filter(y=>y.curso===cu);h+=`<h3>${es(cu)} <small>${g.length} · ${mb(g.reduce((s,y)=>s+y.tam,0))}</small></h3>`}
   h+=`<div class="bxp-i" data-id="${es(x.id)}"><div class="bxp-n">${es(x.nome)}<small>${mb(x.tam)}${x.vista?' · ✓ vista':''}</small></div><button class="b" data-a="ver">▶️ Assistir</button><button class="b" data-a="apaga">🗑️ Apagar</button></div>`}
  const d=document.createElement('div');d.innerHTML=h;app.replaceChildren(d);
  d.onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a,row=b.closest('.bxp-i'),x=row&&L.find(y=>y.id===row.dataset.id);
-  if(a==='agora'){window.__tabBaixa(true)}
-  else if(a==='pausa'){gr(PAUSA,parado?0:1);if(parado)window.__tabBaixa();desenha()}
+  if(a==='pausa'){gr(PAUSA,parado?0:1);if(parado)window.__tabBaixa(true);desenha()}
   else if(a==='voltar'){gr(NAO,{});window.__tabBaixa();desenha()}
   else if(a==='ver'){const u=await window.__bxUrl(x.id).catch(()=>null),tv=d.querySelector('#bxpTv');if(!u)return;
    const v=document.createElement('video');v.className='bxp-v';v.controls=true;v.autoplay=true;v.playsInline=true;v.dataset.vk=vk(x.id);v.src=u;tv.replaceChildren(v);v.scrollIntoView({block:'center'})}

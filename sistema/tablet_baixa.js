@@ -21,7 +21,7 @@ const K=u=>{const k=String(window.__aulaK(u)),p=k.split('\n')[0];
  return{id:p.replace(/^yt:/,''),visto:!!(window.__aulaVista&&__aulaVista(u))||!!(window.__aulaOculta&&__aulaOculta(k)),meio:!!(window.__vtRec&&(__vtRec(k)||{}).t>=5)}};
 function escolhe(cursos,arquivos,tenho,lim=LIM){const hd=window.__hd;
  const nao=(()=>{try{return JSON.parse(localStorage.getItem('itin_tab_nao'))||{}}catch(e){return{}}})();   /* apagadas à mão */
- const filas=cursos.map((c,i)=>{const slm=/^SLMB\b/i.test(c.nome),q=[];
+ const filas=cursos.map((c,i)=>{const slm=/\bSLMB\b/i.test(c.nome),q=[];
   for(const a of c.aulas||[]){if(!a.u)continue;const k=K(a.u);if(!k.id||k.id==='gran:'||k.visto||nao[k.id])continue;const f=hd.acha(arquivos,hd.infoDe(c,a));if(f)q.push({id:k.id,rel:f.rel,tam:f.tam,curso:c.nome,meio:k.meio})}
   return{i,slm,q,peso:slm?PESO.find(p=>p[0].test(c.nome))[1]:1,soma:0,n:0}});
  const L=[],ja=new Set();let total=0;
@@ -35,7 +35,7 @@ function escolhe(cursos,arquivos,tenho,lim=LIM){const hd=window.__hd;
  meio(prova);enche(prova,1e9);meio(fora);enche(fora,1e9);meio(resto);enche(resto,15);return L}
 window.__tabEscolhe=escolhe;
 if(!tablet||!window.caches)return;   /* só o tablet baixa */
-let indo=false,trava=null;
+let indo=false,trava=null,falhas=0;
 /* a aula vem em pedaços, vários de uma vez; cada pedaço pronto fica guardado, então o que cair continua de onde parou */
 const PED=4*1024*1024,VIAS=8;
 const parte=(id,ini)=>new URL('__parte/'+encodeURIComponent(id)+'/'+ini,location.href).href;
@@ -91,9 +91,9 @@ async function roda(ja){if(ja===true)calada=false;if(indo||pausado()||navigator.
    await pedacos(c,x,man.base+'/'+x.rel,(tem,vel)=>diz('⬇️ Aula '+agora+' de '+L.length+' · '+gb(ja+tem)+' de '+gb(meta)+' GB'+(vel?' · '+vel.toFixed(1).replace('.',',')+' MB/s':'')));
    if(pausado()){diz('⏸️ Pausado com '+gb(feito)+' GB');return}
    meu[x.id]=x.tam;gr(meu);feito+=x.tam;dispatchEvent(new Event('tabmudou'))}
-  diz(feito?'✅ '+gb(feito)+' GB de aulas no tablet':'');setTimeout(()=>diz(''),15000)}
- catch(e){diz('⚠️ Aulas: '+(e.message||e))}
- finally{indo=false;try{trava&&trava.release()}catch(e){}}}
+  falhas=0;diz(feito?'✅ '+gb(feito)+' GB de aulas no tablet':'');setTimeout(()=>diz(''),15000)}
+ catch(e){falhas++;diz('⚠️ Aulas: '+(e.message||e)+' · tentando de novo');setTimeout(roda,60e3)}
+ finally{indo=false;if(!falhas||falhas>60)try{trava&&trava.release()}catch(e){}}}
 window.__tabBaixa=roda;
 setTimeout(roda,20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(roda,3000)});setInterval(roda,10*60e3);addEventListener('online',()=>setTimeout(roda,5000));
 /* aula que não está no YouTube e já está guardada: toca a cópia na própria sala */
