@@ -9,7 +9,10 @@ const chave=id=>new URL('__aula/'+id,location.href).href;
 const css=document.createElement('style');css.textContent=`.bxp-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.bxp-top button,.bxp-i button{min-height:44px}
 .bxp-i{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .bxp-i .bxp-n{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.bxp-i small{display:block;color:var(--mut)}
-.bxp-v{width:100%;max-height:70vh;background:#000;border-radius:10px;margin-bottom:10px}`;document.head.appendChild(css);
+.bxp-v{width:100%;max-height:70vh;background:#000;border-radius:10px;margin-bottom:10px}
+.bx-tag{display:inline-block;margin:0 6px 0 0;padding:2px 10px;border-radius:999px;background:#1f7a45;color:#fff;font:700 12.5px/1.6 var(--ui);white-space:nowrap;vertical-align:middle}
+.bx-tag.fila{background:#f2b705;color:#2a1f00}.bx-q{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 14px/1.2 var(--ui);white-space:nowrap;cursor:pointer}.bx-ver{min-height:44px;margin:10px 0 0}
+.vt-bx{position:absolute;left:6px;bottom:8px;z-index:2;padding:3px 9px;border-radius:999px;background:#1f7a45;color:#fff;font:700 12px/1.5 var(--ui)}`;document.head.appendChild(css);
 const vk=id=>id.startsWith('gran:')?id:'yt:'+id,vistaId=id=>!!(typeof S!=='undefined'&&S.aulaOk&&S.aulaOk[vk(id)]);
 const info=id=>{try{return window.__aulaInfo&&window.__aulaInfo(id.startsWith('gran:')?id:'yt:'+id)}catch(e){return null}};
 async function junta(){const c=await caches.open(CX),L=[];
@@ -21,11 +24,11 @@ async function junta(){const c=await caches.open(CX),L=[];
  return L.sort((a,b)=>a.curso.localeCompare(b.curso,'pt')||a.n-b.n||a.nome.localeCompare(b.nome,'pt',{numeric:true}))}
 let vez=0;
 async function desenha(){const minha=++vez;
- if(!window.caches){app.innerHTML='<h2>Aulas baixadas</h2><p>Este navegador não deixa guardar aulas.</p>';return}
+ if(!window.caches){app.innerHTML='<h2>Downloads</h2><p>Este navegador não deixa guardar aulas.</p>';return}
  const L=await junta();let livre='';try{const e=await navigator.storage.estimate();if(e.quota)livre=' · cabem mais '+mb(e.quota-e.usage)}catch(e){}
  if(minha!==vez||page!=='baixadas')return;
  const total=L.reduce((s,x)=>s+x.tam,0),auto=!!window.__tabBaixa,parado=!!le(PAUSA,0),nao=Object.keys(le(NAO,{})).length,ult=!parado&&!!le(ULT,0),vistas=L.filter(x=>x.vista).length;
- let h=`<h2>Aulas baixadas</h2><p><b>${L.length}</b> ${L.length===1?'aula':'aulas'} neste aparelho · <b>${mb(total)}</b>${livre}</p>`;
+ let h=`<h2>Downloads</h2><p><b>${L.length}</b> ${L.length===1?'aula':'aulas'} neste aparelho · <b>${mb(total)}</b>${livre}</p>`;
  if(auto)h+=`<div class="card"><b>Download automático: ${parado?'pausado':ult?'para depois desta aula':'ligado'}</b><div id="bxpSt">${es(window.__tabStatus||'')}</div><div class="bxp-top"><button class="b" data-a="pausa">${parado?'▶️ Continuar':'⏸️ Pausar'}</button>${parado?'':`<button class="b" data-a="ultima">${ult?'↩️ Não parar':'⏹️ Parar depois desta aula'}</button>`}</div></div>`;
  h+='<div class="bxp-top">'+(vistas?`<button class="b" data-a="vistas">🗑️ Apagar as ${vistas} já vistas</button>`:'')+(auto&&nao?`<button class="b" data-a="voltar">↩️ Deixar baixar de novo as ${nao} apagadas</button>`:'')+'</div><div id="bxpTv"></div>';
  if(!L.length)h+='<p>Nenhuma aula guardada neste aparelho.</p>';
@@ -65,5 +68,19 @@ async function olha(){if(document.hidden||!window.caches)return;
  antes=agora;mostra()}
 setInterval(olha,4000);setTimeout(olha,1500);
 document.addEventListener('ended',e=>{const v=e.target;if(v&&v.tagName==='VIDEO'&&v.dataset.vk){const id=v.dataset.vk.replace(/^yt:/,'');poeNaFila(id);setTimeout(mostra,300)}},true);
-(window.EXTRA=window.EXTRA||{}).baixadas=()=>{app.innerHTML='<h2>Aulas baixadas</h2><p>Procurando…</p>';desenha()};
+/* marca na parte de aulas o que já está no aparelho (pedido de 02/01) */
+let GUARDADAS=new Set();
+const ids=k=>String(k).split('\n').map(x=>x.replace(/^yt:/,'')).filter(x=>x&&x!=='gran:');
+window.__bxTem=k=>ids(k).some(id=>GUARDADAS.has(id));
+window.__bxQtd=()=>GUARDADAS.size;
+window.__bxTag=(k,botao)=>{if(window.__bxTem(k))return'<span class="bx-tag">⬇ Baixada</span>';
+ const id=ids(k)[0];if(!botao||!id||!window.__tabQuero)return'';
+ return le('itin_tab_quero',[]).includes(id)?'<span class="bx-tag fila">⏳ Na fila</span>':`<button type="button" class="bx-q" data-q="${es(id)}">⬇️ Baixar</button>`};
+async function marca(){if(!window.caches||document.hidden)return;const novo=new Set();
+ for(const q of await(await caches.open(CX)).keys()){const i=q.url.indexOf('__aula/');if(i<0)continue;let id=q.url.slice(i+7);try{id=decodeURIComponent(id)}catch(e){}novo.add(id)}
+ if(novo.size===GUARDADAS.size&&[...novo].every(x=>GUARDADAS.has(x)))return;GUARDADAS=novo;
+ const f=document.activeElement;if(typeof page!=='undefined'&&page==='aulas'&&!document.getElementById('ytPlayer')&&!(f&&f.tagName==='INPUT'&&f.type!=='checkbox')){const y=scrollY;render();scrollTo(0,y)}}
+setTimeout(marca,800);setInterval(marca,5000);addEventListener('tabmudou',marca);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.bx-q');if(!b)return;e.preventDefault();e.stopPropagation();window.__tabQuero(b.dataset.q);b.outerHTML='<span class="bx-tag fila">⏳ Na fila</span>'},true);
+(window.EXTRA=window.EXTRA||{}).baixadas=()=>{app.innerHTML='<h2>Downloads</h2><p>Procurando…</p>';desenha()};
 })();
