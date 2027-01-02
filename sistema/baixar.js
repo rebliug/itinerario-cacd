@@ -54,11 +54,11 @@ const salva=async(id,bar)=>{const r=await pega(id);if(!r)return pinta(bar,id,'na
 const alertBar=(bar,t)=>{const s=bar.querySelector('.bx-st');if(s)s.textContent=t};
 const apaga=async(id,bar)=>{const c=await ab();if(c)await c.delete(chave(id));if(URLS[id]){URL.revokeObjectURL(URLS[id]);delete URLS[id]}pinta(bar,id,'nada')};
 const pinta=(bar,id,st,x)=>{if(!bar.isConnected)return;let h='';
- if(st==='nada')h=`<button class="b" type="button" data-a="baixa">⬇️ Baixar</button>`;
+ if(st==='nada')h=`<button class="b" type="button" data-a="baixa" title="Baixar" aria-label="Baixar">⬇️</button>`;
  else if(st==='busca')h=`<span class="bx-st">Procurando a aula…</span>`;
  else if(st==='pc'){const p=Math.floor(x.pct||0),fs={comecando:'O PC está começando a baixar do YouTube…',atualizando:'O PC está atualizando o baixador…',juntando:'O PC está juntando vídeo e áudio…'};h=`<span class="bx-st">${fs[x.fase]||'O PC está baixando do YouTube…'} <b>${x.fase==='baixando'?p+'%':''}</b></span><progress max="100" value="${p}"></progress><button class="b" type="button" data-a="cancela">Cancelar</button>`}
  else if(st==='baixando'){const p=x.tot?Math.floor(x.n/x.tot*100):0;h=`<span class="bx-st">${x.txt||'Baixando…'} <b>${x.tot?p+'%':mb(x.n)}</b>${x.tot?' ('+mb(x.n)+' de '+mb(x.tot)+')':''}</span><progress max="100" value="${p}"></progress><button class="b" type="button" data-a="cancela">Cancelar</button>`}
- else if(st==='ok')h=`<span class="bx-st">✅ <b>Baixada</b></span><button class="b" type="button" data-a="salva">💾 Salvar como</button><button class="b" type="button" data-a="apaga">🗑️ Apagar</button>`;
+ else if(st==='ok')h=`<span class="bx-st" title="Baixada">📥</span><button class="b" type="button" data-a="salva">💾 Salvar como</button><button class="b" type="button" data-a="apaga">🗑️ Apagar</button>`;
  else h=`<span class="bx-st">${x}</span><button class="b" type="button" data-a="baixa">Tentar de novo</button>`;
  bar.innerHTML=h};
 const estado=async(bar,id)=>{if(BAIXANDO[id])return;const r=await pega(id);pinta(bar,id,r?'ok':'nada')};

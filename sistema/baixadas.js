@@ -10,9 +10,9 @@ const css=document.createElement('style');css.textContent=`.bxp-top{display:flex
 .bxp-i{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .bxp-i .bxp-n{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}.bxp-i small{display:block;color:var(--mut)}
 .bxp-v{width:100%;max-height:70vh;background:#000;border-radius:10px;margin-bottom:10px}
-.bx-tag{display:inline-block;margin:0 6px 0 0;padding:2px 10px;border-radius:999px;background:#1f7a45;color:#fff;font:700 12.5px/1.6 var(--ui);white-space:nowrap;vertical-align:middle}
-.bx-tag.fila{background:#f2b705;color:#2a1f00}.bx-q{min-height:40px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:600 14px/1.2 var(--ui);white-space:nowrap;cursor:pointer}.bx-ver{min-height:44px;margin:10px 0 0}
-.vt-bx{position:absolute;left:6px;bottom:8px;z-index:2;padding:3px 9px;border-radius:999px;background:#1f7a45;color:#fff;font:700 12px/1.5 var(--ui)}`;document.head.appendChild(css);
+.bx-tag{display:inline-block;margin:0 4px;font:600 16px/1.4 var(--ui);white-space:nowrap;vertical-align:middle}
+/* só o emoji (pedido de 02/01) */.bx-q{min-width:44px;min-height:44px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:18px/1 var(--ui);cursor:pointer}.bx-ver{min-height:44px;margin:10px 0 0}
+.vt-bx{position:absolute;left:6px;bottom:8px;z-index:2;padding:2px 6px;border-radius:8px;background:rgba(0,0,0,.65);font:16px/1.4 var(--ui)}`;document.head.appendChild(css);
 const vk=id=>id.startsWith('gran:')?id:'yt:'+id,vistaId=id=>!!(typeof S!=='undefined'&&S.aulaOk&&S.aulaOk[vk(id)]);
 const info=id=>{try{return window.__aulaInfo&&window.__aulaInfo(id.startsWith('gran:')?id:'yt:'+id)}catch(e){return null}};
 async function junta(){const c=await caches.open(CX),L=[];
@@ -73,14 +73,14 @@ let GUARDADAS=new Set();
 const ids=k=>String(k).split('\n').map(x=>x.replace(/^yt:/,'')).filter(x=>x&&x!=='gran:');
 window.__bxTem=k=>ids(k).some(id=>GUARDADAS.has(id));
 window.__bxQtd=()=>GUARDADAS.size;
-window.__bxTag=(k,botao)=>{if(window.__bxTem(k))return'<span class="bx-tag">⬇ Baixada</span>';
+window.__bxTag=(k,botao)=>{if(window.__bxTem(k))return'<span class="bx-tag" title="Baixada" aria-label="Baixada">📥</span>';
  const id=ids(k)[0];if(!botao||!id||!window.__tabQuero)return'';
- return le('itin_tab_quero',[]).includes(id)?'<span class="bx-tag fila">⏳ Na fila</span>':`<button type="button" class="bx-q" data-q="${es(id)}">⬇️ Baixar</button>`};
+ return le('itin_tab_quero',[]).includes(id)?'<span class="bx-tag fila" title="Na fila" aria-label="Na fila">⏳</span>':`<button type="button" class="bx-q" data-q="${es(id)}" title="Baixar" aria-label="Baixar">⬇️</button>`};
 async function marca(){if(!window.caches||document.hidden)return;const novo=new Set();
  for(const q of await(await caches.open(CX)).keys()){const i=q.url.indexOf('__aula/');if(i<0)continue;let id=q.url.slice(i+7);try{id=decodeURIComponent(id)}catch(e){}novo.add(id)}
  if(novo.size===GUARDADAS.size&&[...novo].every(x=>GUARDADAS.has(x)))return;GUARDADAS=novo;
  const f=document.activeElement;if(typeof page!=='undefined'&&page==='aulas'&&!document.getElementById('ytPlayer')&&!(f&&f.tagName==='INPUT'&&f.type!=='checkbox')){const y=scrollY;render();scrollTo(0,y)}}
 setTimeout(marca,800);setInterval(marca,5000);addEventListener('tabmudou',marca);
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.bx-q');if(!b)return;e.preventDefault();e.stopPropagation();window.__tabQuero(b.dataset.q);b.outerHTML='<span class="bx-tag fila">⏳ Na fila</span>'},true);
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button.bx-q');if(!b)return;e.preventDefault();e.stopPropagation();window.__tabQuero(b.dataset.q);b.outerHTML='<span class="bx-tag fila" title="Na fila" aria-label="Na fila">⏳</span>'},true);
 (window.EXTRA=window.EXTRA||{}).baixadas=()=>{app.innerHTML='<h2>Downloads</h2><p>Procurando…</p>';desenha()};
 })();
