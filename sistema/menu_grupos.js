@@ -45,7 +45,9 @@ function ocupado(){try{if(page==='simulado')return !!(SIM&&!SIM.fim&&document.ge
  if(page==='aulas')return AC!==null;
  if(page==='glossario')return !document.querySelector('#app .gl-f');
  if(page==='documentos'){const h=document.querySelector('#app h1');return !h||h.textContent.trim()!=='Documentos'}}catch(e){}return false}
-function abas(){const app=document.getElementById('app'),pg=dono(page),at=app.querySelector(':scope > .sub-abas'),g=GR.find(g=>g.p.some(([k])=>k===pg)),L=g?g.p.filter(([k])=>TEM[k]):[];
+function abas(){const app=document.getElementById('app'),pg=dono(page),at=app.querySelector(':scope > .sub-abas'),g=GR.find(g=>g.p.some(([k])=>k===(pg==='baixadas'?'aulas':pg))),L=g?g.p.filter(([k])=>TEM[k]):[];
+ /* Downloads também é aba das Aulas (e continua no menu) */
+ if(g&&g.t==='Aulas'&&TEM.baixadas)L.push(['baixadas','📥 Downloads']);
  if(L.length<2||ocupado()){if(at){at.remove();mede()}return}
  if(at&&at.dataset.p===page&&at===app.firstElementChild)return;if(at)at.remove();
  const n=document.createElement('nav');n.className='sub-abas';n.dataset.p=page;n.setAttribute('aria-label',g.t);
